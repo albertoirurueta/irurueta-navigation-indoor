@@ -30,6 +30,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
     readings in `getNearestFingerprints()` than the number of position dimensions. The parameters are the number of
     position dimensions multiplied by one plus `getEstimatedLocatedSources().size()`.
 
+### Added
+
+- Release builds now fail if any dependency is a SNAPSHOT version (`maven-enforcer-plugin`). Development
+  (`-SNAPSHOT`) builds are not affected.
+
 ## [1.6.2] - 2026-11-25
 
 ### Changed
