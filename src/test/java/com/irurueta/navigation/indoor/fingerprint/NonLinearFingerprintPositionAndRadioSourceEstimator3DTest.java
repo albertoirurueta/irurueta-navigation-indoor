@@ -239,242 +239,6 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
                 null, fingerprint, this));
         assertThrows(IllegalArgumentException.class, () -> new NonLinearFingerprintPositionAndRadioSourceEstimator3D(
                 locatedFingerprints, null, this));
-
-        // test constructor with located fingerprints, fingerprint and initial position
-        final var initialPosition = Point3D.create();
-
-        estimator = new NonLinearFingerprintPositionAndRadioSourceEstimator3D(locatedFingerprints, fingerprint,
-                initialPosition);
-
-        // check default values
-        assertSame(locatedFingerprints, estimator.getLocatedFingerprints());
-        assertSame(fingerprint, estimator.getFingerprint());
-        assertEquals(-1, estimator.getMinNearestFingerprints());
-        assertEquals(-1, estimator.getMaxNearestFingerprints());
-        assertEquals(2.0, estimator.getPathLossExponent(), 0.0);
-        assertNull(estimator.getListener());
-        assertNull(estimator.getEstimatedPositionCoordinates());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedLocatedSources());
-        assertNull(estimator.getNearestFingerprints());
-        assertFalse(estimator.isLocked());
-        assertTrue(estimator.isReady());
-        assertEquals(3, estimator.getNumberOfDimensions());
-        assertTrue(estimator.getUseNoMeanNearestFingerprintFinder());
-        assertNull(estimator.getInitialLocatedSources());
-        assertSame(initialPosition, estimator.getInitialPosition());
-        assertNull(estimator.getCovariance());
-        assertNull(estimator.getEstimatedPositionCovariance());
-        assertEquals(0.0, estimator.getChiSq(), 0.0);
-        assertTrue(estimator.getUseSourcesPathLossExponentWhenAvailable());
-        assertEquals(NonLinearFingerprintPositionAndRadioSourceEstimator.FALLBACK_RSSI_STANDARD_DEVIATION,
-                estimator.getFallbackRssiStandardDeviation(), 0.0);
-        assertTrue(estimator.isFingerprintRssiStandardDeviationPropagated());
-        assertTrue(estimator.isPathlossExponentStandardDeviationPropagated());
-        assertTrue(estimator.isFingerprintPositionCovariancePropagated());
-        assertTrue(estimator.isRadioSourcePositionCovariancePropagated());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new NonLinearFingerprintPositionAndRadioSourceEstimator3D(
-                null, fingerprint, initialPosition));
-        assertThrows(IllegalArgumentException.class, () -> new NonLinearFingerprintPositionAndRadioSourceEstimator3D(
-                locatedFingerprints, null, initialPosition));
-
-        // test constructor with located fingerprints, fingerprint, initial position
-        // and listener
-        estimator = new NonLinearFingerprintPositionAndRadioSourceEstimator3D(locatedFingerprints, fingerprint,
-                initialPosition, this);
-
-        // check default values
-        assertSame(locatedFingerprints, estimator.getLocatedFingerprints());
-        assertSame(fingerprint, estimator.getFingerprint());
-        assertEquals(-1, estimator.getMinNearestFingerprints());
-        assertEquals(-1, estimator.getMaxNearestFingerprints());
-        assertEquals(2.0, estimator.getPathLossExponent(), 0.0);
-        assertSame(this, estimator.getListener());
-        assertNull(estimator.getEstimatedPositionCoordinates());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedLocatedSources());
-        assertNull(estimator.getNearestFingerprints());
-        assertFalse(estimator.isLocked());
-        assertTrue(estimator.isReady());
-        assertEquals(3, estimator.getNumberOfDimensions());
-        assertTrue(estimator.getUseNoMeanNearestFingerprintFinder());
-        assertNull(estimator.getInitialLocatedSources());
-        assertSame(initialPosition, estimator.getInitialPosition());
-        assertNull(estimator.getCovariance());
-        assertNull(estimator.getEstimatedPositionCovariance());
-        assertEquals(0.0, estimator.getChiSq(), 0.0);
-        assertTrue(estimator.getUseSourcesPathLossExponentWhenAvailable());
-        assertEquals(NonLinearFingerprintPositionAndRadioSourceEstimator.FALLBACK_RSSI_STANDARD_DEVIATION,
-                estimator.getFallbackRssiStandardDeviation(), 0.0);
-        assertTrue(estimator.isFingerprintRssiStandardDeviationPropagated());
-        assertTrue(estimator.isPathlossExponentStandardDeviationPropagated());
-        assertTrue(estimator.isFingerprintPositionCovariancePropagated());
-        assertTrue(estimator.isRadioSourcePositionCovariancePropagated());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new NonLinearFingerprintPositionAndRadioSourceEstimator3D(
-                null, fingerprint, initialPosition));
-        assertThrows(IllegalArgumentException.class, () -> new NonLinearFingerprintPositionAndRadioSourceEstimator3D(
-                locatedFingerprints, null, initialPosition));
-
-        // test constructor with located fingerprints, fingerprint and
-        // initial located sources
-        final var initialLocatedSources = new ArrayList<RadioSourceLocated<Point3D>>();
-
-        estimator = new NonLinearFingerprintPositionAndRadioSourceEstimator3D(locatedFingerprints, fingerprint,
-                initialLocatedSources);
-
-        // check default values
-        assertSame(locatedFingerprints, estimator.getLocatedFingerprints());
-        assertSame(fingerprint, estimator.getFingerprint());
-        assertEquals(-1, estimator.getMinNearestFingerprints());
-        assertEquals(-1, estimator.getMaxNearestFingerprints());
-        assertEquals(2.0, estimator.getPathLossExponent(), 0.0);
-        assertNull(estimator.getListener());
-        assertNull(estimator.getEstimatedPositionCoordinates());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedLocatedSources());
-        assertNull(estimator.getNearestFingerprints());
-        assertFalse(estimator.isLocked());
-        assertTrue(estimator.isReady());
-        assertEquals(3, estimator.getNumberOfDimensions());
-        assertTrue(estimator.getUseNoMeanNearestFingerprintFinder());
-        assertSame(initialLocatedSources, estimator.getInitialLocatedSources());
-        assertNull(estimator.getInitialPosition());
-        assertNull(estimator.getCovariance());
-        assertNull(estimator.getEstimatedPositionCovariance());
-        assertEquals(0.0, estimator.getChiSq(), 0.0);
-        assertTrue(estimator.getUseSourcesPathLossExponentWhenAvailable());
-        assertEquals(NonLinearFingerprintPositionAndRadioSourceEstimator.FALLBACK_RSSI_STANDARD_DEVIATION,
-                estimator.getFallbackRssiStandardDeviation(), 0.0);
-        assertTrue(estimator.isFingerprintRssiStandardDeviationPropagated());
-        assertTrue(estimator.isPathlossExponentStandardDeviationPropagated());
-        assertTrue(estimator.isFingerprintPositionCovariancePropagated());
-        assertTrue(estimator.isRadioSourcePositionCovariancePropagated());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new NonLinearFingerprintPositionAndRadioSourceEstimator3D(
-                null, fingerprint, initialLocatedSources));
-        assertThrows(IllegalArgumentException.class, () -> new NonLinearFingerprintPositionAndRadioSourceEstimator3D(
-                locatedFingerprints, null, initialLocatedSources));
-
-        // test constructor with located fingerprints, fingerprint and initial located sources
-        estimator = new NonLinearFingerprintPositionAndRadioSourceEstimator3D(locatedFingerprints, fingerprint,
-                initialLocatedSources, this);
-
-        // check default values
-        assertSame(locatedFingerprints, estimator.getLocatedFingerprints());
-        assertSame(fingerprint, estimator.getFingerprint());
-        assertEquals(-1, estimator.getMinNearestFingerprints());
-        assertEquals(-1, estimator.getMaxNearestFingerprints());
-        assertEquals(2.0, estimator.getPathLossExponent(), 0.0);
-        assertSame(this, estimator.getListener());
-        assertNull(estimator.getEstimatedPositionCoordinates());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedLocatedSources());
-        assertNull(estimator.getNearestFingerprints());
-        assertFalse(estimator.isLocked());
-        assertTrue(estimator.isReady());
-        assertEquals(3, estimator.getNumberOfDimensions());
-        assertTrue(estimator.getUseNoMeanNearestFingerprintFinder());
-        assertSame(initialLocatedSources, estimator.getInitialLocatedSources());
-        assertNull(estimator.getInitialPosition());
-        assertNull(estimator.getCovariance());
-        assertNull(estimator.getEstimatedPositionCovariance());
-        assertEquals(0.0, estimator.getChiSq(), 0.0);
-        assertTrue(estimator.getUseSourcesPathLossExponentWhenAvailable());
-        assertEquals(NonLinearFingerprintPositionAndRadioSourceEstimator.FALLBACK_RSSI_STANDARD_DEVIATION,
-                estimator.getFallbackRssiStandardDeviation(), 0.0);
-        assertTrue(estimator.isFingerprintRssiStandardDeviationPropagated());
-        assertTrue(estimator.isPathlossExponentStandardDeviationPropagated());
-        assertTrue(estimator.isFingerprintPositionCovariancePropagated());
-        assertTrue(estimator.isRadioSourcePositionCovariancePropagated());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new NonLinearFingerprintPositionAndRadioSourceEstimator3D(
-                null, fingerprint, initialLocatedSources));
-        assertThrows(IllegalArgumentException.class, () -> new NonLinearFingerprintPositionAndRadioSourceEstimator3D(
-                locatedFingerprints, null, initialLocatedSources));
-
-        // test constructor with located fingerprints, fingerprint, initial position and
-        // initial located sources
-        estimator = new NonLinearFingerprintPositionAndRadioSourceEstimator3D(locatedFingerprints, fingerprint,
-                initialPosition, initialLocatedSources);
-
-        // check default values
-        assertSame(locatedFingerprints, estimator.getLocatedFingerprints());
-        assertSame(fingerprint, estimator.getFingerprint());
-        assertEquals(-1, estimator.getMinNearestFingerprints());
-        assertEquals(-1, estimator.getMaxNearestFingerprints());
-        assertEquals(2.0, estimator.getPathLossExponent(), 0.0);
-        assertNull(estimator.getListener());
-        assertNull(estimator.getEstimatedPositionCoordinates());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedLocatedSources());
-        assertNull(estimator.getNearestFingerprints());
-        assertFalse(estimator.isLocked());
-        assertTrue(estimator.isReady());
-        assertEquals(3, estimator.getNumberOfDimensions());
-        assertTrue(estimator.getUseNoMeanNearestFingerprintFinder());
-        assertSame(initialLocatedSources, estimator.getInitialLocatedSources());
-        assertSame(initialPosition, estimator.getInitialPosition());
-        assertNull(estimator.getCovariance());
-        assertNull(estimator.getEstimatedPositionCovariance());
-        assertEquals(0.0, estimator.getChiSq(), 0.0);
-        assertTrue(estimator.getUseSourcesPathLossExponentWhenAvailable());
-        assertEquals(NonLinearFingerprintPositionAndRadioSourceEstimator.FALLBACK_RSSI_STANDARD_DEVIATION,
-                estimator.getFallbackRssiStandardDeviation(), 0.0);
-        assertTrue(estimator.isFingerprintRssiStandardDeviationPropagated());
-        assertTrue(estimator.isPathlossExponentStandardDeviationPropagated());
-        assertTrue(estimator.isFingerprintPositionCovariancePropagated());
-        assertTrue(estimator.isRadioSourcePositionCovariancePropagated());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new NonLinearFingerprintPositionAndRadioSourceEstimator3D(
-                null, fingerprint, initialPosition, initialLocatedSources));
-        assertThrows(IllegalArgumentException.class, () -> new NonLinearFingerprintPositionAndRadioSourceEstimator3D(
-                locatedFingerprints, null, initialPosition, initialLocatedSources));
-
-        // test constructor with located fingerprints, fingerprint, initial position,
-        // initial located sources and listener
-        estimator = new NonLinearFingerprintPositionAndRadioSourceEstimator3D(locatedFingerprints, fingerprint,
-                initialPosition, initialLocatedSources, this);
-
-        // check default values
-        assertSame(locatedFingerprints, estimator.getLocatedFingerprints());
-        assertSame(fingerprint, estimator.getFingerprint());
-        assertEquals(-1, estimator.getMinNearestFingerprints());
-        assertEquals(-1, estimator.getMaxNearestFingerprints());
-        assertEquals(2.0, estimator.getPathLossExponent(), 0.0);
-        assertSame(this, estimator.getListener());
-        assertNull(estimator.getEstimatedPositionCoordinates());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedLocatedSources());
-        assertNull(estimator.getNearestFingerprints());
-        assertFalse(estimator.isLocked());
-        assertTrue(estimator.isReady());
-        assertEquals(3, estimator.getNumberOfDimensions());
-        assertTrue(estimator.getUseNoMeanNearestFingerprintFinder());
-        assertSame(initialLocatedSources, estimator.getInitialLocatedSources());
-        assertSame(initialPosition, estimator.getInitialPosition());
-        assertNull(estimator.getCovariance());
-        assertNull(estimator.getEstimatedPositionCovariance());
-        assertEquals(0.0, estimator.getChiSq(), 0.0);
-        assertTrue(estimator.getUseSourcesPathLossExponentWhenAvailable());
-        assertEquals(NonLinearFingerprintPositionAndRadioSourceEstimator.FALLBACK_RSSI_STANDARD_DEVIATION,
-                estimator.getFallbackRssiStandardDeviation(), 0.0);
-        assertTrue(estimator.isFingerprintRssiStandardDeviationPropagated());
-        assertTrue(estimator.isPathlossExponentStandardDeviationPropagated());
-        assertTrue(estimator.isFingerprintPositionCovariancePropagated());
-        assertTrue(estimator.isRadioSourcePositionCovariancePropagated());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new NonLinearFingerprintPositionAndRadioSourceEstimator3D(
-                null, fingerprint, initialPosition, initialLocatedSources, this));
-        assertThrows(IllegalArgumentException.class, () -> new NonLinearFingerprintPositionAndRadioSourceEstimator3D(
-                locatedFingerprints, null, initialPosition, initialLocatedSources, this));
     }
 
     @Test
@@ -937,8 +701,10 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
             final var fingerprint = new RssiFingerprint<>(readings);
 
             // create estimator
-            final var estimator = new NonLinearFingerprintPositionAndRadioSourceEstimator3D(locatedFingerprints,
-                    fingerprint, position, sources, this);
+            final var estimator = new NonLinearFingerprintPositionAndRadioSourceEstimator3D(
+                    locatedFingerprints, fingerprint, this);
+            estimator.setInitialPosition(position);
+            estimator.setInitialLocatedSources(sources);
             estimator.setUseNoMeanNearestFingerprintFinder(true);
 
             reset();
@@ -1135,8 +901,10 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
             final var fingerprint = new RssiFingerprint<>(readings);
 
             // create estimator
-            final var estimator = new NonLinearFingerprintPositionAndRadioSourceEstimator3D(locatedFingerprints,
-                    fingerprint, initialPosition, initialSources, this);
+            final var estimator = new NonLinearFingerprintPositionAndRadioSourceEstimator3D(
+                    locatedFingerprints, fingerprint, this);
+            estimator.setInitialPosition(initialPosition);
+            estimator.setInitialLocatedSources(initialSources);
             estimator.setUseNoMeanNearestFingerprintFinder(true);
 
             reset();
@@ -1222,7 +990,6 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
         avgSourceAccuracy /= numValid;
 
         final var percentage = (double) numValid / (double) TIMES;
-
 
         LOGGER.log(Level.INFO, "Valid percentage: {0}%", percentage * 100.0);
         LOGGER.log(Level.INFO, "Avg. position error: {0} m", avgPositionError);
@@ -1322,8 +1089,10 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
             final var fingerprint = new RssiFingerprint<>(readings);
 
             // create estimator
-            final var estimator = new NonLinearFingerprintPositionAndRadioSourceEstimator3D(locatedFingerprints,
-                    fingerprint, position, locatedSources, this);
+            final var estimator = new NonLinearFingerprintPositionAndRadioSourceEstimator3D(
+                    locatedFingerprints, fingerprint, this);
+            estimator.setInitialPosition(position);
+            estimator.setInitialLocatedSources(locatedSources);
             estimator.setUseNoMeanNearestFingerprintFinder(true);
 
             reset();
@@ -1509,8 +1278,10 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
             final var fingerprint = new RssiFingerprint<>(readings);
 
             // create estimator
-            final var estimator = new NonLinearFingerprintPositionAndRadioSourceEstimator3D(locatedFingerprints,
-                    fingerprint, position, sources, this);
+            final var estimator = new NonLinearFingerprintPositionAndRadioSourceEstimator3D(
+                    locatedFingerprints, fingerprint, this);
+            estimator.setInitialPosition(position);
+            estimator.setInitialLocatedSources(sources);
             estimator.setUseNoMeanNearestFingerprintFinder(true);
 
             reset();
@@ -1681,8 +1452,10 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
             final var fingerprint = new RssiFingerprint<>(readings);
 
             // create estimator
-            final var estimator = new NonLinearFingerprintPositionAndRadioSourceEstimator3D(locatedFingerprints,
-                    fingerprint, position, sources, this);
+            final var estimator = new NonLinearFingerprintPositionAndRadioSourceEstimator3D(
+                    locatedFingerprints, fingerprint, this);
+            estimator.setInitialPosition(position);
+            estimator.setInitialLocatedSources(sources);
             estimator.setUseNoMeanNearestFingerprintFinder(true);
 
             reset();
@@ -1869,8 +1642,10 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
             final var fingerprint = new RssiFingerprint<>(readings);
 
             // create estimator
-            final var estimator = new NonLinearFingerprintPositionAndRadioSourceEstimator3D(locatedFingerprints,
-                    fingerprint, position, sources, this);
+            final var estimator = new NonLinearFingerprintPositionAndRadioSourceEstimator3D(
+                    locatedFingerprints, fingerprint, this);
+            estimator.setInitialPosition(position);
+            estimator.setInitialLocatedSources(sources);
             estimator.setUseNoMeanNearestFingerprintFinder(true);
 
             reset();
@@ -1998,10 +1773,14 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
                 final var pathLossStd = randomizer.nextDouble(MIN_PATH_LOSS_STANDARD_DEVIATION,
                         MAX_PATH_LOSS_STANDARD_DEVIATION);
 
-                final var accessPoint = new WifiAccessPointWithPowerAndLocated3D("bssid" + i, FREQUENCY,
-                        transmittedPowerdBm, null,
-                        NonLinearFingerprintPositionAndRadioSourceEstimator.DEFAULT_PATH_LOSS_EXPONENT, pathLossStd,
-                        position, positionCovariance);
+                final var accessPoint = WifiAccessPointWithPowerAndLocated3D.builder("bssid" + i, FREQUENCY,
+                                transmittedPowerdBm, position)
+                        .transmittedPowerStandardDeviation(null)
+                        .pathLossExponent(
+                                NonLinearFingerprintPositionAndRadioSourceEstimator.DEFAULT_PATH_LOSS_EXPONENT)
+                        .pathLossExponentStandardDeviation(pathLossStd)
+                        .positionCovariance(positionCovariance)
+                        .build();
                 sources.add(accessPoint);
             }
 
@@ -2060,8 +1839,10 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
             final var fingerprint = new RssiFingerprint<>(readings);
 
             // create estimator
-            final var estimator = new NonLinearFingerprintPositionAndRadioSourceEstimator3D(locatedFingerprints,
-                    fingerprint, position, sources, this);
+            final var estimator = new NonLinearFingerprintPositionAndRadioSourceEstimator3D(
+                    locatedFingerprints, fingerprint, this);
+            estimator.setInitialPosition(position);
+            estimator.setInitialLocatedSources(sources);
             estimator.setUseNoMeanNearestFingerprintFinder(true);
 
             reset();
@@ -2191,8 +1972,10 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
                 final var position = new InhomogeneousPoint3D(x, y, z);
 
                 final var identifier = BeaconIdentifier.fromUuid(UUID.randomUUID());
-                final var beacon = new BeaconLocated3D(Collections.singletonList(identifier), transmittedPowerdBm,
-                        FREQUENCY, position);
+                final var beacon = BeaconLocated3D.builder(Collections.singletonList(identifier), transmittedPowerdBm,
+                                position)
+                        .frequency(FREQUENCY)
+                        .build();
                 sources.add(beacon);
             }
 
@@ -2241,8 +2024,10 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
             final var fingerprint = new RssiFingerprint<>(readings);
 
             // create estimator
-            final var estimator = new NonLinearFingerprintPositionAndRadioSourceEstimator3D(locatedFingerprints,
-                    fingerprint, position, sources, this);
+            final var estimator = new NonLinearFingerprintPositionAndRadioSourceEstimator3D(
+                    locatedFingerprints, fingerprint, this);
+            estimator.setInitialPosition(position);
+            estimator.setInitialLocatedSources(sources);
             estimator.setUseNoMeanNearestFingerprintFinder(true);
 
             reset();
@@ -2374,8 +2159,10 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
                 final var transmittedPowerdBm = randomizer.nextDouble(MIN_RSSI, MAX_RSSI);
                 final var position = new InhomogeneousPoint3D(x, y, z);
 
-                final var accessPoint = new WifiAccessPointWithPowerAndLocated3D("bssid" + i, FREQUENCY,
-                        transmittedPowerdBm, pathLossExponent, position);
+                final var accessPoint = WifiAccessPointWithPowerAndLocated3D.builder("bssid" + i, FREQUENCY,
+                                transmittedPowerdBm, position)
+                        .pathLossExponent(pathLossExponent)
+                        .build();
                 sources.add(accessPoint);
             }
 
@@ -2425,8 +2212,10 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
             final var fingerprint = new RssiFingerprint<>(readings);
 
             // create estimator
-            final var estimator = new NonLinearFingerprintPositionAndRadioSourceEstimator3D(locatedFingerprints,
-                    fingerprint, position, sources, this);
+            final var estimator = new NonLinearFingerprintPositionAndRadioSourceEstimator3D(
+                    locatedFingerprints, fingerprint, this);
+            estimator.setInitialPosition(position);
+            estimator.setInitialLocatedSources(sources);
             estimator.setUseNoMeanNearestFingerprintFinder(true);
             estimator.setPathLossExponent(pathLossExponent);
 
@@ -2697,7 +2486,6 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
 
         final var percentage = (double) numValid / (double) TIMES;
 
-
         LOGGER.log(Level.INFO, "Valid percentage: {0}%", percentage * 100.0);
         LOGGER.log(Level.INFO, "Avg. position error: {0} m", avgPositionError);
         LOGGER.log(Level.INFO, "Avg. position accuracy: {0} m", avgPositionAccuracy);
@@ -2783,8 +2571,10 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
             final var fingerprint = new RssiFingerprint<>(readings);
 
             // create estimator
-            final var estimator = new NonLinearFingerprintPositionAndRadioSourceEstimator3D(locatedFingerprints,
-                    fingerprint, position, sources, this);
+            final var estimator = new NonLinearFingerprintPositionAndRadioSourceEstimator3D(
+                    locatedFingerprints, fingerprint, this);
+            estimator.setInitialPosition(position);
+            estimator.setInitialLocatedSources(sources);
             estimator.setUseNoMeanNearestFingerprintFinder(true);
 
             reset();
@@ -2923,10 +2713,14 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
                 final var pathLossStd = randomizer.nextDouble(MIN_PATH_LOSS_STANDARD_DEVIATION,
                         MAX_PATH_LOSS_STANDARD_DEVIATION);
 
-                final var accessPoint = new WifiAccessPointWithPowerAndLocated3D("bssid" + i, FREQUENCY,
-                        transmittedPowerdBm, null,
-                        NonLinearFingerprintPositionAndRadioSourceEstimator.DEFAULT_PATH_LOSS_EXPONENT, pathLossStd,
-                        position, positionCovariance);
+                final var accessPoint = WifiAccessPointWithPowerAndLocated3D.builder("bssid" + i, FREQUENCY,
+                                transmittedPowerdBm, position)
+                        .transmittedPowerStandardDeviation(null)
+                        .pathLossExponent(
+                                NonLinearFingerprintPositionAndRadioSourceEstimator.DEFAULT_PATH_LOSS_EXPONENT)
+                        .pathLossExponentStandardDeviation(pathLossStd)
+                        .positionCovariance(positionCovariance)
+                        .build();
                 sources.add(accessPoint);
             }
 
@@ -2985,8 +2779,10 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
             final var fingerprint = new RssiFingerprint<>(readings);
 
             // create estimator
-            final var estimator = new NonLinearFingerprintPositionAndRadioSourceEstimator3D(locatedFingerprints,
-                    fingerprint, position, sources, this);
+            final var estimator = new NonLinearFingerprintPositionAndRadioSourceEstimator3D(
+                    locatedFingerprints, fingerprint, this);
+            estimator.setInitialPosition(position);
+            estimator.setInitialLocatedSources(sources);
             estimator.setUseNoMeanNearestFingerprintFinder(true);
 
             reset();
@@ -3195,10 +2991,11 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
                         (RssiFingerprintLocated3D<RadioSource, RssiReading<RadioSource>>) nearFingerprint);
             }
 
-
             // create estimator
-            final var estimator = new NonLinearFingerprintPositionAndRadioSourceEstimator3D(locatedFingerprints,
-                    fingerprint, position, sources, this);
+            final var estimator = new NonLinearFingerprintPositionAndRadioSourceEstimator3D(
+                    locatedFingerprints, fingerprint, this);
+            estimator.setInitialPosition(position);
+            estimator.setInitialLocatedSources(sources);
             estimator.setUseNoMeanNearestFingerprintFinder(true);
             estimator.setMinMaxNearestFingerprints(minNearestFingerprints, -1);
 
@@ -3561,8 +3358,10 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
             final var fingerprint = new RssiFingerprint<>(readings);
 
             // create estimator
-            final var estimator = new NonLinearFingerprintPositionAndRadioSourceEstimator3D(locatedFingerprints,
-                    fingerprint, position, sources, this);
+            final var estimator = new NonLinearFingerprintPositionAndRadioSourceEstimator3D(
+                    locatedFingerprints, fingerprint, this);
+            estimator.setInitialPosition(position);
+            estimator.setInitialLocatedSources(sources);
             estimator.setUseNoMeanNearestFingerprintFinder(true);
 
             reset();
@@ -3760,8 +3559,10 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
             final var fingerprint = new RssiFingerprint<>(readings);
 
             // create estimator
-            final var estimator = new NonLinearFingerprintPositionAndRadioSourceEstimator3D(locatedFingerprints,
-                    fingerprint, initialPosition, initialSources, this);
+            final var estimator = new NonLinearFingerprintPositionAndRadioSourceEstimator3D(
+                    locatedFingerprints, fingerprint, this);
+            estimator.setInitialPosition(initialPosition);
+            estimator.setInitialLocatedSources(initialSources);
             estimator.setUseNoMeanNearestFingerprintFinder(true);
 
             reset();

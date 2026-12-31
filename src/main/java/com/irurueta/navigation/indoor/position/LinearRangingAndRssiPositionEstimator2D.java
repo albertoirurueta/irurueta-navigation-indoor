@@ -47,34 +47,6 @@ public class LinearRangingAndRssiPositionEstimator2D extends LinearRangingAndRss
     /**
      * Constructor.
      *
-     * @param sources located radio sources used for lateration.
-     * @throws IllegalArgumentException if provided sources is null or the number of
-     *                                  provided sources is less than the required
-     *                                  minimum.
-     */
-    public LinearRangingAndRssiPositionEstimator2D(final List<? extends RadioSourceLocated<Point2D>> sources) {
-        super();
-        initialize();
-        internalSetSources(sources);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param fingerprint fingerprint containing ranging readings at an unknown location
-     *                    for provided located radio sources.
-     * @throws IllegalArgumentException if provided fingerprint is null.
-     */
-    public LinearRangingAndRssiPositionEstimator2D(
-            final Fingerprint<? extends RadioSource, ? extends RangingAndRssiReading<? extends RadioSource>> fingerprint) {
-        super();
-        initialize();
-        internalSetFingerprint(fingerprint);
-    }
-
-    /**
-     * Constructor.
-     *
      * @param sources     located radio sources used for lateration.
      * @param fingerprint fingerprint containing ranging readings at an unknown location
      *                    for provided located radio sources.
@@ -104,39 +76,6 @@ public class LinearRangingAndRssiPositionEstimator2D extends LinearRangingAndRss
     /**
      * Constructor.
      *
-     * @param sources  located radio sources used for lateration.
-     * @param listener listener in charge of handling events.
-     * @throws IllegalArgumentException if provided sources is null or the number of
-     *                                  provided sources is less than the required
-     *                                  minimum.
-     */
-    public LinearRangingAndRssiPositionEstimator2D(
-            final List<? extends RadioSourceLocated<Point2D>> sources,
-            final RangingAndRssiPositionEstimatorListener<Point2D> listener) {
-        super(listener);
-        initialize();
-        internalSetSources(sources);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param fingerprint fingerprint containing ranging readings at an unknown
-     *                    location for provided location radio sources.
-     * @param listener    listener in charge of handling events.
-     * @throws IllegalArgumentException if provided fingerprint is null.
-     */
-    public LinearRangingAndRssiPositionEstimator2D(
-            final Fingerprint<? extends RadioSource, ? extends RangingAndRssiReading<? extends RadioSource>> fingerprint,
-            final RangingAndRssiPositionEstimatorListener<Point2D> listener) {
-        super(listener);
-        initialize();
-        internalSetFingerprint(fingerprint);
-    }
-
-    /**
-     * Constructor.
-     *
      * @param sources     located radio sources used for lateration.
      * @param fingerprint fingerprint containing ranging readings at an unknown
      *                    location for provided located radio sources.
@@ -153,6 +92,15 @@ public class LinearRangingAndRssiPositionEstimator2D extends LinearRangingAndRss
         initialize();
         internalSetSources(sources);
         internalSetFingerprint(fingerprint);
+    }
+
+    /**
+     * Creates a builder of {@link LinearRangingAndRssiPositionEstimator2D} instances.
+     *
+     * @return a new builder.
+     */
+    public static Builder builder() {
+        return new Builder();
     }
 
     /**
@@ -206,5 +154,29 @@ public class LinearRangingAndRssiPositionEstimator2D extends LinearRangingAndRss
         homogeneousTrilaterationSolver = new HomogeneousLinearLeastSquaresLateration2DSolver(laterationSolverListener);
         inhomogeneousTrilaterationSolver = new InhomogeneousLinearLeastSquaresLateration2DSolver(
                 laterationSolverListener);
+    }
+
+    /**
+     * Builder of {@link LinearRangingAndRssiPositionEstimator2D} instances.
+     */
+    public static final class Builder
+            extends LinearRangingAndRssiPositionEstimator.Builder<Point2D,
+                    LinearRangingAndRssiPositionEstimator2D, Builder> {
+
+        /**
+         * Constructor.
+         */
+        private Builder() {
+        }
+
+        @Override
+        Builder self() {
+            return this;
+        }
+
+        @Override
+        LinearRangingAndRssiPositionEstimator2D create() {
+            return new LinearRangingAndRssiPositionEstimator2D();
+        }
     }
 }

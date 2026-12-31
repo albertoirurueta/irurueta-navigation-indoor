@@ -98,62 +98,6 @@ public abstract class RobustRangingRadioSourceEstimator3D<S extends RadioSource>
     }
 
     /**
-     * Constructor.
-     *
-     * @param initialPosition initial position to start the estimation or radio
-     *                        source position.
-     */
-    protected RobustRangingRadioSourceEstimator3D(final Point3D initialPosition) {
-        super(initialPosition);
-        preliminarySubsetSize = getMinReadings();
-    }
-
-    /**
-     * Constructor.
-     * Sets radio signal readings belonging to the same radio source.
-     *
-     * @param readings        radio signal readings belonging to the same radio source.
-     * @param initialPosition initial position to start the estimation of radio
-     *                        source position.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    protected RobustRangingRadioSourceEstimator3D(
-            final List<? extends RangingReadingLocated<S, Point3D>> readings, final Point3D initialPosition) {
-        super(readings, initialPosition);
-        preliminarySubsetSize = getMinReadings();
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialPosition initial position to start the estimation of radio
-     *                        source position.
-     * @param listener        listener in charge of attending events raised by this instance.
-     */
-    protected RobustRangingRadioSourceEstimator3D(
-            final Point3D initialPosition, final RobustRangingRadioSourceEstimatorListener<S, Point3D> listener) {
-        super(initialPosition, listener);
-        preliminarySubsetSize = getMinReadings();
-    }
-
-    /**
-     * Constructor.
-     * Sets radio signal ranging readings belonging to the same radio source.
-     *
-     * @param readings        radio signal ranging readings belonging to the same radio source.
-     * @param initialPosition initial position to start the estimation of radio source
-     *                        position.
-     * @param listener        listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    protected RobustRangingRadioSourceEstimator3D(
-            final List<? extends RangingReadingLocated<S, Point3D>> readings, final Point3D initialPosition,
-            final RobustRangingRadioSourceEstimatorListener<S, Point3D> listener) {
-        super(readings, initialPosition, listener);
-        preliminarySubsetSize = getMinReadings();
-    }
-
-    /**
      * Creates a robust 3D position radio source estimator.
      *
      * @param method robust estimator method.
@@ -168,345 +112,6 @@ public abstract class RobustRangingRadioSourceEstimator3D<S extends RadioSource>
             case MSAC -> new MSACRobustRangingRadioSourceEstimator3D<>();
             case PROSAC -> new PROSACRobustRangingRadioSourceEstimator3D<>();
             default -> new PROMedSRobustRangingRadioSourceEstimator3D<>();
-        };
-    }
-
-    /**
-     * Creates a robust 3D position radio source estimator.
-     *
-     * @param readings radio signal ranging readings belonging to the same radio source.
-     * @param method   robust estimator method.
-     * @param <S>      a {@link RadioSource} type.
-     * @return a new robust 3D position radio source estimator.
-     */
-    public static <S extends RadioSource> RobustRangingRadioSourceEstimator3D<S> create(
-            final List<? extends RangingReadingLocated<S, Point3D>> readings, final RobustEstimatorMethod method) {
-        return switch (method) {
-            case RANSAC -> new RANSACRobustRangingRadioSourceEstimator3D<>(readings);
-            case LMEDS -> new LMedSRobustRangingRadioSourceEstimator3D<>(readings);
-            case MSAC -> new MSACRobustRangingRadioSourceEstimator3D<>(readings);
-            case PROSAC -> new PROSACRobustRangingRadioSourceEstimator3D<>(readings);
-            default -> new PROMedSRobustRangingRadioSourceEstimator3D<>(readings);
-        };
-    }
-
-    /**
-     * Creates a robust 3D position radio source estimator.
-     *
-     * @param listener listener in charge of attending events raised by this instance.
-     * @param method   robust estimator method.
-     * @param <S>      a {@link RadioSource} type.
-     * @return a new robust 3D position radio source estimator.
-     */
-    public static <S extends RadioSource> RobustRangingRadioSourceEstimator3D<S> create(
-            final RobustRangingRadioSourceEstimatorListener<S, Point3D> listener, final RobustEstimatorMethod method) {
-        return switch (method) {
-            case RANSAC -> new RANSACRobustRangingRadioSourceEstimator3D<>(listener);
-            case LMEDS -> new LMedSRobustRangingRadioSourceEstimator3D<>(listener);
-            case MSAC -> new MSACRobustRangingRadioSourceEstimator3D<>(listener);
-            case PROSAC -> new PROSACRobustRangingRadioSourceEstimator3D<>(listener);
-            default -> new PROMedSRobustRangingRadioSourceEstimator3D<>(listener);
-        };
-    }
-
-    /**
-     * Creates a robust 3D position radio source estimator.
-     *
-     * @param readings radio signal ranging readings belonging to the same radio source.
-     * @param listener listener in charge of attending events raised by this instance.
-     * @param method   robust estimator method.
-     * @param <S>      a {@link RadioSource} type.
-     * @return a new robust 3D position radio source estimator.
-     */
-    public static <S extends RadioSource> RobustRangingRadioSourceEstimator3D<S> create(
-            final List<? extends RangingReadingLocated<S, Point3D>> readings,
-            final RobustRangingRadioSourceEstimatorListener<S, Point3D> listener, final RobustEstimatorMethod method) {
-        return switch (method) {
-            case RANSAC -> new RANSACRobustRangingRadioSourceEstimator3D<>(readings, listener);
-            case LMEDS -> new LMedSRobustRangingRadioSourceEstimator3D<>(readings, listener);
-            case MSAC -> new MSACRobustRangingRadioSourceEstimator3D<>(readings, listener);
-            case PROSAC -> new PROSACRobustRangingRadioSourceEstimator3D<>(readings, listener);
-            default -> new PROMedSRobustRangingRadioSourceEstimator3D<>(readings, listener);
-        };
-    }
-
-    /**
-     * Creates a robust 3D position radio source estimator.
-     *
-     * @param initialPosition initial position to start the estimation or radio
-     *                        source position.
-     * @param method          robust estimator method.
-     * @param <S>             a {@link RadioSource} type.
-     * @return a new robust 3D position radio source estimator.
-     */
-    public static <S extends RadioSource> RobustRangingRadioSourceEstimator3D<S> create(
-            final Point3D initialPosition, final RobustEstimatorMethod method) {
-        return switch (method) {
-            case RANSAC -> new RANSACRobustRangingRadioSourceEstimator3D<>(initialPosition);
-            case LMEDS -> new LMedSRobustRangingRadioSourceEstimator3D<>(initialPosition);
-            case MSAC -> new MSACRobustRangingRadioSourceEstimator3D<>(initialPosition);
-            case PROSAC -> new PROSACRobustRangingRadioSourceEstimator3D<>(initialPosition);
-            default -> new PROMedSRobustRangingRadioSourceEstimator3D<>(initialPosition);
-        };
-    }
-
-    /**
-     * Creates a robust 3D position radio source estimator.
-     *
-     * @param readings        radio signal ranging readings belonging to the same radio source.
-     * @param initialPosition initial position to start the estimation or radio
-     *                        source position.
-     * @param method          robust estimator method.
-     * @param <S>             a {@link RadioSource} type.
-     * @return a new robust 3D position radio source estimator.
-     */
-    public static <S extends RadioSource> RobustRangingRadioSourceEstimator3D<S> create(
-            final List<? extends RangingReadingLocated<S, Point3D>> readings, final Point3D initialPosition,
-            final RobustEstimatorMethod method) {
-        return switch (method) {
-            case RANSAC -> new RANSACRobustRangingRadioSourceEstimator3D<>(readings, initialPosition);
-            case LMEDS -> new LMedSRobustRangingRadioSourceEstimator3D<>(readings, initialPosition);
-            case MSAC -> new MSACRobustRangingRadioSourceEstimator3D<>(readings, initialPosition);
-            case PROSAC -> new PROSACRobustRangingRadioSourceEstimator3D<>(readings, initialPosition);
-            default -> new PROMedSRobustRangingRadioSourceEstimator3D<>(readings, initialPosition);
-        };
-    }
-
-    /**
-     * Creates a robust 3D position radio source estimator.
-     *
-     * @param initialPosition initial position to start the estimation or radio
-     *                        source position.
-     * @param listener        listener in charge of attending events raised by this instance.
-     * @param method          robust estimator method.
-     * @param <S>             a {@link RadioSource} type.
-     * @return a new robust 3D position radio source estimator.
-     */
-    public static <S extends RadioSource> RobustRangingRadioSourceEstimator3D<S> create(
-            final Point3D initialPosition, final RobustRangingRadioSourceEstimatorListener<S, Point3D> listener,
-            final RobustEstimatorMethod method) {
-        return switch (method) {
-            case RANSAC -> new RANSACRobustRangingRadioSourceEstimator3D<>(initialPosition, listener);
-            case LMEDS -> new LMedSRobustRangingRadioSourceEstimator3D<>(initialPosition, listener);
-            case MSAC -> new MSACRobustRangingRadioSourceEstimator3D<>(initialPosition, listener);
-            case PROSAC -> new PROSACRobustRangingRadioSourceEstimator3D<>(initialPosition, listener);
-            default -> new PROMedSRobustRangingRadioSourceEstimator3D<>(initialPosition, listener);
-        };
-    }
-
-    /**
-     * Creates a robust 3D position radio source estimator.
-     *
-     * @param readings        radio signal ranging readings belonging to the same radio source.
-     * @param initialPosition initial position to start the estimation or radio
-     *                        source position.
-     * @param listener        listener in charge of attending events raised by this instance.
-     * @param method          robust estimator method.
-     * @param <S>             a {@link RadioSource} type.
-     * @return a new robust 3D position radio source estimator.
-     */
-    public static <S extends RadioSource> RobustRangingRadioSourceEstimator3D<S> create(
-            final List<? extends RangingReadingLocated<S, Point3D>> readings, final Point3D initialPosition,
-            final RobustRangingRadioSourceEstimatorListener<S, Point3D> listener, final RobustEstimatorMethod method) {
-        return switch (method) {
-            case RANSAC -> new RANSACRobustRangingRadioSourceEstimator3D<>(readings, initialPosition, listener);
-            case LMEDS -> new LMedSRobustRangingRadioSourceEstimator3D<>(readings, initialPosition, listener);
-            case MSAC -> new MSACRobustRangingRadioSourceEstimator3D<>(readings, initialPosition, listener);
-            case PROSAC -> new PROSACRobustRangingRadioSourceEstimator3D<>(readings, initialPosition, listener);
-            default -> new PROMedSRobustRangingRadioSourceEstimator3D<>(readings, initialPosition, listener);
-        };
-    }
-
-    /**
-     * Creates a robust 3D position radio source estimator.
-     *
-     * @param qualityScores quality scores corresponding to each provided
-     *                      sample. The larger the score value the better
-     *                      the quality of the sample.
-     * @param method        robust estimator method.
-     * @param <S>           a {@link RadioSource} type.
-     * @return a new robust 3D position radio source estimator.
-     */
-    public static <S extends RadioSource> RobustRangingRadioSourceEstimator3D<S> create(
-            final double[] qualityScores, final RobustEstimatorMethod method) {
-        return switch (method) {
-            case RANSAC -> new RANSACRobustRangingRadioSourceEstimator3D<>();
-            case LMEDS -> new LMedSRobustRangingRadioSourceEstimator3D<>();
-            case MSAC -> new MSACRobustRangingRadioSourceEstimator3D<>();
-            case PROSAC -> new PROSACRobustRangingRadioSourceEstimator3D<>(qualityScores);
-            default -> new PROMedSRobustRangingRadioSourceEstimator3D<>(qualityScores);
-        };
-    }
-
-    /**
-     * Creates a robust 3D position radio source estimator.
-     *
-     * @param qualityScores quality scores corresponding to each provided
-     *                      sample. The larger the score value the better
-     *                      the quality of the sample.*
-     * @param readings      radio signal ranging readings belonging to the same radio source.
-     * @param method        robust estimator method.
-     * @param <S>           a {@link RadioSource} type.
-     * @return a new robust 3D position radio source estimator.
-     */
-    public static <S extends RadioSource> RobustRangingRadioSourceEstimator3D<S> create(
-            final double[] qualityScores, final List<? extends RangingReadingLocated<S, Point3D>> readings,
-            final RobustEstimatorMethod method) {
-        return switch (method) {
-            case RANSAC -> new RANSACRobustRangingRadioSourceEstimator3D<>(readings);
-            case LMEDS -> new LMedSRobustRangingRadioSourceEstimator3D<>(readings);
-            case MSAC -> new MSACRobustRangingRadioSourceEstimator3D<>(readings);
-            case PROSAC -> new PROSACRobustRangingRadioSourceEstimator3D<>(qualityScores, readings);
-            default -> new PROMedSRobustRangingRadioSourceEstimator3D<>(qualityScores, readings);
-        };
-    }
-
-    /**
-     * Creates a robust 3D position radio source estimator.
-     *
-     * @param qualityScores quality scores corresponding to each provided
-     *                      sample. The larger the score value the better
-     *                      the quality of the sample.*
-     * @param listener      listener in charge of attending events raised by this instance.
-     * @param method        robust estimator method.
-     * @param <S>           a {@link RadioSource} type.
-     * @return a new robust 3D position radio source estimator.
-     */
-    public static <S extends RadioSource> RobustRangingRadioSourceEstimator3D<S> create(
-            final double[] qualityScores, final RobustRangingRadioSourceEstimatorListener<S, Point3D> listener,
-            final RobustEstimatorMethod method) {
-        return switch (method) {
-            case RANSAC -> new RANSACRobustRangingRadioSourceEstimator3D<>(listener);
-            case LMEDS -> new LMedSRobustRangingRadioSourceEstimator3D<>(listener);
-            case MSAC -> new MSACRobustRangingRadioSourceEstimator3D<>(listener);
-            case PROSAC -> new PROSACRobustRangingRadioSourceEstimator3D<>(qualityScores, listener);
-            default -> new PROMedSRobustRangingRadioSourceEstimator3D<>(qualityScores, listener);
-        };
-    }
-
-    /**
-     * Creates a robust 3D position radio source estimator.
-     *
-     * @param qualityScores quality scores corresponding to each provided
-     *                      sample. The larger the score value the better
-     *                      the quality of the sample.**
-     * @param readings      radio signal ranging readings belonging to the same radio source.
-     * @param listener      listener in charge of attending events raised by this instance.
-     * @param method        robust estimator method.
-     * @param <S>           a {@link RadioSource} type.
-     * @return a new robust 3D position radio source estimator.
-     */
-    public static <S extends RadioSource> RobustRangingRadioSourceEstimator3D<S> create(
-            final double[] qualityScores, final List<? extends RangingReadingLocated<S, Point3D>> readings,
-            final RobustRangingRadioSourceEstimatorListener<S, Point3D> listener, final RobustEstimatorMethod method) {
-        return switch (method) {
-            case RANSAC -> new RANSACRobustRangingRadioSourceEstimator3D<>(readings, listener);
-            case LMEDS -> new LMedSRobustRangingRadioSourceEstimator3D<>(readings, listener);
-            case MSAC -> new MSACRobustRangingRadioSourceEstimator3D<>(readings, listener);
-            case PROSAC -> new PROSACRobustRangingRadioSourceEstimator3D<>(qualityScores, readings, listener);
-            default -> new PROMedSRobustRangingRadioSourceEstimator3D<>(qualityScores, readings, listener);
-        };
-    }
-
-    /**
-     * Creates a robust 3D position radio source estimator.
-     *
-     * @param qualityScores   quality scores corresponding to each provided
-     *                        sample. The larger the score value the better
-     *                        the quality of the sample.*
-     * @param initialPosition initial position to start the estimation or radio
-     *                        source position.
-     * @param method          robust estimator method.
-     * @param <S>             a {@link RadioSource} type.
-     * @return a new robust 3D position radio source estimator.
-     */
-    public static <S extends RadioSource> RobustRangingRadioSourceEstimator3D<S> create(
-            final double[] qualityScores, final Point3D initialPosition, final RobustEstimatorMethod method) {
-        return switch (method) {
-            case RANSAC -> new RANSACRobustRangingRadioSourceEstimator3D<>(initialPosition);
-            case LMEDS -> new LMedSRobustRangingRadioSourceEstimator3D<>(initialPosition);
-            case MSAC -> new MSACRobustRangingRadioSourceEstimator3D<>(initialPosition);
-            case PROSAC -> new PROSACRobustRangingRadioSourceEstimator3D<>(qualityScores, initialPosition);
-            default -> new PROMedSRobustRangingRadioSourceEstimator3D<>(qualityScores, initialPosition);
-        };
-    }
-
-    /**
-     * Creates a robust 3D position radio source estimator.
-     *
-     * @param qualityScores   quality scores corresponding to each provided
-     *                        sample. The larger the score value the better
-     *                        the quality of the sample.*
-     * @param readings        radio signal ranging readings belonging to the same radio source.
-     * @param initialPosition initial position to start the estimation or radio
-     *                        source position.
-     * @param method          robust estimator method.
-     * @param <S>             a {@link RadioSource} type.
-     * @return a new robust 3D position radio source estimator.
-     */
-    public static <S extends RadioSource> RobustRangingRadioSourceEstimator3D<S> create(
-            final double[] qualityScores, final List<? extends RangingReadingLocated<S, Point3D>> readings,
-            final Point3D initialPosition, final RobustEstimatorMethod method) {
-        return switch (method) {
-            case RANSAC -> new RANSACRobustRangingRadioSourceEstimator3D<>(readings, initialPosition);
-            case LMEDS -> new LMedSRobustRangingRadioSourceEstimator3D<>(readings, initialPosition);
-            case MSAC -> new MSACRobustRangingRadioSourceEstimator3D<>(readings, initialPosition);
-            case PROSAC -> new PROSACRobustRangingRadioSourceEstimator3D<>(qualityScores, readings, initialPosition);
-            default -> new PROMedSRobustRangingRadioSourceEstimator3D<>(qualityScores, readings, initialPosition);
-        };
-    }
-
-    /**
-     * Creates a robust 3D position radio source estimator.
-     *
-     * @param qualityScores   quality scores corresponding to each provided
-     *                        sample. The larger the score value the better
-     *                        the quality of the sample.*
-     * @param initialPosition initial position to start the estimation or radio
-     *                        source position.
-     * @param listener        listener in charge of attending events raised by this instance.
-     * @param method          robust estimator method.
-     * @param <S>             a {@link RadioSource} type.
-     * @return a new robust 3D position radio source estimator.
-     */
-    public static <S extends RadioSource> RobustRangingRadioSourceEstimator3D<S> create(
-            final double[] qualityScores, final Point3D initialPosition,
-            final RobustRangingRadioSourceEstimatorListener<S, Point3D> listener, final RobustEstimatorMethod method) {
-        return switch (method) {
-            case RANSAC -> new RANSACRobustRangingRadioSourceEstimator3D<>(initialPosition, listener);
-            case LMEDS -> new LMedSRobustRangingRadioSourceEstimator3D<>(initialPosition, listener);
-            case MSAC -> new MSACRobustRangingRadioSourceEstimator3D<>(initialPosition, listener);
-            case PROSAC -> new PROSACRobustRangingRadioSourceEstimator3D<>(qualityScores, initialPosition, listener);
-            default -> new PROMedSRobustRangingRadioSourceEstimator3D<>(qualityScores, initialPosition, listener);
-        };
-    }
-
-    /**
-     * Creates a robust 3D position radio source estimator.
-     *
-     * @param qualityScores   quality scores corresponding to each provided
-     *                        sample. The larger the score value the better
-     *                        the quality of the sample.*
-     * @param readings        radio signal ranging readings belonging to the same radio source.
-     * @param initialPosition initial position to start the estimation or radio
-     *                        source position.
-     * @param listener        listener in charge of attending events raised by this instance.
-     * @param method          robust estimator method.
-     * @param <S>             a {@link RadioSource} type.
-     * @return a new robust 3D position radio source estimator.
-     */
-    public static <S extends RadioSource> RobustRangingRadioSourceEstimator3D<S> create(
-            final double[] qualityScores, final List<? extends RangingReadingLocated<S, Point3D>> readings,
-            final Point3D initialPosition, final RobustRangingRadioSourceEstimatorListener<S, Point3D> listener,
-            final RobustEstimatorMethod method) {
-        return switch (method) {
-            case RANSAC -> new RANSACRobustRangingRadioSourceEstimator3D<>(readings, initialPosition, listener);
-            case LMEDS -> new LMedSRobustRangingRadioSourceEstimator3D<>(readings, initialPosition, listener);
-            case MSAC -> new MSACRobustRangingRadioSourceEstimator3D<>(readings, initialPosition, listener);
-            case PROSAC -> new PROSACRobustRangingRadioSourceEstimator3D<>(qualityScores, readings, initialPosition,
-                    listener);
-            default -> new PROMedSRobustRangingRadioSourceEstimator3D<>(qualityScores, readings, initialPosition,
-                    listener);
         };
     }
 
@@ -554,12 +159,21 @@ public abstract class RobustRangingRadioSourceEstimator3D<S extends RadioSource>
         final var estimatedPositionCovariance = getEstimatedPositionCovariance();
 
         if (source instanceof WifiAccessPoint accessPoint) {
-            return new WifiAccessPointLocated3D(accessPoint.getBssid(), accessPoint.getFrequency(),
-                    accessPoint.getSsid(), estimatedPosition, estimatedPositionCovariance);
+            return WifiAccessPointLocated3D.builder(accessPoint.getBssid(), accessPoint.getFrequency(),
+                            estimatedPosition)
+                    .ssid(accessPoint.getSsid())
+                    .positionCovariance(estimatedPositionCovariance)
+                    .build();
         } else if (source instanceof Beacon beacon) {
-            return new BeaconLocated3D(beacon.getIdentifiers(), beacon.getTransmittedPower(), beacon.getFrequency(),
-                    beacon.getBluetoothAddress(), beacon.getBeaconTypeCode(), beacon.getManufacturer(),
-                    beacon.getServiceUuid(), beacon.getBluetoothName(), estimatedPosition, estimatedPositionCovariance);
+            return BeaconLocated3D.builder(beacon.getIdentifiers(), beacon.getTransmittedPower(), estimatedPosition)
+                    .frequency(beacon.getFrequency())
+                    .bluetoothAddress(beacon.getBluetoothAddress())
+                    .beaconTypeCode(beacon.getBeaconTypeCode())
+                    .manufacturer(beacon.getManufacturer())
+                    .serviceUuid(beacon.getServiceUuid())
+                    .bluetoothName(beacon.getBluetoothName())
+                    .positionCovariance(estimatedPositionCovariance)
+                    .build();
         } else {
             return null;
         }
@@ -691,5 +305,60 @@ public abstract class RobustRangingRadioSourceEstimator3D<S extends RadioSource>
             estimatedPosition = initialPosition;
         }
     }
-}
 
+    /**
+     * Creates a builder of {@link RobustRangingRadioSourceEstimator3D} instances using provided robust method.
+     *
+     * @param <S> a {@link RadioSource} type.
+     * @param method robust estimator method.
+     * @return a new builder.
+     */
+    public static <S extends RadioSource> Builder<S> builder(final RobustEstimatorMethod method) {
+        return new Builder<>(method);
+    }
+
+    /**
+     * Builder of {@link RobustRangingRadioSourceEstimator3D} instances.
+     *
+     * @param <S> a {@link RadioSource} type.
+     */
+    public static final class Builder<S extends RadioSource>
+            extends RobustRangingRadioSourceEstimator.Builder<S, Point3D,
+            RobustRangingRadioSourceEstimator3D<S>, Builder<S>> {
+
+        /**
+         * Robust method of the estimators to be built.
+         */
+        private final RobustEstimatorMethod method;
+
+        /**
+         * Constructor.
+         *
+         * @param method robust estimator method.
+         */
+        private Builder(final RobustEstimatorMethod method) {
+            this.method = method;
+        }
+
+        /**
+         * Specifies whether a homogeneous linear solver is used.
+         *
+         * @param homogeneousLinearSolverUsed true to use a homogeneous linear solver.
+         * @return this builder.
+         */
+        public Builder<S> homogeneousLinearSolverUsed(final boolean homogeneousLinearSolverUsed) {
+            return set(Setting.HOMOGENEOUS_LINEAR_SOLVER_USED,
+                    estimator -> estimator.setHomogeneousLinearSolverUsed(homogeneousLinearSolverUsed));
+        }
+
+        @Override
+        Builder<S> self() {
+            return this;
+        }
+
+        @Override
+        RobustRangingRadioSourceEstimator3D<S> create() {
+            return RobustRangingRadioSourceEstimator3D.create(method);
+        }
+    }
+}

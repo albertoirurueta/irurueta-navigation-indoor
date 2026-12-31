@@ -101,52 +101,6 @@ public class ThirdOrderNonLinearFingerprintPositionEstimator3D extends NonLinear
     }
 
     /**
-     * Constructor.
-     *
-     * @param locatedFingerprints located fingerprints containing RSSI readings.
-     * @param fingerprint         fingerprint containing readings at an unknown location
-     *                            for provided located fingerprints.
-     * @param sources             located radio sources.
-     * @param initialPosition     initial position to start the solving algorithm or null.
-     * @throws IllegalArgumentException if provided non located fingerprint is null,
-     *                                  located fingerprints value is null or there are not enough fingerprints or
-     *                                  readings within provided fingerprints (for 3D position estimation 3 located
-     *                                  * total readings are required among all fingerprints).
-     */
-    public ThirdOrderNonLinearFingerprintPositionEstimator3D(
-            final List<? extends RssiFingerprintLocated<? extends RadioSource,
-                    ? extends RssiReading<? extends RadioSource>, Point3D>> locatedFingerprints,
-            final RssiFingerprint<? extends RadioSource,
-                    ? extends RssiReading<? extends RadioSource>> fingerprint,
-            final List<? extends RadioSourceLocated<Point3D>> sources, Point3D initialPosition) {
-        super(locatedFingerprints, fingerprint, sources, initialPosition);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param locatedFingerprints located fingerprints containing RSSI readings.
-     * @param fingerprint         fingerprint containing readings at an unknown location
-     *                            for provided located fingerprints.
-     * @param sources             located radio sources.
-     * @param initialPosition     initial position to start the solving algorithm or null.
-     * @param listener            listener in charge of handling events.
-     * @throws IllegalArgumentException if provided non located fingerprint is null,
-     *                                  located fingerprints value is null or there are not enough fingerprints or
-     *                                  readings within provided fingerprints (for 3D position estimation 3 located
-     *                                  *      * total readings are required among all fingerprints).
-     */
-    public ThirdOrderNonLinearFingerprintPositionEstimator3D(
-            final List<? extends RssiFingerprintLocated<? extends RadioSource,
-                    ? extends RssiReading<? extends RadioSource>, Point3D>> locatedFingerprints,
-            final RssiFingerprint<? extends RadioSource,
-                    ? extends RssiReading<? extends RadioSource>> fingerprint,
-            final List<? extends RadioSourceLocated<Point3D>> sources, Point3D initialPosition,
-            final FingerprintPositionEstimatorListener<Point3D> listener) {
-        super(locatedFingerprints, fingerprint, sources, initialPosition, listener);
-    }
-
-    /**
      * Gets type of position estimator.
      *
      * @return type of position estimator.

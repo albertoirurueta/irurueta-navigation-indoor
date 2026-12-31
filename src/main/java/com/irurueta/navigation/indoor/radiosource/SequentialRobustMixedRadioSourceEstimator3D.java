@@ -66,321 +66,12 @@ public class SequentialRobustMixedRadioSourceEstimator3D<S extends RadioSource> 
 
     /**
      * Constructor.
-     * Sets signal readings belonging to the same radio source.
-     *
-     * @param readings signal readings belonging to the same radio source.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    public SequentialRobustMixedRadioSourceEstimator3D(final List<? extends ReadingLocated<Point3D>> readings) {
-        super(readings);
-        rangingPreliminarySubsetSize = rssiPreliminarySubsetSize = getMinReadings();
-    }
-
-    /**
-     * Constructor.
      *
      * @param listener listener in charge of attending events raised by this instance.
      */
     public SequentialRobustMixedRadioSourceEstimator3D(
             final SequentialRobustMixedRadioSourceEstimatorListener<S, Point3D> listener) {
         super(listener);
-        rangingPreliminarySubsetSize = rssiPreliminarySubsetSize = getMinReadings();
-    }
-
-    /**
-     * Constructor.
-     * Sets signal readings belonging to the same radio source.
-     *
-     * @param readings signal readings belonging to the same radio source.
-     * @param listener listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    public SequentialRobustMixedRadioSourceEstimator3D(
-            final List<? extends ReadingLocated<Point3D>> readings,
-            final SequentialRobustMixedRadioSourceEstimatorListener<S, Point3D> listener) {
-        super(readings, listener);
-        rangingPreliminarySubsetSize = rssiPreliminarySubsetSize = getMinReadings();
-    }
-
-    /**
-     * Constructor.
-     * Sets signal readings belonging to the same radio source.
-     *
-     * @param readings        signal readings belonging to the same radio source.
-     * @param initialPosition initial position to start the estimation of radio
-     *                        source position.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    public SequentialRobustMixedRadioSourceEstimator3D(
-            final List<? extends ReadingLocated<Point3D>> readings, final Point3D initialPosition) {
-        super(readings, initialPosition);
-        rangingPreliminarySubsetSize = rssiPreliminarySubsetSize = getMinReadings();
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialPosition initial position to start the estimation of radio
-     *                        source position.
-     */
-    public SequentialRobustMixedRadioSourceEstimator3D(final Point3D initialPosition) {
-        super(initialPosition);
-        rangingPreliminarySubsetSize = rssiPreliminarySubsetSize = getMinReadings();
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialPosition initial position to start the estimation of radio
-     *                        source position.
-     * @param listener        listener in charge of attending events raised by this instance.
-     */
-    public SequentialRobustMixedRadioSourceEstimator3D(
-            final Point3D initialPosition,
-            final SequentialRobustMixedRadioSourceEstimatorListener<S, Point3D> listener) {
-        super(initialPosition, listener);
-        rangingPreliminarySubsetSize = rssiPreliminarySubsetSize = getMinReadings();
-    }
-
-    /**
-     * Constructor.
-     * Sets signal readings belonging to the same radio source.
-     *
-     * @param readings        signal readings belonging to the same radio source.
-     * @param initialPosition initial position to start the estimation of radio
-     *                        source position.
-     * @param listener        listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    public SequentialRobustMixedRadioSourceEstimator3D(
-            final List<? extends ReadingLocated<Point3D>> readings, final Point3D initialPosition,
-            final SequentialRobustMixedRadioSourceEstimatorListener<S, Point3D> listener) {
-        super(readings, initialPosition, listener);
-        rangingPreliminarySubsetSize = rssiPreliminarySubsetSize = getMinReadings();
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     */
-    public SequentialRobustMixedRadioSourceEstimator3D(final Double initialTransmittedPowerdBm) {
-        super(initialTransmittedPowerdBm);
-        rangingPreliminarySubsetSize = rssiPreliminarySubsetSize = getMinReadings();
-    }
-
-    /**
-     * Constructor.
-     * Sets signal readings belonging to the same radio source.
-     *
-     * @param readings                   signal readings belonging to the same radio source.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    public SequentialRobustMixedRadioSourceEstimator3D(
-            final List<? extends ReadingLocated<Point3D>> readings, final Double initialTransmittedPowerdBm) {
-        super(readings, initialTransmittedPowerdBm);
-        rangingPreliminarySubsetSize = rssiPreliminarySubsetSize = getMinReadings();
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @param listener                   listener in charge of attending events raised by this instance.
-     */
-    public SequentialRobustMixedRadioSourceEstimator3D(
-            final Double initialTransmittedPowerdBm,
-            final SequentialRobustMixedRadioSourceEstimatorListener<S, Point3D> listener) {
-        super(initialTransmittedPowerdBm, listener);
-        rangingPreliminarySubsetSize = rssiPreliminarySubsetSize = getMinReadings();
-    }
-
-    /**
-     * Constructor.
-     * Sets signal readings belonging to the same radio source.
-     *
-     * @param readings                   signal readings belonging to the same radio source.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @param listener                   listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    public SequentialRobustMixedRadioSourceEstimator3D(
-            final List<? extends ReadingLocated<Point3D>> readings, final Double initialTransmittedPowerdBm,
-            final SequentialRobustMixedRadioSourceEstimatorListener<S, Point3D> listener) {
-        super(readings, initialTransmittedPowerdBm, listener);
-        rangingPreliminarySubsetSize = rssiPreliminarySubsetSize = getMinReadings();
-    }
-
-    /**
-     * Constructor.
-     * Sets signal readings belonging to the same radio source.
-     *
-     * @param readings                   signal readings belonging to the same radio source.
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    public SequentialRobustMixedRadioSourceEstimator3D(
-            final List<? extends ReadingLocated<Point3D>> readings, final Point3D initialPosition,
-            final Double initialTransmittedPowerdBm) {
-        super(readings, initialPosition, initialTransmittedPowerdBm);
-        rangingPreliminarySubsetSize = rssiPreliminarySubsetSize = getMinReadings();
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     */
-    public SequentialRobustMixedRadioSourceEstimator3D(
-            final Point3D initialPosition, final Double initialTransmittedPowerdBm) {
-        super(initialPosition, initialTransmittedPowerdBm);
-        rangingPreliminarySubsetSize = rssiPreliminarySubsetSize = getMinReadings();
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @param listener                   in charge of attending events raised by this instance.
-     */
-    public SequentialRobustMixedRadioSourceEstimator3D(
-            final Point3D initialPosition, final Double initialTransmittedPowerdBm,
-            final SequentialRobustMixedRadioSourceEstimatorListener<S, Point3D> listener) {
-        super(initialPosition, initialTransmittedPowerdBm, listener);
-        rangingPreliminarySubsetSize = rssiPreliminarySubsetSize = getMinReadings();
-    }
-
-    /**
-     * Constructor.
-     * Sets signal readings belonging to the same radio source.
-     *
-     * @param readings                   signal readings belonging to the same radio source.
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @param listener                   listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    public SequentialRobustMixedRadioSourceEstimator3D(
-            final List<? extends ReadingLocated<Point3D>> readings, final Point3D initialPosition,
-            final Double initialTransmittedPowerdBm,
-            final SequentialRobustMixedRadioSourceEstimatorListener<S, Point3D> listener) {
-        super(readings, initialPosition, initialTransmittedPowerdBm, listener);
-        rangingPreliminarySubsetSize = rssiPreliminarySubsetSize = getMinReadings();
-    }
-
-    /**
-     * Constructor.
-     * Sets signal readings belonging to the same radio source.
-     *
-     * @param readings                   signal readings belonging to the same radio source.
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @param initialPathLossExponent    initial path loss exponent. A typical value is 2.0.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    public SequentialRobustMixedRadioSourceEstimator3D(
-            final List<? extends ReadingLocated<Point3D>> readings, final Point3D initialPosition,
-            final Double initialTransmittedPowerdBm, final double initialPathLossExponent) {
-        super(readings, initialPosition, initialTransmittedPowerdBm, initialPathLossExponent);
-        rangingPreliminarySubsetSize = rssiPreliminarySubsetSize = getMinReadings();
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @param initialPathLossExponent    initial path loss exponent. A typical value is 2.0.
-     */
-    public SequentialRobustMixedRadioSourceEstimator3D(
-            final Point3D initialPosition, final Double initialTransmittedPowerdBm,
-            final double initialPathLossExponent) {
-        super(initialPosition, initialTransmittedPowerdBm, initialPathLossExponent);
-        rangingPreliminarySubsetSize = rssiPreliminarySubsetSize = getMinReadings();
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @param initialPathLossExponent    initial path loss exponent. A typical value is 2.0.
-     * @param listener                   listener in charge of attending events raised by this instance.
-     */
-    public SequentialRobustMixedRadioSourceEstimator3D(
-            final Point3D initialPosition, final Double initialTransmittedPowerdBm,
-            final double initialPathLossExponent,
-            final SequentialRobustMixedRadioSourceEstimatorListener<S, Point3D> listener) {
-        super(initialPosition, initialTransmittedPowerdBm, initialPathLossExponent, listener);
-        rangingPreliminarySubsetSize = rssiPreliminarySubsetSize = getMinReadings();
-    }
-
-    /**
-     * Constructors.
-     * Sets signal readings belonging to the same radio source.
-     *
-     * @param readings                   signal readings belonging to the same radio source.
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @param initialPathLossExponent    initial path loss exponent. A typical value is 2.0.
-     * @param listener                   listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    public SequentialRobustMixedRadioSourceEstimator3D(
-            final List<? extends ReadingLocated<Point3D>> readings, final Point3D initialPosition,
-            final Double initialTransmittedPowerdBm, final double initialPathLossExponent,
-            final SequentialRobustMixedRadioSourceEstimatorListener<S, Point3D> listener) {
-        super(readings, initialPosition, initialTransmittedPowerdBm, initialPathLossExponent, listener);
-        rangingPreliminarySubsetSize = rssiPreliminarySubsetSize = getMinReadings();
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param qualityScores quality scores corresponding to each provided sample.
-     *                      The larger the score value the better the quality of
-     *                      the sample.
-     * @throws IllegalArgumentException if quality scores is null, or length of
-     *                                  quality scores is less than required minimum.
-     */
-    public SequentialRobustMixedRadioSourceEstimator3D(final double[] qualityScores) {
-        super(qualityScores);
         rangingPreliminarySubsetSize = rssiPreliminarySubsetSize = getMinReadings();
     }
 
@@ -403,23 +94,6 @@ public class SequentialRobustMixedRadioSourceEstimator3D<S extends RadioSource> 
 
     /**
      * Constructor.
-     *
-     * @param qualityScores quality scores corresponding to each provided sample.
-     *                      The larger the score value the better the quality of
-     *                      the sample.
-     * @param listener      listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if quality scores is null, or length
-     *                                  of quality scores is less than required minimum.
-     */
-    public SequentialRobustMixedRadioSourceEstimator3D(
-            final double[] qualityScores,
-            final SequentialRobustMixedRadioSourceEstimatorListener<S, Point3D> listener) {
-        super(qualityScores, listener);
-        rangingPreliminarySubsetSize = rssiPreliminarySubsetSize = getMinReadings();
-    }
-
-    /**
-     * Constructor.
      * Sets signal readings belonging to the same radio source.
      *
      * @param qualityScores quality scores corresponding to each provided sample.
@@ -434,353 +108,6 @@ public class SequentialRobustMixedRadioSourceEstimator3D<S extends RadioSource> 
             final double[] qualityScores, final List<? extends ReadingLocated<Point3D>> readings,
             final SequentialRobustMixedRadioSourceEstimatorListener<S, Point3D> listener) {
         super(qualityScores, readings, listener);
-        rangingPreliminarySubsetSize = rssiPreliminarySubsetSize = getMinReadings();
-    }
-
-    /**
-     * Constructor.
-     * Sets signal readings belonging to the same radio source.
-     *
-     * @param qualityScores   quality scores corresponding to each provided sample.
-     *                        The larger the score value the better the quality of
-     *                        the sample.
-     * @param readings        signal readings belonging to the same radio source.
-     * @param initialPosition initial position to start the estimation of radio
-     *                        source position.
-     * @throws IllegalArgumentException if readings are not valid, quality scores is
-     *                                  null, or length of quality scores is less than required minimum.
-     */
-    public SequentialRobustMixedRadioSourceEstimator3D(
-            final double[] qualityScores, final List<? extends ReadingLocated<Point3D>> readings,
-            final Point3D initialPosition) {
-        super(qualityScores, readings, initialPosition);
-        rangingPreliminarySubsetSize = rssiPreliminarySubsetSize = getMinReadings();
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param qualityScores   quality scores corresponding to each provided sample.
-     *                        The larger the score value the better the quality of
-     *                        the sample.
-     * @param initialPosition initial position to start the estimation of radio
-     *                        source position.
-     * @throws IllegalArgumentException if quality scores is null, or length
-     *                                  of quality scores is less than required minimum.
-     */
-    public SequentialRobustMixedRadioSourceEstimator3D(final double[] qualityScores, final Point3D initialPosition) {
-        super(qualityScores, initialPosition);
-        rangingPreliminarySubsetSize = rssiPreliminarySubsetSize = getMinReadings();
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param qualityScores   quality scores corresponding to each provided sample.
-     *                        The larger the score value the better the quality of
-     *                        the sample.
-     * @param initialPosition initial position to start the estimation of radio
-     *                        source position.
-     * @param listener        listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if quality scores is null, or length
-     *                                  of quality scores is less than required minimum.
-     */
-    public SequentialRobustMixedRadioSourceEstimator3D(
-            final double[] qualityScores, final Point3D initialPosition,
-            final SequentialRobustMixedRadioSourceEstimatorListener<S, Point3D> listener) {
-        super(qualityScores, initialPosition, listener);
-        rangingPreliminarySubsetSize = rssiPreliminarySubsetSize = getMinReadings();
-    }
-
-    /**
-     * Constructor.
-     * Sets signal readings belonging to the same radio source.
-     *
-     * @param qualityScores   quality scores corresponding to each provided sample.
-     *                        The larger the score value the better the quality of
-     *                        the sample.
-     * @param readings        signal readings belonging to the same radio source.
-     * @param initialPosition initial position to start the estimation of radio
-     *                        source position.
-     * @param listener        listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if readings are not valid, quality scores
-     *                                  is null, or length of quality scores is less than required minimum.
-     */
-    public SequentialRobustMixedRadioSourceEstimator3D(
-            final double[] qualityScores, final List<? extends ReadingLocated<Point3D>> readings,
-            final Point3D initialPosition,
-            final SequentialRobustMixedRadioSourceEstimatorListener<S, Point3D> listener) {
-        super(qualityScores, readings, initialPosition, listener);
-        rangingPreliminarySubsetSize = rssiPreliminarySubsetSize = getMinReadings();
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param qualityScores              quality scores corresponding to each provided sample.
-     *                                   The larger the score value the better the quality of
-     *                                   the sample.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @throws IllegalArgumentException if quality scores is null, or length
-     *                                  of quality scores is less than required minimum.
-     */
-    public SequentialRobustMixedRadioSourceEstimator3D(
-            final double[] qualityScores, final Double initialTransmittedPowerdBm) {
-        super(qualityScores, initialTransmittedPowerdBm);
-        rangingPreliminarySubsetSize = rssiPreliminarySubsetSize = getMinReadings();
-    }
-
-    /**
-     * Constructor.
-     * Sets signal readings belonging to the same radio source.
-     *
-     * @param qualityScores              quality scores corresponding to each provided sample.
-     *                                   The larger the score value the better the quality of
-     *                                   the sample.
-     * @param readings                   signal readings belonging to the same radio source.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @throws IllegalArgumentException if readings are not valid, quality scores
-     *                                  is null, or length of quality scores is less than required minimum.
-     */
-    public SequentialRobustMixedRadioSourceEstimator3D(
-            final double[] qualityScores, final List<? extends ReadingLocated<Point3D>> readings,
-            final Double initialTransmittedPowerdBm) {
-        super(qualityScores, readings, initialTransmittedPowerdBm);
-        rangingPreliminarySubsetSize = rssiPreliminarySubsetSize = getMinReadings();
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param qualityScores              quality scores corresponding to each provided sample.
-     *                                   The larger the score value the better the quality of
-     *                                   the sample.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @param listener                   listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if quality scores is null, or length
-     *                                  of quality scores is less than required minimum.
-     */
-    public SequentialRobustMixedRadioSourceEstimator3D(
-            final double[] qualityScores, final Double initialTransmittedPowerdBm,
-            final SequentialRobustMixedRadioSourceEstimatorListener<S, Point3D> listener) {
-        super(qualityScores, initialTransmittedPowerdBm, listener);
-        rangingPreliminarySubsetSize = rssiPreliminarySubsetSize = getMinReadings();
-    }
-
-    /**
-     * Constructor.
-     * Sets signal readings belonging to the same radio source.
-     *
-     * @param qualityScores              quality scores corresponding to each provided
-     *                                   sample. The larger the score value the better
-     *                                   the quality of the sample.
-     * @param readings                   signal readings belonging to the same radio source.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @param listener                   listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if readings are not valid, quality scores
-     *                                  is null, or length of quality scores is less than required minimum.
-     */
-    public SequentialRobustMixedRadioSourceEstimator3D(
-            final double[] qualityScores, final List<? extends ReadingLocated<Point3D>> readings,
-            final Double initialTransmittedPowerdBm,
-            final SequentialRobustMixedRadioSourceEstimatorListener<S, Point3D> listener) {
-        super(qualityScores, readings, initialTransmittedPowerdBm, listener);
-        rangingPreliminarySubsetSize = rssiPreliminarySubsetSize = getMinReadings();
-    }
-
-    /**
-     * Constructor.
-     * Sets signal readings belonging to the same radio source.
-     *
-     * @param qualityScores              quality scores corresponding to each provided
-     *                                   sample. The larger the score value the better
-     *                                   the quality of the sample.
-     * @param readings                   signal readings belonging to the same radio source.
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @throws IllegalArgumentException if readings are not valid, quality scores
-     *                                  is null, or length of quality scores is less than required minimum.
-     */
-    public SequentialRobustMixedRadioSourceEstimator3D(
-            final double[] qualityScores, final List<? extends ReadingLocated<Point3D>> readings,
-            final Point3D initialPosition, final Double initialTransmittedPowerdBm) {
-        super(qualityScores, readings, initialPosition, initialTransmittedPowerdBm);
-        rangingPreliminarySubsetSize = rssiPreliminarySubsetSize = getMinReadings();
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param qualityScores              quality scores corresponding to each provided
-     *                                   sample. The larger the score value the better
-     *                                   the quality of the sample.
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @throws IllegalArgumentException if quality scores is null, or length
-     *                                  of quality scores is less than required minimum.
-     */
-    public SequentialRobustMixedRadioSourceEstimator3D(
-            final double[] qualityScores, final Point3D initialPosition, final Double initialTransmittedPowerdBm) {
-        super(qualityScores, initialPosition, initialTransmittedPowerdBm);
-        rangingPreliminarySubsetSize = rssiPreliminarySubsetSize = getMinReadings();
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param qualityScores              quality scores corresponding to each provided
-     *                                   sample. The larger the score value the better
-     *                                   the quality of the sample.
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @param listener                   in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if quality scores is null, or length
-     *                                  of quality scores is less than required minimum.
-     */
-    public SequentialRobustMixedRadioSourceEstimator3D(
-            final double[] qualityScores, final Point3D initialPosition, final Double initialTransmittedPowerdBm,
-            final SequentialRobustMixedRadioSourceEstimatorListener<S, Point3D> listener) {
-        super(qualityScores, initialPosition, initialTransmittedPowerdBm, listener);
-        rangingPreliminarySubsetSize = rssiPreliminarySubsetSize = getMinReadings();
-    }
-
-    /**
-     * Constructor.
-     * Sets signal readings belonging to the same radio source.
-     *
-     * @param qualityScores              quality scores corresponding to each provided
-     *                                   sample. The larger the score value the better
-     *                                   the quality of the sample.
-     * @param readings                   signal readings belonging to the same radio source.
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @param listener                   listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if readings are not valid, quality scores
-     *                                  is null, or length of quality scores is less than required minimum.
-     */
-    public SequentialRobustMixedRadioSourceEstimator3D(
-            final double[] qualityScores, final List<? extends ReadingLocated<Point3D>> readings,
-            final Point3D initialPosition, final Double initialTransmittedPowerdBm,
-            final SequentialRobustMixedRadioSourceEstimatorListener<S, Point3D> listener) {
-        super(qualityScores, readings, initialPosition, initialTransmittedPowerdBm, listener);
-        rangingPreliminarySubsetSize = rssiPreliminarySubsetSize = getMinReadings();
-    }
-
-    /**
-     * Constructor.
-     * Sets signal readings belonging to the same radio source.
-     *
-     * @param qualityScores              quality scores corresponding to each provided
-     *                                   sample. The larger the score value the better
-     *                                   the quality of the sample.
-     * @param readings                   signal readings belonging to the same radio source.
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @param initialPathLossExponent    initial path loss exponent. A typical value is 2.0.
-     * @throws IllegalArgumentException if readings are not valid, quality scores
-     *                                  is null, or length of quality scores is less than required minimum.
-     */
-    public SequentialRobustMixedRadioSourceEstimator3D(
-            final double[] qualityScores, final List<? extends ReadingLocated<Point3D>> readings,
-            final Point3D initialPosition, final Double initialTransmittedPowerdBm,
-            final double initialPathLossExponent) {
-        super(qualityScores, readings, initialPosition, initialTransmittedPowerdBm, initialPathLossExponent);
-        rangingPreliminarySubsetSize = rssiPreliminarySubsetSize = getMinReadings();
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param qualityScores              quality scores corresponding to each provided
-     *                                   sample. The larger the score value the better
-     *                                   the quality of the sample.
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @param initialPathLossExponent    initial path loss exponent. A typical value is 2.0.
-     * @throws IllegalArgumentException if quality scores is null, or length
-     *                                  of quality scores is less than required minimum.
-     */
-    public SequentialRobustMixedRadioSourceEstimator3D(
-            final double[] qualityScores, final Point3D initialPosition, final Double initialTransmittedPowerdBm,
-            final double initialPathLossExponent) {
-        super(qualityScores, initialPosition, initialTransmittedPowerdBm, initialPathLossExponent);
-        rangingPreliminarySubsetSize = rssiPreliminarySubsetSize = getMinReadings();
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param qualityScores              quality scores corresponding to each provided
-     *                                   sample. The larger the score value the better
-     *                                   the quality of the sample.
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @param initialPathLossExponent    initial path loss exponent. A typical value is 2.0.
-     * @param listener                   listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if quality scores is null, or length
-     *                                  of quality scores is less than required minimum.
-     */
-    public SequentialRobustMixedRadioSourceEstimator3D(
-            final double[] qualityScores, final Point3D initialPosition, final Double initialTransmittedPowerdBm,
-            final double initialPathLossExponent,
-            final SequentialRobustMixedRadioSourceEstimatorListener<S, Point3D> listener) {
-        super(qualityScores, initialPosition, initialTransmittedPowerdBm, initialPathLossExponent, listener);
-        rangingPreliminarySubsetSize = rssiPreliminarySubsetSize = getMinReadings();
-    }
-
-    /**
-     * Constructors.
-     * Sets signal readings belonging to the same radio source.
-     *
-     * @param qualityScores              quality scores corresponding to each provided
-     *                                   sample. The larger the score value the better
-     *                                   the quality of the sample.
-     * @param readings                   signal readings belonging to the same radio source.
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @param initialPathLossExponent    initial path loss exponent. A typical value is 2.0.
-     * @param listener                   listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if readings are not valid, quality scores
-     *                                  is null, or length of quality scores is less than required minimum.
-     */
-    public SequentialRobustMixedRadioSourceEstimator3D(
-            final double[] qualityScores, final List<? extends ReadingLocated<Point3D>> readings,
-            final Point3D initialPosition, final Double initialTransmittedPowerdBm,
-            final double initialPathLossExponent,
-            final SequentialRobustMixedRadioSourceEstimatorListener<S, Point3D> listener) {
-        super(qualityScores, readings, initialPosition, initialTransmittedPowerdBm, initialPathLossExponent, listener);
         rangingPreliminarySubsetSize = rssiPreliminarySubsetSize = getMinReadings();
     }
 
@@ -859,20 +186,35 @@ public class SequentialRobustMixedRadioSourceEstimator3D<S extends RadioSource> 
 
         if (source instanceof WifiAccessPoint accessPoint) {
             if (transmittedPowerdBm != null) {
-                return new WifiAccessPointWithPowerAndLocated3D(accessPoint.getBssid(), source.getFrequency(),
-                        accessPoint.getSsid(), transmittedPowerdBm, transmittedPowerStandardDeviation,
-                        getEstimatedPathLossExponent(), pathlossExponentStandardDeviation, estimatedPosition,
-                        estimatedPositionCovariance);
+                return WifiAccessPointWithPowerAndLocated3D.builder(accessPoint.getBssid(), source.getFrequency(),
+                                transmittedPowerdBm, estimatedPosition)
+                        .ssid(accessPoint.getSsid())
+                        .transmittedPowerStandardDeviation(transmittedPowerStandardDeviation)
+                        .pathLossExponent(getEstimatedPathLossExponent())
+                        .pathLossExponentStandardDeviation(pathlossExponentStandardDeviation)
+                        .positionCovariance(estimatedPositionCovariance)
+                        .build();
             } else {
-                return new WifiAccessPointLocated3D(accessPoint.getBssid(), source.getFrequency(),
-                        accessPoint.getSsid(), estimatedPosition, estimatedPositionCovariance);
+                return WifiAccessPointLocated3D.builder(accessPoint.getBssid(), source.getFrequency(),
+                                estimatedPosition)
+                        .ssid(accessPoint.getSsid())
+                        .positionCovariance(estimatedPositionCovariance)
+                        .build();
             }
         } else if (source instanceof Beacon beacon) {
-            return new BeaconWithPowerAndLocated3D(beacon.getIdentifiers(), beacon.getTransmittedPower(),
-                    beacon.getFrequency(), beacon.getBluetoothAddress(), beacon.getBeaconTypeCode(),
-                    beacon.getManufacturer(), beacon.getServiceUuid(), beacon.getBluetoothName(),
-                    getEstimatedPathLossExponent(), transmittedPowerStandardDeviation,
-                    pathlossExponentStandardDeviation, estimatedPosition, estimatedPositionCovariance);
+            return BeaconWithPowerAndLocated3D.builder(beacon.getIdentifiers(), beacon.getTransmittedPower(),
+                            estimatedPosition)
+                    .frequency(beacon.getFrequency())
+                    .bluetoothAddress(beacon.getBluetoothAddress())
+                    .beaconTypeCode(beacon.getBeaconTypeCode())
+                    .manufacturer(beacon.getManufacturer())
+                    .serviceUuid(beacon.getServiceUuid())
+                    .bluetoothName(beacon.getBluetoothName())
+                    .pathLossExponent(getEstimatedPathLossExponent())
+                    .transmittedPowerStandardDeviation(transmittedPowerStandardDeviation)
+                    .pathLossExponentStandardDeviation(pathlossExponentStandardDeviation)
+                    .positionCovariance(estimatedPositionCovariance)
+                    .build();
         } else {
             return null;
         }
@@ -902,6 +244,42 @@ public class SequentialRobustMixedRadioSourceEstimator3D<S extends RadioSource> 
             // ensure it is ready we need to provide an initial position
             rssiEstimator.setPositionEstimationEnabled(false);
             rssiEstimator.setInitialPosition(Point3D.create());
+        }
+    }
+
+    /**
+     * Creates a builder of {@link SequentialRobustMixedRadioSourceEstimator3D} instances.
+     *
+     * @param <S> a {@link RadioSource} type.
+     * @return a new builder.
+     */
+    public static <S extends RadioSource> Builder<S> builder() {
+        return new Builder<>();
+    }
+
+    /**
+     * Builder of {@link SequentialRobustMixedRadioSourceEstimator3D} instances.
+     *
+     * @param <S> a {@link RadioSource} type.
+     */
+    public static final class Builder<S extends RadioSource>
+            extends SequentialRobustMixedRadioSourceEstimator.Builder<S, Point3D,
+            SequentialRobustMixedRadioSourceEstimator3D<S>, Builder<S>> {
+
+        /**
+         * Constructor.
+         */
+        private Builder() {
+        }
+
+        @Override
+        Builder<S> self() {
+            return this;
+        }
+
+        @Override
+        SequentialRobustMixedRadioSourceEstimator3D<S> create() {
+            return new SequentialRobustMixedRadioSourceEstimator3D<>();
         }
     }
 }

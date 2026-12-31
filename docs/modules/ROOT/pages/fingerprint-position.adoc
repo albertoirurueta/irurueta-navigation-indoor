@@ -259,12 +259,37 @@ device position.
 * **Non-linear only**: `initialPosition` (else centroid of selected neighbors), `fallbackRssiStandardDeviation`
   (default `1.0`, `1e-3` for the joint estimator), four `propagate*` flags (RSSI std, path-loss exponent std,
   fingerprint/source position covariance — all default `true`).
-* `NonLinearFingerprintPositionEstimator{2D,3D}.create(...)` — static factory selecting First/Second/Third order
-  via `NonLinearFingerprintPositionEstimatorType` (default `THIRD_ORDER`).
 * Outputs: `getEstimatedPosition()`, `getNearestFingerprints()`, and for non-linear estimators `getCovariance()`
   / `getChiSq()`; the joint estimator additionally exposes `getEstimatedLocatedSources()`.
 * `getChiSq()` returns the sum of the squared residuals divided by their variances. It is not divided by the degrees
   of freedom.
+
+== Creating estimators
+
+Non-linear estimators keep the `()` and `(listener)` constructors and one taking `locatedFingerprints`, `fingerprint`
+and `sources`, with or without listener; the joint estimator keeps the same without `sources`. The linear estimators
+keep all their constructors. Other combinations are given to a builder, whose methods are named after the setters
+without `set`, except `minMaxNearestFingerprints(min, max)`:
+
+[source,java]
+----
+final var estimator = NonLinearFingerprintPositionEstimator2D
+        .builder(NonLinearFingerprintPositionEstimatorType.SECOND_ORDER)
+        .locatedFingerprints(locatedFingerprints)
+        .fingerprint(fingerprint)
+        .sources(sources)
+        .initialPosition(initialPosition)
+        .minMaxNearestFingerprints(1, 5)
+        .build();
+estimator.estimate();
+final var position = estimator.getEstimatedPosition();
+----
+
+The joint estimator is built with `NonLinearFingerprintPositionAndRadioSourceEstimator2D.builder()` (or `3D`), which
+takes `initialLocatedSources` instead of `sources`. The static `create()` and
+`create(NonLinearFingerprintPositionEstimatorType)` factories of
+`NonLinearFingerprintPositionEstimator{2D,3D}` return an estimator with default values, to be configured with setters;
+`create()` uses `THIRD_ORDER`.
 
 == API reference
 

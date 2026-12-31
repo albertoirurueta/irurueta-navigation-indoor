@@ -44,167 +44,11 @@ public class SequentialRobustMixedPositionEstimator3D extends SequentialRobustMi
     /**
      * Constructor.
      *
-     * @param sources located radio sources used for lateration.
-     * @throws IllegalArgumentException if provided sources is null or the number of
-     *                                  provided sources is less than the required minimum.
-     */
-    public SequentialRobustMixedPositionEstimator3D(final List<? extends RadioSourceLocated<Point3D>> sources) {
-        super(sources);
-        rangingPreliminarySubsetSize = rssiPreliminarySubsetSize = getMinRequiredSources();
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param fingerprint fingerprint containing RSSI readings at an unknown location
-     *                    for provided located radio sources.
-     * @throws IllegalArgumentException if provided fingerprint is null.
-     */
-    public SequentialRobustMixedPositionEstimator3D(
-            final Fingerprint<? extends RadioSource, ? extends Reading<? extends RadioSource>> fingerprint) {
-        super(fingerprint);
-        rangingPreliminarySubsetSize = rssiPreliminarySubsetSize = getMinRequiredSources();
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param sources     located radio sources used for lateration.
-     * @param fingerprint fingerprint containing readings at an unknown location
-     *                    for provided located radio sources.
-     * @throws IllegalArgumentException if either provided sources or fingerprint is
-     *                                  null or the number of provided sources is less
-     *                                  than the required minimum.
-     */
-    public SequentialRobustMixedPositionEstimator3D(
-            final List<? extends RadioSourceLocated<Point3D>> sources,
-            final Fingerprint<? extends RadioSource, ? extends Reading<? extends RadioSource>> fingerprint) {
-        super(sources, fingerprint);
-        rangingPreliminarySubsetSize = rssiPreliminarySubsetSize = getMinRequiredSources();
-    }
-
-    /**
-     * Constructor.
-     *
      * @param listener listener in charge of handling events.
      */
     public SequentialRobustMixedPositionEstimator3D(
             final SequentialRobustMixedPositionEstimatorListener<Point3D> listener) {
         super(listener);
-        rangingPreliminarySubsetSize = rssiPreliminarySubsetSize = getMinRequiredSources();
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param sources  located radio sources used for lateration.
-     * @param listener listener in charge of handling events.
-     * @throws IllegalArgumentException if provided sources is null or the number of
-     *                                  provided sources is less than the required
-     *                                  minimum.
-     */
-    public SequentialRobustMixedPositionEstimator3D(
-            final List<? extends RadioSourceLocated<Point3D>> sources,
-            final SequentialRobustMixedPositionEstimatorListener<Point3D> listener) {
-        super(sources, listener);
-        rangingPreliminarySubsetSize = rssiPreliminarySubsetSize = getMinRequiredSources();
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param fingerprint fingerprint containing readings at an unknown location for
-     *                    provided located radio sources.
-     * @param listener    listener in charge of handling events.
-     * @throws IllegalArgumentException if provided fingerprint is null.
-     */
-    public SequentialRobustMixedPositionEstimator3D(
-            final Fingerprint<? extends RadioSource, ? extends Reading<? extends RadioSource>> fingerprint,
-            final SequentialRobustMixedPositionEstimatorListener<Point3D> listener) {
-        super(fingerprint, listener);
-        rangingPreliminarySubsetSize = rssiPreliminarySubsetSize = getMinRequiredSources();
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param sources     located radio sources used for lateration.
-     * @param fingerprint fingerprint containing readings at an unknown location
-     *                    for provided located radio sources.
-     * @param listener    listener in charge of handling events.
-     * @throws IllegalArgumentException if either provided sources or fingerprint is
-     *                                  null or the number of provided sources is less
-     *                                  than the required minimum.
-     */
-    public SequentialRobustMixedPositionEstimator3D(
-            final List<? extends RadioSourceLocated<Point3D>> sources,
-            final Fingerprint<? extends RadioSource, ? extends Reading<? extends RadioSource>> fingerprint,
-            final SequentialRobustMixedPositionEstimatorListener<Point3D> listener) {
-        super(sources, fingerprint, listener);
-        rangingPreliminarySubsetSize = rssiPreliminarySubsetSize = getMinRequiredSources();
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param sourceQualityScores             quality scores corresponding to each
-     *                                        provided located radio source. The
-     *                                        larger the score value the better the
-     *                                        quality of the radio source.
-     * @param fingerprintReadingQualityScores quality scores corresponding to
-     *                                        readings within provided fingerprint.
-     *                                        The larger the score the better the
-     *                                        quality of the reading.
-     */
-    public SequentialRobustMixedPositionEstimator3D(
-            final double[] sourceQualityScores, final double[] fingerprintReadingQualityScores) {
-        super(sourceQualityScores, fingerprintReadingQualityScores);
-        rangingPreliminarySubsetSize = rssiPreliminarySubsetSize = getMinRequiredSources();
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param sourceQualityScores             quality scores corresponding to each
-     *                                        provided located radio source. The
-     *                                        larger the score value the better the
-     *                                        quality of the radio source.
-     * @param fingerprintReadingQualityScores quality scores corresponding to readings
-     *                                        within provided fingerprint. The larger
-     *                                        the score the better the quality of the
-     *                                        reading.
-     * @param sources                         located radio sources used for
-     *                                        lateration.
-     * @throws IllegalArgumentException if provided sources is null or the number of
-     *                                  provided sources is less than the required minimum.
-     */
-    public SequentialRobustMixedPositionEstimator3D(
-            final double[] sourceQualityScores, final double[] fingerprintReadingQualityScores,
-            final List<? extends RadioSourceLocated<Point3D>> sources) {
-        super(sourceQualityScores, fingerprintReadingQualityScores, sources);
-        rangingPreliminarySubsetSize = rssiPreliminarySubsetSize = getMinRequiredSources();
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param sourceQualityScores             quality scores corresponding to each
-     *                                        provided located radio source. The
-     *                                        larger the score value the better the
-     *                                        quality of the radio source.
-     * @param fingerprintReadingQualityScores quality scores corresponding to readings
-     *                                        within provided fingerprint. The larger
-     *                                        the score the better the quality of the
-     *                                        reading.
-     * @param fingerprint                     fingerprint containing readings at an
-     *                                        unknown location for provided located
-     *                                        radio sources.
-     * @throws IllegalArgumentException if provided fingerprint is null.
-     */
-    public SequentialRobustMixedPositionEstimator3D(
-            final double[] sourceQualityScores, final double[] fingerprintReadingQualityScores,
-            final Fingerprint<? extends RadioSource, ? extends Reading<? extends RadioSource>> fingerprint) {
-        super(sourceQualityScores, fingerprintReadingQualityScores, fingerprint);
         rangingPreliminarySubsetSize = rssiPreliminarySubsetSize = getMinRequiredSources();
     }
 
@@ -246,76 +90,6 @@ public class SequentialRobustMixedPositionEstimator3D extends SequentialRobustMi
      *                                        within provided fingerprint. The larger
      *                                        the score the better the quality of the
      *                                        reading.
-     * @param listener                        listener in charge of handling events.
-     */
-    public SequentialRobustMixedPositionEstimator3D(
-            final double[] sourceQualityScores, final double[] fingerprintReadingQualityScores,
-            final SequentialRobustMixedPositionEstimatorListener<Point3D> listener) {
-        super(sourceQualityScores, fingerprintReadingQualityScores, listener);
-        rangingPreliminarySubsetSize = rssiPreliminarySubsetSize = getMinRequiredSources();
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param sourceQualityScores             quality scores corresponding to each
-     *                                        provided located radio source. The
-     *                                        larger the score value the better the
-     *                                        quality of the radio source.
-     * @param fingerprintReadingQualityScores quality scores corresponding to readings
-     *                                        within provided fingerprint. The larger
-     *                                        the score the better the quality of the
-     *                                        reading.
-     * @param sources                         located radio sources used for
-     *                                        lateration.
-     * @param listener                        listener in charge of handling events.
-     * @throws IllegalArgumentException if provided sources is null or the number of
-     *                                  provided sources is less than the required minimum.
-     */
-    public SequentialRobustMixedPositionEstimator3D(
-            final double[] sourceQualityScores, final double[] fingerprintReadingQualityScores,
-            final List<? extends RadioSourceLocated<Point3D>> sources,
-            final SequentialRobustMixedPositionEstimatorListener<Point3D> listener) {
-        super(sourceQualityScores, fingerprintReadingQualityScores, sources, listener);
-        rangingPreliminarySubsetSize = rssiPreliminarySubsetSize = getMinRequiredSources();
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param sourceQualityScores             quality scores corresponding to each
-     *                                        provided located radio source. The
-     *                                        larger the score value the better the
-     *                                        quality of the radio source.
-     * @param fingerprintReadingQualityScores quality scores corresponding to
-     *                                        readings within provided fingerprint.
-     *                                        The larger the score the better the
-     *                                        quality of the reading.
-     * @param fingerprint                     fingerprint containing readings at an
-     *                                        unknown location for provided located
-     *                                        radio sources.
-     * @param listener                        listener in charge of handling events.
-     * @throws IllegalArgumentException if provided fingerprint is null.
-     */
-    public SequentialRobustMixedPositionEstimator3D(
-            final double[] sourceQualityScores, final double[] fingerprintReadingQualityScores,
-            final Fingerprint<? extends RadioSource, ? extends Reading<? extends RadioSource>> fingerprint,
-            final SequentialRobustMixedPositionEstimatorListener<Point3D> listener) {
-        super(sourceQualityScores, fingerprintReadingQualityScores, fingerprint, listener);
-        rangingPreliminarySubsetSize = rssiPreliminarySubsetSize = getMinRequiredSources();
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param sourceQualityScores             quality scores corresponding to each
-     *                                        provided located radio source. The
-     *                                        larger the score value the better the
-     *                                        quality of the radio source.
-     * @param fingerprintReadingQualityScores quality scores corresponding to readings
-     *                                        within provided fingerprint. The larger
-     *                                        the score the better the quality of the
-     *                                        reading.
      * @param sources                         located radio sources used for
      *                                        lateration.
      * @param fingerprint                     fingerprint containing readings at an
@@ -332,6 +106,15 @@ public class SequentialRobustMixedPositionEstimator3D extends SequentialRobustMi
             final SequentialRobustMixedPositionEstimatorListener<Point3D> listener) {
         super(sourceQualityScores, fingerprintReadingQualityScores, sources, fingerprint, listener);
         rangingPreliminarySubsetSize = rssiPreliminarySubsetSize = getMinRequiredSources();
+    }
+
+    /**
+     * Creates a builder of {@link SequentialRobustMixedPositionEstimator3D} instances.
+     *
+     * @return a new builder.
+     */
+    public static Builder builder() {
+        return new Builder();
     }
 
     /**
@@ -428,6 +211,30 @@ public class SequentialRobustMixedPositionEstimator3D extends SequentialRobustMi
                     ((PROMedSRobustRssiPositionEstimator3D) rssiEstimator).setStopThreshold(rssiThreshold);
                     break;
             }
+        }
+    }
+
+    /**
+     * Builder of {@link SequentialRobustMixedPositionEstimator3D} instances.
+     */
+    public static final class Builder
+            extends SequentialRobustMixedPositionEstimator.Builder<Point3D,
+                    SequentialRobustMixedPositionEstimator3D, Builder> {
+
+        /**
+         * Constructor.
+         */
+        private Builder() {
+        }
+
+        @Override
+        Builder self() {
+            return this;
+        }
+
+        @Override
+        SequentialRobustMixedPositionEstimator3D create() {
+            return new SequentialRobustMixedPositionEstimator3D();
         }
     }
 }

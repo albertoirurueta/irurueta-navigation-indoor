@@ -44,35 +44,6 @@ public class NonLinearRangingAndRssiPositionEstimator3D extends NonLinearRanging
     }
 
     /**
-     * Constructor
-     *
-     * @param sources located radio sources used for lateration.
-     * @throws IllegalArgumentException if provided sources is null or the number of
-     *                                  provided sources is less than the required
-     *                                  minimum.
-     */
-    public NonLinearRangingAndRssiPositionEstimator3D(final List<? extends RadioSourceLocated<Point3D>> sources) {
-        super();
-        initialize();
-        internalSetSources(sources);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param fingerprint fingerprint containing RSSI readings at an unknown location
-     *                    for provided located radio sources.
-     * @throws IllegalArgumentException if provided fingerprint is null.
-     */
-    public NonLinearRangingAndRssiPositionEstimator3D(
-            final Fingerprint<? extends RadioSource, ? extends RangingAndRssiReading<?
-                    extends RadioSource>> fingerprint) {
-        super();
-        initialize();
-        internalSetFingerprint(fingerprint);
-    }
-
-    /**
      * Constructor.
      *
      * @param sources     located radio sources used for lateration.
@@ -105,40 +76,6 @@ public class NonLinearRangingAndRssiPositionEstimator3D extends NonLinearRanging
     /**
      * Constructor.
      *
-     * @param sources  located radio sources used for lateration.
-     * @param listener listener in charge of handling events.
-     * @throws IllegalArgumentException if provided sources is null or the number of
-     *                                  provided sources is less than the required
-     *                                  minimum.
-     */
-    public NonLinearRangingAndRssiPositionEstimator3D(
-            final List<? extends RadioSourceLocated<Point3D>> sources,
-            final RangingAndRssiPositionEstimatorListener<Point3D> listener) {
-        super(listener);
-        initialize();
-        internalSetSources(sources);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param fingerprint fingerprint containing readings at an unknown location for
-     *                    provided located radio sources.
-     * @param listener    listener in charge of handling events.
-     * @throws IllegalArgumentException if provided fingerprint is null.
-     */
-    public NonLinearRangingAndRssiPositionEstimator3D(
-            final Fingerprint<? extends RadioSource, ? extends RangingAndRssiReading<?
-                    extends RadioSource>> fingerprint,
-            final RangingAndRssiPositionEstimatorListener<Point3D> listener) {
-        super(listener);
-        initialize();
-        internalSetFingerprint(fingerprint);
-    }
-
-    /**
-     * Constructor.
-     *
      * @param sources     located radio sources used for lateration.
      * @param fingerprint fingerprint containing readings at an unknown location for
      *                    provided located radio sources.
@@ -159,143 +96,12 @@ public class NonLinearRangingAndRssiPositionEstimator3D extends NonLinearRanging
     }
 
     /**
-     * Constructor.
+     * Creates a builder of {@link NonLinearRangingAndRssiPositionEstimator3D} instances.
      *
-     * @param initialPosition initial position to start position estimation.
+     * @return a new builder.
      */
-    public NonLinearRangingAndRssiPositionEstimator3D(final Point3D initialPosition) {
-        super(initialPosition);
-        initialize();
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param sources         located radio sources used for lateration.
-     * @param initialPosition initial position to start position estimation.
-     * @throws IllegalArgumentException if provided sources is null or the number of
-     *                                  provided sources is less than the required
-     *                                  minimum.
-     */
-    public NonLinearRangingAndRssiPositionEstimator3D(
-            final List<? extends RadioSourceLocated<Point3D>> sources,
-            final Point3D initialPosition) {
-        super(initialPosition);
-        initialize();
-        internalSetSources(sources);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param fingerprint     fingerprint containing ranging readings at an unknown
-     *                        location for provided located radio sources.
-     * @param initialPosition initial position to start position estimation.
-     * @throws IllegalArgumentException if provided fingerprint is null.
-     */
-    public NonLinearRangingAndRssiPositionEstimator3D(
-            final Fingerprint<? extends RadioSource, ? extends RangingAndRssiReading<?
-                    extends RadioSource>> fingerprint,
-            final Point3D initialPosition) {
-        super(initialPosition);
-        initialize();
-        internalSetFingerprint(fingerprint);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param sources         located radio sources used for lateration.
-     * @param fingerprint     fingerprint containing readings at an unknown location
-     *                        for provided located radio sources.
-     * @param initialPosition initial position to start position estimation
-     * @throws IllegalArgumentException if either provided sources or fingerprint is
-     *                                  null or the number of provided sources is less
-     *                                  than the required minimum.
-     */
-    public NonLinearRangingAndRssiPositionEstimator3D(
-            final List<? extends RadioSourceLocated<Point3D>> sources,
-            final Fingerprint<? extends RadioSource, ? extends RangingAndRssiReading<?
-                    extends RadioSource>> fingerprint,
-            final Point3D initialPosition) {
-        super(initialPosition);
-        initialize();
-        internalSetSources(sources);
-        internalSetFingerprint(fingerprint);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialPosition initial position to start position estimation.
-     * @param listener        listener in charge of handling events.
-     */
-    public NonLinearRangingAndRssiPositionEstimator3D(
-            final Point3D initialPosition, final RangingAndRssiPositionEstimatorListener<Point3D> listener) {
-        super(initialPosition, listener);
-        initialize();
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param sources         located radio sources used for lateration.
-     * @param initialPosition initial position to start position estimation.
-     * @param listener        listener in charge of handling events.
-     * @throws IllegalArgumentException if provided sources is null or the number of
-     *                                  provided sources is less than the required
-     *                                  minimum.
-     */
-    public NonLinearRangingAndRssiPositionEstimator3D(
-            final List<? extends RadioSourceLocated<Point3D>> sources,
-            final Point3D initialPosition,
-            final RangingAndRssiPositionEstimatorListener<Point3D> listener) {
-        super(initialPosition, listener);
-        initialize();
-        internalSetSources(sources);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param fingerprint     fingerprint containing readings at an unknown location
-     *                        for provided located radio sources.
-     * @param initialPosition initial position to start position estimation.
-     * @param listener        listener in charge of handling events.
-     * @throws IllegalArgumentException if provided fingerprint is null.
-     */
-    public NonLinearRangingAndRssiPositionEstimator3D(
-            final Fingerprint<? extends RadioSource, ? extends RangingAndRssiReading<?
-                    extends RadioSource>> fingerprint,
-            final Point3D initialPosition,
-            final RangingAndRssiPositionEstimatorListener<Point3D> listener) {
-        super(initialPosition, listener);
-        initialize();
-        internalSetFingerprint(fingerprint);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param sources         located radio sources used for lateration.
-     * @param fingerprint     fingerprint containing readings at an unknown location
-     *                        for provided located radio sources.
-     * @param initialPosition initial position to start position estimation.
-     * @param listener        listener in charge of handling events.
-     * @throws IllegalArgumentException if either provided sources or fingerprint is
-     *                                  null or the number of provided sources is less
-     *                                  than the required minimum.
-     */
-    public NonLinearRangingAndRssiPositionEstimator3D(
-            final List<? extends RadioSourceLocated<Point3D>> sources,
-            final Fingerprint<? extends RadioSource, ? extends RangingAndRssiReading<?
-                    extends RadioSource>> fingerprint,
-            final Point3D initialPosition,
-            final RangingAndRssiPositionEstimatorListener<Point3D> listener) {
-        super(initialPosition, listener);
-        initialize();
-        internalSetSources(sources);
-        internalSetFingerprint(fingerprint);
+    public static Builder builder() {
+        return new Builder();
     }
 
     /**
@@ -351,5 +157,29 @@ public class NonLinearRangingAndRssiPositionEstimator3D extends NonLinearRanging
      */
     private void initialize() {
         trilaterationSolver = new NonLinearLeastSquaresLateration3DSolver(laterationSolverListener);
+    }
+
+    /**
+     * Builder of {@link NonLinearRangingAndRssiPositionEstimator3D} instances.
+     */
+    public static final class Builder
+            extends NonLinearRangingAndRssiPositionEstimator.Builder<Point3D,
+                    NonLinearRangingAndRssiPositionEstimator3D, Builder> {
+
+        /**
+         * Constructor.
+         */
+        private Builder() {
+        }
+
+        @Override
+        Builder self() {
+            return this;
+        }
+
+        @Override
+        NonLinearRangingAndRssiPositionEstimator3D create() {
+            return new NonLinearRangingAndRssiPositionEstimator3D();
+        }
     }
 }

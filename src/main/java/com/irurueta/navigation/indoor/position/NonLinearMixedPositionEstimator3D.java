@@ -44,34 +44,6 @@ public class NonLinearMixedPositionEstimator3D extends NonLinearMixedPositionEst
     }
 
     /**
-     * Constructor
-     *
-     * @param sources located radio sources used for lateration.
-     * @throws IllegalArgumentException if provided sources is null or the number of
-     *                                  provided sources is less than the required
-     *                                  minimum.
-     */
-    public NonLinearMixedPositionEstimator3D(final List<? extends RadioSourceLocated<Point3D>> sources) {
-        super();
-        initialize();
-        internalSetSources(sources);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param fingerprint fingerprint containing RSSI readings at an unknown location
-     *                    for provided located radio sources.
-     * @throws IllegalArgumentException if provided fingerprint is null.
-     */
-    public NonLinearMixedPositionEstimator3D(
-            final Fingerprint<? extends RadioSource, ? extends Reading<? extends RadioSource>> fingerprint) {
-        super();
-        initialize();
-        internalSetFingerprint(fingerprint);
-    }
-
-    /**
      * Constructor.
      *
      * @param sources     located radio sources used for lateration.
@@ -103,39 +75,6 @@ public class NonLinearMixedPositionEstimator3D extends NonLinearMixedPositionEst
     /**
      * Constructor.
      *
-     * @param sources  located radio sources used for lateration.
-     * @param listener listener in charge of handling events.
-     * @throws IllegalArgumentException if provided sources is null or the number of
-     *                                  provided sources is less than the required
-     *                                  minimum.
-     */
-    public NonLinearMixedPositionEstimator3D(
-            final List<? extends RadioSourceLocated<Point3D>> sources,
-            final MixedPositionEstimatorListener<Point3D> listener) {
-        super(listener);
-        initialize();
-        internalSetSources(sources);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param fingerprint fingerprint containing readings at an unknown location for
-     *                    provided located radio sources.
-     * @param listener    listener in charge of handling events.
-     * @throws IllegalArgumentException if provided fingerprint is null.
-     */
-    public NonLinearMixedPositionEstimator3D(
-            final Fingerprint<? extends RadioSource, ? extends Reading<? extends RadioSource>> fingerprint,
-            final MixedPositionEstimatorListener<Point3D> listener) {
-        super(listener);
-        initialize();
-        internalSetFingerprint(fingerprint);
-    }
-
-    /**
-     * Constructor.
-     *
      * @param sources     located radio sources used for lateration.
      * @param fingerprint fingerprint containing readings at an unknown location for
      *                    provided located radio sources.
@@ -155,135 +94,12 @@ public class NonLinearMixedPositionEstimator3D extends NonLinearMixedPositionEst
     }
 
     /**
-     * Constructor.
+     * Creates a builder of {@link NonLinearMixedPositionEstimator3D} instances.
      *
-     * @param initialPosition initial position to start position estimation.
+     * @return a new builder.
      */
-    public NonLinearMixedPositionEstimator3D(final Point3D initialPosition) {
-        super(initialPosition);
-        initialize();
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param sources         located radio sources used for lateration.
-     * @param initialPosition initial position to start position estimation.
-     * @throws IllegalArgumentException if provided sources is null or the number of
-     *                                  provided sources is less than the required
-     *                                  minimum.
-     */
-    public NonLinearMixedPositionEstimator3D(
-            final List<? extends RadioSourceLocated<Point3D>> sources, final Point3D initialPosition) {
-        super(initialPosition);
-        initialize();
-        internalSetSources(sources);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param fingerprint     fingerprint containing ranging readings at an unknown
-     *                        location for provided located radio sources.
-     * @param initialPosition initial position to start position estimation.
-     * @throws IllegalArgumentException if provided fingerprint is null.
-     */
-    public NonLinearMixedPositionEstimator3D(
-            final Fingerprint<? extends RadioSource, ? extends Reading<? extends RadioSource>> fingerprint,
-            final Point3D initialPosition) {
-        super(initialPosition);
-        initialize();
-        internalSetFingerprint(fingerprint);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param sources         located radio sources used for lateration.
-     * @param fingerprint     fingerprint containing readings at an unknown location
-     *                        for provided located radio sources.
-     * @param initialPosition initial position to start position estimation
-     * @throws IllegalArgumentException if either provided sources or fingerprint is
-     *                                  null or the number of provided sources is less
-     *                                  than the required minimum.
-     */
-    public NonLinearMixedPositionEstimator3D(
-            final List<? extends RadioSourceLocated<Point3D>> sources,
-            final Fingerprint<? extends RadioSource, ? extends Reading<? extends RadioSource>> fingerprint,
-            final Point3D initialPosition) {
-        super(initialPosition);
-        initialize();
-        internalSetSources(sources);
-        internalSetFingerprint(fingerprint);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialPosition initial position to start position estimation.
-     * @param listener        listener in charge of handling events.
-     */
-    public NonLinearMixedPositionEstimator3D(
-            final Point3D initialPosition, final MixedPositionEstimatorListener<Point3D> listener) {
-        super(initialPosition, listener);
-        initialize();
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param sources         located radio sources used for lateration.
-     * @param initialPosition initial position to start position estimation.
-     * @param listener        listener in charge of handling events.
-     * @throws IllegalArgumentException if provided sources is null or the number of
-     *                                  provided sources is less than the required
-     *                                  minimum.
-     */
-    public NonLinearMixedPositionEstimator3D(
-            final List<? extends RadioSourceLocated<Point3D>> sources, final Point3D initialPosition,
-            final MixedPositionEstimatorListener<Point3D> listener) {
-        super(initialPosition, listener);
-        initialize();
-        internalSetSources(sources);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param fingerprint     fingerprint containing readings at an unknown location
-     *                        for provided located radio sources.
-     * @param initialPosition initial position to start position estimation.
-     * @param listener        listener in charge of handling events.
-     * @throws IllegalArgumentException if provided fingerprint is null.
-     */
-    public NonLinearMixedPositionEstimator3D(
-            final Fingerprint<? extends RadioSource, ? extends Reading<? extends RadioSource>> fingerprint,
-            final Point3D initialPosition, final MixedPositionEstimatorListener<Point3D> listener) {
-        super(initialPosition, listener);
-        initialize();
-        internalSetFingerprint(fingerprint);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param sources         located radio sources used for lateration.
-     * @param fingerprint     fingerprint containing readings at an unknown location
-     *                        for provided located radio sources.
-     * @param initialPosition initial position to start position estimation.
-     * @param listener        listener in charge of handling events.
-     * @throws IllegalArgumentException if either provided sources or fingerprint is
-     *                                  null or the number of provided sources is less
-     *                                  than the required minimum.
-     */
-    public NonLinearMixedPositionEstimator3D(
-            final List<? extends RadioSourceLocated<Point3D>> sources,
-            final Fingerprint<? extends RadioSource, ? extends Reading<? extends RadioSource>> fingerprint,
-            final Point3D initialPosition, final MixedPositionEstimatorListener<Point3D> listener) {
-        super(initialPosition, listener);
-        initialize();
-        internalSetSources(sources);
-        internalSetFingerprint(fingerprint);
+    public static Builder builder() {
+        return new Builder();
     }
 
     /**
@@ -338,5 +154,28 @@ public class NonLinearMixedPositionEstimator3D extends NonLinearMixedPositionEst
      */
     private void initialize() {
         trilaterationSolver = new NonLinearLeastSquaresLateration3DSolver(laterationSolverListener);
+    }
+
+    /**
+     * Builder of {@link NonLinearMixedPositionEstimator3D} instances.
+     */
+    public static final class Builder
+            extends NonLinearMixedPositionEstimator.Builder<Point3D, NonLinearMixedPositionEstimator3D, Builder> {
+
+        /**
+         * Constructor.
+         */
+        private Builder() {
+        }
+
+        @Override
+        Builder self() {
+            return this;
+        }
+
+        @Override
+        NonLinearMixedPositionEstimator3D create() {
+            return new NonLinearMixedPositionEstimator3D();
+        }
     }
 }

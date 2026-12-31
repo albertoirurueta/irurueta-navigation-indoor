@@ -32,7 +32,9 @@ import com.irurueta.numerical.robust.RobustEstimatorException;
 import com.irurueta.numerical.robust.RobustEstimatorMethod;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Base class for robust position estimation, using RSSI readings first to obtain
@@ -392,47 +394,6 @@ public abstract class SequentialRobustRangingAndRssiPositionEstimator<P extends 
     /**
      * Constructor.
      *
-     * @param sources located radio sources used for lateration.
-     * @throws IllegalArgumentException if provided sources is null or the number of
-     *                                  provided sources is less than the required minimum.
-     */
-    protected SequentialRobustRangingAndRssiPositionEstimator(final List<? extends RadioSourceLocated<P>> sources) {
-        internalSetSources(sources);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param fingerprint fingerprint containing ranging+RSSI readings at an unknown
-     *                    location for provided located radio sources.
-     * @throws IllegalArgumentException if provided fingerprint is null.
-     */
-    protected SequentialRobustRangingAndRssiPositionEstimator(
-            final RangingAndRssiFingerprint<? extends RadioSource, ? extends RangingAndRssiReading<?
-                    extends RadioSource>> fingerprint) {
-        internalSetFingerprint(fingerprint);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param sources     located radio sources used for lateration.
-     * @param fingerprint fingerprint containing ranging+RSSI readings at an unknown
-     *                    location for provided located radio sources.
-     * @throws IllegalArgumentException if either provided sources or fingerprint is null
-     *                                  or the number of provided sources is less than the required minimum.
-     */
-    protected SequentialRobustRangingAndRssiPositionEstimator(
-            final List<? extends RadioSourceLocated<P>> sources,
-            final RangingAndRssiFingerprint<? extends RadioSource, ? extends RangingAndRssiReading<?
-                    extends RadioSource>> fingerprint) {
-        internalSetSources(sources);
-        internalSetFingerprint(fingerprint);
-    }
-
-    /**
-     * Constructor.
-     *
      * @param listener listener in charge of handling events.
      */
     protected SequentialRobustRangingAndRssiPositionEstimator(
@@ -443,125 +404,6 @@ public abstract class SequentialRobustRangingAndRssiPositionEstimator<P extends 
     /**
      * Constructor.
      *
-     * @param sources  located radio sources used for lateration.
-     * @param listener listener in charge of handling events.
-     * @throws IllegalArgumentException if provided sources is null or the number of
-     *                                  provided sources is less than the required
-     *                                  minimum.
-     */
-    protected SequentialRobustRangingAndRssiPositionEstimator(
-            final List<? extends RadioSourceLocated<P>> sources,
-            final SequentialRobustRangingAndRssiPositionEstimatorListener<P> listener) {
-        this(sources);
-        this.listener = listener;
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param fingerprint fingerprint containing ranging+RSSI readings at an unknown
-     *                    location for provided located radio sources.
-     * @param listener    listener in charge of handling events.
-     * @throws IllegalArgumentException if provided fingerprint is null.
-     */
-    protected SequentialRobustRangingAndRssiPositionEstimator(
-            final RangingAndRssiFingerprint<? extends RadioSource, ? extends RangingAndRssiReading<?
-                    extends RadioSource>> fingerprint,
-            final SequentialRobustRangingAndRssiPositionEstimatorListener<P> listener) {
-        this(fingerprint);
-        this.listener = listener;
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param sources     located radio sources used for lateration.
-     * @param fingerprint fingerprint containing ranging+RSSI readings at an
-     *                    unknown location for provided located radio sources.
-     * @param listener    listener in charge of handling events.
-     * @throws IllegalArgumentException if either provided sources or fingerprint is null
-     *                                  or the number of provided sources is less than the required minimum.
-     */
-    protected SequentialRobustRangingAndRssiPositionEstimator(
-            final List<? extends RadioSourceLocated<P>> sources,
-            final RangingAndRssiFingerprint<? extends RadioSource, ? extends RangingAndRssiReading<?
-                    extends RadioSource>> fingerprint,
-            final SequentialRobustRangingAndRssiPositionEstimatorListener<P> listener) {
-        this(sources, fingerprint);
-        this.listener = listener;
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param sourceQualityScores             quality scores corresponding to
-     *                                        each provided located radio source.
-     *                                        The larger the score value the better
-     *                                        the quality of the radio source.
-     * @param fingerprintReadingQualityScores quality scores corresponding to readings
-     *                                        within provided fingerprint. The larger
-     *                                        the score the better the quality of the
-     *                                        reading.
-     */
-    protected SequentialRobustRangingAndRssiPositionEstimator(
-            final double[] sourceQualityScores, final double[] fingerprintReadingQualityScores) {
-        internalSetSourceQualityScores(sourceQualityScores);
-        internalSetFingerprintReadingsQualityScores(fingerprintReadingQualityScores);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param sourceQualityScores             quality scores corresponding to
-     *                                        each provided located radio source.
-     *                                        The larger the score value the better
-     *                                        the quality of the radio source.
-     * @param fingerprintReadingQualityScores quality scores corresponding to readings
-     *                                        within provided fingerprint. The larger
-     *                                        the score the better the quality of the
-     *                                        reading.
-     * @param sources                         located radio sources used for
-     *                                        lateration.
-     * @throws IllegalArgumentException if provided sources is null or the number of
-     *                                  provided sources is less than the required
-     *                                  minimum.
-     */
-    protected SequentialRobustRangingAndRssiPositionEstimator(
-            final double[] sourceQualityScores, final double[] fingerprintReadingQualityScores,
-            final List<? extends RadioSourceLocated<P>> sources) {
-        this(sources);
-        internalSetSourceQualityScores(sourceQualityScores);
-        internalSetFingerprintReadingsQualityScores(fingerprintReadingQualityScores);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param sourceQualityScores             quality scores corresponding to
-     *                                        each provided located radio source.
-     *                                        The larger the score value the better
-     *                                        the quality of the radio source.
-     * @param fingerprintReadingQualityScores quality scores corresponding to readings
-     *                                        within provided fingerprint. The larger
-     *                                        the score the better the quality of the
-     *                                        reading.
-     * @param fingerprint                     fingerprint containing ranging+RSSI
-     *                                        readings at an unknown location for
-     *                                        provided located radio sources.
-     * @throws IllegalArgumentException if provided fingerprint is null.
-     */
-    protected SequentialRobustRangingAndRssiPositionEstimator(
-            final double[] sourceQualityScores, final double[] fingerprintReadingQualityScores,
-            final RangingAndRssiFingerprint<? extends RadioSource, ? extends RangingAndRssiReading<?
-                    extends RadioSource>> fingerprint) {
-        this(fingerprint);
-        internalSetSourceQualityScores(sourceQualityScores);
-        internalSetFingerprintReadingsQualityScores(fingerprintReadingQualityScores);
-    }
-
-    /**
-     * Constructor.
-     *
      * @param sourceQualityScores             quality scores corresponding to
      *                                        each provided located radio source.
      *                                        The larger the score value the better
@@ -583,80 +425,10 @@ public abstract class SequentialRobustRangingAndRssiPositionEstimator<P extends 
             final List<? extends RadioSourceLocated<P>> sources,
             final RangingAndRssiFingerprint<? extends RadioSource, ? extends RangingAndRssiReading<?
                     extends RadioSource>> fingerprint) {
-        this(sources, fingerprint);
+        internalSetSources(sources);
+        internalSetFingerprint(fingerprint);
         internalSetSourceQualityScores(sourceQualityScores);
         internalSetFingerprintReadingsQualityScores(fingerprintReadingQualityScores);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param sourceQualityScores             quality scores corresponding to
-     *                                        each provided located radio source.
-     *                                        The larger the score value the better
-     *                                        the quality of the radio source.
-     * @param fingerprintReadingQualityScores quality scores corresponding to readings
-     *                                        within provided fingerprint. The larger
-     *                                        the score the better the quality of the
-     *                                        reading.
-     * @param listener                        listener in charge of handling events.
-     */
-    protected SequentialRobustRangingAndRssiPositionEstimator(
-            final double[] sourceQualityScores, final double[] fingerprintReadingQualityScores,
-            final SequentialRobustRangingAndRssiPositionEstimatorListener<P> listener) {
-        this(sourceQualityScores, fingerprintReadingQualityScores);
-        this.listener = listener;
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param sourceQualityScores             quality scores corresponding to
-     *                                        each provided located radio source.
-     *                                        The larger the score value the better
-     *                                        the quality of the radio source.
-     * @param fingerprintReadingQualityScores quality scores corresponding to readings
-     *                                        within provided fingerprint. The larger
-     *                                        the score the better the quality of the
-     *                                        reading.
-     * @param sources                         located radio sources used for
-     *                                        lateration.
-     * @param listener                        listener in charge of handling events.
-     * @throws IllegalArgumentException if provided sources is null or the number of
-     *                                  provided sources is less than the required minimum.
-     */
-    protected SequentialRobustRangingAndRssiPositionEstimator(
-            final double[] sourceQualityScores, final double[] fingerprintReadingQualityScores,
-            final List<? extends RadioSourceLocated<P>> sources,
-            final SequentialRobustRangingAndRssiPositionEstimatorListener<P> listener) {
-        this(sourceQualityScores, fingerprintReadingQualityScores, sources);
-        this.listener = listener;
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param sourceQualityScores             quality scores corresponding to
-     *                                        each provided located radio source.
-     *                                        The larger the score value the better
-     *                                        the quality of the radio source.
-     * @param fingerprintReadingQualityScores quality scores corresponding to readings
-     *                                        within provided fingerprint. The larger
-     *                                        the score the better the quality of the
-     *                                        reading.
-     * @param fingerprint                     fingerprint containing ranging+RSSI
-     *                                        readings at an unknown location for
-     *                                        provided located radio sources.
-     * @param listener                        listener in charge of handling events.
-     * @throws IllegalArgumentException if provided fingerprint is null.
-     */
-    protected SequentialRobustRangingAndRssiPositionEstimator(
-            final double[] sourceQualityScores, final double[] fingerprintReadingQualityScores,
-            final RangingAndRssiFingerprint<? extends RadioSource, ? extends RangingAndRssiReading<?
-                    extends RadioSource>> fingerprint,
-            final SequentialRobustRangingAndRssiPositionEstimatorListener<P> listener) {
-        this(sourceQualityScores, fingerprintReadingQualityScores, fingerprint);
-        this.listener = listener;
     }
 
     /**
@@ -1944,5 +1716,543 @@ public abstract class SequentialRobustRangingAndRssiPositionEstimator<P extends 
     private RssiReading<RadioSource> createRssiReading(final RangingAndRssiReading<? extends RadioSource> reading) {
         return new RssiReading<>(reading.getSource(), reading.getRssi(),
                 reading.getRssiStandardDeviation());
+    }
+
+    /**
+     * Base builder of {@link SequentialRobustRangingAndRssiPositionEstimator} instances. It only stores the provided
+     * values; {@link #build()} creates the estimator with its default values and then calls the setters of the provided
+     * values in a fixed order, so that the order of the calls to the builder does not change the result.
+     *
+     * @param <P> a {@link Point} type.
+     * @param <E> type of estimator being built.
+     * @param <B> type of builder.
+     */
+    public abstract static class Builder<P extends Point<?>,
+            E extends SequentialRobustRangingAndRssiPositionEstimator<P>,
+            B extends Builder<P, E, B>> {
+
+        /**
+         * Calls to setters of the provided values, iterated in the order in which they must be made.
+         */
+        private final Map<Setting, BuilderSetting<E>> settings = new EnumMap<>(Setting.class);
+
+        /**
+         * Constructor.
+         */
+        Builder() {
+        }
+
+        /**
+         * Sets robust method used for position estimation on ranging data.
+         *
+         * @param rangingRobustMethod robust method for ranging data.
+         * @return this builder.
+         */
+        public B rangingRobustMethod(final RobustEstimatorMethod rangingRobustMethod) {
+            return set(Setting.RANGING_ROBUST_METHOD,
+                    estimator -> estimator.setRangingRobustMethod(rangingRobustMethod));
+        }
+
+        /**
+         * Sets robust method used for position estimation on RSSI data.
+         *
+         * @param rssiRobustMethod robust method for RSSI data.
+         * @return this builder.
+         */
+        public B rssiRobustMethod(final RobustEstimatorMethod rssiRobustMethod) {
+            return set(Setting.RSSI_ROBUST_METHOD, estimator -> estimator.setRssiRobustMethod(rssiRobustMethod));
+        }
+
+        /**
+         * Sets located radio sources used for lateration.
+         *
+         * @param sources located radio sources.
+         * @return this builder.
+         */
+        public B sources(final List<? extends RadioSourceLocated<P>> sources) {
+            return set(Setting.SOURCES, estimator -> estimator.setSources(sources));
+        }
+
+        /**
+         * Sets fingerprint containing readings at an unknown location.
+         *
+         * @param fingerprint fingerprint containing readings at an unknown location.
+         * @return this builder.
+         */
+        public B fingerprint(
+                final RangingAndRssiFingerprint<? extends RadioSource,
+                ? extends RangingAndRssiReading<? extends RadioSource>> fingerprint) {
+            return set(Setting.FINGERPRINT, estimator -> estimator.setFingerprint(fingerprint));
+        }
+
+        /**
+         * Sets initial position to start position estimation.
+         *
+         * @param initialPosition initial position.
+         * @return this builder.
+         */
+        public B initialPosition(final P initialPosition) {
+            return set(Setting.INITIAL_POSITION, estimator -> estimator.setInitialPosition(initialPosition));
+        }
+
+        /**
+         * Sets quality scores of the radio sources.
+         *
+         * @param sourceQualityScores quality scores of the radio sources.
+         * @return this builder.
+         */
+        public B sourceQualityScores(final double[] sourceQualityScores) {
+            return set(Setting.SOURCE_QUALITY_SCORES,
+                    estimator -> estimator.setSourceQualityScores(sourceQualityScores));
+        }
+
+        /**
+         * Sets quality scores of the fingerprint readings.
+         *
+         * @param fingerprintReadingsQualityScores quality scores of the fingerprint readings.
+         * @return this builder.
+         */
+        public B fingerprintReadingsQualityScores(final double[] fingerprintReadingsQualityScores) {
+            return set(Setting.FINGERPRINT_READINGS_QUALITY_SCORES,
+                    estimator -> estimator.setFingerprintReadingsQualityScores(fingerprintReadingsQualityScores));
+        }
+
+        /**
+         * Sets size of preliminary subsets used on ranging data.
+         *
+         * @param rangingPreliminarySubsetSize size of preliminary subsets for ranging data.
+         * @return this builder.
+         */
+        public B rangingPreliminarySubsetSize(final int rangingPreliminarySubsetSize) {
+            return set(Setting.RANGING_PRELIMINARY_SUBSET_SIZE,
+                    estimator -> estimator.setRangingPreliminarySubsetSize(rangingPreliminarySubsetSize));
+        }
+
+        /**
+         * Sets size of preliminary subsets used on RSSI data.
+         *
+         * @param rssiPreliminarySubsetSize size of preliminary subsets for RSSI data.
+         * @return this builder.
+         */
+        public B rssiPreliminarySubsetSize(final int rssiPreliminarySubsetSize) {
+            return set(Setting.RSSI_PRELIMINARY_SUBSET_SIZE,
+                    estimator -> estimator.setRssiPreliminarySubsetSize(rssiPreliminarySubsetSize));
+        }
+
+        /**
+         * Specifies whether radio source position covariance is taken into account on ranging data.
+         *
+         * @param rangingRadioSourcePositionCovarianceUsed true to take it into account for ranging data.
+         * @return this builder.
+         */
+        public B rangingRadioSourcePositionCovarianceUsed(final boolean rangingRadioSourcePositionCovarianceUsed) {
+            return set(Setting.RANGING_RADIO_SOURCE_POSITION_COVARIANCE_USED,
+                    estimator -> estimator.setRangingRadioSourcePositionCovarianceUsed(
+                            rangingRadioSourcePositionCovarianceUsed));
+        }
+
+        /**
+         * Specifies whether radio source position covariance is taken into account on RSSI data.
+         *
+         * @param rssiRadioSourcePositionCovarianceUsed true to take it into account for RSSI data.
+         * @return this builder.
+         */
+        public B rssiRadioSourcePositionCovarianceUsed(final boolean rssiRadioSourcePositionCovarianceUsed) {
+            return set(Setting.RSSI_RADIO_SOURCE_POSITION_COVARIANCE_USED,
+                    estimator -> estimator.setRssiRadioSourcePositionCovarianceUsed(
+                            rssiRadioSourcePositionCovarianceUsed));
+        }
+
+        /**
+         * Specifies whether ranging readings are evenly distributed among radio sources.
+         *
+         * @param rangingReadingsEvenlyDistributed true to distribute ranging readings evenly.
+         * @return this builder.
+         */
+        public B rangingReadingsEvenlyDistributed(final boolean rangingReadingsEvenlyDistributed) {
+            return set(Setting.RANGING_READINGS_EVENLY_DISTRIBUTED,
+                    estimator -> estimator.setRangingReadingsEvenlyDistributed(rangingReadingsEvenlyDistributed));
+        }
+
+        /**
+         * Specifies whether RSSI readings are evenly distributed among radio sources.
+         *
+         * @param rssiReadingsEvenlyDistributed true to distribute RSSI readings evenly.
+         * @return this builder.
+         */
+        public B rssiReadingsEvenlyDistributed(final boolean rssiReadingsEvenlyDistributed) {
+            return set(Setting.RSSI_READINGS_EVENLY_DISTRIBUTED,
+                    estimator -> estimator.setRssiReadingsEvenlyDistributed(rssiReadingsEvenlyDistributed));
+        }
+
+        /**
+         * Sets distance standard deviation used on ranging data when none can be determined.
+         *
+         * @param rangingFallbackDistanceStandardDeviation fallback distance standard deviation for ranging data.
+         * @return this builder.
+         */
+        public B rangingFallbackDistanceStandardDeviation(final double rangingFallbackDistanceStandardDeviation) {
+            return set(Setting.RANGING_FALLBACK_DISTANCE_STANDARD_DEVIATION,
+                    estimator -> estimator.setRangingFallbackDistanceStandardDeviation(
+                            rangingFallbackDistanceStandardDeviation));
+        }
+
+        /**
+         * Sets distance standard deviation used on RSSI data when none can be determined.
+         *
+         * @param rssiFallbackDistanceStandardDeviation fallback distance standard deviation for RSSI data.
+         * @return this builder.
+         */
+        public B rssiFallbackDistanceStandardDeviation(final double rssiFallbackDistanceStandardDeviation) {
+            return set(Setting.RSSI_FALLBACK_DISTANCE_STANDARD_DEVIATION,
+                    estimator -> estimator.setRssiFallbackDistanceStandardDeviation(
+                            rssiFallbackDistanceStandardDeviation));
+        }
+
+        /**
+         * Sets amount of progress variation before notifying a progress change.
+         *
+         * @param progressDelta amount of progress variation.
+         * @return this builder.
+         */
+        public B progressDelta(final float progressDelta) {
+            return set(Setting.PROGRESS_DELTA, estimator -> estimator.setProgressDelta(progressDelta));
+        }
+
+        /**
+         * Sets required confidence of the estimation on ranging data.
+         *
+         * @param rangingConfidence confidence for ranging data, between 0.0 and 1.0.
+         * @return this builder.
+         */
+        public B rangingConfidence(final double rangingConfidence) {
+            return set(Setting.RANGING_CONFIDENCE, estimator -> estimator.setRangingConfidence(rangingConfidence));
+        }
+
+        /**
+         * Sets required confidence of the estimation on RSSI data.
+         *
+         * @param rssiConfidence confidence for RSSI data, between 0.0 and 1.0.
+         * @return this builder.
+         */
+        public B rssiConfidence(final double rssiConfidence) {
+            return set(Setting.RSSI_CONFIDENCE, estimator -> estimator.setRssiConfidence(rssiConfidence));
+        }
+
+        /**
+         * Sets maximum allowed number of iterations on ranging data.
+         *
+         * @param rangingMaxIterations maximum number of iterations for ranging data.
+         * @return this builder.
+         */
+        public B rangingMaxIterations(final int rangingMaxIterations) {
+            return set(Setting.RANGING_MAX_ITERATIONS,
+                    estimator -> estimator.setRangingMaxIterations(rangingMaxIterations));
+        }
+
+        /**
+         * Sets maximum allowed number of iterations on RSSI data.
+         *
+         * @param rssiMaxIterations maximum number of iterations for RSSI data.
+         * @return this builder.
+         */
+        public B rssiMaxIterations(final int rssiMaxIterations) {
+            return set(Setting.RSSI_MAX_ITERATIONS, estimator -> estimator.setRssiMaxIterations(rssiMaxIterations));
+        }
+
+        /**
+         * Specifies whether the result is refined.
+         *
+         * @param resultRefined true to refine the result.
+         * @return this builder.
+         */
+        public B resultRefined(final boolean resultRefined) {
+            return set(Setting.RESULT_REFINED, estimator -> estimator.setResultRefined(resultRefined));
+        }
+
+        /**
+         * Specifies whether covariance is kept after refining the result.
+         *
+         * @param covarianceKept true to keep covariance.
+         * @return this builder.
+         */
+        public B covarianceKept(final boolean covarianceKept) {
+            return set(Setting.COVARIANCE_KEPT, estimator -> estimator.setCovarianceKept(covarianceKept));
+        }
+
+        /**
+         * Specifies whether a linear solver is used for preliminary solutions on ranging data.
+         *
+         * @param rangingLinearSolverUsed true to use a linear solver for ranging data.
+         * @return this builder.
+         */
+        public B rangingLinearSolverUsed(final boolean rangingLinearSolverUsed) {
+            return set(Setting.RANGING_LINEAR_SOLVER_USED,
+                    estimator -> estimator.setRangingLinearSolverUsed(rangingLinearSolverUsed));
+        }
+
+        /**
+         * Specifies whether a linear solver is used for preliminary solutions on RSSI data.
+         *
+         * @param rssiLinearSolverUsed true to use a linear solver for RSSI data.
+         * @return this builder.
+         */
+        public B rssiLinearSolverUsed(final boolean rssiLinearSolverUsed) {
+            return set(Setting.RSSI_LINEAR_SOLVER_USED,
+                    estimator -> estimator.setRssiLinearSolverUsed(rssiLinearSolverUsed));
+        }
+
+        /**
+         * Specifies whether the linear solver used on ranging data is homogeneous.
+         *
+         * @param rangingHomogeneousLinearSolverUsed true to use an homogeneous linear solver for ranging data.
+         * @return this builder.
+         */
+        public B rangingHomogeneousLinearSolverUsed(final boolean rangingHomogeneousLinearSolverUsed) {
+            return set(Setting.RANGING_HOMOGENEOUS_LINEAR_SOLVER_USED,
+                    estimator -> estimator.setRangingHomogeneousLinearSolverUsed(rangingHomogeneousLinearSolverUsed));
+        }
+
+        /**
+         * Specifies whether the linear solver used on RSSI data is homogeneous.
+         *
+         * @param rssiHomogeneousLinearSolverUsed true to use an homogeneous linear solver for RSSI data.
+         * @return this builder.
+         */
+        public B rssiHomogeneousLinearSolverUsed(final boolean rssiHomogeneousLinearSolverUsed) {
+            return set(Setting.RSSI_HOMOGENEOUS_LINEAR_SOLVER_USED,
+                    estimator -> estimator.setRssiHomogeneousLinearSolverUsed(rssiHomogeneousLinearSolverUsed));
+        }
+
+        /**
+         * Specifies whether preliminary solutions are refined on ranging data.
+         *
+         * @param rangingPreliminarySolutionRefined true to refine preliminary solutions for ranging data.
+         * @return this builder.
+         */
+        public B rangingPreliminarySolutionRefined(final boolean rangingPreliminarySolutionRefined) {
+            return set(Setting.RANGING_PRELIMINARY_SOLUTION_REFINED,
+                    estimator -> estimator.setRangingPreliminarySolutionRefined(rangingPreliminarySolutionRefined));
+        }
+
+        /**
+         * Specifies whether preliminary solutions are refined on RSSI data.
+         *
+         * @param rssiPreliminarySolutionRefined true to refine preliminary solutions for RSSI data.
+         * @return this builder.
+         */
+        public B rssiPreliminarySolutionRefined(final boolean rssiPreliminarySolutionRefined) {
+            return set(Setting.RSSI_PRELIMINARY_SOLUTION_REFINED,
+                    estimator -> estimator.setRssiPreliminarySolutionRefined(rssiPreliminarySolutionRefined));
+        }
+
+        /**
+         * Sets threshold to determine whether ranging samples are inliers.
+         *
+         * @param rangingThreshold threshold for ranging data, or null to use the default one.
+         * @return this builder.
+         */
+        public B rangingThreshold(final Double rangingThreshold) {
+            return set(Setting.RANGING_THRESHOLD, estimator -> estimator.setRangingThreshold(rangingThreshold));
+        }
+
+        /**
+         * Sets threshold to determine whether RSSI samples are inliers.
+         *
+         * @param rssiThreshold threshold for RSSI data, or null to use the default one.
+         * @return this builder.
+         */
+        public B rssiThreshold(final Double rssiThreshold) {
+            return set(Setting.RSSI_THRESHOLD, estimator -> estimator.setRssiThreshold(rssiThreshold));
+        }
+
+        /**
+         * Sets listener to be notified of events raised by the built estimator.
+         *
+         * @param listener listener to be notified of events.
+         * @return this builder.
+         */
+        public B listener(final SequentialRobustRangingAndRssiPositionEstimatorListener<P> listener) {
+            return set(Setting.LISTENER, estimator -> estimator.setListener(listener));
+        }
+
+        /**
+         * Builds a new estimator with the values provided to this builder. Values which have not been provided
+         * keep their defaults. It can be called more than once, returning a new instance each time.
+         *
+         * @return a new estimator.
+         * @throws IllegalArgumentException if any of the provided values is rejected by the estimator: located
+         *                                  radio sources which are null or fewer than required, a null
+         *                                  fingerprint, preliminary subset sizes smaller than the required number
+         *                                  of sources, or a progress delta, confidences, maximum numbers of
+         *                                  iterations or quality scores out of range.
+         */
+        public E build() {
+            final var estimator = create();
+            try {
+                for (final var setting : settings.values()) {
+                    setting.applyTo(estimator);
+                }
+            } catch (final LockedException ignored) {
+                // never happens
+            }
+            return estimator;
+        }
+
+        /**
+         * Gets this builder.
+         *
+         * @return this builder.
+         */
+        abstract B self();
+
+        /**
+         * Creates an estimator with default values.
+         *
+         * @return a new estimator.
+         */
+        abstract E create();
+
+        /**
+         * Stores the call to a setter, replacing any previous one for the same setting.
+         *
+         * @param setting setting being provided.
+         * @param call    call to the setter.
+         * @return this builder.
+         */
+        private B set(final Setting setting, final BuilderSetting<E> call) {
+            settings.put(setting, call);
+            return self();
+        }
+
+        /**
+         * Settings of the estimator, declared in the order in which their setters must be called.
+         */
+        private enum Setting {
+            /**
+             * Setting of rangingRobustMethod.
+             */
+            RANGING_ROBUST_METHOD,
+            /**
+             * Setting of rssiRobustMethod.
+             */
+            RSSI_ROBUST_METHOD,
+            /**
+             * Setting of sources.
+             */
+            SOURCES,
+            /**
+             * Setting of fingerprint.
+             */
+            FINGERPRINT,
+            /**
+             * Setting of initialPosition.
+             */
+            INITIAL_POSITION,
+            /**
+             * Setting of sourceQualityScores.
+             */
+            SOURCE_QUALITY_SCORES,
+            /**
+             * Setting of fingerprintReadingsQualityScores.
+             */
+            FINGERPRINT_READINGS_QUALITY_SCORES,
+            /**
+             * Setting of rangingPreliminarySubsetSize.
+             */
+            RANGING_PRELIMINARY_SUBSET_SIZE,
+            /**
+             * Setting of rssiPreliminarySubsetSize.
+             */
+            RSSI_PRELIMINARY_SUBSET_SIZE,
+            /**
+             * Setting of rangingRadioSourcePositionCovarianceUsed.
+             */
+            RANGING_RADIO_SOURCE_POSITION_COVARIANCE_USED,
+            /**
+             * Setting of rssiRadioSourcePositionCovarianceUsed.
+             */
+            RSSI_RADIO_SOURCE_POSITION_COVARIANCE_USED,
+            /**
+             * Setting of rangingReadingsEvenlyDistributed.
+             */
+            RANGING_READINGS_EVENLY_DISTRIBUTED,
+            /**
+             * Setting of rssiReadingsEvenlyDistributed.
+             */
+            RSSI_READINGS_EVENLY_DISTRIBUTED,
+            /**
+             * Setting of rangingFallbackDistanceStandardDeviation.
+             */
+            RANGING_FALLBACK_DISTANCE_STANDARD_DEVIATION,
+            /**
+             * Setting of rssiFallbackDistanceStandardDeviation.
+             */
+            RSSI_FALLBACK_DISTANCE_STANDARD_DEVIATION,
+            /**
+             * Setting of progressDelta.
+             */
+            PROGRESS_DELTA,
+            /**
+             * Setting of rangingConfidence.
+             */
+            RANGING_CONFIDENCE,
+            /**
+             * Setting of rssiConfidence.
+             */
+            RSSI_CONFIDENCE,
+            /**
+             * Setting of rangingMaxIterations.
+             */
+            RANGING_MAX_ITERATIONS,
+            /**
+             * Setting of rssiMaxIterations.
+             */
+            RSSI_MAX_ITERATIONS,
+            /**
+             * Setting of resultRefined.
+             */
+            RESULT_REFINED,
+            /**
+             * Setting of covarianceKept.
+             */
+            COVARIANCE_KEPT,
+            /**
+             * Setting of rangingLinearSolverUsed.
+             */
+            RANGING_LINEAR_SOLVER_USED,
+            /**
+             * Setting of rssiLinearSolverUsed.
+             */
+            RSSI_LINEAR_SOLVER_USED,
+            /**
+             * Setting of rangingHomogeneousLinearSolverUsed.
+             */
+            RANGING_HOMOGENEOUS_LINEAR_SOLVER_USED,
+            /**
+             * Setting of rssiHomogeneousLinearSolverUsed.
+             */
+            RSSI_HOMOGENEOUS_LINEAR_SOLVER_USED,
+            /**
+             * Setting of rangingPreliminarySolutionRefined.
+             */
+            RANGING_PRELIMINARY_SOLUTION_REFINED,
+            /**
+             * Setting of rssiPreliminarySolutionRefined.
+             */
+            RSSI_PRELIMINARY_SOLUTION_REFINED,
+            /**
+             * Setting of rangingThreshold.
+             */
+            RANGING_THRESHOLD,
+            /**
+             * Setting of rssiThreshold.
+             */
+            RSSI_THRESHOLD,
+            /**
+             * Setting of listener.
+             */
+            LISTENER
+        }
     }
 }

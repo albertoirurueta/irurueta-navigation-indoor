@@ -267,4 +267,137 @@ public abstract class PositionEstimator<P extends Point<?>,
 
         this.fingerprint = fingerprint;
     }
+
+    /**
+     * Base builder of position estimators. It only stores the provided values; {@link #build()} creates the
+     * estimator with its default values and then calls the setters of the provided values in a fixed order, so
+     * that the order of the calls to the builder does not change the result.
+     *
+     * @param <P> a {@link Point} type.
+     * @param <R> a {@link Reading} type.
+     * @param <L> a {@link PositionEstimatorListener} type.
+     * @param <E> type of estimator being built.
+     * @param <B> type of builder.
+     */
+    public abstract static class Builder<P extends Point<?>,
+            R extends Reading<? extends RadioSource>,
+            L extends PositionEstimatorListener<? extends PositionEstimator<?, ?, ?>>,
+            E extends PositionEstimator<P, R, L>,
+            B extends Builder<P, R, L, E, B>> {
+
+        /**
+         * Sets located radio sources, or null if not provided.
+         */
+        private BuilderSetting<E> sources;
+
+        /**
+         * Sets the fingerprint, or null if not provided.
+         */
+        private BuilderSetting<E> fingerprint;
+
+        /**
+         * Sets the listener, or null if not provided.
+         */
+        private BuilderSetting<E> listener;
+
+        /**
+         * Constructor.
+         */
+        Builder() {
+        }
+
+        /**
+         * Sets located radio sources used for lateration.
+         *
+         * @param sources located radio sources used for lateration.
+         * @return this builder.
+         */
+        public B sources(final List<? extends RadioSourceLocated<P>> sources) {
+            this.sources = estimator -> estimator.setSources(sources);
+            return self();
+        }
+
+        /**
+         * Sets fingerprint containing readings at an unknown location for provided located radio sources.
+         *
+         * @param fingerprint fingerprint containing readings at an unknown location.
+         * @return this builder.
+         */
+        public B fingerprint(final Fingerprint<? extends RadioSource, ? extends R> fingerprint) {
+            this.fingerprint = estimator -> estimator.setFingerprint(fingerprint);
+            return self();
+        }
+
+        /**
+         * Sets listener to be notified of events raised by the built estimator.
+         *
+         * @param listener listener to be notified of events.
+         * @return this builder.
+         */
+        public B listener(final L listener) {
+            this.listener = estimator -> estimator.setListener(listener);
+            return self();
+        }
+
+        /**
+         * Builds a new estimator with the values provided to this builder. Values which have not been provided
+         * keep their defaults. It can be called more than once, returning a new instance each time.
+         *
+         * @return a new estimator.
+         * @throws IllegalArgumentException if any of the provided values is rejected by the estimator: located
+         *                                  radio sources which are null or fewer than required, or a null
+         *                                  fingerprint.
+         */
+        public E build() {
+            final var estimator = create();
+            try {
+                applySettingsBeforeInputs(estimator);
+                apply(sources, estimator);
+                apply(fingerprint, estimator);
+                apply(listener, estimator);
+            } catch (final LockedException ignored) {
+                // never happens
+            }
+            return estimator;
+        }
+
+        /**
+         * Gets this builder.
+         *
+         * @return this builder.
+         */
+        abstract B self();
+
+        /**
+         * Creates an estimator with default values.
+         *
+         * @return a new estimator.
+         */
+        abstract E create();
+
+        /**
+         * Sets on the estimator the provided values which affect how sources and fingerprint are processed, and
+         * therefore must be set before them.
+         *
+         * @param estimator estimator being built.
+         * @throws LockedException if estimator is locked, which cannot happen on a new instance.
+         */
+        void applySettingsBeforeInputs(final E estimator) throws LockedException {
+            // there are no such settings by default
+        }
+
+        /**
+         * Calls the setter of a value, if it has been provided.
+         *
+         * @param setting   stored call to the setter, or null if the value has not been provided.
+         * @param estimator estimator being built.
+         * @param <E>       type of estimator.
+         * @throws LockedException if estimator is locked, which cannot happen on a new instance.
+         */
+        private static <E> void apply(final BuilderSetting<E> setting, final E estimator) throws LockedException {
+            if (setting != null) {
+                setting.applyTo(estimator);
+            }
+        }
+    }
 }

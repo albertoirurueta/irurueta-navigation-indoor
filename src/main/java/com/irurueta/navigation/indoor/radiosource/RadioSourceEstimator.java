@@ -22,7 +22,9 @@ import com.irurueta.navigation.NotReadyException;
 import com.irurueta.navigation.indoor.RadioSourceLocated;
 import com.irurueta.navigation.indoor.ReadingLocated;
 
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Estimates a radio source. Usually this implies at least the estimation of
@@ -289,5 +291,156 @@ public abstract class RadioSourceEstimator<P extends Point<?>, R extends Reading
         }
 
         this.readings = readings;
+    }
+
+    /**
+     * Base builder of radio source estimators. It only stores the provided values; {@link #build()} creates the
+     * estimator with its default values and then calls the setters of the provided values in a fixed order, so
+     * that the order of the calls to the builder does not change the result: estimation flags first, then readings
+     * and initial values, and finally the remaining settings and the listener.
+     *
+     * @param <P> a {@link Point} type.
+     * @param <R> a {@link ReadingLocated} type.
+     * @param <L> a listener type.
+     * @param <E> type of estimator being built.
+     * @param <B> type of builder.
+     */
+    public abstract static class Builder<P extends Point<?>,
+            R extends ReadingLocated<P>,
+            L extends RadioSourceEstimatorListener<? extends RadioSourceEstimator<?, ?, ?>>,
+            E extends RadioSourceEstimator<P, R, L>,
+            B extends Builder<P, R, L, E, B>> {
+
+        /**
+         * Calls to setters of the provided values, iterated in the order in which they must be made.
+         */
+        private final Map<Setting, BuilderSetting<E>> settings = new EnumMap<>(Setting.class);
+
+        /**
+         * Constructor.
+         */
+        Builder() {
+        }
+
+        /**
+         * Sets located readings belonging to the radio source to be estimated.
+         *
+         * @param readings located readings.
+         * @return this builder.
+         */
+        public B readings(final List<? extends R> readings) {
+            return set(Setting.READINGS, estimator -> estimator.setReadings(readings));
+        }
+
+        /**
+         * Sets listener in charge of attending events raised by the estimator.
+         *
+         * @param listener listener.
+         * @return this builder.
+         */
+        public B listener(final L listener) {
+            return set(Setting.LISTENER, estimator -> estimator.setListener(listener));
+        }
+
+        /**
+         * Builds a new estimator with the values provided to this builder. Values which have not been provided
+         * keep their defaults. It can be called more than once, returning a new instance each time.
+         *
+         * @return a new estimator.
+         * @throws IllegalArgumentException if any of the provided values is rejected by the estimator: readings
+         *                                  which are null or not enough for the values to be estimated, or a
+         *                                  negative initial transmitted power.
+         */
+        public E build() {
+            final var estimator = create();
+            try {
+                for (final var setting : settings.values()) {
+                    setting.applyTo(estimator);
+                }
+            } catch (final LockedException ignored) {
+                // never happens
+            }
+            return estimator;
+        }
+
+        /**
+         * Gets this builder.
+         *
+         * @return this builder.
+         */
+        abstract B self();
+
+        /**
+         * Creates an estimator with default values.
+         *
+         * @return a new estimator.
+         */
+        abstract E create();
+
+        /**
+         * Stores a call to a setter, replacing any previous call for the same value.
+         *
+         * @param setting value being set.
+         * @param call call to the setter.
+         * @return this builder.
+         */
+        final B set(final Setting setting, final BuilderSetting<E> call) {
+            settings.put(setting, call);
+            return self();
+        }
+
+        /**
+         * Values that can be provided to the builder, declared in the order in which their setters must be called.
+         */
+        enum Setting {
+            /**
+             * Transmitted power estimation enabled.
+             */
+            TRANSMITTED_POWER_ESTIMATION_ENABLED,
+            /**
+             * Position estimation enabled.
+             */
+            POSITION_ESTIMATION_ENABLED,
+            /**
+             * Path loss estimation enabled.
+             */
+            PATH_LOSS_ESTIMATION_ENABLED,
+            /**
+             * Readings.
+             */
+            READINGS,
+            /**
+             * Initial position.
+             */
+            INITIAL_POSITION,
+            /**
+             * Initial transmitted power.
+             */
+            INITIAL_TRANSMITTED_POWER,
+            /**
+             * Initial path loss exponent.
+             */
+            INITIAL_PATH_LOSS_EXPONENT,
+            /**
+             * Non linear solver enabled.
+             */
+            NON_LINEAR_SOLVER_ENABLED,
+            /**
+             * Homogeneous linear solver used.
+             */
+            HOMOGENEOUS_LINEAR_SOLVER_USED,
+            /**
+             * Homogeneous ranging linear solver used.
+             */
+            HOMOGENEOUS_RANGING_LINEAR_SOLVER_USED,
+            /**
+             * Use reading position covariances.
+             */
+            USE_READING_POSITION_COVARIANCES,
+            /**
+             * Listener.
+             */
+            LISTENER
+        }
     }
 }

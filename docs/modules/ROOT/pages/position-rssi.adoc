@@ -243,8 +243,46 @@ regardless of variant. The default robust method across the library is PROMedS.
 * **LMedS / PROMedS**: `stopThreshold` (default latexmath:[10^{-5}]).
 * **PROSAC / PROMedS**: `sourceQualityScores`, `fingerprintReadingsQualityScores` (required).
 
-Static `create(...)` factories on `RobustRssiPositionEstimator2D`/`3D` build any robust variant from a
-`RobustEstimatorMethod` enum value.
+== Creating estimators
+
+Linear and non-linear estimators keep four constructors: `()`, `(listener)`, `(sources, fingerprint)` and
+`(sources, fingerprint, listener)`. Robust ones keep the same four, except that PROSAC and PROMedS take
+`sourceQualityScores` and `fingerprintReadingsQualityScores` before `sources` in the last two. Any other combination of
+values is given to a builder, whose methods are named after the setters without `set`. Linear and non-linear classes
+offer `builder()`, while robust ones are built with `builder(RobustEstimatorMethod)` on
+`RobustRssiPositionEstimator2D`/`3D`:
+
+[source,java]
+----
+final var estimator = RobustRssiPositionEstimator2D.builder(RobustEstimatorMethod.RANSAC)
+        .sources(sources)
+        .fingerprint(fingerprint)
+        .threshold(0.5)
+        .computeAndKeepInliers(true)
+        .build();
+estimator.estimate();
+final var position = estimator.getEstimatedPosition();
+----
+
+A robust builder ignores, without validating them, the settings that the chosen method does not support:
+
+[cols="2,3"]
+|===
+|Builder method |Methods that use it
+
+|`threshold` |RANSAC, MSAC, PROSAC
+|`stopThreshold` |LMedS, PROMedS
+|`computeAndKeepInliers`, `computeAndKeepResiduals` |RANSAC, PROSAC
+|`sourceQualityScores`, `fingerprintReadingsQualityScores` |PROSAC, PROMedS
+|===
+
+In non-linear estimators, `radioSourcePositionCovarianceUsed` and `fallbackDistanceStandardDeviation` are used when
+the sources and fingerprint are set. The builder applies them first; with setters, call them before `setSources` and
+`setFingerprint`.
+
+The order of the builder calls does not matter. Values which are not given keep the defaults of the estimator. The
+static `create()` and `create(RobustEstimatorMethod)` factories return an estimator with default values, to be
+configured with setters; `create()` uses PROMedS.
 
 == API reference
 

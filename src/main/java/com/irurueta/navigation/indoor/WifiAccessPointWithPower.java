@@ -71,170 +71,31 @@ public class WifiAccessPointWithPower extends WifiAccessPoint implements RadioSo
     /**
      * Constructor.
      *
-     * @param bssid            basic service set identifier of this access point in the form of a six-byte MAC address:
-     *                         xx:xx:xx:xx:xx:xx.
-     * @param frequency        frequency used by this Access Point (expressed in Hz).
-     * @param ssid             service set identifier (SSID) of this 802.11 network.
-     * @param transmittedPower transmitted power by this access point (expressed in dBM's).
-     * @throws IllegalArgumentException if BSSID is null or frequency is negative.
+     * @param bssid                             basic service set identifier of this access point in the form of a six-byte MAC address:
+     *                                          xx:xx:xx:xx:xx:xx.
+     * @param frequency                         frequency used by this Access Point (expressed in Hz).
+     * @param ssid                              service set identifier (SSID) of this 802.11 network.
+     * @param transmittedPower                  transmitted power by this access point (expressed in dBM's).
+     * @param transmittedPowerStandardDeviation standard deviation of transmitted power value or null if
+     *                                          unknown.
+     * @param pathLossExponent                  path loss exponent. By default, this is 2.0.
+     * @param pathLossExponentStandardDeviation standard deviation of path loss exponent or null if
+     *                                          unknown.
+     * @throws IllegalArgumentException if either BSSID is null, frequency is negative,
+     *                                  or transmitted power standard deviation is negative.
      */
     public WifiAccessPointWithPower(
-            final String bssid, final double frequency, final String ssid, final double transmittedPower) {
+            final String bssid, final double frequency, final String ssid, final double transmittedPower,
+            final Double transmittedPowerStandardDeviation, final double pathLossExponent,
+            final Double pathLossExponentStandardDeviation) {
         super(bssid, frequency, ssid);
         this.transmittedPower = transmittedPower;
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param bssid                             basic service set identifier of this access point in the form of a six-byte MAC address:
-     *                                          xx:xx:xx:xx:xx:xx.
-     * @param frequency                         frequency used by this Access Point (expressed in Hz).
-     * @param transmittedPower                  transmitted power by this access point (expressed in dBm's).
-     * @param transmittedPowerStandardDeviation standard deviation of transmitted power value or null if
-     *                                          unknown.
-     * @throws IllegalArgumentException if either BSSID is null, frequency is negative
-     *                                  or transmitted power standard deviation is negative.
-     */
-    public WifiAccessPointWithPower(
-            final String bssid, final double frequency, final double transmittedPower,
-            final Double transmittedPowerStandardDeviation) {
-        this(bssid, frequency, transmittedPower);
 
         if (transmittedPowerStandardDeviation != null && transmittedPowerStandardDeviation < 0.0) {
             throw new IllegalArgumentException();
         }
         this.transmittedPowerStandardDeviation = transmittedPowerStandardDeviation;
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param bssid                             basic service set identifier of this access point in the form of a six-byte MAC address:
-     *                                          xx:xx:xx:xx:xx:xx.
-     * @param frequency                         frequency used by this Access Point (expressed in Hz).
-     * @param ssid                              service set identifier (SSID) of this 802.11 network.
-     * @param transmittedPower                  transmitted power by this access point (expressed in dBM's).
-     * @param transmittedPowerStandardDeviation standard deviation of transmitted power value or null if unknown.
-     * @throws IllegalArgumentException if either BSSID is null, frequency is negative,
-     *                                  or transmitted power standard deviation is negative.
-     */
-    public WifiAccessPointWithPower(
-            final String bssid, final double frequency, final String ssid, final double transmittedPower,
-            final Double transmittedPowerStandardDeviation) {
-        this(bssid, frequency, ssid, transmittedPower);
-
-        if (transmittedPowerStandardDeviation != null && transmittedPowerStandardDeviation < 0.0) {
-            throw new IllegalArgumentException();
-        }
-        this.transmittedPowerStandardDeviation = transmittedPowerStandardDeviation;
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param bssid            basic service set identifier of this access point in the form of a six-byte MAC address:
-     *                         xx:xx:xx:xx:xx:xx.
-     * @param frequency        frequency used by this Access Point (expressed in Hz).
-     * @param transmittedPower transmitted power by this access point (expressed in dBm's).
-     * @param pathLossExponent path loss exponent. By default, this is 2.0.
-     * @throws IllegalArgumentException if BSSID is null or frequency is negative.
-     */
-    public WifiAccessPointWithPower(
-            final String bssid, final double frequency, final double transmittedPower, final double pathLossExponent) {
-        this(bssid, frequency, transmittedPower);
         this.pathLossExponent = pathLossExponent;
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param bssid                             basic service set identifier of this access point in the form of a six-byte MAC address:
-     *                                          xx:xx:xx:xx:xx:xx.
-     * @param frequency                         frequency used by this Access Point (expressed in Hz).
-     * @param transmittedPower                  transmitted power by this access point (expressed in dBm's).
-     * @param transmittedPowerStandardDeviation standard deviation of transmitted power value or null if
-     *                                          unknown.
-     * @param pathLossExponent                  path loss exponent. By default, this is 2.0.
-     * @throws IllegalArgumentException if either BSSID is null, frequency is negative
-     *                                  or transmitted power standard deviation is negative.
-     */
-    public WifiAccessPointWithPower(
-            final String bssid, final double frequency, final double transmittedPower,
-            final Double transmittedPowerStandardDeviation, final double pathLossExponent) {
-        this(bssid, frequency, transmittedPower, transmittedPowerStandardDeviation);
-        this.pathLossExponent = pathLossExponent;
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param bssid                             basic service set identifier of this access point in the form of a six-byte MAC address:
-     *                                          xx:xx:xx:xx:xx:xx.
-     * @param frequency                         frequency used by this Access Point (expressed in Hz).
-     * @param ssid                              service set identifier (SSID) of this 802.11 network.
-     * @param transmittedPower                  transmitted power by this access point (expressed in dBM's).
-     * @param transmittedPowerStandardDeviation standard deviation of transmitted power value or null if
-     *                                          unknown.
-     * @param pathLossExponent                  path loss exponent. By default, this is 2.0.
-     * @throws IllegalArgumentException if either BSSID is null, frequency is negative,
-     *                                  or transmitted power standard deviation is negative.
-     */
-    public WifiAccessPointWithPower(
-            final String bssid, final double frequency, final String ssid, final double transmittedPower,
-            final Double transmittedPowerStandardDeviation, final double pathLossExponent) {
-        this(bssid, frequency, ssid, transmittedPower, transmittedPowerStandardDeviation);
-        this.pathLossExponent = pathLossExponent;
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param bssid                             basic service set identifier of this access point in the form of a six-byte MAC address:
-     *                                          xx:xx:xx:xx:xx:xx.
-     * @param frequency                         frequency used by this Access Point (expressed in Hz).
-     * @param transmittedPower                  transmitted power by this access point (expressed in dBm's).
-     * @param transmittedPowerStandardDeviation standard deviation of transmitted power value or null if
-     *                                          unknown.
-     * @param pathLossExponent                  path loss exponent. By default, this is 2.0.
-     * @param pathLossExponentStandardDeviation standard deviation of path loss exponent or null if
-     *                                          unknown.
-     * @throws IllegalArgumentException if either BSSID is null, frequency is negative
-     *                                  or any standard deviation is negative.
-     */
-    public WifiAccessPointWithPower(
-            final String bssid, final double frequency, final double transmittedPower,
-            final Double transmittedPowerStandardDeviation, final double pathLossExponent,
-            final Double pathLossExponentStandardDeviation) {
-        this(bssid, frequency, transmittedPower, transmittedPowerStandardDeviation, pathLossExponent);
-
-        if (pathLossExponentStandardDeviation != null && pathLossExponentStandardDeviation < 0.0) {
-            throw new IllegalArgumentException();
-        }
-        this.pathLossExponentStandardDeviation = pathLossExponentStandardDeviation;
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param bssid                             basic service set identifier of this access point in the form of a six-byte MAC address:
-     *                                          xx:xx:xx:xx:xx:xx.
-     * @param frequency                         frequency used by this Access Point (expressed in Hz).
-     * @param ssid                              service set identifier (SSID) of this 802.11 network.
-     * @param transmittedPower                  transmitted power by this access point (expressed in dBM's).
-     * @param transmittedPowerStandardDeviation standard deviation of transmitted power value or null if
-     *                                          unknown.
-     * @param pathLossExponent                  path loss exponent. By default, this is 2.0.
-     * @param pathLossExponentStandardDeviation standard deviation of path loss exponent or null if
-     *                                          unknown.
-     * @throws IllegalArgumentException if either BSSID is null, frequency is negative,
-     *                                  or transmitted power standard deviation is negative.
-     */
-    public WifiAccessPointWithPower(
-            final String bssid, final double frequency, final String ssid, final double transmittedPower,
-            final Double transmittedPowerStandardDeviation, final double pathLossExponent,
-            final Double pathLossExponentStandardDeviation) {
-        this(bssid, frequency, ssid, transmittedPower, transmittedPowerStandardDeviation, pathLossExponent);
 
         if (pathLossExponentStandardDeviation != null && pathLossExponentStandardDeviation < 0.0) {
             throw new IllegalArgumentException();
@@ -247,6 +108,19 @@ public class WifiAccessPointWithPower extends WifiAccessPoint implements RadioSo
      */
     protected WifiAccessPointWithPower() {
         super();
+    }
+
+    /**
+     * Creates a builder of WifiAccessPointWithPower instances, holding the required values and the defaults of the
+     * rest.
+     *
+     * @param bssid            Basic Service Set Identifier of the access point.
+     * @param frequency        frequency used by the access point expressed in Hz.
+     * @param transmittedPower transmitted power expressed in dBm's.
+     * @return                 a new builder.
+     */
+    public static Builder<?, ?> builder(final String bssid, final double frequency, final double transmittedPower) {
+        return new DefaultBuilder(bssid, frequency, transmittedPower);
     }
 
     /**
@@ -295,5 +169,155 @@ public class WifiAccessPointWithPower extends WifiAccessPoint implements RadioSo
     @Override
     public Double getPathLossExponentStandardDeviation() {
         return pathLossExponentStandardDeviation;
+    }
+
+    /**
+     * Builder of WifiAccessPointWithPower instances. Holds the values to build them, starting from their default
+     * values.
+     *
+     * @param <T> type of the instances being built.
+     * @param <B> concrete type of the builder, returned by every method to chain calls.
+     */
+    public abstract static class Builder<T extends WifiAccessPointWithPower, B extends Builder<T, B>>
+            extends WifiAccessPoint.Builder<T, B> {
+
+        /**
+         * Transmitted power expressed in dBm's.
+         */
+        private final double transmittedPower;
+
+        /**
+         * Standard deviation of transmitted power value or null if unknown.
+         */
+        private Double transmittedPowerStandardDeviation;
+
+        /**
+         * Path loss exponent.
+         */
+        private double pathLossExponent = DEFAULT_PATH_LOSS_EXPONENT;
+
+        /**
+         * Standard deviation of path loss exponent or null if unknown.
+         */
+        private Double pathLossExponentStandardDeviation;
+
+        /**
+         * Constructor.
+         *
+         * @param bssid            Basic Service Set Identifier of the access point.
+         * @param frequency        frequency used by the access point expressed in Hz.
+         * @param transmittedPower transmitted power expressed in dBm's.
+         */
+        protected Builder(final String bssid, final double frequency, final double transmittedPower) {
+            super(bssid, frequency);
+            this.transmittedPower = transmittedPower;
+        }
+
+        /**
+         * Sets standard deviation of transmitted power value or null if unknown.
+         *
+         * @param transmittedPowerStandardDeviation standard deviation of transmitted power value or null if unknown.
+         * @return                                  this builder.
+         */
+        public B transmittedPowerStandardDeviation(final Double transmittedPowerStandardDeviation) {
+            this.transmittedPowerStandardDeviation = transmittedPowerStandardDeviation;
+            return self();
+        }
+
+        /**
+         * Sets path loss exponent.
+         *
+         * @param pathLossExponent path loss exponent.
+         * @return                 this builder.
+         */
+        public B pathLossExponent(final double pathLossExponent) {
+            this.pathLossExponent = pathLossExponent;
+            return self();
+        }
+
+        /**
+         * Sets standard deviation of path loss exponent or null if unknown.
+         *
+         * @param pathLossExponentStandardDeviation standard deviation of path loss exponent or null if unknown.
+         * @return                                  this builder.
+         */
+        public B pathLossExponentStandardDeviation(final Double pathLossExponentStandardDeviation) {
+            this.pathLossExponentStandardDeviation = pathLossExponentStandardDeviation;
+            return self();
+        }
+
+        /**
+         * Gets transmitted power expressed in dBm's.
+         *
+         * @return transmitted power expressed in dBm's.
+         */
+        double getTransmittedPower() {
+            return transmittedPower;
+        }
+
+        /**
+         * Gets standard deviation of transmitted power value or null if unknown.
+         *
+         * @return standard deviation of transmitted power value or null if unknown.
+         */
+        Double getTransmittedPowerStandardDeviation() {
+            return transmittedPowerStandardDeviation;
+        }
+
+        /**
+         * Gets path loss exponent.
+         *
+         * @return path loss exponent.
+         */
+        double getPathLossExponent() {
+            return pathLossExponent;
+        }
+
+        /**
+         * Gets standard deviation of path loss exponent or null if unknown.
+         *
+         * @return standard deviation of path loss exponent or null if unknown.
+         */
+        Double getPathLossExponentStandardDeviation() {
+            return pathLossExponentStandardDeviation;
+        }
+    }
+
+    /**
+     * Implementation of the builder of WifiAccessPointWithPower instances.
+     */
+    private static final class DefaultBuilder extends Builder<WifiAccessPointWithPower, DefaultBuilder> {
+
+        /**
+         * Constructor.
+         *
+         * @param bssid            Basic Service Set Identifier of the access point.
+         * @param frequency        frequency used by the access point expressed in Hz.
+         * @param transmittedPower transmitted power expressed in dBm's.
+         */
+        private DefaultBuilder(final String bssid, final double frequency, final double transmittedPower) {
+            super(bssid, frequency, transmittedPower);
+        }
+
+        /**
+         * Builds a new access point with the values held by this builder.
+         *
+         * @return                          a new access point.
+         * @throws IllegalArgumentException if bssid is null, or frequency or any standard deviation is negative.
+         */
+        @Override
+        public WifiAccessPointWithPower build() {
+            return new WifiAccessPointWithPower(getBssid(), getFrequency(), getSsid(), getTransmittedPower(),
+                    getTransmittedPowerStandardDeviation(), getPathLossExponent(),
+                    getPathLossExponentStandardDeviation());
+        }
+
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        protected DefaultBuilder self() {
+            return this;
+        }
     }
 }

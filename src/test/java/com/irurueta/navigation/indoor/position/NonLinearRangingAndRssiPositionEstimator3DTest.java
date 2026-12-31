@@ -24,7 +24,6 @@ import com.irurueta.statistics.UniformRandomizer;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -76,64 +75,16 @@ class NonLinearRangingAndRssiPositionEstimator3DTest implements RangingAndRssiPo
         assertNull(estimator.getDistanceStandardDeviations());
         assertNull(estimator.getCovariance());
 
-        // constructor with sources
+        // sources
         final var sources = new ArrayList<WifiAccessPointLocated3D>();
         for (var i = 0; i < 4; i++) {
             sources.add(new WifiAccessPointLocated3D("id1", FREQUENCY, new InhomogeneousPoint3D()));
         }
-        estimator = new NonLinearRangingAndRssiPositionEstimator3D(sources);
-
-        // check default values
-        assertNull(estimator.getInitialPosition());
-        assertFalse(estimator.isRadioSourcePositionCovarianceUsed());
-        assertEquals(NonLinearRangingAndRssiPositionEstimator.FALLBACK_DISTANCE_STANDARD_DEVIATION,
-                estimator.getFallbackDistanceStandardDeviation(), 0.0);
-        assertNull(estimator.getEstimatedPosition());
-        assertEquals(4, estimator.getMinRequiredSources());
-        assertFalse(estimator.isReady());
-        assertFalse(estimator.isLocked());
-        assertSame(sources, estimator.getSources());
-        assertNull(estimator.getFingerprint());
-        assertNull(estimator.getListener());
-        assertNull(estimator.getEstimatedPositionCoordinates());
-        assertNull(estimator.getPositions());
-        assertNull(estimator.getDistances());
-        assertNull(estimator.getDistanceStandardDeviations());
-        assertNull(estimator.getCovariance());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new NonLinearRangingAndRssiPositionEstimator3D(
-                (List<WifiAccessPointLocated3D>) null));
         final var wrongSources = new ArrayList<WifiAccessPointLocated3D>();
-        assertThrows(IllegalArgumentException.class, () -> new NonLinearRangingAndRssiPositionEstimator3D(
-                wrongSources));
 
-        // constructor with fingerprint
+        // fingerprint
         final var fingerprint =
                 new RangingAndRssiFingerprint<WifiAccessPoint, RangingAndRssiReading<WifiAccessPoint>>();
-        estimator = new NonLinearRangingAndRssiPositionEstimator3D(fingerprint);
-
-        // check default values
-        assertNull(estimator.getInitialPosition());
-        assertFalse(estimator.isRadioSourcePositionCovarianceUsed());
-        assertEquals(NonLinearRangingAndRssiPositionEstimator.FALLBACK_DISTANCE_STANDARD_DEVIATION,
-                estimator.getFallbackDistanceStandardDeviation(), 0.0);
-        assertNull(estimator.getEstimatedPosition());
-        assertEquals(4, estimator.getMinRequiredSources());
-        assertFalse(estimator.isReady());
-        assertFalse(estimator.isLocked());
-        assertNull(estimator.getSources());
-        assertSame(fingerprint, estimator.getFingerprint());
-        assertNull(estimator.getListener());
-        assertNull(estimator.getEstimatedPositionCoordinates());
-        assertNull(estimator.getPositions());
-        assertNull(estimator.getDistances());
-        assertNull(estimator.getDistanceStandardDeviations());
-        assertNull(estimator.getCovariance());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new NonLinearRangingAndRssiPositionEstimator3D(
-                (RangingAndRssiFingerprint<WifiAccessPoint, RangingAndRssiReading<WifiAccessPoint>>) null));
 
         // constructor with sources and fingerprint
         estimator = new NonLinearRangingAndRssiPositionEstimator3D(sources, fingerprint);
@@ -185,59 +136,6 @@ class NonLinearRangingAndRssiPositionEstimator3DTest implements RangingAndRssiPo
         assertNull(estimator.getDistanceStandardDeviations());
         assertNull(estimator.getCovariance());
 
-        // constructor with sources and listener
-        estimator = new NonLinearRangingAndRssiPositionEstimator3D(sources, this);
-
-        // check default values
-        assertNull(estimator.getInitialPosition());
-        assertFalse(estimator.isRadioSourcePositionCovarianceUsed());
-        assertEquals(NonLinearRangingAndRssiPositionEstimator.FALLBACK_DISTANCE_STANDARD_DEVIATION,
-                estimator.getFallbackDistanceStandardDeviation(), 0.0);
-        assertNull(estimator.getEstimatedPosition());
-        assertEquals(4, estimator.getMinRequiredSources());
-        assertFalse(estimator.isReady());
-        assertFalse(estimator.isLocked());
-        assertSame(sources, estimator.getSources());
-        assertNull(estimator.getFingerprint());
-        assertSame(this, estimator.getListener());
-        assertNull(estimator.getEstimatedPositionCoordinates());
-        assertNull(estimator.getPositions());
-        assertNull(estimator.getDistances());
-        assertNull(estimator.getDistanceStandardDeviations());
-        assertNull(estimator.getCovariance());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new NonLinearRangingAndRssiPositionEstimator3D(
-                (List<WifiAccessPointLocated3D>) null, this));
-        assertThrows(IllegalArgumentException.class, () -> new NonLinearRangingAndRssiPositionEstimator3D(wrongSources,
-                this));
-
-        // constructor with fingerprint and listener
-        estimator = new NonLinearRangingAndRssiPositionEstimator3D(fingerprint, this);
-
-        // check default values
-        assertNull(estimator.getInitialPosition());
-        assertFalse(estimator.isRadioSourcePositionCovarianceUsed());
-        assertEquals(NonLinearRangingAndRssiPositionEstimator.FALLBACK_DISTANCE_STANDARD_DEVIATION,
-                estimator.getFallbackDistanceStandardDeviation(), 0.0);
-        assertNull(estimator.getEstimatedPosition());
-        assertEquals(4, estimator.getMinRequiredSources());
-        assertFalse(estimator.isReady());
-        assertFalse(estimator.isLocked());
-        assertNull(estimator.getSources());
-        assertSame(fingerprint, estimator.getFingerprint());
-        assertSame(this, estimator.getListener());
-        assertNull(estimator.getEstimatedPositionCoordinates());
-        assertNull(estimator.getPositions());
-        assertNull(estimator.getDistances());
-        assertNull(estimator.getDistanceStandardDeviations());
-        assertNull(estimator.getCovariance());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new NonLinearRangingAndRssiPositionEstimator3D(
-                (RangingAndRssiFingerprint<WifiAccessPoint, RangingAndRssiReading<WifiAccessPoint>>) null,
-                this));
-
         // constructor with sources, fingerprint and listener
         estimator = new NonLinearRangingAndRssiPositionEstimator3D(sources, fingerprint, this);
 
@@ -267,213 +165,6 @@ class NonLinearRangingAndRssiPositionEstimator3DTest implements RangingAndRssiPo
         assertThrows(IllegalArgumentException.class, () -> new NonLinearRangingAndRssiPositionEstimator3D(sources,
                 (RangingAndRssiFingerprint<WifiAccessPoint, RangingAndRssiReading<WifiAccessPoint>>) null,
                 this));
-
-        // constructor with initial position
-        final var initialPosition = new InhomogeneousPoint3D();
-        estimator = new NonLinearRangingAndRssiPositionEstimator3D(initialPosition);
-
-        // check default values
-        assertSame(initialPosition, estimator.getInitialPosition());
-        assertFalse(estimator.isRadioSourcePositionCovarianceUsed());
-        assertEquals(NonLinearRangingAndRssiPositionEstimator.FALLBACK_DISTANCE_STANDARD_DEVIATION,
-                estimator.getFallbackDistanceStandardDeviation(), 0.0);
-        assertNull(estimator.getEstimatedPosition());
-        assertEquals(4, estimator.getMinRequiredSources());
-        assertFalse(estimator.isReady());
-        assertFalse(estimator.isLocked());
-        assertNull(estimator.getSources());
-        assertNull(estimator.getFingerprint());
-        assertNull(estimator.getListener());
-        assertNull(estimator.getEstimatedPositionCoordinates());
-        assertNull(estimator.getPositions());
-        assertNull(estimator.getDistances());
-        assertNull(estimator.getDistanceStandardDeviations());
-        assertNull(estimator.getCovariance());
-
-        // constructor with sources and initial position
-        estimator = new NonLinearRangingAndRssiPositionEstimator3D(sources, initialPosition);
-
-        // check default values
-        assertSame(initialPosition, estimator.getInitialPosition());
-        assertFalse(estimator.isRadioSourcePositionCovarianceUsed());
-        assertEquals(NonLinearRangingAndRssiPositionEstimator.FALLBACK_DISTANCE_STANDARD_DEVIATION,
-                estimator.getFallbackDistanceStandardDeviation(), 0.0);
-        assertNull(estimator.getEstimatedPosition());
-        assertEquals(4, estimator.getMinRequiredSources());
-        assertFalse(estimator.isReady());
-        assertFalse(estimator.isLocked());
-        assertSame(sources, estimator.getSources());
-        assertNull(estimator.getFingerprint());
-        assertNull(estimator.getListener());
-        assertNull(estimator.getEstimatedPositionCoordinates());
-        assertNull(estimator.getPositions());
-        assertNull(estimator.getDistances());
-        assertNull(estimator.getDistanceStandardDeviations());
-        assertNull(estimator.getCovariance());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new NonLinearRangingAndRssiPositionEstimator3D(
-                (List<WifiAccessPointLocated3D>) null, initialPosition));
-        assertThrows(IllegalArgumentException.class, () -> new NonLinearRangingAndRssiPositionEstimator3D(wrongSources,
-                initialPosition));
-
-        // constructor with fingerprint and initial position
-        estimator = new NonLinearRangingAndRssiPositionEstimator3D(fingerprint, initialPosition);
-
-        // check default values
-        assertSame(initialPosition, estimator.getInitialPosition());
-        assertFalse(estimator.isRadioSourcePositionCovarianceUsed());
-        assertEquals(NonLinearRangingAndRssiPositionEstimator.FALLBACK_DISTANCE_STANDARD_DEVIATION,
-                estimator.getFallbackDistanceStandardDeviation(), 0.0);
-        assertNull(estimator.getEstimatedPosition());
-        assertEquals(4, estimator.getMinRequiredSources());
-        assertFalse(estimator.isReady());
-        assertFalse(estimator.isLocked());
-        assertNull(estimator.getSources());
-        assertSame(fingerprint, estimator.getFingerprint());
-        assertNull(estimator.getListener());
-        assertNull(estimator.getEstimatedPositionCoordinates());
-        assertNull(estimator.getPositions());
-        assertNull(estimator.getDistances());
-        assertNull(estimator.getDistanceStandardDeviations());
-        assertNull(estimator.getCovariance());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new NonLinearRangingAndRssiPositionEstimator3D(
-                (RangingAndRssiFingerprint<WifiAccessPoint, RangingAndRssiReading<WifiAccessPoint>>) null,
-                initialPosition));
-
-        // constructor with sources, fingerprint and initial position
-        estimator = new NonLinearRangingAndRssiPositionEstimator3D(sources, fingerprint, initialPosition);
-
-        // check default values
-        assertSame(initialPosition, estimator.getInitialPosition());
-        assertFalse(estimator.isRadioSourcePositionCovarianceUsed());
-        assertEquals(NonLinearRangingAndRssiPositionEstimator.FALLBACK_DISTANCE_STANDARD_DEVIATION,
-                estimator.getFallbackDistanceStandardDeviation(), 0.0);
-        assertNull(estimator.getEstimatedPosition());
-        assertEquals(4, estimator.getMinRequiredSources());
-        assertFalse(estimator.isReady());
-        assertFalse(estimator.isLocked());
-        assertSame(sources, estimator.getSources());
-        assertSame(fingerprint, estimator.getFingerprint());
-        assertNull(estimator.getListener());
-        assertNull(estimator.getEstimatedPositionCoordinates());
-        assertNull(estimator.getPositions());
-        assertNull(estimator.getDistances());
-        assertNull(estimator.getDistanceStandardDeviations());
-        assertNull(estimator.getCovariance());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new NonLinearRangingAndRssiPositionEstimator3D(null,
-                fingerprint, initialPosition));
-        assertThrows(IllegalArgumentException.class, () -> new NonLinearRangingAndRssiPositionEstimator3D(wrongSources,
-                fingerprint, initialPosition));
-        assertThrows(IllegalArgumentException.class, () -> new NonLinearRangingAndRssiPositionEstimator3D(sources,
-                null, initialPosition));
-
-        // constructor with initial position and listener
-        estimator = new NonLinearRangingAndRssiPositionEstimator3D(initialPosition, this);
-
-        // check default values
-        assertSame(initialPosition, estimator.getInitialPosition());
-        assertFalse(estimator.isRadioSourcePositionCovarianceUsed());
-        assertEquals(NonLinearRangingAndRssiPositionEstimator.FALLBACK_DISTANCE_STANDARD_DEVIATION,
-                estimator.getFallbackDistanceStandardDeviation(), 0.0);
-        assertNull(estimator.getEstimatedPosition());
-        assertEquals(4, estimator.getMinRequiredSources());
-        assertFalse(estimator.isReady());
-        assertFalse(estimator.isLocked());
-        assertNull(estimator.getSources());
-        assertNull(estimator.getFingerprint());
-        assertSame(this, estimator.getListener());
-        assertNull(estimator.getEstimatedPositionCoordinates());
-        assertNull(estimator.getPositions());
-        assertNull(estimator.getDistances());
-        assertNull(estimator.getDistanceStandardDeviations());
-        assertNull(estimator.getCovariance());
-
-        // constructor with sources, initial position and listener
-        estimator = new NonLinearRangingAndRssiPositionEstimator3D(sources, initialPosition, this);
-
-        // check default values
-        assertSame(initialPosition, estimator.getInitialPosition());
-        assertFalse(estimator.isRadioSourcePositionCovarianceUsed());
-        assertEquals(NonLinearRangingAndRssiPositionEstimator.FALLBACK_DISTANCE_STANDARD_DEVIATION,
-                estimator.getFallbackDistanceStandardDeviation(), 0.0);
-        assertNull(estimator.getEstimatedPosition());
-        assertEquals(4, estimator.getMinRequiredSources());
-        assertFalse(estimator.isReady());
-        assertFalse(estimator.isLocked());
-        assertSame(sources, estimator.getSources());
-        assertNull(estimator.getFingerprint());
-        assertSame(this, estimator.getListener());
-        assertNull(estimator.getEstimatedPositionCoordinates());
-        assertNull(estimator.getPositions());
-        assertNull(estimator.getDistances());
-        assertNull(estimator.getDistanceStandardDeviations());
-        assertNull(estimator.getCovariance());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new NonLinearRangingAndRssiPositionEstimator3D(
-                (List<WifiAccessPointLocated3D>) null, initialPosition, this));
-        assertThrows(IllegalArgumentException.class, () -> new NonLinearRangingAndRssiPositionEstimator3D(wrongSources,
-                initialPosition, this));
-
-        // constructor with fingerprint, initial position and listener
-        estimator = new NonLinearRangingAndRssiPositionEstimator3D(fingerprint, initialPosition, this);
-
-        // check default values
-        assertSame(initialPosition, estimator.getInitialPosition());
-        assertFalse(estimator.isRadioSourcePositionCovarianceUsed());
-        assertEquals(NonLinearRangingAndRssiPositionEstimator.FALLBACK_DISTANCE_STANDARD_DEVIATION,
-                estimator.getFallbackDistanceStandardDeviation(), 0.0);
-        assertNull(estimator.getEstimatedPosition());
-        assertEquals(4, estimator.getMinRequiredSources());
-        assertFalse(estimator.isReady());
-        assertFalse(estimator.isLocked());
-        assertNull(estimator.getSources());
-        assertSame(fingerprint, estimator.getFingerprint());
-        assertSame(this, estimator.getListener());
-        assertNull(estimator.getEstimatedPositionCoordinates());
-        assertNull(estimator.getPositions());
-        assertNull(estimator.getDistances());
-        assertNull(estimator.getDistanceStandardDeviations());
-        assertNull(estimator.getCovariance());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new NonLinearRangingAndRssiPositionEstimator3D(
-                (RangingAndRssiFingerprint<WifiAccessPoint, RangingAndRssiReading<WifiAccessPoint>>) null,
-                initialPosition, this));
-
-        // constructor with sources, fingerprint, initial position and listener
-        estimator = new NonLinearRangingAndRssiPositionEstimator3D(sources, fingerprint, initialPosition, this);
-
-        // check default values
-        assertSame(initialPosition, estimator.getInitialPosition());
-        assertFalse(estimator.isRadioSourcePositionCovarianceUsed());
-        assertEquals(NonLinearRangingAndRssiPositionEstimator.FALLBACK_DISTANCE_STANDARD_DEVIATION,
-                estimator.getFallbackDistanceStandardDeviation(), 0.0);
-        assertNull(estimator.getEstimatedPosition());
-        assertEquals(4, estimator.getMinRequiredSources());
-        assertFalse(estimator.isReady());
-        assertFalse(estimator.isLocked());
-        assertSame(sources, estimator.getSources());
-        assertSame(fingerprint, estimator.getFingerprint());
-        assertSame(this, estimator.getListener());
-        assertNull(estimator.getEstimatedPositionCoordinates());
-        assertNull(estimator.getPositions());
-        assertNull(estimator.getDistances());
-        assertNull(estimator.getDistanceStandardDeviations());
-        assertNull(estimator.getCovariance());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new NonLinearRangingAndRssiPositionEstimator3D(null,
-                fingerprint, initialPosition, this));
-        assertThrows(IllegalArgumentException.class, () -> new NonLinearRangingAndRssiPositionEstimator3D(wrongSources,
-                fingerprint, initialPosition, this));
-        assertThrows(IllegalArgumentException.class, () -> new NonLinearRangingAndRssiPositionEstimator3D(sources,
-                null, initialPosition, this));
     }
 
     @Test
@@ -603,8 +294,10 @@ class NonLinearRangingAndRssiPositionEstimator3DTest implements RangingAndRssiPo
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated3D(bssid, FREQUENCY,
-                        transmittedPowerdBm, pathLossExponent, accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated3D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .pathLossExponent(pathLossExponent)
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -617,7 +310,6 @@ class NonLinearRangingAndRssiPositionEstimator3DTest implements RangingAndRssiPo
             }
 
             final var fingerprint = new RangingAndRssiFingerprint<>(readings);
-
 
             final var estimator = new NonLinearRangingAndRssiPositionEstimator3D(sources, fingerprint, this);
 
@@ -687,8 +379,10 @@ class NonLinearRangingAndRssiPositionEstimator3DTest implements RangingAndRssiPo
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated3D(bssid, FREQUENCY,
-                        transmittedPowerdBm, pathLossExponent, accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated3D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .pathLossExponent(pathLossExponent)
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -702,9 +396,8 @@ class NonLinearRangingAndRssiPositionEstimator3DTest implements RangingAndRssiPo
 
             final var fingerprint = new RangingAndRssiFingerprint<>(readings);
 
-
-            final var estimator = new NonLinearRangingAndRssiPositionEstimator3D(sources, fingerprint, position,
-                    this);
+            final var estimator = new NonLinearRangingAndRssiPositionEstimator3D(sources, fingerprint, this);
+            estimator.setInitialPosition(position);
 
             reset();
 

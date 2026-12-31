@@ -66,383 +66,6 @@ public class BeaconWithPower extends Beacon implements RadioSourceWithPower {
     /**
      * Constructor.
      *
-     * @param identifiers      list of the multipart identifiers of the beacon.
-     * @param transmittedPower calibrated measured Tx power of the Beacon in RSSI (expressed in dBm's).
-     * @param bluetoothAddress the bluetooth mac address.
-     * @param beaconTypeCode   the two byte value indicating the type of beacon.
-     * @param manufacturer     a two byte code indicating the beacon manufacturer.
-     * @param serviceUuid      a 32 bit service uuid for the beacon.
-     * @param bluetoothName    the bluetooth device name.
-     * @throws IllegalArgumentException if identifiers is null.
-     */
-    public BeaconWithPower(final List<BeaconIdentifier> identifiers, final double transmittedPower,
-                           final String bluetoothAddress, final int beaconTypeCode, final int manufacturer,
-                           final int serviceUuid, final String bluetoothName) {
-        super(identifiers, transmittedPower, bluetoothAddress, beaconTypeCode, manufacturer, serviceUuid,
-                bluetoothName);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param identifiers                       list of the multipart identifiers of the beacon.
-     * @param transmittedPower                  calibrated measured Tx power of the Beacon in RSSI (expressed in dBm's).
-     * @param transmittedPowerStandardDeviation standard deviation of transmitted power value or null
-     *                                          if unknown.
-     * @throws IllegalArgumentException if identifiers is null or standard deviation is negative.
-     */
-    public BeaconWithPower(final List<BeaconIdentifier> identifiers, final double transmittedPower,
-                           final Double transmittedPowerStandardDeviation) {
-        super(identifiers, transmittedPower);
-
-        if (transmittedPowerStandardDeviation != null && transmittedPowerStandardDeviation < 0.0) {
-            throw new IllegalArgumentException();
-        }
-        this.transmittedPowerStandardDeviation = transmittedPowerStandardDeviation;
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param identifiers                       list of the multipart identifiers of the beacon.
-     * @param transmittedPower                  calibrated measured Tx power of the Beacon in RSSI (expressed in dBm's).
-     * @param bluetoothAddress                  the bluetooth mac address.
-     * @param beaconTypeCode                    the two byte value indicating the type of beacon.
-     * @param manufacturer                      a two byte code indicating the beacon manufacturer.
-     * @param serviceUuid                       a 32 bit service uuid for the beacon.
-     * @param bluetoothName                     the bluetooth device name.
-     * @param transmittedPowerStandardDeviation standard deviation of transmitted power value or null
-     *                                          if unknown.
-     * @throws IllegalArgumentException if identifiers is null.
-     */
-    public BeaconWithPower(final List<BeaconIdentifier> identifiers, final double transmittedPower,
-                           final String bluetoothAddress, final int beaconTypeCode, final int manufacturer,
-                           final int serviceUuid, final String bluetoothName,
-                           final Double transmittedPowerStandardDeviation) {
-        super(identifiers, transmittedPower, bluetoothAddress, beaconTypeCode, manufacturer, serviceUuid,
-                bluetoothName);
-
-        if (transmittedPowerStandardDeviation != null && transmittedPowerStandardDeviation < 0.0) {
-            throw new IllegalArgumentException();
-        }
-        this.transmittedPowerStandardDeviation = transmittedPowerStandardDeviation;
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param identifiers      list of the multipart identifiers of the beacon.
-     * @param transmittedPower calibrated measured Tx power of the Beacon in RSSI (expressed in dBm's).
-     * @param frequency        frequency used by this Beacon.
-     * @param bluetoothAddress the bluetooth mac address.
-     * @param beaconTypeCode   the two byte value indicating the type of beacon.
-     * @param manufacturer     a two byte code indicating the beacon manufacturer.
-     * @param serviceUuid      a 32 bit service uuid for the beacon.
-     * @param bluetoothName    the bluetooth device name.
-     * @throws IllegalArgumentException if identifiers is null.
-     */
-    public BeaconWithPower(final List<BeaconIdentifier> identifiers, final double transmittedPower,
-                           final double frequency, final String bluetoothAddress, final int beaconTypeCode,
-                           final int manufacturer, final int serviceUuid, final String bluetoothName) {
-        super(identifiers, transmittedPower, frequency, bluetoothAddress, beaconTypeCode, manufacturer, serviceUuid,
-                bluetoothName);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param identifiers                       list of the multipart identifiers of the beacon.
-     * @param transmittedPower                  calibrated measured Tx power of the Beacon in RSSI (expressed in dBm's).
-     * @param frequency                         frequency used by this Beacon.
-     * @param transmittedPowerStandardDeviation standard deviation of transmitted power value or null
-     *                                          if unknown.
-     * @throws IllegalArgumentException if identifiers is null.
-     */
-    public BeaconWithPower(final List<BeaconIdentifier> identifiers, final double transmittedPower,
-                           final double frequency, final Double transmittedPowerStandardDeviation) {
-        super(identifiers, transmittedPower, frequency);
-
-        if (transmittedPowerStandardDeviation != null && transmittedPowerStandardDeviation < 0.0) {
-            throw new IllegalArgumentException();
-        }
-        this.transmittedPowerStandardDeviation = transmittedPowerStandardDeviation;
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param identifiers                       list of the multipart identifiers of the beacon.
-     * @param transmittedPower                  calibrated measured Tx power of the Beacon in RSSI (expressed in dBm's).
-     * @param frequency                         frequency used by this Beacon.
-     * @param bluetoothAddress                  the bluetooth mac address.
-     * @param beaconTypeCode                    the two byte value indicating the type of beacon.
-     * @param manufacturer                      a two byte code indicating the beacon manufacturer.
-     * @param serviceUuid                       a 32 bit service uuid for the beacon.
-     * @param bluetoothName                     the bluetooth device name.
-     * @param transmittedPowerStandardDeviation standard deviation of transmitted power value or null
-     *                                          if unknown.
-     * @throws IllegalArgumentException if identifiers is null.
-     */
-    public BeaconWithPower(final List<BeaconIdentifier> identifiers, final double transmittedPower,
-                           final double frequency, final String bluetoothAddress, final int beaconTypeCode,
-                           final int manufacturer, final int serviceUuid, final String bluetoothName,
-                           final Double transmittedPowerStandardDeviation) {
-        super(identifiers, transmittedPower, frequency, bluetoothAddress, beaconTypeCode, manufacturer, serviceUuid,
-                bluetoothName);
-
-        if (transmittedPowerStandardDeviation != null && transmittedPowerStandardDeviation < 0.0) {
-            throw new IllegalArgumentException();
-        }
-        this.transmittedPowerStandardDeviation = transmittedPowerStandardDeviation;
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param identifiers      list of the multipart identifiers of the beacon.
-     * @param transmittedPower calibrated measured Tx power of the Beacon in RSSI (expressed in dBm's).
-     * @param pathLossExponent path loss exponent. By default, this is 2.0.
-     * @throws IllegalArgumentException if identifiers is null.
-     */
-    public BeaconWithPower(final List<BeaconIdentifier> identifiers, final double transmittedPower,
-                           final double pathLossExponent) {
-        this(identifiers, transmittedPower);
-        this.pathLossExponent = pathLossExponent;
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param identifiers      list of the multipart identifiers of the beacon.
-     * @param transmittedPower calibrated measured Tx power of the Beacon in RSSI (expressed in dBm's).
-     * @param bluetoothAddress the bluetooth mac address.
-     * @param beaconTypeCode   the two byte value indicating the type of beacon.
-     * @param manufacturer     a two byte code indicating the beacon manufacturer.
-     * @param serviceUuid      a 32 bit service uuid for the beacon.
-     * @param bluetoothName    the bluetooth device name.
-     * @param pathLossExponent path loss exponent. By default, this is 2.0.
-     * @throws IllegalArgumentException if identifiers is null.
-     */
-    public BeaconWithPower(final List<BeaconIdentifier> identifiers, final double transmittedPower,
-                           final String bluetoothAddress, final int beaconTypeCode, final int manufacturer,
-                           final int serviceUuid, final String bluetoothName, final double pathLossExponent) {
-        this(identifiers, transmittedPower, bluetoothAddress, beaconTypeCode, manufacturer, serviceUuid, bluetoothName);
-        this.pathLossExponent = pathLossExponent;
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param identifiers                       list of the multipart identifiers of the beacon.
-     * @param transmittedPower                  calibrated measured Tx power of the Beacon in RSSI (expressed in dBm's).
-     * @param transmittedPowerStandardDeviation standard deviation of transmitted power value or null
-     *                                          if unknown.
-     * @param pathLossExponent                  path loss exponent. By default, this is 2.0.
-     * @throws IllegalArgumentException if identifiers is null or standard deviation is negative.
-     */
-    public BeaconWithPower(final List<BeaconIdentifier> identifiers, final double transmittedPower,
-                           final Double transmittedPowerStandardDeviation, final double pathLossExponent) {
-        this(identifiers, transmittedPower, pathLossExponent);
-
-        if (transmittedPowerStandardDeviation != null && transmittedPowerStandardDeviation < 0.0) {
-            throw new IllegalArgumentException();
-        }
-        this.transmittedPowerStandardDeviation = transmittedPowerStandardDeviation;
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param identifiers                       list of the multipart identifiers of the beacon.
-     * @param transmittedPower                  calibrated measured Tx power of the Beacon in RSSI (expressed in dBm's).
-     * @param bluetoothAddress                  the bluetooth mac address.
-     * @param beaconTypeCode                    the two byte value indicating the type of beacon.
-     * @param manufacturer                      a two byte code indicating the beacon manufacturer.
-     * @param serviceUuid                       a 32 bit service uuid for the beacon.
-     * @param bluetoothName                     the bluetooth device name.
-     * @param pathLossExponent                  path loss exponent. By default, this is 2.0.
-     * @param transmittedPowerStandardDeviation standard deviation of transmitted power value or null
-     *                                          if unknown.
-     * @throws IllegalArgumentException if identifiers is null or standard deviation is negative.
-     */
-    public BeaconWithPower(final List<BeaconIdentifier> identifiers, final double transmittedPower,
-                           final String bluetoothAddress, final int beaconTypeCode, final int manufacturer,
-                           final int serviceUuid, final String bluetoothName, final double pathLossExponent,
-                           final Double transmittedPowerStandardDeviation) {
-        this(identifiers, transmittedPower, bluetoothAddress, beaconTypeCode, manufacturer, serviceUuid, bluetoothName,
-                pathLossExponent);
-
-        if (transmittedPowerStandardDeviation != null && transmittedPowerStandardDeviation < 0.0) {
-            throw new IllegalArgumentException();
-        }
-        this.transmittedPowerStandardDeviation = transmittedPowerStandardDeviation;
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param identifiers      list of the multipart identifiers of the beacon.
-     * @param transmittedPower calibrated measured Tx power of the Beacon in RSSI (expressed in dBm's).
-     * @param frequency        frequency used by this Beacon.
-     * @param bluetoothAddress the bluetooth mac address.
-     * @param beaconTypeCode   the two byte value indicating the type of beacon.
-     * @param manufacturer     a two byte code indicating the beacon manufacturer.
-     * @param serviceUuid      a 32 bit service uuid for the beacon.
-     * @param bluetoothName    the bluetooth device name.
-     * @param pathLossExponent path loss exponent. By default, this is 2.0.
-     * @throws IllegalArgumentException if identifiers is null.
-     */
-    public BeaconWithPower(final List<BeaconIdentifier> identifiers, final double transmittedPower,
-                           final double frequency, final String bluetoothAddress, final int beaconTypeCode,
-                           final int manufacturer, final int serviceUuid, final String bluetoothName,
-                           final double pathLossExponent) {
-        super(identifiers, transmittedPower, frequency, bluetoothAddress, beaconTypeCode, manufacturer, serviceUuid,
-                bluetoothName);
-        this.pathLossExponent = pathLossExponent;
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param identifiers                       list of the multipart identifiers of the beacon.
-     * @param transmittedPower                  calibrated measured Tx power of the Beacon in RSSI (expressed in dBm's).
-     * @param frequency                         frequency used by this Beacon.
-     * @param pathLossExponent                  path loss exponent. By default, this is 2.0.
-     * @param transmittedPowerStandardDeviation standard deviation of transmitted power value or null
-     *                                          if unknown.
-     * @throws IllegalArgumentException if identifiers is null or standard deviation is negative.
-     */
-    public BeaconWithPower(final List<BeaconIdentifier> identifiers, final double transmittedPower,
-                           final double frequency, final double pathLossExponent,
-                           final Double transmittedPowerStandardDeviation) {
-        this(identifiers, transmittedPower, frequency, transmittedPowerStandardDeviation);
-        this.pathLossExponent = pathLossExponent;
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param identifiers                       list of the multipart identifiers of the beacon.
-     * @param transmittedPower                  calibrated measured Tx power of the Beacon in RSSI (expressed in dBm's).
-     * @param frequency                         frequency used by this Beacon.
-     * @param bluetoothAddress                  the bluetooth mac address.
-     * @param beaconTypeCode                    the two byte value indicating the type of beacon.
-     * @param manufacturer                      a two byte code indicating the beacon manufacturer.
-     * @param serviceUuid                       a 32 bit service uuid for the beacon.
-     * @param bluetoothName                     the bluetooth device name.
-     * @param pathLossExponent                  path loss exponent. By default, this is 2.0.
-     * @param transmittedPowerStandardDeviation standard deviation of transmitted power value or null
-     *                                          if unknown.
-     * @throws IllegalArgumentException if identifiers is null or standard deviation is negative.
-     */
-    public BeaconWithPower(final List<BeaconIdentifier> identifiers, final double transmittedPower,
-                           final double frequency, final String bluetoothAddress, final int beaconTypeCode,
-                           final int manufacturer, final int serviceUuid, final String bluetoothName,
-                           final double pathLossExponent, final Double transmittedPowerStandardDeviation) {
-        super(identifiers, transmittedPower, frequency, bluetoothAddress, beaconTypeCode, manufacturer, serviceUuid,
-                bluetoothName);
-        this.pathLossExponent = pathLossExponent;
-
-        if (transmittedPowerStandardDeviation != null && transmittedPowerStandardDeviation < 0.0) {
-            throw new IllegalArgumentException();
-        }
-        this.transmittedPowerStandardDeviation = transmittedPowerStandardDeviation;
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param identifiers                       list of the multipart identifiers of the beacon.
-     * @param transmittedPower                  calibrated measured Tx power of the Beacon in RSSI (expressed in dBm's).
-     * @param transmittedPowerStandardDeviation standard deviation of transmitted power value or null
-     *                                          if unknown.
-     * @param pathLossExponent                  path loss exponent. By default, this is 2.0.
-     * @param pathLossExponentStandardDeviation standard deviation of path loss exponent or null if
-     *                                          unknown.
-     * @throws IllegalArgumentException if identifiers is null or any standard deviation is negative.
-     */
-    public BeaconWithPower(final List<BeaconIdentifier> identifiers, final double transmittedPower,
-                           final Double transmittedPowerStandardDeviation, final double pathLossExponent,
-                           final Double pathLossExponentStandardDeviation) {
-        this(identifiers, transmittedPower, pathLossExponent);
-
-        if (transmittedPowerStandardDeviation != null && transmittedPowerStandardDeviation < 0.0) {
-            throw new IllegalArgumentException();
-        }
-        if (pathLossExponentStandardDeviation != null && pathLossExponentStandardDeviation < 0.0) {
-            throw new IllegalArgumentException();
-        }
-
-        this.transmittedPowerStandardDeviation = transmittedPowerStandardDeviation;
-        this.pathLossExponentStandardDeviation = pathLossExponentStandardDeviation;
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param identifiers                       list of the multipart identifiers of the beacon.
-     * @param transmittedPower                  calibrated measured Tx power of the Beacon in RSSI (expressed in dBm's).
-     * @param bluetoothAddress                  the bluetooth mac address.
-     * @param beaconTypeCode                    the two byte value indicating the type of beacon.
-     * @param manufacturer                      a two byte code indicating the beacon manufacturer.
-     * @param serviceUuid                       a 32 bit service uuid for the beacon.
-     * @param bluetoothName                     the bluetooth device name.
-     * @param pathLossExponent                  path loss exponent. By default, this is 2.0.
-     * @param transmittedPowerStandardDeviation standard deviation of transmitted power value or null
-     *                                          if unknown.
-     * @param pathLossExponentStandardDeviation standard deviation of path loss exponent or null if
-     *                                          unknown.
-     * @throws IllegalArgumentException if identifiers is null or any standard deviation is negative.
-     */
-    public BeaconWithPower(final List<BeaconIdentifier> identifiers, final double transmittedPower,
-                           final String bluetoothAddress, final int beaconTypeCode, final int manufacturer,
-                           final int serviceUuid, final String bluetoothName, final double pathLossExponent,
-                           final Double transmittedPowerStandardDeviation,
-                           final Double pathLossExponentStandardDeviation) {
-        this(identifiers, transmittedPower, bluetoothAddress, beaconTypeCode, manufacturer, serviceUuid, bluetoothName,
-                pathLossExponent);
-
-        if (transmittedPowerStandardDeviation != null && transmittedPowerStandardDeviation < 0.0) {
-            throw new IllegalArgumentException();
-        }
-        if (pathLossExponentStandardDeviation != null && pathLossExponentStandardDeviation < 0.0) {
-            throw new IllegalArgumentException();
-        }
-
-        this.transmittedPowerStandardDeviation = transmittedPowerStandardDeviation;
-        this.pathLossExponentStandardDeviation = pathLossExponentStandardDeviation;
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param identifiers                       list of the multipart identifiers of the beacon.
-     * @param transmittedPower                  calibrated measured Tx power of the Beacon in RSSI (expressed in dBm's).
-     * @param frequency                         frequency used by this Beacon.
-     * @param pathLossExponent                  path loss exponent. By default, this is 2.0.
-     * @param transmittedPowerStandardDeviation standard deviation of transmitted power value or null
-     *                                          if unknown.
-     * @param pathLossExponentStandardDeviation standard deviation of path loss exponent or null if
-     *                                          unknown.
-     * @throws IllegalArgumentException if identifiers is null or any standard deviation is negative.
-     */
-    public BeaconWithPower(final List<BeaconIdentifier> identifiers, final double transmittedPower,
-                           final double frequency, final double pathLossExponent,
-                           final Double transmittedPowerStandardDeviation,
-                           final Double pathLossExponentStandardDeviation) {
-        this(identifiers, transmittedPower, frequency, transmittedPowerStandardDeviation);
-        this.pathLossExponent = pathLossExponent;
-
-        if (pathLossExponentStandardDeviation != null && pathLossExponentStandardDeviation < 0.0) {
-            throw new IllegalArgumentException();
-        }
-
-        this.pathLossExponentStandardDeviation = pathLossExponentStandardDeviation;
-    }
-
-    /**
-     * Constructor.
-     *
      * @param identifiers                       list of the multipart identifiers of the beacon.
      * @param transmittedPower                  calibrated measured Tx power of the Beacon in RSSI (expressed in dBm's).
      * @param frequency                         frequency used by this Beacon.
@@ -486,6 +109,17 @@ public class BeaconWithPower extends Beacon implements RadioSourceWithPower {
     }
 
     /**
+     * Creates a builder of BeaconWithPower instances, holding the required values and the defaults of the rest.
+     *
+     * @param identifiers      list of the multipart identifiers of the beacon.
+     * @param transmittedPower calibrated measured Tx power of the Beacon in RSSI (expressed in dBm's).
+     * @return                 a new builder.
+     */
+    public static Builder<?, ?> builder(final List<BeaconIdentifier> identifiers, final double transmittedPower) {
+        return new DefaultBuilder(identifiers, transmittedPower);
+    }
+
+    /**
      * Gets standard deviation of transmitted power value or null if unknown.
      *
      * @return standard deviation of transmitted power value or null if unknown.
@@ -521,5 +155,138 @@ public class BeaconWithPower extends Beacon implements RadioSourceWithPower {
     @Override
     public Double getPathLossExponentStandardDeviation() {
         return pathLossExponentStandardDeviation;
+    }
+
+    /**
+     * Builder of BeaconWithPower instances. Holds the values to build them, starting from their default values.
+     *
+     * @param <T> type of the instances being built.
+     * @param <B> concrete type of the builder, returned by every method to chain calls.
+     */
+    public abstract static class Builder<T extends BeaconWithPower, B extends Builder<T, B>>
+            extends Beacon.Builder<T, B> {
+
+        /**
+         * Path loss exponent.
+         */
+        private double pathLossExponent = DEFAULT_PATH_LOSS_EXPONENT;
+
+        /**
+         * Standard deviation of transmitted power value or null if unknown.
+         */
+        private Double transmittedPowerStandardDeviation;
+
+        /**
+         * Standard deviation of path loss exponent or null if unknown.
+         */
+        private Double pathLossExponentStandardDeviation;
+
+        /**
+         * Constructor.
+         *
+         * @param identifiers      list of the multipart identifiers of the beacon.
+         * @param transmittedPower calibrated measured Tx power of the Beacon in RSSI (expressed in dBm's).
+         */
+        protected Builder(final List<BeaconIdentifier> identifiers, final double transmittedPower) {
+            super(identifiers, transmittedPower);
+        }
+
+        /**
+         * Sets path loss exponent.
+         *
+         * @param pathLossExponent path loss exponent.
+         * @return                 this builder.
+         */
+        public B pathLossExponent(final double pathLossExponent) {
+            this.pathLossExponent = pathLossExponent;
+            return self();
+        }
+
+        /**
+         * Sets standard deviation of transmitted power value or null if unknown.
+         *
+         * @param transmittedPowerStandardDeviation standard deviation of transmitted power value or null if unknown.
+         * @return                                  this builder.
+         */
+        public B transmittedPowerStandardDeviation(final Double transmittedPowerStandardDeviation) {
+            this.transmittedPowerStandardDeviation = transmittedPowerStandardDeviation;
+            return self();
+        }
+
+        /**
+         * Sets standard deviation of path loss exponent or null if unknown.
+         *
+         * @param pathLossExponentStandardDeviation standard deviation of path loss exponent or null if unknown.
+         * @return                                  this builder.
+         */
+        public B pathLossExponentStandardDeviation(final Double pathLossExponentStandardDeviation) {
+            this.pathLossExponentStandardDeviation = pathLossExponentStandardDeviation;
+            return self();
+        }
+
+        /**
+         * Gets path loss exponent.
+         *
+         * @return path loss exponent.
+         */
+        double getPathLossExponent() {
+            return pathLossExponent;
+        }
+
+        /**
+         * Gets standard deviation of transmitted power value or null if unknown.
+         *
+         * @return standard deviation of transmitted power value or null if unknown.
+         */
+        Double getTransmittedPowerStandardDeviation() {
+            return transmittedPowerStandardDeviation;
+        }
+
+        /**
+         * Gets standard deviation of path loss exponent or null if unknown.
+         *
+         * @return standard deviation of path loss exponent or null if unknown.
+         */
+        Double getPathLossExponentStandardDeviation() {
+            return pathLossExponentStandardDeviation;
+        }
+    }
+
+    /**
+     * Implementation of the builder of BeaconWithPower instances.
+     */
+    private static final class DefaultBuilder extends Builder<BeaconWithPower, DefaultBuilder> {
+
+        /**
+         * Constructor.
+         *
+         * @param identifiers      list of the multipart identifiers of the beacon.
+         * @param transmittedPower calibrated measured Tx power of the Beacon in RSSI (expressed in dBm's).
+         */
+        private DefaultBuilder(final List<BeaconIdentifier> identifiers, final double transmittedPower) {
+            super(identifiers, transmittedPower);
+        }
+
+        /**
+         * Builds a new beacon with the values held by this builder.
+         *
+         * @return                          a new beacon.
+         * @throws IllegalArgumentException if identifiers is null, or frequency or any standard deviation is
+         *                                  negative.
+         */
+        @Override
+        public BeaconWithPower build() {
+            return new BeaconWithPower(getIdentifiers(), getTransmittedPower(), getFrequency(), getBluetoothAddress(),
+                    getBeaconTypeCode(), getManufacturer(), getServiceUuid(), getBluetoothName(), getPathLossExponent(),
+                    getTransmittedPowerStandardDeviation(), getPathLossExponentStandardDeviation());
+        }
+
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        protected DefaultBuilder self() {
+            return this;
+        }
     }
 }

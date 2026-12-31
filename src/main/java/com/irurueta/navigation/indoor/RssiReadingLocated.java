@@ -153,4 +153,140 @@ public class RssiReadingLocated<S extends RadioSource, P extends Point<?>> exten
     public Matrix getPositionCovariance() {
         return positionCovariance;
     }
+
+    /**
+     * Base class of the builders of located subclasses of {@link RssiReadingLocated}.
+     * <p>
+     * Code that runs once per measurement should use the shortest constructor instead, which does not require
+     * allocating a builder.
+     *
+     * @param <S> a {@link RadioSource} type.
+     * @param <P> a {@link Point} type.
+     * @param <T> type of reading being built.
+     * @param <B> the actual builder type.
+     */
+    public abstract static class AbstractLocatedBuilder<S extends RadioSource, P extends Point<?>,
+            T extends RssiReadingLocated<S, P>, B extends AbstractLocatedBuilder<S, P, T, B>> {
+
+        /**
+         * Radio source associated to the reading.
+         */
+        private final S source;
+
+        /**
+         * Received signal strength indicator in dBm.
+         */
+        private final double rssi;
+
+        /**
+         * Position where reading was made.
+         */
+        private final P position;
+
+        /**
+         * Standard deviation of RSSI, or null if not available.
+         */
+        private Double rssiStandardDeviation;
+
+        /**
+         * Covariance of inhomogeneous coordinates of position, or null if not available.
+         */
+        private Matrix positionCovariance;
+
+        /**
+         * Constructor.
+         *
+         * @param source   radio source associated to the reading.
+         * @param rssi     received signal strength indicator in dBm.
+         * @param position position where reading was made.
+         */
+        AbstractLocatedBuilder(final S source, final double rssi, final P position) {
+            this.source = source;
+            this.rssi = rssi;
+            this.position = position;
+        }
+
+        /**
+         * Sets standard deviation of RSSI.
+         *
+         * @param rssiStandardDeviation standard deviation of RSSI, or null if not available.
+         * @return this builder.
+         */
+        public B rssiStandardDeviation(final Double rssiStandardDeviation) {
+            this.rssiStandardDeviation = rssiStandardDeviation;
+            return self();
+        }
+
+        /**
+         * Sets covariance of inhomogeneous coordinates of position.
+         *
+         * @param positionCovariance covariance of inhomogeneous coordinates of position, or null if not
+         *                           available.
+         * @return this builder.
+         */
+        public B positionCovariance(final Matrix positionCovariance) {
+            this.positionCovariance = positionCovariance;
+            return self();
+        }
+
+        /**
+         * Creates a new reading using the values held by this builder.
+         *
+         * @return a new reading.
+         * @throws IllegalArgumentException if any of the values is invalid.
+         */
+        public abstract T build();
+
+        /**
+         * Returns this builder typed as its actual class, so that calls can be chained.
+         *
+         * @return this builder.
+         */
+        abstract B self();
+
+        /**
+         * Gets radio source associated to the reading.
+         *
+         * @return radio source associated to the reading.
+         */
+        S getSource() {
+            return source;
+        }
+
+        /**
+         * Gets received signal strength indicator in dBm.
+         *
+         * @return received signal strength indicator in dBm.
+         */
+        double getRssi() {
+            return rssi;
+        }
+
+        /**
+         * Gets position where reading was made.
+         *
+         * @return position where reading was made.
+         */
+        P getPosition() {
+            return position;
+        }
+
+        /**
+         * Gets standard deviation of RSSI, or null if not available.
+         *
+         * @return standard deviation of RSSI, or null if not available.
+         */
+        Double getRssiStandardDeviation() {
+            return rssiStandardDeviation;
+        }
+
+        /**
+         * Gets covariance of inhomogeneous coordinates of position, or null if not available.
+         *
+         * @return covariance of inhomogeneous coordinates of position, or null if not available.
+         */
+        Matrix getPositionCovariance() {
+            return positionCovariance;
+        }
+    }
 }

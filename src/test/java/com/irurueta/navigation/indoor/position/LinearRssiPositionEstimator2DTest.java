@@ -28,7 +28,6 @@ import com.irurueta.navigation.indoor.WifiAccessPointWithPowerAndLocated2D;
 import com.irurueta.statistics.GaussianRandomizer;
 import com.irurueta.statistics.UniformRandomizer;
 import java.util.ArrayList;
-import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -79,52 +78,15 @@ class LinearRssiPositionEstimator2DTest implements RssiPositionEstimatorListener
         assertNull(estimator.getPositions());
         assertNull(estimator.getDistances());
 
-        // constructor with sources
+        // sources
         final var sources = new ArrayList<WifiAccessPointLocated2D>();
         for (var i = 0; i < 3; i++) {
             sources.add(new WifiAccessPointLocated2D("id1", FREQUENCY, new InhomogeneousPoint2D()));
         }
-        estimator = new LinearRssiPositionEstimator2D(sources);
-
-        // check default values
-        assertNull(estimator.getEstimatedPosition());
-        assertTrue(estimator.isHomogeneousLinearSolverUsed());
-        assertEquals(3, estimator.getMinRequiredSources());
-        assertFalse(estimator.isReady());
-        assertFalse(estimator.isLocked());
-        assertSame(sources, estimator.getSources());
-        assertNull(estimator.getFingerprint());
-        assertNull(estimator.getListener());
-        assertNull(estimator.getEstimatedPositionCoordinates());
-        assertNull(estimator.getPositions());
-        assertNull(estimator.getDistances());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new LinearRssiPositionEstimator2D(
-                (List<WifiAccessPointLocated2D>) null));
         final var wrongSources = new ArrayList<WifiAccessPointLocated2D>();
-        assertThrows(IllegalArgumentException.class, () -> new LinearRssiPositionEstimator2D(wrongSources));
 
-        // constructor with fingerprint
+        // fingerprint
         final var fingerprint = new RssiFingerprint<WifiAccessPoint, RssiReading<WifiAccessPoint>>();
-        estimator = new LinearRssiPositionEstimator2D(fingerprint);
-
-        // check default value
-        assertNull(estimator.getEstimatedPosition());
-        assertTrue(estimator.isHomogeneousLinearSolverUsed());
-        assertEquals(3, estimator.getMinRequiredSources());
-        assertFalse(estimator.isReady());
-        assertFalse(estimator.isLocked());
-        assertNull(estimator.getSources());
-        assertSame(fingerprint, estimator.getFingerprint());
-        assertNull(estimator.getListener());
-        assertNull(estimator.getEstimatedPositionCoordinates());
-        assertNull(estimator.getPositions());
-        assertNull(estimator.getDistances());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new LinearRssiPositionEstimator2D(
-                (RssiFingerprint<WifiAccessPoint, RssiReading<WifiAccessPoint>>) null));
 
         // constructor with sources and fingerprint
         estimator = new LinearRssiPositionEstimator2D(sources, fingerprint);
@@ -165,48 +127,6 @@ class LinearRssiPositionEstimator2DTest implements RssiPositionEstimatorListener
         assertNull(estimator.getEstimatedPositionCoordinates());
         assertNull(estimator.getPositions());
         assertNull(estimator.getDistances());
-
-        // constructor with sources and listener
-        estimator = new LinearRssiPositionEstimator2D(sources, this);
-
-        // check default values
-        assertNull(estimator.getEstimatedPosition());
-        assertTrue(estimator.isHomogeneousLinearSolverUsed());
-        assertEquals(3, estimator.getMinRequiredSources());
-        assertFalse(estimator.isReady());
-        assertFalse(estimator.isLocked());
-        assertSame(sources, estimator.getSources());
-        assertNull(estimator.getFingerprint());
-        assertSame(this, estimator.getListener());
-        assertNull(estimator.getEstimatedPositionCoordinates());
-        assertNull(estimator.getPositions());
-        assertNull(estimator.getDistances());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new LinearRssiPositionEstimator2D(
-                (List<WifiAccessPointLocated2D>) null, this));
-        assertThrows(IllegalArgumentException.class, () -> new LinearRssiPositionEstimator2D(wrongSources,
-                this));
-
-        // constructor with fingerprint and listener
-        estimator = new LinearRssiPositionEstimator2D(fingerprint, this);
-
-        // check default values
-        assertNull(estimator.getEstimatedPosition());
-        assertTrue(estimator.isHomogeneousLinearSolverUsed());
-        assertEquals(3, estimator.getMinRequiredSources());
-        assertFalse(estimator.isReady());
-        assertFalse(estimator.isLocked());
-        assertNull(estimator.getSources());
-        assertSame(fingerprint, estimator.getFingerprint());
-        assertSame(this, estimator.getListener());
-        assertNull(estimator.getEstimatedPositionCoordinates());
-        assertNull(estimator.getPositions());
-        assertNull(estimator.getDistances());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new LinearRssiPositionEstimator2D(
-                (RssiFingerprint<WifiAccessPoint, RssiReading<WifiAccessPoint>>) null, this));
 
         // constructor with sources, fingerprint and listener
         estimator = new LinearRssiPositionEstimator2D(sources, fingerprint, this);
@@ -312,8 +232,10 @@ class LinearRssiPositionEstimator2DTest implements RssiPositionEstimatorListener
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated2D(bssid, FREQUENCY,
-                        transmittedPowerdBm, pathLossExponent, accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated2D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .pathLossExponent(pathLossExponent)
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -383,8 +305,10 @@ class LinearRssiPositionEstimator2DTest implements RssiPositionEstimatorListener
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated2D(bssid, FREQUENCY,
-                        transmittedPowerdBm, pathLossExponent, accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated2D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .pathLossExponent(pathLossExponent)
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -461,8 +385,10 @@ class LinearRssiPositionEstimator2DTest implements RssiPositionEstimatorListener
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated2D(bssid, FREQUENCY,
-                        transmittedPowerdBm, pathLossExponent, accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated2D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .pathLossExponent(pathLossExponent)
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -532,8 +458,10 @@ class LinearRssiPositionEstimator2DTest implements RssiPositionEstimatorListener
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated2D(bssid, FREQUENCY,
-                        transmittedPowerdBm, pathLossExponent, accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated2D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .pathLossExponent(pathLossExponent)
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);

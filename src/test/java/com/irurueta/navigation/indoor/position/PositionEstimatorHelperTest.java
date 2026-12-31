@@ -87,8 +87,10 @@ class PositionEstimatorHelperTest {
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated2D(bssid, FREQUENCY,
-                        transmittedPowerdBm, pathLossExponent, accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated2D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .pathLossExponent(pathLossExponent)
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -141,8 +143,10 @@ class PositionEstimatorHelperTest {
                 final var transmittedPowerdBm = randomizer.nextDouble(MIN_RSSI, MAX_RSSI);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated2D(bssid, FREQUENCY,
-                        transmittedPowerdBm, pathLossExponent, accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated2D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .pathLossExponent(pathLossExponent)
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -194,8 +198,10 @@ class PositionEstimatorHelperTest {
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated2D(bssid, FREQUENCY,
-                        transmittedPowerdBm, pathLossExponent, accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated2D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .pathLossExponent(pathLossExponent)
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -297,9 +303,12 @@ class PositionEstimatorHelperTest {
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated2D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated2D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -359,9 +368,12 @@ class PositionEstimatorHelperTest {
                 final var transmittedPowerdBm = randomizer.nextDouble(MIN_RSSI, MAX_RSSI);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated2D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated2D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -420,9 +432,12 @@ class PositionEstimatorHelperTest {
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated2D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated2D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -537,9 +552,12 @@ class PositionEstimatorHelperTest {
             final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
             final var bssid = String.valueOf(i);
 
-            final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated2D(bssid, FREQUENCY,
-                    transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                    Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+            final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated2D.builder(bssid, FREQUENCY,
+                            transmittedPowerdBm, accessPointPosition)
+                    .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                    .pathLossExponent(pathLossExponent)
+                    .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                    .build();
             sources.add(locatedAccessPoint);
 
             final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -584,9 +602,13 @@ class PositionEstimatorHelperTest {
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated2D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition, positionCovariance);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated2D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .positionCovariance(positionCovariance)
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -647,9 +669,13 @@ class PositionEstimatorHelperTest {
                 final var transmittedPowerdBm = randomizer.nextDouble(MIN_RSSI, MAX_RSSI);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated2D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition, positionCovariance);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated2D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .positionCovariance(positionCovariance)
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -708,8 +734,10 @@ class PositionEstimatorHelperTest {
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated2D(bssid, FREQUENCY,
-                        transmittedPowerdBm, pathLossExponent, accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated2D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .pathLossExponent(pathLossExponent)
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -769,8 +797,10 @@ class PositionEstimatorHelperTest {
                 final var transmittedPowerdBm = randomizer.nextDouble(MIN_RSSI, MAX_RSSI);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated2D(bssid, FREQUENCY,
-                        transmittedPowerdBm, pathLossExponent, accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated2D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .pathLossExponent(pathLossExponent)
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -830,9 +860,13 @@ class PositionEstimatorHelperTest {
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated2D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition, positionCovariance);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated2D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .positionCovariance(positionCovariance)
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -894,9 +928,12 @@ class PositionEstimatorHelperTest {
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated2D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated2D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
                 sourcesQualityScores[i] = randomizer.nextDouble();
 
@@ -988,9 +1025,12 @@ class PositionEstimatorHelperTest {
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated2D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated2D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -1085,9 +1125,12 @@ class PositionEstimatorHelperTest {
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated2D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated2D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
                 sourcesQualityScores[i] = randomizer.nextDouble();
 

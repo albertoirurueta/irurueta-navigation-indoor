@@ -188,6 +188,17 @@ public class Beacon implements Serializable, RadioSource {
     }
 
     /**
+     * Creates a builder of Beacon instances, holding the required values and the defaults of the rest.
+     *
+     * @param identifiers      list of the multipart identifiers of the beacon.
+     * @param transmittedPower calibrated measured Tx power of the Beacon in RSSI (expressed in dBm's).
+     * @return                 a new builder.
+     */
+    public static Builder<?, ?> builder(final List<BeaconIdentifier> identifiers, final double transmittedPower) {
+        return new DefaultBuilder(identifiers, transmittedPower);
+    }
+
+    /**
      * Returns the specified identifier - 0 indexed.
      * Note: to read id1, call getIdentifier(0);
      *
@@ -358,5 +369,254 @@ public class Beacon implements Serializable, RadioSource {
     @Override
     public RadioSourceType getType() {
         return RadioSourceType.BEACON;
+    }
+
+    /**
+     * Builder of Beacon instances. Holds the values to build them, starting from their default values.
+     *
+     * @param <T> type of the instances being built.
+     * @param <B> concrete type of the builder, returned by every method to chain calls.
+     */
+    public abstract static class Builder<T extends Beacon, B extends Builder<T, B>> {
+
+        /**
+         * List of the multipart identifiers of the beacon.
+         */
+        private final List<BeaconIdentifier> identifiers;
+
+        /**
+         * Calibrated measured Tx power of the Beacon in RSSI (expressed in dBm's).
+         */
+        private final double transmittedPower;
+
+        /**
+         * Frequency used by the beacon expressed in Hz.
+         */
+        private double frequency = DEFAULT_FREQUENCY;
+
+        /**
+         * The bluetooth mac address.
+         */
+        private String bluetoothAddress;
+
+        /**
+         * The two byte value indicating the type of beacon.
+         */
+        private int beaconTypeCode;
+
+        /**
+         * A two byte code indicating the beacon manufacturer.
+         */
+        private int manufacturer;
+
+        /**
+         * A 32 bit service uuid for the beacon.
+         */
+        private int serviceUuid = -1;
+
+        /**
+         * The bluetooth device name.
+         */
+        private String bluetoothName;
+
+        /**
+         * Constructor.
+         *
+         * @param identifiers      list of the multipart identifiers of the beacon.
+         * @param transmittedPower calibrated measured Tx power of the Beacon in RSSI (expressed in dBm's).
+         */
+        protected Builder(final List<BeaconIdentifier> identifiers, final double transmittedPower) {
+            this.identifiers = identifiers;
+            this.transmittedPower = transmittedPower;
+        }
+
+        /**
+         * Sets frequency used by the beacon expressed in Hz.
+         *
+         * @param frequency frequency used by the beacon expressed in Hz.
+         * @return          this builder.
+         */
+        public B frequency(final double frequency) {
+            this.frequency = frequency;
+            return self();
+        }
+
+        /**
+         * Sets the bluetooth mac address.
+         *
+         * @param bluetoothAddress the bluetooth mac address.
+         * @return                 this builder.
+         */
+        public B bluetoothAddress(final String bluetoothAddress) {
+            this.bluetoothAddress = bluetoothAddress;
+            return self();
+        }
+
+        /**
+         * Sets the two byte value indicating the type of beacon.
+         *
+         * @param beaconTypeCode the two byte value indicating the type of beacon.
+         * @return               this builder.
+         */
+        public B beaconTypeCode(final int beaconTypeCode) {
+            this.beaconTypeCode = beaconTypeCode;
+            return self();
+        }
+
+        /**
+         * Sets a two byte code indicating the beacon manufacturer.
+         *
+         * @param manufacturer a two byte code indicating the beacon manufacturer.
+         * @return             this builder.
+         */
+        public B manufacturer(final int manufacturer) {
+            this.manufacturer = manufacturer;
+            return self();
+        }
+
+        /**
+         * Sets a 32 bit service uuid for the beacon.
+         *
+         * @param serviceUuid a 32 bit service uuid for the beacon.
+         * @return            this builder.
+         */
+        public B serviceUuid(final int serviceUuid) {
+            this.serviceUuid = serviceUuid;
+            return self();
+        }
+
+        /**
+         * Sets the bluetooth device name.
+         *
+         * @param bluetoothName the bluetooth device name.
+         * @return              this builder.
+         */
+        public B bluetoothName(final String bluetoothName) {
+            this.bluetoothName = bluetoothName;
+            return self();
+        }
+
+        /**
+         * Builds a new beacon with the values held by this builder.
+         *
+         * @return                          a new beacon.
+         * @throws IllegalArgumentException if identifiers is null or frequency is negative.
+         */
+        public abstract T build();
+
+        /**
+         * Gets this builder typed as its concrete type, so that calls can be chained.
+         *
+         * @return this builder.
+         */
+        protected abstract B self();
+
+        /**
+         * Gets list of the multipart identifiers of the beacon.
+         *
+         * @return list of the multipart identifiers of the beacon.
+         */
+        List<BeaconIdentifier> getIdentifiers() {
+            return identifiers;
+        }
+
+        /**
+         * Gets calibrated measured Tx power of the Beacon in RSSI (expressed in dBm's).
+         *
+         * @return calibrated measured Tx power of the Beacon in RSSI (expressed in dBm's).
+         */
+        double getTransmittedPower() {
+            return transmittedPower;
+        }
+
+        /**
+         * Gets frequency used by the beacon expressed in Hz.
+         *
+         * @return frequency used by the beacon expressed in Hz.
+         */
+        double getFrequency() {
+            return frequency;
+        }
+
+        /**
+         * Gets the bluetooth mac address.
+         *
+         * @return the bluetooth mac address.
+         */
+        String getBluetoothAddress() {
+            return bluetoothAddress;
+        }
+
+        /**
+         * Gets the two byte value indicating the type of beacon.
+         *
+         * @return the two byte value indicating the type of beacon.
+         */
+        int getBeaconTypeCode() {
+            return beaconTypeCode;
+        }
+
+        /**
+         * Gets a two byte code indicating the beacon manufacturer.
+         *
+         * @return a two byte code indicating the beacon manufacturer.
+         */
+        int getManufacturer() {
+            return manufacturer;
+        }
+
+        /**
+         * Gets a 32 bit service uuid for the beacon.
+         *
+         * @return a 32 bit service uuid for the beacon.
+         */
+        int getServiceUuid() {
+            return serviceUuid;
+        }
+
+        /**
+         * Gets the bluetooth device name.
+         *
+         * @return the bluetooth device name.
+         */
+        String getBluetoothName() {
+            return bluetoothName;
+        }
+    }
+
+    /**
+     * Implementation of the builder of Beacon instances.
+     */
+    private static final class DefaultBuilder extends Builder<Beacon, DefaultBuilder> {
+
+        /**
+         * Constructor.
+         *
+         * @param identifiers      list of the multipart identifiers of the beacon.
+         * @param transmittedPower calibrated measured Tx power of the Beacon in RSSI (expressed in dBm's).
+         */
+        private DefaultBuilder(final List<BeaconIdentifier> identifiers, final double transmittedPower) {
+            super(identifiers, transmittedPower);
+        }
+
+        /**
+         * Builds a new beacon with the values held by this builder.
+         *
+         * @return                          a new beacon.
+         * @throws IllegalArgumentException if identifiers is null or frequency is negative.
+         */
+        @Override
+        public Beacon build() {
+            return new Beacon(getIdentifiers(), getTransmittedPower(), getFrequency(), getBluetoothAddress(),
+                    getBeaconTypeCode(), getManufacturer(), getServiceUuid(), getBluetoothName());
+        }
+
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        protected DefaultBuilder self() {
+            return this;
+        }
     }
 }

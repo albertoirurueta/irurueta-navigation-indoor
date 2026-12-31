@@ -185,8 +185,35 @@ readings dominate PROSAC/PROMedS regardless of raw quality-score magnitude.
 * **LMedS / PROMedS**: `stopThreshold` (default latexmath:[10^{-5}]).
 * **PROSAC / PROMedS**: `sourceQualityScores`, `fingerprintReadingsQualityScores` (required).
 
-Static `create(...)` factories on `RobustRangingPositionEstimator2D`/`3D` build any variant from a
-`RobustEstimatorMethod` enum, defaulting to PROMedS.
+== Creating estimators
+
+Linear and non-linear estimators, and the robust ones, keep the `()` and `(listener)` constructors and one taking
+`sources` and `fingerprint`, with or without listener; in PROSAC and PROMedS the latter two take
+`sourceQualityScores` and `fingerprintReadingsQualityScores` first. Other combinations are given to a builder:
+`builder()` on linear and non-linear classes, and `builder(RobustEstimatorMethod)` on
+`RobustRangingPositionEstimator2D`/`3D`. Builder methods are named after the setters without `set`:
+
+[source,java]
+----
+final var estimator = NonLinearRangingPositionEstimator3D.builder()
+        .sources(sources)
+        .fingerprint(fingerprint)
+        .initialPosition(initialPosition)
+        .radioSourcePositionCovarianceUsed(true)
+        .fallbackDistanceStandardDeviation(0.5)
+        .build();
+estimator.estimate();
+final var position = estimator.getEstimatedPosition();
+----
+
+`radioSourcePositionCovarianceUsed` and `fallbackDistanceStandardDeviation` are used when the sources and fingerprint
+are set. The builder applies them first; with setters, call them before `setSources` and `setFingerprint`.
+
+A robust builder ignores the settings that the chosen method does not support: `threshold` is only used by RANSAC,
+MSAC and PROSAC, `stopThreshold` by LMedS and PROMedS, `computeAndKeepInliers` and `computeAndKeepResiduals` by RANSAC
+and PROSAC, and the quality scores by PROSAC and PROMedS. The static `create()` and
+`create(RobustEstimatorMethod)` factories return an estimator with default values, to be configured with setters;
+`create()` uses PROMedS.
 
 == API reference
 

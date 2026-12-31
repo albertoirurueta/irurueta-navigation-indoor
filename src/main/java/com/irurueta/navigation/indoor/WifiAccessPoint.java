@@ -80,6 +80,17 @@ public class WifiAccessPoint implements Serializable, RadioSource {
     }
 
     /**
+     * Creates a builder of WifiAccessPoint instances, holding the required values and the defaults of the rest.
+     *
+     * @param bssid     Basic Service Set Identifier of the access point.
+     * @param frequency frequency used by the access point expressed in Hz.
+     * @return          a new builder.
+     */
+    public static Builder<?, ?> builder(final String bssid, final double frequency) {
+        return new DefaultBuilder(bssid, frequency);
+    }
+
+    /**
      * Gets the basic service set identifier of this access point in the form of a six-byte MAC address:
      * xx:xx:xx:xx:xx:xx.
      *
@@ -149,5 +160,128 @@ public class WifiAccessPoint implements Serializable, RadioSource {
     @Override
     public RadioSourceType getType() {
         return RadioSourceType.WIFI_ACCESS_POINT;
+    }
+
+    /**
+     * Builder of WifiAccessPoint instances. Holds the values to build them, starting from their default values.
+     *
+     * @param <T> type of the instances being built.
+     * @param <B> concrete type of the builder, returned by every method to chain calls.
+     */
+    public abstract static class Builder<T extends WifiAccessPoint, B extends Builder<T, B>> {
+
+        /**
+         * Basic Service Set Identifier of the access point.
+         */
+        private final String bssid;
+
+        /**
+         * Frequency used by the access point expressed in Hz.
+         */
+        private final double frequency;
+
+        /**
+         * Service Set Identifier of the access point or null if unknown.
+         */
+        private String ssid;
+
+        /**
+         * Constructor.
+         *
+         * @param bssid     Basic Service Set Identifier of the access point.
+         * @param frequency frequency used by the access point expressed in Hz.
+         */
+        protected Builder(final String bssid, final double frequency) {
+            this.bssid = bssid;
+            this.frequency = frequency;
+        }
+
+        /**
+         * Sets Service Set Identifier of the access point or null if unknown.
+         *
+         * @param ssid Service Set Identifier of the access point or null if unknown.
+         * @return     this builder.
+         */
+        public B ssid(final String ssid) {
+            this.ssid = ssid;
+            return self();
+        }
+
+        /**
+         * Builds a new access point with the values held by this builder.
+         *
+         * @return                          a new access point.
+         * @throws IllegalArgumentException if bssid is null or frequency is negative.
+         */
+        public abstract T build();
+
+        /**
+         * Gets this builder typed as its concrete type, so that calls can be chained.
+         *
+         * @return this builder.
+         */
+        protected abstract B self();
+
+        /**
+         * Gets basic Service Set Identifier of the access point.
+         *
+         * @return basic Service Set Identifier of the access point.
+         */
+        String getBssid() {
+            return bssid;
+        }
+
+        /**
+         * Gets frequency used by the access point expressed in Hz.
+         *
+         * @return frequency used by the access point expressed in Hz.
+         */
+        double getFrequency() {
+            return frequency;
+        }
+
+        /**
+         * Gets service Set Identifier of the access point or null if unknown.
+         *
+         * @return service Set Identifier of the access point or null if unknown.
+         */
+        String getSsid() {
+            return ssid;
+        }
+    }
+
+    /**
+     * Implementation of the builder of WifiAccessPoint instances.
+     */
+    private static final class DefaultBuilder extends Builder<WifiAccessPoint, DefaultBuilder> {
+
+        /**
+         * Constructor.
+         *
+         * @param bssid     Basic Service Set Identifier of the access point.
+         * @param frequency frequency used by the access point expressed in Hz.
+         */
+        private DefaultBuilder(final String bssid, final double frequency) {
+            super(bssid, frequency);
+        }
+
+        /**
+         * Builds a new access point with the values held by this builder.
+         *
+         * @return                          a new access point.
+         * @throws IllegalArgumentException if bssid is null or frequency is negative.
+         */
+        @Override
+        public WifiAccessPoint build() {
+            return new WifiAccessPoint(getBssid(), getFrequency(), getSsid());
+        }
+
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        protected DefaultBuilder self() {
+            return this;
+        }
     }
 }

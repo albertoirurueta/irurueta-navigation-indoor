@@ -180,110 +180,6 @@ class RangingRadioSourceEstimator3DTest implements RangingRadioSourceEstimatorLi
                 (List<RangingReadingLocated3D<WifiAccessPoint>>) null, this));
         assertThrows(IllegalArgumentException.class, () -> new RangingRadioSourceEstimator3D<>(wrongReadings,
                 this));
-
-        // test constructor with initial position
-        final var initialPosition = new InhomogeneousPoint3D(
-                randomizer.nextDouble(MIN_POS, MAX_POS),
-                randomizer.nextDouble(MIN_POS, MAX_POS),
-                randomizer.nextDouble(MIN_POS, MAX_POS));
-        estimator = new RangingRadioSourceEstimator3D<>(initialPosition);
-
-        // check default values
-        assertEquals(4, estimator.getMinReadings());
-        assertEquals(3, estimator.getNumberOfDimensions());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedRadioSource());
-        assertSame(estimator.getInitialPosition(), initialPosition);
-        assertTrue(estimator.isNonLinearSolverEnabled());
-        assertEquals(RangingRadioSourceEstimator.DEFAULT_USE_HOMOGENEOUS_LINEAR_SOLVER,
-                estimator.isHomogeneousLinearSolverUsed());
-        assertEquals(RangingRadioSourceEstimator.DEFAULT_USE_READING_POSITION_COVARIANCES,
-                estimator.getUseReadingPositionCovariance());
-        assertFalse(estimator.isLocked());
-        assertNull(estimator.getReadings());
-        assertNull(estimator.getListener());
-        assertFalse(estimator.isReady());
-        assertNull(estimator.getEstimatedPositionCoordinates());
-        assertNull(estimator.getEstimatedCovariance());
-        assertNull(estimator.getEstimatedPositionCovariance());
-
-        // test constructor with readings and initial position
-        estimator = new RangingRadioSourceEstimator3D<>(readings, initialPosition);
-
-        // check default values
-        assertEquals(4, estimator.getMinReadings());
-        assertEquals(3, estimator.getNumberOfDimensions());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedRadioSource());
-        assertSame(estimator.getInitialPosition(), initialPosition);
-        assertTrue(estimator.isNonLinearSolverEnabled());
-        assertEquals(RangingRadioSourceEstimator.DEFAULT_USE_HOMOGENEOUS_LINEAR_SOLVER,
-                estimator.isHomogeneousLinearSolverUsed());
-        assertEquals(RangingRadioSourceEstimator.DEFAULT_USE_READING_POSITION_COVARIANCES,
-                estimator.getUseReadingPositionCovariance());
-        assertFalse(estimator.isLocked());
-        assertSame(readings, estimator.getReadings());
-        assertNull(estimator.getListener());
-        assertTrue(estimator.isReady());
-        assertNull(estimator.getEstimatedPositionCoordinates());
-        assertNull(estimator.getEstimatedCovariance());
-        assertNull(estimator.getEstimatedPositionCovariance());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new RangingRadioSourceEstimator3D<>(null,
-                initialPosition));
-        assertThrows(IllegalArgumentException.class, () -> new RangingRadioSourceEstimator3D<>(wrongReadings,
-                initialPosition));
-
-        // test constructor with initial position and listener
-        estimator = new RangingRadioSourceEstimator3D<>(initialPosition, this);
-
-        // check default values
-        assertEquals(4, estimator.getMinReadings());
-        assertEquals(3, estimator.getNumberOfDimensions());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedRadioSource());
-        assertSame(initialPosition, estimator.getInitialPosition());
-        assertTrue(estimator.isNonLinearSolverEnabled());
-        assertEquals(RangingRadioSourceEstimator.DEFAULT_USE_HOMOGENEOUS_LINEAR_SOLVER,
-                estimator.isHomogeneousLinearSolverUsed());
-        assertEquals(RangingRadioSourceEstimator.DEFAULT_USE_READING_POSITION_COVARIANCES,
-                estimator.getUseReadingPositionCovariance());
-        assertFalse(estimator.isLocked());
-        assertNull(estimator.getReadings());
-        assertSame(this, estimator.getListener());
-        assertFalse(estimator.isReady());
-        assertNull(estimator.getEstimatedPositionCoordinates());
-        assertNull(estimator.getEstimatedCovariance());
-        assertNull(estimator.getEstimatedPositionCovariance());
-
-        // test constructor with readings, initial position and listener
-        estimator = new RangingRadioSourceEstimator3D<>(readings, initialPosition, this);
-
-        // check default values
-        assertEquals(4, estimator.getMinReadings());
-        assertEquals(3, estimator.getNumberOfDimensions());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedRadioSource());
-        assertSame(initialPosition, estimator.getInitialPosition());
-        assertTrue(estimator.isNonLinearSolverEnabled());
-        assertEquals(RangingRadioSourceEstimator.DEFAULT_USE_HOMOGENEOUS_LINEAR_SOLVER,
-                estimator.isHomogeneousLinearSolverUsed());
-        assertEquals(RangingRadioSourceEstimator.DEFAULT_USE_READING_POSITION_COVARIANCES,
-                estimator.getUseReadingPositionCovariance());
-        assertFalse(estimator.isLocked());
-        assertSame(readings, estimator.getReadings());
-        assertSame(this, estimator.getListener());
-        assertTrue(estimator.isReady());
-        assertNull(estimator.getEstimatedPositionCoordinates());
-        assertNull(estimator.getEstimatedCovariance());
-        assertNull(estimator.getEstimatedPositionCovariance());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new RangingRadioSourceEstimator3D<>(null,
-                initialPosition, this));
-        assertThrows(IllegalArgumentException.class, () -> new RangingRadioSourceEstimator3D<>(wrongReadings,
-                initialPosition, this));
     }
 
     @Test
@@ -571,7 +467,8 @@ class RangingRadioSourceEstimator3DTest implements RangingRadioSourceEstimatorLi
                 readings.add(new RangingReadingLocated3D<>(accessPoint, distance, readingsPositions[i]));
             }
 
-            final var estimator = new RangingRadioSourceEstimator3D<>(readings, accessPointPosition, this);
+            final var estimator = new RangingRadioSourceEstimator3D<>(readings, this);
+            estimator.setInitialPosition(accessPointPosition);
 
             reset();
             assertTrue(estimator.isReady());
@@ -643,7 +540,8 @@ class RangingRadioSourceEstimator3DTest implements RangingRadioSourceEstimatorLi
         LOGGER.log(Level.INFO, "Position error: {0} meters", positionError);
 
         // force NotReadyException
-        final var estimator = new RangingRadioSourceEstimator3D<WifiAccessPoint>(new InhomogeneousPoint3D());
+        final var estimator = new RangingRadioSourceEstimator3D<WifiAccessPoint>();
+        estimator.setInitialPosition(new InhomogeneousPoint3D());
         assertThrows(NotReadyException.class, estimator::estimate);
     }
 
@@ -791,7 +689,8 @@ class RangingRadioSourceEstimator3DTest implements RangingRadioSourceEstimatorLi
                         readingsPositions[i]));
             }
 
-            final var estimator = new RangingRadioSourceEstimator3D<>(readings, accessPointPosition, this);
+            final var estimator = new RangingRadioSourceEstimator3D<>(readings, this);
+            estimator.setInitialPosition(accessPointPosition);
 
             reset();
             assertTrue(estimator.isReady());
@@ -899,7 +798,8 @@ class RangingRadioSourceEstimator3DTest implements RangingRadioSourceEstimatorLi
                     accessPointPosition.getInhomX() + randomizer.nextDouble(MIN_POS, MAX_POS),
                     accessPointPosition.getInhomY() + randomizer.nextDouble(MIN_POS, MAX_POS),
                     accessPointPosition.getInhomZ() + randomizer.nextDouble(MIN_POS, MAX_POS));
-            final var estimator = new RangingRadioSourceEstimator3D<>(readings, initialPosition, this);
+            final var estimator = new RangingRadioSourceEstimator3D<>(readings, this);
+            estimator.setInitialPosition(initialPosition);
 
             reset();
             assertTrue(estimator.isReady());
@@ -1011,7 +911,8 @@ class RangingRadioSourceEstimator3DTest implements RangingRadioSourceEstimatorLi
                     accessPointPosition.getInhomX() + randomizer.nextDouble(MIN_POS, MAX_POS),
                     accessPointPosition.getInhomY() + randomizer.nextDouble(MIN_POS, MAX_POS),
                     accessPointPosition.getInhomZ() + randomizer.nextDouble(MIN_POS, MAX_POS));
-            final var estimator = new RangingRadioSourceEstimator3D<>(readings, initialPosition, this);
+            final var estimator = new RangingRadioSourceEstimator3D<>(readings, this);
+            estimator.setInitialPosition(initialPosition);
 
             reset();
             assertTrue(estimator.isReady());
@@ -1295,7 +1196,8 @@ class RangingRadioSourceEstimator3DTest implements RangingRadioSourceEstimatorLi
                 readings.add(new RangingReadingLocated3D<>(accessPoint, distance, readingsPositions[i]));
             }
 
-            final var estimator = new RangingRadioSourceEstimator3D<>(readings, accessPointPosition, this);
+            final var estimator = new RangingRadioSourceEstimator3D<>(readings, this);
+            estimator.setInitialPosition(accessPointPosition);
             estimator.setNonLinearSolverEnabled(false);
 
             reset();
@@ -1379,8 +1281,9 @@ class RangingRadioSourceEstimator3DTest implements RangingRadioSourceEstimatorLi
                 final var distance = readingsPositions[i].distanceTo(accessPointPosition);
                 final var error = Math.abs(errorRandomizer.nextDouble());
 
-                readings.add(new RangingReadingLocated3D<>(accessPoint, distance + error, readingsPositions[i],
-                        ERROR_STD));
+                readings.add(RangingReadingLocated3D.builder(accessPoint, distance + error, readingsPositions[i])
+                        .distanceStandardDeviation(ERROR_STD)
+                        .build());
             }
 
             final var estimator = new RangingRadioSourceEstimator3D<>(readings, this);
@@ -1493,8 +1396,9 @@ class RangingRadioSourceEstimator3DTest implements RangingRadioSourceEstimatorLi
                 final var positionCovariance = Matrix.diagonal(
                         new double[]{ERROR_STD * ERROR_STD, ERROR_STD * ERROR_STD, ERROR_STD * ERROR_STD});
 
-                readings.add(new RangingReadingLocated3D<>(accessPoint, distance, readingsPositions[i],
-                        positionCovariance));
+                readings.add(RangingReadingLocated3D.builder(accessPoint, distance, readingsPositions[i])
+                        .positionCovariance(positionCovariance)
+                        .build());
             }
 
             final var estimator = new RangingRadioSourceEstimator3D<>(readings, this);
@@ -1610,8 +1514,10 @@ class RangingRadioSourceEstimator3DTest implements RangingRadioSourceEstimatorLi
                 final var positionCovariance = Matrix.diagonal(
                         new double[]{ERROR_STD * ERROR_STD, ERROR_STD * ERROR_STD, ERROR_STD * ERROR_STD});
 
-                readings.add(new RangingReadingLocated3D<>(accessPoint, distance + error, readingsPositions[i],
-                        ERROR_STD, positionCovariance));
+                readings.add(RangingReadingLocated3D.builder(accessPoint, distance + error, readingsPositions[i])
+                        .distanceStandardDeviation(ERROR_STD)
+                        .positionCovariance(positionCovariance)
+                        .build());
             }
 
             final var estimator = new RangingRadioSourceEstimator3D<>(readings, this);
@@ -1726,8 +1632,10 @@ class RangingRadioSourceEstimator3DTest implements RangingRadioSourceEstimatorLi
                 final var positionCovariance = Matrix.diagonal(
                         new double[]{ERROR_STD * ERROR_STD, ERROR_STD * ERROR_STD, ERROR_STD * ERROR_STD});
 
-                readings.add(new RangingReadingLocated3D<>(accessPoint, distance + error,
-                        readingsPositions[i], ERROR_STD, positionCovariance));
+                readings.add(RangingReadingLocated3D.builder(accessPoint, distance + error, readingsPositions[i])
+                        .distanceStandardDeviation(ERROR_STD)
+                        .positionCovariance(positionCovariance)
+                        .build());
             }
 
             final var estimator = new RangingRadioSourceEstimator3D<>(readings, this);
@@ -2175,7 +2083,6 @@ class RangingRadioSourceEstimator3DTest implements RangingRadioSourceEstimatorLi
         }
 
         assertTrue(numValidPosition > 0);
-
 
         LOGGER.log(Level.INFO, "Position error: {0} meters", positionError);
     }

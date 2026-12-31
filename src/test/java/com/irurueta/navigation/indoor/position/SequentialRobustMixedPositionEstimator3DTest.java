@@ -36,7 +36,6 @@ import org.junit.jupiter.api.Test;
 import java.text.MessageFormat;
 import java.text.NumberFormat;
 import java.util.ArrayList;
-import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -157,240 +156,16 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
         assertNull(estimator.getCovariance());
         assertNull(estimator.getEstimatedPosition());
 
-        // test constructor with sources
+        // sources
         final var sources = new ArrayList<WifiAccessPointLocated3D>();
         for (var i = 0; i < 4; i++) {
             sources.add(new WifiAccessPointLocated3D("id1", FREQUENCY, new InhomogeneousPoint3D()));
         }
-        estimator = new SequentialRobustMixedPositionEstimator3D(sources);
-
-        // check default values
-        assertEquals(Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH, estimator.getNumberOfDimensions());
-        assertEquals(Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH + 1, estimator.getMinRequiredSources());
-        assertEquals(Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH + 1,
-                estimator.getRangingPreliminarySubsetSize());
-        assertEquals(Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH + 1,
-                estimator.getRssiPreliminarySubsetSize());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_RANGING_ROBUST_METHOD,
-                estimator.getRangingRobustMethod());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_RSSI_ROBUST_METHOD,
-                estimator.getRssiRobustMethod());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator
-                        .DEFAULT_USE_RANGING_RADIO_SOURCE_POSITION_COVARIANCE,
-                estimator.isRangingRadioSourcePositionCovarianceUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RSSI_RADIO_SOURCE_POSITION_COVARIANCE,
-                estimator.isRssiRadioSourcePositionCovarianceUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_EVENLY_DISTRIBUTE_RANGING_READINGS,
-                estimator.isRangingReadingsEvenlyDistributed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.FALLBACK_DISTANCE_STANDARD_DEVIATION,
-                estimator.getRssiFallbackDistanceStandardDeviation(), 0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.FALLBACK_DISTANCE_STANDARD_DEVIATION,
-                estimator.getRangingFallbackDistanceStandardDeviation(), 0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_EVENLY_DISTRIBUTE_RSSI_READINGS,
-                estimator.isRssiReadingsEvenlyDistributed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_PROGRESS_DELTA,
-                estimator.getProgressDelta(), 0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_CONFIDENCE,
-                estimator.getRangingConfidence(), 0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_CONFIDENCE, estimator.getRssiConfidence(),
-                0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_MAX_ITERATIONS,
-                estimator.getRangingMaxIterations());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_MAX_ITERATIONS,
-                estimator.getRssiMaxIterations());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_REFINE_RESULT,
-                estimator.isResultRefined());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_KEEP_COVARIANCE,
-                estimator.isCovarianceKept());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RANGING_LINEAR_SOLVER,
-                estimator.isRangingLinearSolverUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RSSI_LINEAR_SOLVER,
-                estimator.isRssiLinearSolverUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RANGING_HOMOGENEOUS_LINEAR_SOLVER,
-                estimator.isRangingHomogeneousLinearSolverUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RSSI_HOMOGENEOUS_LINEAR_SOLVER,
-                estimator.isRssiHomogeneousLinearSolverUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_REFINE_RANGING_PRELIMINARY_SOLUTIONS,
-                estimator.isRangingPreliminarySolutionRefined());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_REFINE_RSSI_PRELIMINARY_SOLUTIONS,
-                estimator.isRssiPreliminarySolutionRefined());
-        assertNull(estimator.getRangingThreshold());
-        assertNull(estimator.getRssiThreshold());
-        assertSame(sources, estimator.getSources());
-        assertNull(estimator.getFingerprint());
-        assertNull(estimator.getSourceQualityScores());
-        assertNull(estimator.getFingerprintReadingsQualityScores());
-        assertNull(estimator.getListener());
-        assertNull(estimator.getInitialPosition());
-        assertFalse(estimator.isLocked());
-        assertFalse(estimator.isReady());
-        assertNull(estimator.getInliersData());
-        assertNull(estimator.getPositions());
-        assertNull(estimator.getDistances());
-        assertNull(estimator.getDistanceStandardDeviations());
-        assertNull(estimator.getCovariance());
-        assertNull(estimator.getEstimatedPosition());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new SequentialRobustMixedPositionEstimator3D(
-                (List<? extends RadioSourceLocated<Point3D>>) null));
         final var wrongSources = new ArrayList<WifiAccessPointLocated3D>();
-        assertThrows(IllegalArgumentException.class, () -> new SequentialRobustMixedPositionEstimator3D(wrongSources));
 
-        // test constructor with fingerprint
+        // fingerprint
         final var fingerprint =
                 new RangingAndRssiFingerprint<WifiAccessPoint, RangingAndRssiReading<WifiAccessPoint>>();
-        estimator = new SequentialRobustMixedPositionEstimator3D(fingerprint);
-
-        // check default values
-        assertEquals(Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH, estimator.getNumberOfDimensions());
-        assertEquals(Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH + 1, estimator.getMinRequiredSources());
-        assertEquals(Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH + 1,
-                estimator.getRangingPreliminarySubsetSize());
-        assertEquals(Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH + 1,
-                estimator.getRssiPreliminarySubsetSize());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_RANGING_ROBUST_METHOD,
-                estimator.getRangingRobustMethod());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_RSSI_ROBUST_METHOD,
-                estimator.getRssiRobustMethod());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator
-                        .DEFAULT_USE_RANGING_RADIO_SOURCE_POSITION_COVARIANCE,
-                estimator.isRangingRadioSourcePositionCovarianceUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RSSI_RADIO_SOURCE_POSITION_COVARIANCE,
-                estimator.isRssiRadioSourcePositionCovarianceUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_EVENLY_DISTRIBUTE_RANGING_READINGS,
-                estimator.isRangingReadingsEvenlyDistributed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.FALLBACK_DISTANCE_STANDARD_DEVIATION,
-                estimator.getRssiFallbackDistanceStandardDeviation(), 0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.FALLBACK_DISTANCE_STANDARD_DEVIATION,
-                estimator.getRangingFallbackDistanceStandardDeviation(), 0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_EVENLY_DISTRIBUTE_RSSI_READINGS,
-                estimator.isRssiReadingsEvenlyDistributed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_PROGRESS_DELTA,
-                estimator.getProgressDelta(), 0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_CONFIDENCE,
-                estimator.getRangingConfidence(), 0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_CONFIDENCE, estimator.getRssiConfidence(),
-                0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_MAX_ITERATIONS,
-                estimator.getRangingMaxIterations());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_MAX_ITERATIONS,
-                estimator.getRssiMaxIterations());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_REFINE_RESULT,
-                estimator.isResultRefined());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_KEEP_COVARIANCE,
-                estimator.isCovarianceKept());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RANGING_LINEAR_SOLVER,
-                estimator.isRangingLinearSolverUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RSSI_LINEAR_SOLVER,
-                estimator.isRssiLinearSolverUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RANGING_HOMOGENEOUS_LINEAR_SOLVER,
-                estimator.isRangingHomogeneousLinearSolverUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RSSI_HOMOGENEOUS_LINEAR_SOLVER,
-                estimator.isRssiHomogeneousLinearSolverUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_REFINE_RANGING_PRELIMINARY_SOLUTIONS,
-                estimator.isRangingPreliminarySolutionRefined());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_REFINE_RSSI_PRELIMINARY_SOLUTIONS,
-                estimator.isRssiPreliminarySolutionRefined());
-        assertNull(estimator.getRangingThreshold());
-        assertNull(estimator.getRssiThreshold());
-        assertNull(estimator.getSources());
-        assertSame(fingerprint, estimator.getFingerprint());
-        assertNull(estimator.getSourceQualityScores());
-        assertNull(estimator.getFingerprintReadingsQualityScores());
-        assertNull(estimator.getListener());
-        assertNull(estimator.getInitialPosition());
-        assertFalse(estimator.isLocked());
-        assertFalse(estimator.isReady());
-        assertNull(estimator.getInliersData());
-        assertNull(estimator.getPositions());
-        assertNull(estimator.getDistances());
-        assertNull(estimator.getDistanceStandardDeviations());
-        assertNull(estimator.getCovariance());
-        assertNull(estimator.getEstimatedPosition());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new SequentialRobustMixedPositionEstimator3D(
-                (RangingAndRssiFingerprint<WifiAccessPoint, RangingAndRssiReading<WifiAccessPoint>>) null));
-
-        // test constructor with sources and fingerprint
-        estimator = new SequentialRobustMixedPositionEstimator3D(sources, fingerprint);
-
-        // check default values
-        assertEquals(Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH, estimator.getNumberOfDimensions());
-        assertEquals(Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH + 1, estimator.getMinRequiredSources());
-        assertEquals(Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH + 1,
-                estimator.getRangingPreliminarySubsetSize());
-        assertEquals(Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH + 1,
-                estimator.getRssiPreliminarySubsetSize());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_RANGING_ROBUST_METHOD,
-                estimator.getRangingRobustMethod());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_RSSI_ROBUST_METHOD,
-                estimator.getRssiRobustMethod());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator
-                        .DEFAULT_USE_RANGING_RADIO_SOURCE_POSITION_COVARIANCE,
-                estimator.isRangingRadioSourcePositionCovarianceUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RSSI_RADIO_SOURCE_POSITION_COVARIANCE,
-                estimator.isRssiRadioSourcePositionCovarianceUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_EVENLY_DISTRIBUTE_RANGING_READINGS,
-                estimator.isRangingReadingsEvenlyDistributed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.FALLBACK_DISTANCE_STANDARD_DEVIATION,
-                estimator.getRssiFallbackDistanceStandardDeviation(), 0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.FALLBACK_DISTANCE_STANDARD_DEVIATION,
-                estimator.getRangingFallbackDistanceStandardDeviation(), 0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_EVENLY_DISTRIBUTE_RSSI_READINGS,
-                estimator.isRssiReadingsEvenlyDistributed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_PROGRESS_DELTA,
-                estimator.getProgressDelta(), 0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_CONFIDENCE,
-                estimator.getRangingConfidence(), 0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_CONFIDENCE, estimator.getRssiConfidence(),
-                0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_MAX_ITERATIONS,
-                estimator.getRangingMaxIterations());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_MAX_ITERATIONS,
-                estimator.getRssiMaxIterations());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_REFINE_RESULT,
-                estimator.isResultRefined());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_KEEP_COVARIANCE,
-                estimator.isCovarianceKept());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RANGING_LINEAR_SOLVER,
-                estimator.isRangingLinearSolverUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RSSI_LINEAR_SOLVER,
-                estimator.isRssiLinearSolverUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RANGING_HOMOGENEOUS_LINEAR_SOLVER,
-                estimator.isRangingHomogeneousLinearSolverUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RSSI_HOMOGENEOUS_LINEAR_SOLVER,
-                estimator.isRssiHomogeneousLinearSolverUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_REFINE_RANGING_PRELIMINARY_SOLUTIONS,
-                estimator.isRangingPreliminarySolutionRefined());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_REFINE_RSSI_PRELIMINARY_SOLUTIONS,
-                estimator.isRssiPreliminarySolutionRefined());
-        assertNull(estimator.getRangingThreshold());
-        assertNull(estimator.getRssiThreshold());
-        assertSame(sources, estimator.getSources());
-        assertSame(fingerprint, estimator.getFingerprint());
-        assertNull(estimator.getSourceQualityScores());
-        assertNull(estimator.getFingerprintReadingsQualityScores());
-        assertNull(estimator.getListener());
-        assertNull(estimator.getInitialPosition());
-        assertFalse(estimator.isLocked());
-        assertFalse(estimator.isReady());
-        assertNull(estimator.getInliersData());
-        assertNull(estimator.getPositions());
-        assertNull(estimator.getDistances());
-        assertNull(estimator.getDistanceStandardDeviations());
-        assertNull(estimator.getCovariance());
-        assertNull(estimator.getEstimatedPosition());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new SequentialRobustMixedPositionEstimator3D(null,
-                fingerprint));
-        assertThrows(IllegalArgumentException.class, () -> new SequentialRobustMixedPositionEstimator3D(wrongSources,
-                fingerprint));
-        assertThrows(IllegalArgumentException.class, () -> new SequentialRobustMixedPositionEstimator3D(sources,
-                (RangingAndRssiFingerprint<? extends RadioSource,
-                        ? extends RangingAndRssiReading<? extends RadioSource>>) null));
 
         // test constructor with listener
         estimator = new SequentialRobustMixedPositionEstimator3D(this);
@@ -462,485 +237,9 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
         assertNull(estimator.getCovariance());
         assertNull(estimator.getEstimatedPosition());
 
-        // test constructor with sources and listener
-        estimator = new SequentialRobustMixedPositionEstimator3D(sources, this);
-
-        // check default values
-        assertEquals(Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH, estimator.getNumberOfDimensions());
-        assertEquals(Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH + 1, estimator.getMinRequiredSources());
-        assertEquals(Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH + 1,
-                estimator.getRangingPreliminarySubsetSize());
-        assertEquals(Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH + 1,
-                estimator.getRssiPreliminarySubsetSize());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_RANGING_ROBUST_METHOD,
-                estimator.getRangingRobustMethod());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_RSSI_ROBUST_METHOD,
-                estimator.getRssiRobustMethod());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator
-                        .DEFAULT_USE_RANGING_RADIO_SOURCE_POSITION_COVARIANCE,
-                estimator.isRangingRadioSourcePositionCovarianceUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RSSI_RADIO_SOURCE_POSITION_COVARIANCE,
-                estimator.isRssiRadioSourcePositionCovarianceUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_EVENLY_DISTRIBUTE_RANGING_READINGS,
-                estimator.isRangingReadingsEvenlyDistributed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.FALLBACK_DISTANCE_STANDARD_DEVIATION,
-                estimator.getRssiFallbackDistanceStandardDeviation(), 0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.FALLBACK_DISTANCE_STANDARD_DEVIATION,
-                estimator.getRangingFallbackDistanceStandardDeviation(), 0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_EVENLY_DISTRIBUTE_RSSI_READINGS,
-                estimator.isRssiReadingsEvenlyDistributed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_PROGRESS_DELTA,
-                estimator.getProgressDelta(), 0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_CONFIDENCE,
-                estimator.getRangingConfidence(), 0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_CONFIDENCE, estimator.getRssiConfidence(),
-                0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_MAX_ITERATIONS,
-                estimator.getRangingMaxIterations());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_MAX_ITERATIONS,
-                estimator.getRssiMaxIterations());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_REFINE_RESULT,
-                estimator.isResultRefined());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_KEEP_COVARIANCE,
-                estimator.isCovarianceKept());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RANGING_LINEAR_SOLVER,
-                estimator.isRangingLinearSolverUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RSSI_LINEAR_SOLVER,
-                estimator.isRssiLinearSolverUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RANGING_HOMOGENEOUS_LINEAR_SOLVER,
-                estimator.isRangingHomogeneousLinearSolverUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RSSI_HOMOGENEOUS_LINEAR_SOLVER,
-                estimator.isRssiHomogeneousLinearSolverUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_REFINE_RANGING_PRELIMINARY_SOLUTIONS,
-                estimator.isRangingPreliminarySolutionRefined());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_REFINE_RSSI_PRELIMINARY_SOLUTIONS,
-                estimator.isRssiPreliminarySolutionRefined());
-        assertNull(estimator.getRangingThreshold());
-        assertNull(estimator.getRssiThreshold());
-        assertSame(sources, estimator.getSources());
-        assertNull(estimator.getFingerprint());
-        assertNull(estimator.getSourceQualityScores());
-        assertNull(estimator.getFingerprintReadingsQualityScores());
-        assertSame(this, estimator.getListener());
-        assertNull(estimator.getInitialPosition());
-        assertFalse(estimator.isLocked());
-        assertFalse(estimator.isReady());
-        assertNull(estimator.getInliersData());
-        assertNull(estimator.getPositions());
-        assertNull(estimator.getDistances());
-        assertNull(estimator.getDistanceStandardDeviations());
-        assertNull(estimator.getCovariance());
-        assertNull(estimator.getEstimatedPosition());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new SequentialRobustMixedPositionEstimator3D(
-                (List<? extends RadioSourceLocated<Point3D>>) null, this));
-        assertThrows(IllegalArgumentException.class, () -> new SequentialRobustMixedPositionEstimator3D(wrongSources,
-                this));
-
-        // test constructor with fingerprint and listener
-        estimator = new SequentialRobustMixedPositionEstimator3D(fingerprint, this);
-
-        // check default values
-        assertEquals(Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH, estimator.getNumberOfDimensions());
-        assertEquals(Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH + 1, estimator.getMinRequiredSources());
-        assertEquals(Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH + 1,
-                estimator.getRangingPreliminarySubsetSize());
-        assertEquals(Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH + 1,
-                estimator.getRssiPreliminarySubsetSize());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_RANGING_ROBUST_METHOD,
-                estimator.getRangingRobustMethod());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_RSSI_ROBUST_METHOD,
-                estimator.getRssiRobustMethod());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator
-                        .DEFAULT_USE_RANGING_RADIO_SOURCE_POSITION_COVARIANCE,
-                estimator.isRangingRadioSourcePositionCovarianceUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RSSI_RADIO_SOURCE_POSITION_COVARIANCE,
-                estimator.isRssiRadioSourcePositionCovarianceUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_EVENLY_DISTRIBUTE_RANGING_READINGS,
-                estimator.isRangingReadingsEvenlyDistributed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.FALLBACK_DISTANCE_STANDARD_DEVIATION,
-                estimator.getRssiFallbackDistanceStandardDeviation(), 0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.FALLBACK_DISTANCE_STANDARD_DEVIATION,
-                estimator.getRangingFallbackDistanceStandardDeviation(), 0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_EVENLY_DISTRIBUTE_RSSI_READINGS,
-                estimator.isRssiReadingsEvenlyDistributed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_PROGRESS_DELTA,
-                estimator.getProgressDelta(), 0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_CONFIDENCE,
-                estimator.getRangingConfidence(), 0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_CONFIDENCE, estimator.getRssiConfidence(),
-                0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_MAX_ITERATIONS,
-                estimator.getRangingMaxIterations());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_MAX_ITERATIONS,
-                estimator.getRssiMaxIterations());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_REFINE_RESULT,
-                estimator.isResultRefined());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_KEEP_COVARIANCE,
-                estimator.isCovarianceKept());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RANGING_LINEAR_SOLVER,
-                estimator.isRangingLinearSolverUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RSSI_LINEAR_SOLVER,
-                estimator.isRssiLinearSolverUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RANGING_HOMOGENEOUS_LINEAR_SOLVER,
-                estimator.isRangingHomogeneousLinearSolverUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RSSI_HOMOGENEOUS_LINEAR_SOLVER,
-                estimator.isRssiHomogeneousLinearSolverUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_REFINE_RANGING_PRELIMINARY_SOLUTIONS,
-                estimator.isRangingPreliminarySolutionRefined());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_REFINE_RSSI_PRELIMINARY_SOLUTIONS,
-                estimator.isRssiPreliminarySolutionRefined());
-        assertNull(estimator.getRangingThreshold());
-        assertNull(estimator.getRssiThreshold());
-        assertNull(estimator.getSources());
-        assertSame(fingerprint, estimator.getFingerprint());
-        assertNull(estimator.getSourceQualityScores());
-        assertNull(estimator.getFingerprintReadingsQualityScores());
-        assertSame(this, estimator.getListener());
-        assertNull(estimator.getInitialPosition());
-        assertFalse(estimator.isLocked());
-        assertFalse(estimator.isReady());
-        assertNull(estimator.getInliersData());
-        assertNull(estimator.getPositions());
-        assertNull(estimator.getDistances());
-        assertNull(estimator.getDistanceStandardDeviations());
-        assertNull(estimator.getCovariance());
-        assertNull(estimator.getEstimatedPosition());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new SequentialRobustMixedPositionEstimator3D(
-                (RangingAndRssiFingerprint<WifiAccessPoint, RangingAndRssiReading<WifiAccessPoint>>) null,
-                this));
-
-        // test constructor with sources, fingerprint and listener
-        estimator = new SequentialRobustMixedPositionEstimator3D(sources, fingerprint, this);
-
-        // check default values
-        assertEquals(Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH, estimator.getNumberOfDimensions());
-        assertEquals(Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH + 1, estimator.getMinRequiredSources());
-        assertEquals(Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH + 1,
-                estimator.getRangingPreliminarySubsetSize());
-        assertEquals(Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH + 1,
-                estimator.getRssiPreliminarySubsetSize());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_RANGING_ROBUST_METHOD,
-                estimator.getRangingRobustMethod());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_RSSI_ROBUST_METHOD,
-                estimator.getRssiRobustMethod());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator
-                        .DEFAULT_USE_RANGING_RADIO_SOURCE_POSITION_COVARIANCE,
-                estimator.isRangingRadioSourcePositionCovarianceUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RSSI_RADIO_SOURCE_POSITION_COVARIANCE,
-                estimator.isRssiRadioSourcePositionCovarianceUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_EVENLY_DISTRIBUTE_RANGING_READINGS,
-                estimator.isRangingReadingsEvenlyDistributed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.FALLBACK_DISTANCE_STANDARD_DEVIATION,
-                estimator.getRssiFallbackDistanceStandardDeviation(), 0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.FALLBACK_DISTANCE_STANDARD_DEVIATION,
-                estimator.getRangingFallbackDistanceStandardDeviation(), 0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_EVENLY_DISTRIBUTE_RSSI_READINGS,
-                estimator.isRssiReadingsEvenlyDistributed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_PROGRESS_DELTA,
-                estimator.getProgressDelta(), 0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_CONFIDENCE,
-                estimator.getRangingConfidence(), 0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_CONFIDENCE, estimator.getRssiConfidence(),
-                0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_MAX_ITERATIONS,
-                estimator.getRangingMaxIterations());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_MAX_ITERATIONS,
-                estimator.getRssiMaxIterations());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_REFINE_RESULT,
-                estimator.isResultRefined());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_KEEP_COVARIANCE,
-                estimator.isCovarianceKept());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RANGING_LINEAR_SOLVER,
-                estimator.isRangingLinearSolverUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RSSI_LINEAR_SOLVER,
-                estimator.isRssiLinearSolverUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RANGING_HOMOGENEOUS_LINEAR_SOLVER,
-                estimator.isRangingHomogeneousLinearSolverUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RSSI_HOMOGENEOUS_LINEAR_SOLVER,
-                estimator.isRssiHomogeneousLinearSolverUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_REFINE_RANGING_PRELIMINARY_SOLUTIONS,
-                estimator.isRangingPreliminarySolutionRefined());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_REFINE_RSSI_PRELIMINARY_SOLUTIONS,
-                estimator.isRssiPreliminarySolutionRefined());
-        assertNull(estimator.getRangingThreshold());
-        assertNull(estimator.getRssiThreshold());
-        assertSame(sources, estimator.getSources());
-        assertSame(fingerprint, estimator.getFingerprint());
-        assertNull(estimator.getSourceQualityScores());
-        assertNull(estimator.getFingerprintReadingsQualityScores());
-        assertSame(this, estimator.getListener());
-        assertNull(estimator.getInitialPosition());
-        assertFalse(estimator.isLocked());
-        assertFalse(estimator.isReady());
-        assertNull(estimator.getInliersData());
-        assertNull(estimator.getPositions());
-        assertNull(estimator.getDistances());
-        assertNull(estimator.getDistanceStandardDeviations());
-        assertNull(estimator.getCovariance());
-        assertNull(estimator.getEstimatedPosition());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new SequentialRobustMixedPositionEstimator3D(null,
-                fingerprint, this));
-        assertThrows(IllegalArgumentException.class, () -> new SequentialRobustMixedPositionEstimator3D(wrongSources,
-                fingerprint, this));
-        assertThrows(IllegalArgumentException.class, () -> new SequentialRobustMixedPositionEstimator3D(sources,
-                null, this));
-
-        // test constructor with quality scores
+        // quality scores
         final var sourceQualityScores = new double[4];
         final var fingerprintReadingsQualityScores = new double[4];
-        estimator = new SequentialRobustMixedPositionEstimator3D(sourceQualityScores, fingerprintReadingsQualityScores);
-
-        // check default values
-        assertEquals(Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH, estimator.getNumberOfDimensions());
-        assertEquals(Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH + 1, estimator.getMinRequiredSources());
-        assertEquals(Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH + 1,
-                estimator.getRangingPreliminarySubsetSize());
-        assertEquals(Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH + 1,
-                estimator.getRssiPreliminarySubsetSize());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_RANGING_ROBUST_METHOD,
-                estimator.getRangingRobustMethod());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_RSSI_ROBUST_METHOD,
-                estimator.getRssiRobustMethod());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator
-                        .DEFAULT_USE_RANGING_RADIO_SOURCE_POSITION_COVARIANCE,
-                estimator.isRangingRadioSourcePositionCovarianceUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RSSI_RADIO_SOURCE_POSITION_COVARIANCE,
-                estimator.isRssiRadioSourcePositionCovarianceUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_EVENLY_DISTRIBUTE_RANGING_READINGS,
-                estimator.isRangingReadingsEvenlyDistributed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.FALLBACK_DISTANCE_STANDARD_DEVIATION,
-                estimator.getRssiFallbackDistanceStandardDeviation(), 0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.FALLBACK_DISTANCE_STANDARD_DEVIATION,
-                estimator.getRangingFallbackDistanceStandardDeviation(), 0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_EVENLY_DISTRIBUTE_RSSI_READINGS,
-                estimator.isRssiReadingsEvenlyDistributed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_PROGRESS_DELTA,
-                estimator.getProgressDelta(), 0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_CONFIDENCE,
-                estimator.getRangingConfidence(), 0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_CONFIDENCE, estimator.getRssiConfidence(),
-                0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_MAX_ITERATIONS,
-                estimator.getRangingMaxIterations());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_MAX_ITERATIONS,
-                estimator.getRssiMaxIterations());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_REFINE_RESULT,
-                estimator.isResultRefined());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_KEEP_COVARIANCE,
-                estimator.isCovarianceKept());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RANGING_LINEAR_SOLVER,
-                estimator.isRangingLinearSolverUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RSSI_LINEAR_SOLVER,
-                estimator.isRssiLinearSolverUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RANGING_HOMOGENEOUS_LINEAR_SOLVER,
-                estimator.isRangingHomogeneousLinearSolverUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RSSI_HOMOGENEOUS_LINEAR_SOLVER,
-                estimator.isRssiHomogeneousLinearSolverUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_REFINE_RANGING_PRELIMINARY_SOLUTIONS,
-                estimator.isRangingPreliminarySolutionRefined());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_REFINE_RSSI_PRELIMINARY_SOLUTIONS,
-                estimator.isRssiPreliminarySolutionRefined());
-        assertNull(estimator.getRangingThreshold());
-        assertNull(estimator.getRssiThreshold());
-        assertNull(estimator.getSources());
-        assertNull(estimator.getFingerprint());
-        assertSame(sourceQualityScores, estimator.getSourceQualityScores());
-        assertSame(fingerprintReadingsQualityScores, estimator.getFingerprintReadingsQualityScores());
-        assertNull(estimator.getListener());
-        assertNull(estimator.getInitialPosition());
-        assertFalse(estimator.isLocked());
-        assertFalse(estimator.isReady());
-        assertNull(estimator.getInliersData());
-        assertNull(estimator.getPositions());
-        assertNull(estimator.getDistances());
-        assertNull(estimator.getDistanceStandardDeviations());
-        assertNull(estimator.getCovariance());
-        assertNull(estimator.getEstimatedPosition());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new SequentialRobustMixedPositionEstimator3D(
-                null, fingerprintReadingsQualityScores));
-        assertThrows(IllegalArgumentException.class, () -> new SequentialRobustMixedPositionEstimator3D(
-                sourceQualityScores, null));
-        assertThrows(IllegalArgumentException.class, () -> new SequentialRobustMixedPositionEstimator3D(new double[1],
-                fingerprintReadingsQualityScores));
-        assertThrows(IllegalArgumentException.class, () -> new SequentialRobustMixedPositionEstimator3D(
-                sourceQualityScores, new double[1]));
-
-        // test constructor with quality scores and sources
-        estimator = new SequentialRobustMixedPositionEstimator3D(sourceQualityScores, fingerprintReadingsQualityScores,
-                sources);
-
-        // check default values
-        assertEquals(Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH, estimator.getNumberOfDimensions());
-        assertEquals(Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH + 1, estimator.getMinRequiredSources());
-        assertEquals(Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH + 1,
-                estimator.getRangingPreliminarySubsetSize());
-        assertEquals(Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH + 1,
-                estimator.getRssiPreliminarySubsetSize());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_RANGING_ROBUST_METHOD,
-                estimator.getRangingRobustMethod());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_RSSI_ROBUST_METHOD,
-                estimator.getRssiRobustMethod());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator
-                        .DEFAULT_USE_RANGING_RADIO_SOURCE_POSITION_COVARIANCE,
-                estimator.isRangingRadioSourcePositionCovarianceUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RSSI_RADIO_SOURCE_POSITION_COVARIANCE,
-                estimator.isRssiRadioSourcePositionCovarianceUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_EVENLY_DISTRIBUTE_RANGING_READINGS,
-                estimator.isRangingReadingsEvenlyDistributed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.FALLBACK_DISTANCE_STANDARD_DEVIATION,
-                estimator.getRssiFallbackDistanceStandardDeviation(), 0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.FALLBACK_DISTANCE_STANDARD_DEVIATION,
-                estimator.getRangingFallbackDistanceStandardDeviation(), 0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_EVENLY_DISTRIBUTE_RSSI_READINGS,
-                estimator.isRssiReadingsEvenlyDistributed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_PROGRESS_DELTA,
-                estimator.getProgressDelta(), 0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_CONFIDENCE,
-                estimator.getRangingConfidence(), 0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_CONFIDENCE,
-                estimator.getRssiConfidence(), 0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_MAX_ITERATIONS,
-                estimator.getRangingMaxIterations());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_MAX_ITERATIONS,
-                estimator.getRssiMaxIterations());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_REFINE_RESULT,
-                estimator.isResultRefined());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_KEEP_COVARIANCE,
-                estimator.isCovarianceKept());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RANGING_LINEAR_SOLVER,
-                estimator.isRangingLinearSolverUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RSSI_LINEAR_SOLVER,
-                estimator.isRssiLinearSolverUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RANGING_HOMOGENEOUS_LINEAR_SOLVER,
-                estimator.isRangingHomogeneousLinearSolverUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RSSI_HOMOGENEOUS_LINEAR_SOLVER,
-                estimator.isRssiHomogeneousLinearSolverUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_REFINE_RANGING_PRELIMINARY_SOLUTIONS,
-                estimator.isRangingPreliminarySolutionRefined());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_REFINE_RSSI_PRELIMINARY_SOLUTIONS,
-                estimator.isRssiPreliminarySolutionRefined());
-        assertNull(estimator.getRangingThreshold());
-        assertNull(estimator.getRssiThreshold());
-        assertSame(sources, estimator.getSources());
-        assertNull(estimator.getFingerprint());
-        assertSame(sourceQualityScores, estimator.getSourceQualityScores());
-        assertSame(fingerprintReadingsQualityScores, estimator.getFingerprintReadingsQualityScores());
-        assertNull(estimator.getListener());
-        assertNull(estimator.getInitialPosition());
-        assertFalse(estimator.isLocked());
-        assertFalse(estimator.isReady());
-        assertNull(estimator.getInliersData());
-        assertNull(estimator.getPositions());
-        assertNull(estimator.getDistances());
-        assertNull(estimator.getDistanceStandardDeviations());
-        assertNull(estimator.getCovariance());
-        assertNull(estimator.getEstimatedPosition());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new SequentialRobustMixedPositionEstimator3D(
-                null, fingerprintReadingsQualityScores, sources));
-        assertThrows(IllegalArgumentException.class, () -> new SequentialRobustMixedPositionEstimator3D(
-                sourceQualityScores, null, sources));
-        assertThrows(IllegalArgumentException.class, () -> new SequentialRobustMixedPositionEstimator3D(new double[1],
-                fingerprintReadingsQualityScores, sources));
-        assertThrows(IllegalArgumentException.class, () -> new SequentialRobustMixedPositionEstimator3D(
-                sourceQualityScores, new double[1], sources));
-        assertThrows(IllegalArgumentException.class, () -> new SequentialRobustMixedPositionEstimator3D(
-                sourceQualityScores, fingerprintReadingsQualityScores,
-                (List<? extends RadioSourceLocated<Point3D>>) null));
-        assertThrows(IllegalArgumentException.class, () -> new SequentialRobustMixedPositionEstimator3D(
-                sourceQualityScores, fingerprintReadingsQualityScores, wrongSources));
-
-        // test constructor with quality scores and fingerprint
-        estimator = new SequentialRobustMixedPositionEstimator3D(sourceQualityScores, fingerprintReadingsQualityScores,
-                fingerprint);
-
-        // check default values
-        assertEquals(Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH, estimator.getNumberOfDimensions());
-        assertEquals(Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH + 1, estimator.getMinRequiredSources());
-        assertEquals(Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH + 1,
-                estimator.getRangingPreliminarySubsetSize());
-        assertEquals(Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH + 1,
-                estimator.getRssiPreliminarySubsetSize());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_RANGING_ROBUST_METHOD,
-                estimator.getRangingRobustMethod());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_RSSI_ROBUST_METHOD,
-                estimator.getRssiRobustMethod());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RANGING_RADIO_SOURCE_POSITION_COVARIANCE,
-                estimator.isRangingRadioSourcePositionCovarianceUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RSSI_RADIO_SOURCE_POSITION_COVARIANCE,
-                estimator.isRssiRadioSourcePositionCovarianceUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_EVENLY_DISTRIBUTE_RANGING_READINGS,
-                estimator.isRangingReadingsEvenlyDistributed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.FALLBACK_DISTANCE_STANDARD_DEVIATION,
-                estimator.getRssiFallbackDistanceStandardDeviation(), 0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.FALLBACK_DISTANCE_STANDARD_DEVIATION,
-                estimator.getRangingFallbackDistanceStandardDeviation(), 0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_EVENLY_DISTRIBUTE_RSSI_READINGS,
-                estimator.isRssiReadingsEvenlyDistributed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_PROGRESS_DELTA,
-                estimator.getProgressDelta(), 0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_CONFIDENCE,
-                estimator.getRangingConfidence(), 0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_CONFIDENCE, estimator.getRssiConfidence(),
-                0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_MAX_ITERATIONS,
-                estimator.getRangingMaxIterations());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_MAX_ITERATIONS,
-                estimator.getRssiMaxIterations());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_REFINE_RESULT,
-                estimator.isResultRefined());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_KEEP_COVARIANCE,
-                estimator.isCovarianceKept());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RANGING_LINEAR_SOLVER,
-                estimator.isRangingLinearSolverUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RSSI_LINEAR_SOLVER,
-                estimator.isRssiLinearSolverUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RANGING_HOMOGENEOUS_LINEAR_SOLVER,
-                estimator.isRangingHomogeneousLinearSolverUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RSSI_HOMOGENEOUS_LINEAR_SOLVER,
-                estimator.isRssiHomogeneousLinearSolverUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_REFINE_RANGING_PRELIMINARY_SOLUTIONS,
-                estimator.isRangingPreliminarySolutionRefined());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_REFINE_RSSI_PRELIMINARY_SOLUTIONS,
-                estimator.isRssiPreliminarySolutionRefined());
-        assertNull(estimator.getRangingThreshold());
-        assertNull(estimator.getRssiThreshold());
-        assertNull(estimator.getSources());
-        assertSame(fingerprint, estimator.getFingerprint());
-        assertSame(sourceQualityScores, estimator.getSourceQualityScores());
-        assertSame(fingerprintReadingsQualityScores, estimator.getFingerprintReadingsQualityScores());
-        assertNull(estimator.getListener());
-        assertNull(estimator.getInitialPosition());
-        assertFalse(estimator.isLocked());
-        assertFalse(estimator.isReady());
-        assertNull(estimator.getInliersData());
-        assertNull(estimator.getPositions());
-        assertNull(estimator.getDistances());
-        assertNull(estimator.getDistanceStandardDeviations());
-        assertNull(estimator.getCovariance());
-        assertNull(estimator.getEstimatedPosition());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new SequentialRobustMixedPositionEstimator3D(
-                null, fingerprintReadingsQualityScores, fingerprint));
-        assertThrows(IllegalArgumentException.class, () -> new SequentialRobustMixedPositionEstimator3D(
-                sourceQualityScores, null, fingerprint));
-        assertThrows(IllegalArgumentException.class, () -> new SequentialRobustMixedPositionEstimator3D(new double[1],
-                fingerprintReadingsQualityScores, fingerprint));
-        assertThrows(IllegalArgumentException.class, () -> new SequentialRobustMixedPositionEstimator3D(
-                sourceQualityScores, new double[1], fingerprint));
-        assertThrows(IllegalArgumentException.class, () -> new SequentialRobustMixedPositionEstimator3D(
-                sourceQualityScores, fingerprintReadingsQualityScores,
-                (RangingAndRssiFingerprint<WifiAccessPoint, RangingAndRssiReading<WifiAccessPoint>>) null));
 
         // test constructor with quality scores, sources and fingerprint
         estimator = new SequentialRobustMixedPositionEstimator3D(sourceQualityScores, fingerprintReadingsQualityScores,
@@ -1029,256 +328,6 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
         assertThrows(IllegalArgumentException.class, () -> new SequentialRobustMixedPositionEstimator3D(
                 sourceQualityScores, fingerprintReadingsQualityScores, sources,
                 (RangingAndRssiFingerprint<WifiAccessPoint, RangingAndRssiReading<WifiAccessPoint>>) null));
-
-        // test constructor with quality scores and listener
-        estimator = new SequentialRobustMixedPositionEstimator3D(sourceQualityScores, fingerprintReadingsQualityScores,
-                this);
-
-        // check default values
-        assertEquals(Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH, estimator.getNumberOfDimensions());
-        assertEquals(Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH + 1, estimator.getMinRequiredSources());
-        assertEquals(Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH + 1,
-                estimator.getRangingPreliminarySubsetSize());
-        assertEquals(Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH + 1,
-                estimator.getRssiPreliminarySubsetSize());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_RANGING_ROBUST_METHOD,
-                estimator.getRangingRobustMethod());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_RSSI_ROBUST_METHOD,
-                estimator.getRssiRobustMethod());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator
-                        .DEFAULT_USE_RANGING_RADIO_SOURCE_POSITION_COVARIANCE,
-                estimator.isRangingRadioSourcePositionCovarianceUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RSSI_RADIO_SOURCE_POSITION_COVARIANCE,
-                estimator.isRssiRadioSourcePositionCovarianceUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_EVENLY_DISTRIBUTE_RANGING_READINGS,
-                estimator.isRangingReadingsEvenlyDistributed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.FALLBACK_DISTANCE_STANDARD_DEVIATION,
-                estimator.getRssiFallbackDistanceStandardDeviation(), 0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.FALLBACK_DISTANCE_STANDARD_DEVIATION,
-                estimator.getRangingFallbackDistanceStandardDeviation(), 0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_EVENLY_DISTRIBUTE_RSSI_READINGS,
-                estimator.isRssiReadingsEvenlyDistributed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_PROGRESS_DELTA,
-                estimator.getProgressDelta(), 0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_CONFIDENCE,
-                estimator.getRangingConfidence(), 0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_CONFIDENCE, estimator.getRssiConfidence(),
-                0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_MAX_ITERATIONS,
-                estimator.getRangingMaxIterations());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_MAX_ITERATIONS,
-                estimator.getRssiMaxIterations());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_REFINE_RESULT,
-                estimator.isResultRefined());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_KEEP_COVARIANCE,
-                estimator.isCovarianceKept());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RANGING_LINEAR_SOLVER,
-                estimator.isRangingLinearSolverUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RSSI_LINEAR_SOLVER,
-                estimator.isRssiLinearSolverUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RANGING_HOMOGENEOUS_LINEAR_SOLVER,
-                estimator.isRangingHomogeneousLinearSolverUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RSSI_HOMOGENEOUS_LINEAR_SOLVER,
-                estimator.isRssiHomogeneousLinearSolverUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_REFINE_RANGING_PRELIMINARY_SOLUTIONS,
-                estimator.isRangingPreliminarySolutionRefined());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_REFINE_RSSI_PRELIMINARY_SOLUTIONS,
-                estimator.isRssiPreliminarySolutionRefined());
-        assertNull(estimator.getRangingThreshold());
-        assertNull(estimator.getRssiThreshold());
-        assertNull(estimator.getSources());
-        assertNull(estimator.getFingerprint());
-        assertSame(sourceQualityScores, estimator.getSourceQualityScores());
-        assertSame(fingerprintReadingsQualityScores, estimator.getFingerprintReadingsQualityScores());
-        assertSame(this, estimator.getListener());
-        assertNull(estimator.getInitialPosition());
-        assertFalse(estimator.isLocked());
-        assertFalse(estimator.isReady());
-        assertNull(estimator.getInliersData());
-        assertNull(estimator.getPositions());
-        assertNull(estimator.getDistances());
-        assertNull(estimator.getDistanceStandardDeviations());
-        assertNull(estimator.getCovariance());
-        assertNull(estimator.getEstimatedPosition());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new SequentialRobustMixedPositionEstimator3D(
-                null, fingerprintReadingsQualityScores, this));
-        assertThrows(IllegalArgumentException.class, () -> new SequentialRobustMixedPositionEstimator3D(
-                sourceQualityScores, null, this));
-        assertThrows(IllegalArgumentException.class, () -> new SequentialRobustMixedPositionEstimator3D(new double[1],
-                fingerprintReadingsQualityScores, this));
-        assertThrows(IllegalArgumentException.class, () -> new SequentialRobustMixedPositionEstimator3D(
-                sourceQualityScores, new double[1], this));
-
-        // test constructor with quality scores and sources and listener
-        estimator = new SequentialRobustMixedPositionEstimator3D(sourceQualityScores, fingerprintReadingsQualityScores,
-                sources, this);
-
-        // check default values
-        assertEquals(Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH, estimator.getNumberOfDimensions());
-        assertEquals(Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH + 1, estimator.getMinRequiredSources());
-        assertEquals(Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH + 1,
-                estimator.getRangingPreliminarySubsetSize());
-        assertEquals(Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH + 1,
-                estimator.getRssiPreliminarySubsetSize());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_RANGING_ROBUST_METHOD,
-                estimator.getRangingRobustMethod());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_RSSI_ROBUST_METHOD,
-                estimator.getRssiRobustMethod());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RANGING_RADIO_SOURCE_POSITION_COVARIANCE,
-                estimator.isRangingRadioSourcePositionCovarianceUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RSSI_RADIO_SOURCE_POSITION_COVARIANCE,
-                estimator.isRssiRadioSourcePositionCovarianceUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_EVENLY_DISTRIBUTE_RANGING_READINGS,
-                estimator.isRangingReadingsEvenlyDistributed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.FALLBACK_DISTANCE_STANDARD_DEVIATION,
-                estimator.getRssiFallbackDistanceStandardDeviation(), 0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.FALLBACK_DISTANCE_STANDARD_DEVIATION,
-                estimator.getRangingFallbackDistanceStandardDeviation(), 0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_EVENLY_DISTRIBUTE_RSSI_READINGS,
-                estimator.isRssiReadingsEvenlyDistributed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_PROGRESS_DELTA,
-                estimator.getProgressDelta(), 0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_CONFIDENCE,
-                estimator.getRangingConfidence(), 0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_CONFIDENCE, estimator.getRssiConfidence(),
-                0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_MAX_ITERATIONS,
-                estimator.getRangingMaxIterations());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_MAX_ITERATIONS,
-                estimator.getRssiMaxIterations());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_REFINE_RESULT,
-                estimator.isResultRefined());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_KEEP_COVARIANCE,
-                estimator.isCovarianceKept());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RANGING_LINEAR_SOLVER,
-                estimator.isRangingLinearSolverUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RSSI_LINEAR_SOLVER,
-                estimator.isRssiLinearSolverUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RANGING_HOMOGENEOUS_LINEAR_SOLVER,
-                estimator.isRangingHomogeneousLinearSolverUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RSSI_HOMOGENEOUS_LINEAR_SOLVER,
-                estimator.isRssiHomogeneousLinearSolverUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_REFINE_RANGING_PRELIMINARY_SOLUTIONS,
-                estimator.isRangingPreliminarySolutionRefined());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_REFINE_RSSI_PRELIMINARY_SOLUTIONS,
-                estimator.isRssiPreliminarySolutionRefined());
-        assertNull(estimator.getRangingThreshold());
-        assertNull(estimator.getRssiThreshold());
-        assertSame(sources, estimator.getSources());
-        assertNull(estimator.getFingerprint());
-        assertSame(sourceQualityScores, estimator.getSourceQualityScores());
-        assertSame(fingerprintReadingsQualityScores, estimator.getFingerprintReadingsQualityScores());
-        assertSame(this, estimator.getListener());
-        assertNull(estimator.getInitialPosition());
-        assertFalse(estimator.isLocked());
-        assertFalse(estimator.isReady());
-        assertNull(estimator.getInliersData());
-        assertNull(estimator.getPositions());
-        assertNull(estimator.getDistances());
-        assertNull(estimator.getDistanceStandardDeviations());
-        assertNull(estimator.getCovariance());
-        assertNull(estimator.getEstimatedPosition());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new SequentialRobustMixedPositionEstimator3D(
-                null, fingerprintReadingsQualityScores, sources, this));
-        assertThrows(IllegalArgumentException.class, () -> new SequentialRobustMixedPositionEstimator3D(
-                sourceQualityScores, null, sources, this));
-        assertThrows(IllegalArgumentException.class, () -> new SequentialRobustMixedPositionEstimator3D(new double[1],
-                fingerprintReadingsQualityScores, sources, this));
-        assertThrows(IllegalArgumentException.class, () -> new SequentialRobustMixedPositionEstimator3D(
-                sourceQualityScores, new double[1], sources, this));
-        assertThrows(IllegalArgumentException.class, () -> new SequentialRobustMixedPositionEstimator3D(
-                sourceQualityScores, fingerprintReadingsQualityScores,
-                (List<? extends RadioSourceLocated<Point3D>>) null, this));
-        assertThrows(IllegalArgumentException.class, () -> new SequentialRobustMixedPositionEstimator3D(
-                sourceQualityScores, fingerprintReadingsQualityScores, wrongSources, this));
-
-        // test constructor with quality scores, fingerprint and listener
-        estimator = new SequentialRobustMixedPositionEstimator3D(sourceQualityScores, fingerprintReadingsQualityScores,
-                fingerprint, this);
-
-        // check default values
-        assertEquals(Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH, estimator.getNumberOfDimensions());
-        assertEquals(Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH + 1, estimator.getMinRequiredSources());
-        assertEquals(Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH + 1,
-                estimator.getRangingPreliminarySubsetSize());
-        assertEquals(Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH + 1,
-                estimator.getRssiPreliminarySubsetSize());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_RANGING_ROBUST_METHOD,
-                estimator.getRangingRobustMethod());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_RSSI_ROBUST_METHOD,
-                estimator.getRssiRobustMethod());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RANGING_RADIO_SOURCE_POSITION_COVARIANCE,
-                estimator.isRangingRadioSourcePositionCovarianceUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RSSI_RADIO_SOURCE_POSITION_COVARIANCE,
-                estimator.isRssiRadioSourcePositionCovarianceUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_EVENLY_DISTRIBUTE_RANGING_READINGS,
-                estimator.isRangingReadingsEvenlyDistributed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.FALLBACK_DISTANCE_STANDARD_DEVIATION,
-                estimator.getRssiFallbackDistanceStandardDeviation(), 0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.FALLBACK_DISTANCE_STANDARD_DEVIATION,
-                estimator.getRangingFallbackDistanceStandardDeviation(), 0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_EVENLY_DISTRIBUTE_RSSI_READINGS,
-                estimator.isRssiReadingsEvenlyDistributed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_PROGRESS_DELTA,
-                estimator.getProgressDelta(), 0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_CONFIDENCE,
-                estimator.getRangingConfidence(), 0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_CONFIDENCE, estimator.getRssiConfidence(),
-                0.0);
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_MAX_ITERATIONS,
-                estimator.getRangingMaxIterations());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_MAX_ITERATIONS,
-                estimator.getRssiMaxIterations());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_REFINE_RESULT,
-                estimator.isResultRefined());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_KEEP_COVARIANCE,
-                estimator.isCovarianceKept());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RANGING_LINEAR_SOLVER,
-                estimator.isRangingLinearSolverUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RSSI_LINEAR_SOLVER,
-                estimator.isRssiLinearSolverUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RANGING_HOMOGENEOUS_LINEAR_SOLVER,
-                estimator.isRangingHomogeneousLinearSolverUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_USE_RSSI_HOMOGENEOUS_LINEAR_SOLVER,
-                estimator.isRssiHomogeneousLinearSolverUsed());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_REFINE_RANGING_PRELIMINARY_SOLUTIONS,
-                estimator.isRangingPreliminarySolutionRefined());
-        assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_REFINE_RSSI_PRELIMINARY_SOLUTIONS,
-                estimator.isRssiPreliminarySolutionRefined());
-        assertNull(estimator.getRangingThreshold());
-        assertNull(estimator.getRssiThreshold());
-        assertNull(estimator.getSources());
-        assertSame(fingerprint, estimator.getFingerprint());
-        assertSame(sourceQualityScores, estimator.getSourceQualityScores());
-        assertSame(fingerprintReadingsQualityScores, estimator.getFingerprintReadingsQualityScores());
-        assertSame(this, estimator.getListener());
-        assertNull(estimator.getInitialPosition());
-        assertFalse(estimator.isLocked());
-        assertFalse(estimator.isReady());
-        assertNull(estimator.getInliersData());
-        assertNull(estimator.getPositions());
-        assertNull(estimator.getDistances());
-        assertNull(estimator.getDistanceStandardDeviations());
-        assertNull(estimator.getCovariance());
-        assertNull(estimator.getEstimatedPosition());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new SequentialRobustMixedPositionEstimator3D(
-                null, fingerprintReadingsQualityScores, fingerprint, this));
-        assertThrows(IllegalArgumentException.class, () -> new SequentialRobustMixedPositionEstimator3D(
-                sourceQualityScores, null, fingerprint, this));
-        assertThrows(IllegalArgumentException.class, () -> new SequentialRobustMixedPositionEstimator3D(new double[1],
-                fingerprintReadingsQualityScores, fingerprint, this));
-        assertThrows(IllegalArgumentException.class, () -> new SequentialRobustMixedPositionEstimator3D(
-                sourceQualityScores, new double[1], fingerprint, this));
-        assertThrows(IllegalArgumentException.class, () -> new SequentialRobustMixedPositionEstimator3D(
-                sourceQualityScores, fingerprintReadingsQualityScores,
-                (RangingAndRssiFingerprint<WifiAccessPoint, RangingAndRssiReading<WifiAccessPoint>>) null,
-                this));
 
         // test constructor with quality scores, sources, fingerprint and listener
         estimator = new SequentialRobustMixedPositionEstimator3D(sourceQualityScores, fingerprintReadingsQualityScores,
@@ -2379,9 +1428,12 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated3D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated3D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -2516,9 +1568,12 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated3D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated3D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -2658,9 +1713,12 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated3D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated3D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -2726,7 +1784,6 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
             assertFalse(estimator.isLocked());
             assertNotNull(estimator.getPositions());
             assertNotNull(estimator.getDistances());
-
 
             final var estimatedPosition = estimator.getEstimatedPosition();
             assertSame(p, estimatedPosition);
@@ -2941,9 +1998,12 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated3D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated3D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -3084,9 +2144,12 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated3D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated3D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -3233,9 +2296,12 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated3D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated3D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -3520,9 +2586,12 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated3D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated3D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -3660,9 +2729,12 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated3D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated3D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -3805,9 +2877,12 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated3D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated3D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -3837,7 +2912,6 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
                 fingerprintReadingsQualityScores[3 * i] = 1.0 / (1.0 + Math.abs(errorRssi2));
                 fingerprintReadingsQualityScores[3 * i + 1] = 1.0 / (1.0 + Math.abs(errorRanging2));
                 fingerprintReadingsQualityScores[3 * i + 2] = 1.0 / (1.0 + Math.abs(errorRssi2 + errorRanging2));
-
 
                 readings.add(new RssiReading<>(accessPoint, rssi + errorRssi1 + errorRssi2 + inlierError,
                         Math.sqrt(RX_POWER_VARIANCE)));
@@ -4094,9 +3168,12 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated3D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated3D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -4241,9 +3318,12 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated3D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated3D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -4395,9 +3475,12 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated3D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated3D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -4680,9 +3763,12 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated3D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated3D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -4818,9 +3904,12 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated3D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated3D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -4961,9 +4050,12 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated3D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated3D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -5238,9 +4330,12 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated3D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated3D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -5376,9 +4471,12 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated3D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated3D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -5519,9 +4617,12 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated3D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated3D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -5794,9 +4895,12 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated3D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated3D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -5930,9 +5034,12 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated3D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated3D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -6071,9 +5178,12 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated3D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated3D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -6344,9 +5454,12 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated3D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated3D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -6480,9 +5593,12 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated3D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated3D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -6621,9 +5737,12 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated3D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated3D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -6894,9 +6013,12 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated3D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated3D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -7030,9 +6152,12 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated3D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated3D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -7171,9 +6296,12 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated3D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated3D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -7445,9 +6573,12 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated3D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated3D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -7582,9 +6713,12 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated3D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated3D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -7724,9 +6858,12 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated3D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated3D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -7873,9 +7010,12 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated3D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated3D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -7943,7 +7083,6 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
             assertFalse(estimator.isLocked());
             assertNotNull(estimator.getPositions());
             assertNotNull(estimator.getDistances());
-
 
             final var estimatedPosition = estimator.getEstimatedPosition();
             assertSame(p, estimatedPosition);

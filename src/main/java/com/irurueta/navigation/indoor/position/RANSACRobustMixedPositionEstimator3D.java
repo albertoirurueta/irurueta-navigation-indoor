@@ -46,33 +46,6 @@ public class RANSACRobustMixedPositionEstimator3D extends RobustMixedPositionEst
     /**
      * Constructor.
      *
-     * @param sources located radio sources used for lateration.
-     * @throws IllegalArgumentException if provided sources is null or the number of
-     *                                  provided sources is less than the required minimum.
-     */
-    public RANSACRobustMixedPositionEstimator3D(final List<? extends RadioSourceLocated<Point3D>> sources) {
-        super();
-        init();
-        internalSetSources(sources);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param fingerprint fingerprint containing readings at an unknown location
-     *                    for provided located radio sources.
-     * @throws IllegalArgumentException if provided fingerprint is null.
-     */
-    public RANSACRobustMixedPositionEstimator3D(
-            final Fingerprint<? extends RadioSource, ? extends Reading<? extends RadioSource>> fingerprint) {
-        super();
-        init();
-        internalSetFingerprint(fingerprint);
-    }
-
-    /**
-     * Constructor.
-     *
      * @param sources     located radio sources used for lateration.
      * @param fingerprint fingerprint containing readings at an unknown location for
      *                    provided located radio sources.
@@ -96,38 +69,6 @@ public class RANSACRobustMixedPositionEstimator3D extends RobustMixedPositionEst
     public RANSACRobustMixedPositionEstimator3D(final RobustMixedPositionEstimatorListener<Point3D> listener) {
         super(listener);
         init();
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param sources  located radio sources used for lateration.
-     * @param listener listener in charge of handling events.
-     * @throws IllegalArgumentException if provided sources is null or the number of
-     *                                  provided sources is less than the required minimum.
-     */
-    public RANSACRobustMixedPositionEstimator3D(
-            final List<? extends RadioSourceLocated<Point3D>> sources,
-            final RobustMixedPositionEstimatorListener<Point3D> listener) {
-        super(listener);
-        init();
-        internalSetSources(sources);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param fingerprint fingerprint containing readings at an unknown
-     *                    location for provided located radio sources.
-     * @param listener    listener in charge of handling events.
-     * @throws IllegalArgumentException if provided fingerprint is null.
-     */
-    public RANSACRobustMixedPositionEstimator3D(
-            final Fingerprint<? extends RadioSource, ? extends Reading<? extends RadioSource>> fingerprint,
-            final RobustMixedPositionEstimatorListener<Point3D> listener) {
-        super(listener);
-        init();
-        internalSetFingerprint(fingerprint);
     }
 
     /**
@@ -172,6 +113,7 @@ public class RANSACRobustMixedPositionEstimator3D extends RobustMixedPositionEst
      * @throws IllegalArgumentException if provided value is equal or less than zero.
      * @throws LockedException          if this estimator is locked.
      */
+    @Override
     public void setThreshold(final double threshold) throws LockedException {
         ((RANSACRobustLateration3DSolver) laterationSolver).setThreshold(threshold);
     }
@@ -194,6 +136,7 @@ public class RANSACRobustMixedPositionEstimator3D extends RobustMixedPositionEst
      *                              kept.
      * @throws LockedException if this estimator is locked.
      */
+    @Override
     public void setComputeAndKeepInliersEnabled(final boolean computeAndKeepInliers) throws LockedException {
         ((RANSACRobustLateration3DSolver) laterationSolver).setComputeAndKeepInliersEnabled(computeAndKeepInliers);
     }
@@ -215,6 +158,7 @@ public class RANSACRobustMixedPositionEstimator3D extends RobustMixedPositionEst
      *                                false if residuals only need to be computed but not kept.
      * @throws LockedException if this estimator is locked.
      */
+    @Override
     public void setComputeAndKeepResidualsEnabled(final boolean computeAndKeepResiduals) throws LockedException {
         ((RANSACRobustLateration3DSolver) laterationSolver).setComputeAndKeepResidualsEnabled(computeAndKeepResiduals);
     }

@@ -95,4 +95,65 @@ public class RssiReadingLocated3D<S extends RadioSource> extends RssiReadingLoca
         super();
     }
 
+    /**
+     * Creates a builder of {@link RssiReadingLocated3D} instances.
+     * <p>
+     * Code that runs once per measurement should use the shortest constructor instead, which does not require
+     * allocating a builder.
+     *
+     * @param <S>      a {@link RadioSource} type.
+     * @param source   radio source associated to the reading.
+     * @param rssi     received signal strength indicator in dBm.
+     * @param position position where reading was made.
+     * @return a new builder.
+     */
+    public static <S extends RadioSource> Builder<S> builder(
+            final S source, final double rssi, final Point3D position) {
+        return new Builder<>(source, rssi, position);
+    }
+
+    /**
+     * Builder of {@link RssiReadingLocated3D} instances.
+     * <p>
+     * Code that runs once per measurement should use the shortest constructor instead, which does not require
+     * allocating a builder.
+     *
+     * @param <S> a {@link RadioSource} type.
+     */
+    public static final class Builder<S extends RadioSource>
+            extends AbstractLocatedBuilder<S, Point3D, RssiReadingLocated3D<S>, Builder<S>> {
+
+        /**
+         * Constructor.
+         *
+         * @param source   radio source associated to the reading.
+         * @param rssi     received signal strength indicator in dBm.
+         * @param position position where reading was made.
+         */
+        private Builder(final S source, final double rssi, final Point3D position) {
+            super(source, rssi, position);
+        }
+
+        /**
+         * Creates a new {@link RssiReadingLocated3D} using the values held by this builder.
+         *
+         * @return a new reading.
+         * @throws IllegalArgumentException if any of the values is invalid.
+         */
+        @Override
+        public RssiReadingLocated3D<S> build() {
+            return new RssiReadingLocated3D<>(getSource(), getRssi(), getPosition(), getRssiStandardDeviation(),
+                    getPositionCovariance());
+        }
+
+        /**
+         * Returns this builder.
+         *
+         * @return this builder.
+         */
+        @Override
+        Builder<S> self() {
+            return this;
+        }
+    }
 }

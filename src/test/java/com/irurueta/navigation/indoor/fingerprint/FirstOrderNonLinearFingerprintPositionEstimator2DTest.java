@@ -117,7 +117,6 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
         assertEquals(0.0, estimator.getChiSq(), 0.0);
         assertEquals(NonLinearFingerprintPositionEstimatorType.FIRST_ORDER, estimator.getType());
 
-
         // test constructor with listener
         estimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(this);
 
@@ -271,101 +270,6 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
                 locatedFingerprints, null, sources, this));
         assertThrows(IllegalArgumentException.class, () -> new FirstOrderNonLinearFingerprintPositionEstimator2D(
                 locatedFingerprints, fingerprint, null, this));
-
-        // test constructor with located fingerprints, fingerprint, sources and
-        // initial position
-        final var initialPosition = Point2D.create();
-        estimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(locatedFingerprints, fingerprint, sources,
-                initialPosition);
-
-        // check default values
-        assertSame(locatedFingerprints, estimator.getLocatedFingerprints());
-        assertSame(fingerprint, estimator.getFingerprint());
-        assertEquals(1, estimator.getMinNearestFingerprints());
-        assertEquals(-1, estimator.getMaxNearestFingerprints());
-        assertEquals(2.0, estimator.getPathLossExponent(), 0.0);
-        assertNull(estimator.getListener());
-        assertNull(estimator.getEstimatedPositionCoordinates());
-        assertNull(estimator.getNearestFingerprints());
-        assertFalse(estimator.isLocked());
-        assertEquals(2, estimator.getNumberOfDimensions());
-        assertTrue(estimator.isReady());
-        assertNull(estimator.getEstimatedPosition());
-        assertSame(sources, estimator.getSources());
-        assertTrue(estimator.getUseSourcesPathLossExponentWhenAvailable());
-        assertTrue(estimator.getUseNoMeanNearestFingerprintFinder());
-        assertFalse(estimator.isMeansFromFingerprintReadingsRemoved());
-        assertSame(estimator.getInitialPosition(), initialPosition);
-        assertEquals(NonLinearFingerprintPositionEstimator.FALLBACK_RSSI_STANDARD_DEVIATION,
-                estimator.getFallbackRssiStandardDeviation(), 0.0);
-        assertEquals(NonLinearFingerprintPositionEstimator.DEFAULT_PROPAGATE_FINGERPRINT_RSSI_STANDARD_DEVIATION,
-                estimator.isFingerprintRssiStandardDeviationPropagated());
-        assertEquals(NonLinearFingerprintPositionEstimator.DEFAULT_PROPAGATE_PATHLOSS_EXPONENT_STANDARD_DEVIATION,
-                estimator.isPathlossExponentStandardDeviationPropagated());
-        assertEquals(NonLinearFingerprintPositionEstimator.DEFAULT_PROPAGATE_FINGERPRINT_POSITION_COVARIANCE,
-                estimator.isFingerprintPositionCovariancePropagated());
-        assertEquals(NonLinearFingerprintPositionEstimator.DEFAULT_PROPAGATE_RADIO_SOURCE_POSITION_COVARIANCE,
-                estimator.isRadioSourcePositionCovariancePropagated());
-        assertNull(estimator.getCovariance());
-        assertEquals(0.0, estimator.getChiSq(), 0.0);
-        assertEquals(NonLinearFingerprintPositionEstimatorType.FIRST_ORDER, estimator.getType());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new FirstOrderNonLinearFingerprintPositionEstimator2D(
-                wrongLocatedFingerprints, fingerprint, sources, initialPosition));
-        assertThrows(IllegalArgumentException.class, () -> new FirstOrderNonLinearFingerprintPositionEstimator2D(
-                null, fingerprint, sources, initialPosition));
-        assertThrows(IllegalArgumentException.class, () -> new FirstOrderNonLinearFingerprintPositionEstimator2D(
-                locatedFingerprints, null, sources, initialPosition));
-        assertThrows(IllegalArgumentException.class, () -> new FirstOrderNonLinearFingerprintPositionEstimator2D(
-                locatedFingerprints, fingerprint, null, initialPosition));
-
-        // test constructor with located fingerprints, fingerprint, sources,
-        // initial position and listener
-        estimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(locatedFingerprints, fingerprint, sources,
-                initialPosition, this);
-
-        // check default values
-        assertSame(locatedFingerprints, estimator.getLocatedFingerprints());
-        assertSame(fingerprint, estimator.getFingerprint());
-        assertEquals(1, estimator.getMinNearestFingerprints());
-        assertEquals(-1, estimator.getMaxNearestFingerprints());
-        assertEquals(2.0, estimator.getPathLossExponent(), 0.0);
-        assertSame(this, estimator.getListener());
-        assertNull(estimator.getEstimatedPositionCoordinates());
-        assertNull(estimator.getNearestFingerprints());
-        assertFalse(estimator.isLocked());
-        assertEquals(2, estimator.getNumberOfDimensions());
-        assertTrue(estimator.isReady());
-        assertNull(estimator.getEstimatedPosition());
-        assertSame(sources, estimator.getSources());
-        assertTrue(estimator.getUseSourcesPathLossExponentWhenAvailable());
-        assertTrue(estimator.getUseNoMeanNearestFingerprintFinder());
-        assertFalse(estimator.isMeansFromFingerprintReadingsRemoved());
-        assertSame(initialPosition, estimator.getInitialPosition());
-        assertEquals(NonLinearFingerprintPositionEstimator.FALLBACK_RSSI_STANDARD_DEVIATION,
-                estimator.getFallbackRssiStandardDeviation(), 0.0);
-        assertEquals(NonLinearFingerprintPositionEstimator.DEFAULT_PROPAGATE_FINGERPRINT_RSSI_STANDARD_DEVIATION,
-                estimator.isFingerprintRssiStandardDeviationPropagated());
-        assertEquals(NonLinearFingerprintPositionEstimator.DEFAULT_PROPAGATE_PATHLOSS_EXPONENT_STANDARD_DEVIATION,
-                estimator.isPathlossExponentStandardDeviationPropagated());
-        assertEquals(NonLinearFingerprintPositionEstimator.DEFAULT_PROPAGATE_FINGERPRINT_POSITION_COVARIANCE,
-                estimator.isFingerprintPositionCovariancePropagated());
-        assertEquals(NonLinearFingerprintPositionEstimator.DEFAULT_PROPAGATE_RADIO_SOURCE_POSITION_COVARIANCE,
-                estimator.isRadioSourcePositionCovariancePropagated());
-        assertNull(estimator.getCovariance());
-        assertEquals(0.0, estimator.getChiSq(), 0.0);
-        assertEquals(NonLinearFingerprintPositionEstimatorType.FIRST_ORDER, estimator.getType());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new FirstOrderNonLinearFingerprintPositionEstimator2D(
-                wrongLocatedFingerprints, fingerprint, sources, initialPosition, this));
-        assertThrows(IllegalArgumentException.class, () -> new FirstOrderNonLinearFingerprintPositionEstimator2D(
-                null, fingerprint, sources, initialPosition, this));
-        assertThrows(IllegalArgumentException.class, () -> new FirstOrderNonLinearFingerprintPositionEstimator2D(
-                locatedFingerprints, null, sources, initialPosition, this));
-        assertThrows(IllegalArgumentException.class, () -> new FirstOrderNonLinearFingerprintPositionEstimator2D(
-                locatedFingerprints, fingerprint, null, initialPosition, this));
     }
 
     @Test
@@ -746,7 +650,6 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
             final var noMeanRssiClosestDistance = noMeanRssiClosestPosition.distanceTo(position);
             avgNoMeanRssiDistance += noMeanRssiClosestDistance / TIMES;
 
-
             // find the closest fingerprint based on RSSI
             final var finder = new RadioSourceKNearestFinder<>(locatedFingerprints);
 
@@ -755,7 +658,6 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
 
             final var rssiClosestDistance = rssiClosestPosition.distanceTo(position);
             avgRssiDistance += rssiClosestDistance / TIMES;
-
 
             // create estimator with means removed on finder and fingerprints
             var estimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(locatedFingerprints, fingerprint,
@@ -833,7 +735,6 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
             assertNotNull(estimator.getCovariance());
             accuracy.setCovarianceMatrix(estimator.getCovariance());
             avgNoMeanFinderEstimatedAccuracy += accuracy.getAverageAccuracyMeters() / TIMES;
-
 
             // create estimator with means removed only on readings
             estimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(locatedFingerprints, fingerprint, sources,
@@ -1493,7 +1394,6 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
             final var closestDistance = closestPosition.distanceTo(position);
             avgClosestDistance += closestDistance / TIMES;
 
-
             // find the closest fingerprint based on RSSI without mean
             final var noMeanFinder = new RadioSourceNoMeanKNearestFinder<>(locatedFingerprints);
 
@@ -1502,7 +1402,6 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
 
             final var noMeanRssiClosestDistance = noMeanRssiClosestPosition.distanceTo(position);
             avgNoMeanRssiDistance += noMeanRssiClosestDistance / TIMES;
-
 
             // find the closest fingerprint based on RSSI
             final var finder = new RadioSourceKNearestFinder<>(locatedFingerprints);
@@ -2987,8 +2886,9 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
 
             var initialPosition = linearEstimator.getEstimatedPosition();
 
-            var nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(locatedFingerprints,
-                    fingerprint, sources, initialPosition, this);
+            var nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(
+                    locatedFingerprints, fingerprint, sources, this);
+            nonLinearEstimator.setInitialPosition(initialPosition);
             nonLinearEstimator.setUseNoMeanNearestFingerprintFinder(true);
             nonLinearEstimator.setMeansFromFingerprintReadingsRemoved(true);
 
@@ -3034,8 +2934,9 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
 
             initialPosition = linearEstimator.getEstimatedPosition();
 
-            nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(locatedFingerprints, fingerprint,
-                    sources, initialPosition, this);
+            nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(
+                    locatedFingerprints, fingerprint, sources, this);
+            nonLinearEstimator.setInitialPosition(initialPosition);
             nonLinearEstimator.setUseNoMeanNearestFingerprintFinder(true);
             nonLinearEstimator.setMeansFromFingerprintReadingsRemoved(false);
 
@@ -3080,8 +2981,9 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
 
             initialPosition = linearEstimator.getEstimatedPosition();
 
-            nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(locatedFingerprints, fingerprint,
-                    sources, initialPosition, this);
+            nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(
+                    locatedFingerprints, fingerprint, sources, this);
+            nonLinearEstimator.setInitialPosition(initialPosition);
             nonLinearEstimator.setUseNoMeanNearestFingerprintFinder(false);
             nonLinearEstimator.setMeansFromFingerprintReadingsRemoved(true);
 
@@ -3124,8 +3026,9 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
 
             initialPosition = linearEstimator.getEstimatedPosition();
 
-            nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(locatedFingerprints, fingerprint,
-                    sources, initialPosition, this);
+            nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(
+                    locatedFingerprints, fingerprint, sources, this);
+            nonLinearEstimator.setInitialPosition(initialPosition);
             nonLinearEstimator.setUseNoMeanNearestFingerprintFinder(false);
             nonLinearEstimator.setMeansFromFingerprintReadingsRemoved(false);
 
@@ -3395,8 +3298,9 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
 
             var initialPosition = linearEstimator.getEstimatedPosition();
 
-            var nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(locatedFingerprints,
-                    fingerprint, sources, initialPosition, this);
+            var nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(
+                    locatedFingerprints, fingerprint, sources, this);
+            nonLinearEstimator.setInitialPosition(initialPosition);
             nonLinearEstimator.setUseNoMeanNearestFingerprintFinder(true);
             nonLinearEstimator.setMeansFromFingerprintReadingsRemoved(true);
 
@@ -3442,8 +3346,9 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
 
             initialPosition = linearEstimator.getEstimatedPosition();
 
-            nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(locatedFingerprints, fingerprint,
-                    sources, initialPosition, this);
+            nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(
+                    locatedFingerprints, fingerprint, sources, this);
+            nonLinearEstimator.setInitialPosition(initialPosition);
             nonLinearEstimator.setUseNoMeanNearestFingerprintFinder(true);
             nonLinearEstimator.setMeansFromFingerprintReadingsRemoved(false);
 
@@ -3488,8 +3393,9 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
 
             initialPosition = linearEstimator.getEstimatedPosition();
 
-            nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(locatedFingerprints, fingerprint,
-                    sources, initialPosition, this);
+            nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(
+                    locatedFingerprints, fingerprint, sources, this);
+            nonLinearEstimator.setInitialPosition(initialPosition);
             nonLinearEstimator.setUseNoMeanNearestFingerprintFinder(false);
             nonLinearEstimator.setMeansFromFingerprintReadingsRemoved(true);
 
@@ -3534,8 +3440,9 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
 
             initialPosition = linearEstimator.getEstimatedPosition();
 
-            nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(locatedFingerprints, fingerprint,
-                    sources, initialPosition, this);
+            nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(
+                    locatedFingerprints, fingerprint, sources, this);
+            nonLinearEstimator.setInitialPosition(initialPosition);
             nonLinearEstimator.setUseNoMeanNearestFingerprintFinder(false);
             nonLinearEstimator.setMeansFromFingerprintReadingsRemoved(false);
 
@@ -3806,8 +3713,9 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
 
             var initialPosition = linearEstimator.getEstimatedPosition();
 
-            var nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(locatedFingerprints,
-                    fingerprint, sources, initialPosition, this);
+            var nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(
+                    locatedFingerprints, fingerprint, sources, this);
+            nonLinearEstimator.setInitialPosition(initialPosition);
             nonLinearEstimator.setUseNoMeanNearestFingerprintFinder(true);
             nonLinearEstimator.setMeansFromFingerprintReadingsRemoved(true);
 
@@ -3853,8 +3761,9 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
 
             initialPosition = linearEstimator.getEstimatedPosition();
 
-            nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(locatedFingerprints, fingerprint,
-                    sources, initialPosition, this);
+            nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(
+                    locatedFingerprints, fingerprint, sources, this);
+            nonLinearEstimator.setInitialPosition(initialPosition);
             nonLinearEstimator.setUseNoMeanNearestFingerprintFinder(true);
             nonLinearEstimator.setMeansFromFingerprintReadingsRemoved(false);
 
@@ -3899,8 +3808,9 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
 
             initialPosition = linearEstimator.getEstimatedPosition();
 
-            nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(locatedFingerprints, fingerprint,
-                    sources, initialPosition, this);
+            nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(
+                    locatedFingerprints, fingerprint, sources, this);
+            nonLinearEstimator.setInitialPosition(initialPosition);
             nonLinearEstimator.setUseNoMeanNearestFingerprintFinder(false);
             nonLinearEstimator.setMeansFromFingerprintReadingsRemoved(true);
 
@@ -3945,8 +3855,9 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
 
             initialPosition = linearEstimator.getEstimatedPosition();
 
-            nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(locatedFingerprints, fingerprint,
-                    sources, initialPosition, this);
+            nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(
+                    locatedFingerprints, fingerprint, sources, this);
+            nonLinearEstimator.setInitialPosition(initialPosition);
             nonLinearEstimator.setUseNoMeanNearestFingerprintFinder(false);
             nonLinearEstimator.setMeansFromFingerprintReadingsRemoved(false);
 
@@ -4219,8 +4130,9 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
 
             var initialPosition = linearEstimator.getEstimatedPosition();
 
-            var nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(locatedFingerprints,
-                    fingerprint, sources, initialPosition, this);
+            var nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(
+                    locatedFingerprints, fingerprint, sources, this);
+            nonLinearEstimator.setInitialPosition(initialPosition);
             nonLinearEstimator.setUseNoMeanNearestFingerprintFinder(true);
             nonLinearEstimator.setMeansFromFingerprintReadingsRemoved(true);
 
@@ -4266,8 +4178,9 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
 
             initialPosition = linearEstimator.getEstimatedPosition();
 
-            nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(locatedFingerprints, fingerprint,
-                    sources, initialPosition, this);
+            nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(
+                    locatedFingerprints, fingerprint, sources, this);
+            nonLinearEstimator.setInitialPosition(initialPosition);
             nonLinearEstimator.setUseNoMeanNearestFingerprintFinder(true);
             nonLinearEstimator.setMeansFromFingerprintReadingsRemoved(false);
 
@@ -4312,8 +4225,9 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
 
             initialPosition = linearEstimator.getEstimatedPosition();
 
-            nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(locatedFingerprints, fingerprint,
-                    sources, initialPosition, this);
+            nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(
+                    locatedFingerprints, fingerprint, sources, this);
+            nonLinearEstimator.setInitialPosition(initialPosition);
             nonLinearEstimator.setUseNoMeanNearestFingerprintFinder(false);
             nonLinearEstimator.setMeansFromFingerprintReadingsRemoved(true);
 
@@ -4358,8 +4272,9 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
 
             initialPosition = linearEstimator.getEstimatedPosition();
 
-            nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(locatedFingerprints, fingerprint,
-                    sources, initialPosition, this);
+            nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(
+                    locatedFingerprints, fingerprint, sources, this);
+            nonLinearEstimator.setInitialPosition(initialPosition);
             nonLinearEstimator.setUseNoMeanNearestFingerprintFinder(false);
             nonLinearEstimator.setMeansFromFingerprintReadingsRemoved(false);
 
@@ -4632,8 +4547,9 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
 
             Point2D initialPosition = linearEstimator.getEstimatedPosition();
 
-            var nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(locatedFingerprints,
-                    fingerprint, sources, initialPosition, this);
+            var nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(
+                    locatedFingerprints, fingerprint, sources, this);
+            nonLinearEstimator.setInitialPosition(initialPosition);
             nonLinearEstimator.setUseNoMeanNearestFingerprintFinder(true);
             nonLinearEstimator.setMeansFromFingerprintReadingsRemoved(true);
             nonLinearEstimator.setPathLossExponent(pathLossExponent);
@@ -4681,8 +4597,9 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
 
             initialPosition = linearEstimator.getEstimatedPosition();
 
-            nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(locatedFingerprints, fingerprint,
-                    sources, initialPosition, this);
+            nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(
+                    locatedFingerprints, fingerprint, sources, this);
+            nonLinearEstimator.setInitialPosition(initialPosition);
             nonLinearEstimator.setUseNoMeanNearestFingerprintFinder(true);
             nonLinearEstimator.setMeansFromFingerprintReadingsRemoved(false);
             nonLinearEstimator.setPathLossExponent(pathLossExponent);
@@ -4729,8 +4646,9 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
 
             initialPosition = linearEstimator.getEstimatedPosition();
 
-            nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(locatedFingerprints, fingerprint,
-                    sources, initialPosition, this);
+            nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(
+                    locatedFingerprints, fingerprint, sources, this);
+            nonLinearEstimator.setInitialPosition(initialPosition);
             nonLinearEstimator.setUseNoMeanNearestFingerprintFinder(false);
             nonLinearEstimator.setMeansFromFingerprintReadingsRemoved(true);
             nonLinearEstimator.setPathLossExponent(pathLossExponent);
@@ -4777,8 +4695,9 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
 
             initialPosition = linearEstimator.getEstimatedPosition();
 
-            nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(locatedFingerprints, fingerprint,
-                    sources, initialPosition, this);
+            nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(
+                    locatedFingerprints, fingerprint, sources, this);
+            nonLinearEstimator.setInitialPosition(initialPosition);
             nonLinearEstimator.setUseNoMeanNearestFingerprintFinder(false);
             nonLinearEstimator.setMeansFromFingerprintReadingsRemoved(false);
             nonLinearEstimator.setPathLossExponent(pathLossExponent);
@@ -5042,8 +4961,9 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
 
             var initialPosition = linearEstimator.getEstimatedPosition();
 
-            var nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(locatedFingerprints,
-                    fingerprint, sources, initialPosition, this);
+            var nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(
+                    locatedFingerprints, fingerprint, sources, this);
+            nonLinearEstimator.setInitialPosition(initialPosition);
             nonLinearEstimator.setUseNoMeanNearestFingerprintFinder(true);
             nonLinearEstimator.setMeansFromFingerprintReadingsRemoved(true);
 
@@ -5084,8 +5004,9 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
 
             initialPosition = linearEstimator.getEstimatedPosition();
 
-            nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(locatedFingerprints, fingerprint,
-                    sources, initialPosition, this);
+            nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(
+                    locatedFingerprints, fingerprint, sources, this);
+            nonLinearEstimator.setInitialPosition(initialPosition);
             nonLinearEstimator.setUseNoMeanNearestFingerprintFinder(true);
             nonLinearEstimator.setMeansFromFingerprintReadingsRemoved(false);
 
@@ -5125,8 +5046,9 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
 
             initialPosition = linearEstimator.getEstimatedPosition();
 
-            nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(locatedFingerprints, fingerprint,
-                    sources, initialPosition, this);
+            nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(
+                    locatedFingerprints, fingerprint, sources, this);
+            nonLinearEstimator.setInitialPosition(initialPosition);
             nonLinearEstimator.setUseNoMeanNearestFingerprintFinder(false);
             nonLinearEstimator.setMeansFromFingerprintReadingsRemoved(true);
 
@@ -5166,8 +5088,9 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
 
             initialPosition = linearEstimator.getEstimatedPosition();
 
-            nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(locatedFingerprints, fingerprint,
-                    sources, initialPosition, this);
+            nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(
+                    locatedFingerprints, fingerprint, sources, this);
+            nonLinearEstimator.setInitialPosition(initialPosition);
             nonLinearEstimator.setUseNoMeanNearestFingerprintFinder(false);
             nonLinearEstimator.setMeansFromFingerprintReadingsRemoved(false);
 
@@ -5410,8 +5333,9 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
             avgAccuracyWithoutInitialPosition += accuracy.getAverageAccuracyMeters() / TIMES;
 
             // estimate with initial position
-            nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(locatedFingerprints, fingerprint,
-                    sources, initialPosition, this);
+            nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(
+                    locatedFingerprints, fingerprint, sources, this);
+            nonLinearEstimator.setInitialPosition(initialPosition);
 
             reset();
 
@@ -5447,8 +5371,9 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
             avgAccuracyWithInitialPosition += accuracy.getAverageAccuracyMeters() / TIMES;
 
             // estimate with exact initial position
-            nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(locatedFingerprints, fingerprint,
-                    sources, position, this);
+            nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(
+                    locatedFingerprints, fingerprint, sources, this);
+            nonLinearEstimator.setInitialPosition(position);
 
             reset();
 
@@ -5547,10 +5472,13 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
                 final var pathLossStd = randomizer.nextDouble(MIN_PATH_LOSS_STANDARD_DEVIATION,
                         MAX_PATH_LOSS_STANDARD_DEVIATION);
 
-                final var accessPoint = new WifiAccessPointWithPowerAndLocated2D("bssid" + i, FREQUENCY,
-                        transmittedPowerdBm, null,
-                        LinearFingerprintPositionEstimator2D.DEFAULT_PATH_LOSS_EXPONENT, pathLossStd, position,
-                        positionCovariance);
+                final var accessPoint = WifiAccessPointWithPowerAndLocated2D.builder("bssid" + i, FREQUENCY,
+                                transmittedPowerdBm, position)
+                        .transmittedPowerStandardDeviation(null)
+                        .pathLossExponent(LinearFingerprintPositionEstimator2D.DEFAULT_PATH_LOSS_EXPONENT)
+                        .pathLossExponentStandardDeviation(pathLossStd)
+                        .positionCovariance(positionCovariance)
+                        .build();
                 sources.add(accessPoint);
             }
 
@@ -5652,8 +5580,9 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
             final var initialPosition = linearEstimator.getEstimatedPosition();
 
             // create estimator with means removed on finder and fingerprints
-            var nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(locatedFingerprints,
-                    fingerprint, sources, initialPosition, this);
+            var nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(
+                    locatedFingerprints, fingerprint, sources, this);
+            nonLinearEstimator.setInitialPosition(initialPosition);
             nonLinearEstimator.setUseNoMeanNearestFingerprintFinder(true);
             nonLinearEstimator.setMeansFromFingerprintReadingsRemoved(true);
 
@@ -5949,10 +5878,13 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
                 final var pathLossStd = randomizer.nextDouble(MIN_PATH_LOSS_STANDARD_DEVIATION,
                         MAX_PATH_LOSS_STANDARD_DEVIATION);
 
-                final var accessPoint = new WifiAccessPointWithPowerAndLocated2D("bssid" + i, FREQUENCY,
-                        transmittedPowerdBm, null,
-                        LinearFingerprintPositionEstimator2D.DEFAULT_PATH_LOSS_EXPONENT, pathLossStd, position,
-                        positionCovariance);
+                final var accessPoint = WifiAccessPointWithPowerAndLocated2D.builder("bssid" + i, FREQUENCY,
+                                transmittedPowerdBm, position)
+                        .transmittedPowerStandardDeviation(null)
+                        .pathLossExponent(LinearFingerprintPositionEstimator2D.DEFAULT_PATH_LOSS_EXPONENT)
+                        .pathLossExponentStandardDeviation(pathLossStd)
+                        .positionCovariance(positionCovariance)
+                        .build();
                 sources.add(accessPoint);
             }
 
@@ -5970,7 +5902,6 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
                         MAX_POSITION_STANDARD_DEVIATION);
                 final var positionVariance = positionStd * positionStd;
                 final var positionCovariance = Matrix.diagonal(new double[]{positionVariance, positionVariance});
-
 
                 final var readings = new ArrayList<RssiReading<RadioSource>>();
                 for (final var source : sources) {
@@ -6064,8 +5995,9 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
             final var initialPosition = linearEstimator.getEstimatedPosition();
 
             // create estimator with means removed on finder and fingerprints
-            var nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(locatedFingerprints,
-                    fingerprint, sources, initialPosition, this);
+            var nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(
+                    locatedFingerprints, fingerprint, sources, this);
+            nonLinearEstimator.setInitialPosition(initialPosition);
             nonLinearEstimator.setUseNoMeanNearestFingerprintFinder(true);
             nonLinearEstimator.setMeansFromFingerprintReadingsRemoved(true);
 

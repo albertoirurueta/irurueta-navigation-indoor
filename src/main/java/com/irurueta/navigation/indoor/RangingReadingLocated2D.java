@@ -46,116 +46,6 @@ public class RangingReadingLocated2D<S extends RadioSource> extends RangingReadi
      * @param source                    radio source associated to this reading.
      * @param distance                  distance in meters to the radio source.
      * @param position                  position where reading was made.
-     * @param numAttemptedMeasurements  number of attempted measurements used in the RTT exchange.
-     * @param numSuccessfulMeasurements number of successful measurements used to calculate the
-     *                                  distance and standard deviation.
-     * @throws IllegalArgumentException if radio source data is null, distance is negative,
-     *                                  position is null, number of attempted measures is less than 1 or number of successful
-     *                                  measures is negative.
-     */
-    public RangingReadingLocated2D(
-            final S source, final double distance, final Point2D position, final int numAttemptedMeasurements,
-            final int numSuccessfulMeasurements) {
-        super(source, distance, position, numAttemptedMeasurements, numSuccessfulMeasurements);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param source                    radio source associated to this reading.
-     * @param distance                  distance in meters to the radio source.
-     * @param position                  position where reading was made.
-     * @param distanceStandardDeviation standard deviation of distance, if available.
-     * @throws IllegalArgumentException if radio source data is null, distance is negative,
-     *                                  position is null or standard deviation is zero or negative.
-     */
-    public RangingReadingLocated2D(
-            final S source, final double distance, final Point2D position, final Double distanceStandardDeviation) {
-        super(source, distance, position, distanceStandardDeviation);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param source                    radio source associated to this reading.
-     * @param distance                  distance in meters to the radio source.
-     * @param position                  position where reading was made.
-     * @param distanceStandardDeviation standard deviation of distance, if available.
-     * @param numAttemptedMeasurements  number of attempted measurements used in the RTT exchange.
-     * @param numSuccessfulMeasurements number of successful measurements used to calculate the
-     *                                  distance and standard deviation.
-     * @throws IllegalArgumentException if radio source data is null, distance is negative,
-     *                                  position is null or standard deviation is zero or negative, number of attempted
-     *                                  measures is less than 1 or number of successful measures is negative.
-     */
-    public RangingReadingLocated2D(
-            final S source, final double distance, final Point2D position, final Double distanceStandardDeviation,
-            final int numAttemptedMeasurements, final int numSuccessfulMeasurements) {
-        super(source, distance, position, distanceStandardDeviation, numAttemptedMeasurements,
-                numSuccessfulMeasurements);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param source             radio source associated to this reading.
-     * @param distance           distance in meters to the radio source.
-     * @param position           position where reading was made.
-     * @param positionCovariance covariance of inhomogeneous coordinates of
-     *                           current position (if available).
-     * @throws IllegalArgumentException if radio source data is null, distance is negative
-     *                                  or position is null.
-     */
-    public RangingReadingLocated2D(
-            final S source, final double distance, final Point2D position, final Matrix positionCovariance) {
-        super(source, distance, position, positionCovariance);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param source                    radio source associated to this reading.
-     * @param distance                  distance in meters to the radio source.
-     * @param position                  position where reading was made.
-     * @param positionCovariance        covariance of inhomogeneous coordinates of
-     *                                  current position (if available).
-     * @param numAttemptedMeasurements  number of attempted measurements used in the RTT exchange.
-     * @param numSuccessfulMeasurements number of successful measurements used to calculate the
-     *                                  distance and standard deviation.
-     * @throws IllegalArgumentException if radio source data is null, distance is negative,
-     *                                  position is null, position covariance has wrong size, number of attempted
-     *                                  measures is less than 1 or number of successful measures is negative.
-     */
-    public RangingReadingLocated2D(
-            final S source, final double distance, final Point2D position, final Matrix positionCovariance,
-            final int numAttemptedMeasurements, final int numSuccessfulMeasurements) {
-        super(source, distance, position, positionCovariance, numAttemptedMeasurements, numSuccessfulMeasurements);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param source                    radio source associated to this reading.
-     * @param distance                  distance in meters to the radio source.
-     * @param position                  position where reading was made.
-     * @param distanceStandardDeviation standard deviation of distance, if available.
-     * @param positionCovariance        covariance of inhomogeneous coordinates of
-     *                                  current position (if available).
-     * @throws IllegalArgumentException if radio source data is null, distance is negative,
-     *                                  position is null or standard deviation is zero or negative.
-     */
-    public RangingReadingLocated2D(
-            final S source, final double distance, final Point2D position, final Double distanceStandardDeviation,
-            final Matrix positionCovariance) {
-        super(source, distance, position, distanceStandardDeviation, positionCovariance);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param source                    radio source associated to this reading.
-     * @param distance                  distance in meters to the radio source.
-     * @param position                  position where reading was made.
      * @param distanceStandardDeviation standard deviation of distance, if available.
      * @param positionCovariance        covariance of inhomogeneous coordinates of
      *                                  current position (if available).
@@ -179,5 +69,68 @@ public class RangingReadingLocated2D<S extends RadioSource> extends RangingReadi
      */
     protected RangingReadingLocated2D() {
         super();
+    }
+
+    /**
+     * Creates a builder of {@link RangingReadingLocated2D} instances.
+     * <p>
+     * Code that runs once per measurement should use the shortest constructor instead, which does not require
+     * allocating a builder.
+     *
+     * @param <S>      a {@link RadioSource} type.
+     * @param source   radio source associated to the reading.
+     * @param distance distance in meters to the radio source.
+     * @param position position where reading was made.
+     * @return a new builder.
+     */
+    public static <S extends RadioSource> Builder<S> builder(
+            final S source, final double distance, final Point2D position) {
+        return new Builder<>(source, distance, position);
+    }
+
+    /**
+     * Builder of {@link RangingReadingLocated2D} instances.
+     * <p>
+     * Code that runs once per measurement should use the shortest constructor instead, which does not require
+     * allocating a builder.
+     *
+     * @param <S> a {@link RadioSource} type.
+     */
+    public static final class Builder<S extends RadioSource>
+            extends AbstractLocatedBuilder<S, Point2D, RangingReadingLocated2D<S>, Builder<S>> {
+
+        /**
+         * Constructor.
+         *
+         * @param source   radio source associated to the reading.
+         * @param distance distance in meters to the radio source.
+         * @param position position where reading was made.
+         */
+        private Builder(final S source, final double distance, final Point2D position) {
+            super(source, distance, position);
+        }
+
+        /**
+         * Creates a new {@link RangingReadingLocated2D} using the values held by this builder.
+         *
+         * @return a new reading.
+         * @throws IllegalArgumentException if any of the values is invalid.
+         */
+        @Override
+        public RangingReadingLocated2D<S> build() {
+            return new RangingReadingLocated2D<>(getSource(), getDistance(), getPosition(),
+                    getDistanceStandardDeviation(), getPositionCovariance(), getNumAttemptedMeasurements(),
+                    getNumSuccessfulMeasurements());
+        }
+
+        /**
+         * Returns this builder.
+         *
+         * @return this builder.
+         */
+        @Override
+        Builder<S> self() {
+            return this;
+        }
     }
 }

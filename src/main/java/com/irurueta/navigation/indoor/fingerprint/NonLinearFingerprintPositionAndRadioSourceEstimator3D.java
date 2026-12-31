@@ -20,7 +20,6 @@ import com.irurueta.geometry.InhomogeneousPoint3D;
 import com.irurueta.geometry.Point3D;
 import com.irurueta.navigation.indoor.IndoorException;
 import com.irurueta.navigation.indoor.RadioSource;
-import com.irurueta.navigation.indoor.RadioSourceLocated;
 import com.irurueta.navigation.indoor.RssiFingerprint;
 import com.irurueta.navigation.indoor.RssiFingerprintLocated;
 import com.irurueta.navigation.indoor.RssiReading;
@@ -90,138 +89,6 @@ public class NonLinearFingerprintPositionAndRadioSourceEstimator3D extends
     }
 
     /**
-     * Constructor.
-     *
-     * @param locatedFingerprints located fingerprints containing RSSI readings.
-     * @param fingerprint         fingerprint containing readings at an unknown location
-     *                            for provided located fingerprints.
-     * @param initialPosition     initial position to be assumed on non located fingerprint or
-     *                            null if unknown.
-     * @throws IllegalArgumentException if either non located fingerprint or located
-     *                                  fingerprints are null.
-     */
-    public NonLinearFingerprintPositionAndRadioSourceEstimator3D(
-            final List<? extends RssiFingerprintLocated<? extends RadioSource,
-                    ? extends RssiReading<? extends RadioSource>, Point3D>> locatedFingerprints,
-            final RssiFingerprint<? extends RadioSource,
-                    ? extends RssiReading<? extends RadioSource>> fingerprint,
-            final Point3D initialPosition) {
-        super(locatedFingerprints, fingerprint, initialPosition);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param locatedFingerprints located fingerprints containing RSSI readings.
-     * @param fingerprint         fingerprint containing readings at an unknown location
-     *                            for provided located fingerprints.
-     * @param initialPosition     initial position to be assumed on non located fingerprint or
-     *                            null if unknown.
-     * @param listener            listener in charge of handling events.
-     * @throws IllegalArgumentException if either non located fingerprint or located
-     *                                  fingerprints are null.
-     */
-    public NonLinearFingerprintPositionAndRadioSourceEstimator3D(
-            final List<? extends RssiFingerprintLocated<? extends RadioSource,
-                    ? extends RssiReading<? extends RadioSource>, Point3D>> locatedFingerprints,
-            final RssiFingerprint<? extends RadioSource,
-                    ? extends RssiReading<? extends RadioSource>> fingerprint,
-            final Point3D initialPosition,
-            final FingerprintPositionAndRadioSourceEstimatorListener<Point3D> listener) {
-        super(locatedFingerprints, fingerprint, initialPosition, listener);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param locatedFingerprints   located fingerprints containing RSSI readings.
-     * @param fingerprint           fingerprint containing readings at an unknown location
-     *                              for provided located fingerprints.
-     * @param initialLocatedSources sources containing initial location to be refined or null
-     *                              if unknown.
-     * @throws IllegalArgumentException if either non located fingerprint or located
-     *                                  fingerprints are null.
-     */
-    public NonLinearFingerprintPositionAndRadioSourceEstimator3D(
-            final List<? extends RssiFingerprintLocated<? extends RadioSource,
-                    ? extends RssiReading<? extends RadioSource>, Point3D>> locatedFingerprints,
-            final RssiFingerprint<? extends RadioSource,
-                    ? extends RssiReading<? extends RadioSource>> fingerprint,
-            final List<? extends RadioSourceLocated<Point3D>> initialLocatedSources) {
-        super(locatedFingerprints, fingerprint, initialLocatedSources);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param locatedFingerprints   located fingerprints containing RSSI readings.
-     * @param fingerprint           fingerprint containing readings at an unknown location
-     *                              for provided located fingerprints.
-     * @param initialLocatedSources sources containing initial location to be refined or null
-     *                              if unknown.
-     * @param listener              listener in charge of handling events.
-     * @throws IllegalArgumentException if either non located fingerprint or located
-     *                                  fingerprints are null.
-     */
-    public NonLinearFingerprintPositionAndRadioSourceEstimator3D(
-            final List<? extends RssiFingerprintLocated<? extends RadioSource,
-                    ? extends RssiReading<? extends RadioSource>, Point3D>> locatedFingerprints,
-            final RssiFingerprint<? extends RadioSource,
-                    ? extends RssiReading<? extends RadioSource>> fingerprint,
-            final List<? extends RadioSourceLocated<Point3D>> initialLocatedSources,
-            final FingerprintPositionAndRadioSourceEstimatorListener<Point3D> listener) {
-        super(locatedFingerprints, fingerprint, initialLocatedSources, listener);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param locatedFingerprints   located fingerprints containing RSSI readings.
-     * @param fingerprint           fingerprint containing readings at an unknown location
-     *                              for provided located fingerprints.
-     * @param initialPosition       initial position to be assumed on non located fingerprint or
-     *                              null if unknown.
-     * @param initialLocatedSources sources containing initial location to be refined or null
-     *                              if unknown.
-     * @throws IllegalArgumentException if either non located fingerprint or located
-     *                                  fingerprints are null.
-     */
-    public NonLinearFingerprintPositionAndRadioSourceEstimator3D(
-            final List<? extends RssiFingerprintLocated<? extends RadioSource,
-                    ? extends RssiReading<? extends RadioSource>, Point3D>> locatedFingerprints,
-            final RssiFingerprint<? extends RadioSource,
-                    ? extends RssiReading<? extends RadioSource>> fingerprint,
-            final Point3D initialPosition,
-            final List<? extends RadioSourceLocated<Point3D>> initialLocatedSources) {
-        super(locatedFingerprints, fingerprint, initialPosition, initialLocatedSources);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param locatedFingerprints   located fingerprints containing RSSI readings.
-     * @param fingerprint           fingerprint containing readings at an unknown location
-     *                              for provided located fingerprints.
-     * @param initialPosition       initial position to be assumed on non located fingerprint or
-     *                              null if unknown.
-     * @param initialLocatedSources sources containing initial location to be refined or null
-     *                              if unknown.
-     * @param listener              listener in charge of handling events.
-     * @throws IllegalArgumentException if either non located fingerprint or located
-     *                                  fingerprints are null.
-     */
-    public NonLinearFingerprintPositionAndRadioSourceEstimator3D(
-            final List<? extends RssiFingerprintLocated<? extends RadioSource,
-                    ? extends RssiReading<? extends RadioSource>, Point3D>> locatedFingerprints,
-            final RssiFingerprint<? extends RadioSource,
-                    ? extends RssiReading<? extends RadioSource>> fingerprint,
-            final Point3D initialPosition,
-            final List<? extends RadioSourceLocated<Point3D>> initialLocatedSources,
-            final FingerprintPositionAndRadioSourceEstimatorListener<Point3D> listener) {
-        super(locatedFingerprints, fingerprint, initialPosition, initialLocatedSources, listener);
-    }
-
-    /**
      * Propagates provided variances into RSSI differences.
      *
      * @param pathlossExponent              path-loss exponent.
@@ -280,5 +147,38 @@ public class NonLinearFingerprintPositionAndRadioSourceEstimator3D extends
     @Override
     protected Point3D createPoint() {
         return new InhomogeneousPoint3D();
+    }
+
+    /**
+     * Creates a builder of {@link NonLinearFingerprintPositionAndRadioSourceEstimator3D} instances.
+     *
+     * @return a new builder.
+     */
+    public static Builder builder() {
+        return new Builder();
+    }
+
+    /**
+     * Builder of {@link NonLinearFingerprintPositionAndRadioSourceEstimator3D} instances.
+     */
+    public static final class Builder extends
+            NonLinearFingerprintPositionAndRadioSourceEstimator.Builder<Point3D,
+                    NonLinearFingerprintPositionAndRadioSourceEstimator3D, Builder> {
+
+        /**
+         * Constructor.
+         */
+        private Builder() {
+        }
+
+        @Override
+        Builder self() {
+            return this;
+        }
+
+        @Override
+        NonLinearFingerprintPositionAndRadioSourceEstimator3D create() {
+            return new NonLinearFingerprintPositionAndRadioSourceEstimator3D();
+        }
     }
 }

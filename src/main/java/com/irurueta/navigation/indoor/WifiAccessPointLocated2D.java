@@ -95,4 +95,57 @@ public class WifiAccessPointLocated2D extends WifiAccessPointLocated<Point2D> {
     protected WifiAccessPointLocated2D() {
         super();
     }
+
+    /**
+     * Creates a builder of WifiAccessPointLocated2D instances, holding the required values and the defaults of the
+     * rest.
+     *
+     * @param bssid     Basic Service Set Identifier of the access point.
+     * @param frequency frequency used by the access point expressed in Hz.
+     * @param position  position where the access point is located.
+     * @return          a new builder.
+     */
+    public static Builder builder(final String bssid, final double frequency, final Point2D position) {
+        return new Builder(bssid, frequency, position);
+    }
+
+    /**
+     * Builder of WifiAccessPointLocated2D instances. Holds the values to build them, starting from their default
+     * values.
+     */
+    public static final class Builder
+            extends WifiAccessPointLocated.Builder<WifiAccessPointLocated2D, Point2D, Builder> {
+
+        /**
+         * Constructor.
+         *
+         * @param bssid     Basic Service Set Identifier of the access point.
+         * @param frequency frequency used by the access point expressed in Hz.
+         * @param position  position where the access point is located.
+         */
+        private Builder(final String bssid, final double frequency, final Point2D position) {
+            super(bssid, frequency, position);
+        }
+
+        /**
+         * Builds a new access point with the values held by this builder.
+         *
+         * @return                          a new access point.
+         * @throws IllegalArgumentException if bssid or position are null, frequency is negative or position
+         *                                  covariance has an invalid size.
+         */
+        @Override
+        public WifiAccessPointLocated2D build() {
+            return new WifiAccessPointLocated2D(getBssid(), getFrequency(), getSsid(), getPosition(),
+                    getPositionCovariance());
+        }
+
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        protected Builder self() {
+            return this;
+        }
+    }
 }

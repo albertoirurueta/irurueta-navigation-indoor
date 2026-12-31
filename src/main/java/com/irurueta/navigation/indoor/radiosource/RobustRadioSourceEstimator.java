@@ -25,7 +25,9 @@ import com.irurueta.numerical.robust.InliersData;
 import com.irurueta.numerical.robust.RobustEstimatorException;
 import com.irurueta.numerical.robust.RobustEstimatorMethod;
 
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Robustly estimates a radio source. Usually this implies at least the estimation of
@@ -574,6 +576,50 @@ public abstract class RobustRadioSourceEstimator<P extends Point<?>, R extends R
     public abstract <S extends RadioSourceLocated<P>> S getEstimatedRadioSource();
 
     /**
+     * Sets threshold to determine whether samples are inliers. It does nothing: the estimators of the robust
+     * methods that support this setting override it. It is used by the builders.
+     *
+     * @param threshold value to be set.
+     * @throws LockedException if estimator is locked.
+     */
+    void setThreshold(final double threshold) throws LockedException {
+        // setting not supported by the robust method
+    }
+
+    /**
+     * Sets threshold to stop the algorithm. It does nothing: the estimators of the robust methods that support
+     * this setting override it. It is used by the builders.
+     *
+     * @param stopThreshold value to be set.
+     * @throws LockedException if estimator is locked.
+     */
+    void setStopThreshold(final double stopThreshold) throws LockedException {
+        // setting not supported by the robust method
+    }
+
+    /**
+     * Sets whether inliers are computed and kept. It does nothing: the estimators of the robust methods that
+     * support this setting override it. It is used by the builders.
+     *
+     * @param computeAndKeepInliers value to be set.
+     * @throws LockedException if estimator is locked.
+     */
+    void setComputeAndKeepInliersEnabled(final boolean computeAndKeepInliers) throws LockedException {
+        // setting not supported by the robust method
+    }
+
+    /**
+     * Sets whether residuals are computed and kept. It does nothing: the estimators of the robust methods that
+     * support this setting override it. It is used by the builders.
+     *
+     * @param computeAndKeepResiduals value to be set.
+     * @throws LockedException if estimator is locked.
+     */
+    void setComputeAndKeepResidualsEnabled(final boolean computeAndKeepResiduals) throws LockedException {
+        // setting not supported by the robust method
+    }
+
+    /**
      * Internally sets signal readings belonging to the same radio source.
      *
      * @param readings signal readings belonging to the same radio source.
@@ -586,5 +632,325 @@ public abstract class RobustRadioSourceEstimator<P extends Point<?>, R extends R
         }
 
         this.readings = readings;
+    }
+
+    /**
+     * Base builder of robust radio source estimators. It only stores the provided values; {@link #build()} creates
+     * the estimator of the chosen robust method with its default values and then calls the setters of the provided
+     * values in a fixed order, so that the order of the calls to the builder does not change the result:
+     * estimation flags, readings and initial values, quality scores, preliminary subset size, remaining settings
+     * and listener. Settings that the chosen method does not support are ignored.
+     *
+     * @param <P> a {@link Point} type.
+     * @param <R> a {@link ReadingLocated} type.
+     * @param <L> a listener type.
+     * @param <E> type of estimator being built.
+     * @param <B> type of builder.
+     */
+    public abstract static class Builder<P extends Point<?>,
+            R extends ReadingLocated<P>,
+            L extends RobustRadioSourceEstimatorListener<? extends RobustRadioSourceEstimator<?, ?, ?>>,
+            E extends RobustRadioSourceEstimator<P, R, L>,
+            B extends Builder<P, R, L, E, B>> {
+
+        /**
+         * Calls to setters of the provided values, iterated in the order in which they must be made.
+         */
+        private final Map<Setting, BuilderSetting<E>> settings = new EnumMap<>(Setting.class);
+
+        /**
+         * Constructor.
+         */
+        Builder() {
+        }
+
+        /**
+         * Sets located readings belonging to the radio source to be estimated.
+         *
+         * @param readings located readings.
+         * @return this builder.
+         */
+        public B readings(final List<? extends R> readings) {
+            return set(Setting.READINGS, estimator -> estimator.setReadings(readings));
+        }
+
+        /**
+         * Sets quality scores of the readings. The larger the score, the better the reading. This setting is only
+         * used by PROSAC and PROMedS estimators, others ignore it. The array is not copied.
+         *
+         * @param qualityScores quality scores, one per reading.
+         * @return this builder.
+         */
+        public B qualityScores(final double[] qualityScores) {
+            return set(Setting.QUALITY_SCORES, estimator -> estimator.setQualityScores(qualityScores));
+        }
+
+        /**
+         * Sets size of the subsets of readings used during robust estimation. When it is not provided, the minimum
+         * number of readings required by the estimation flags is used.
+         *
+         * @param preliminarySubsetSize preliminary subset size.
+         * @return this builder.
+         */
+        public B preliminarySubsetSize(final int preliminarySubsetSize) {
+            return set(Setting.PRELIMINARY_SUBSET_SIZE,
+                    estimator -> estimator.setPreliminarySubsetSize(preliminarySubsetSize));
+        }
+
+        /**
+         * Sets amount of progress variation before the listener is notified.
+         *
+         * @param progressDelta progress delta.
+         * @return this builder.
+         */
+        public B progressDelta(final float progressDelta) {
+            return set(Setting.PROGRESS_DELTA, estimator -> estimator.setProgressDelta(progressDelta));
+        }
+
+        /**
+         * Sets confidence of the robust estimation.
+         *
+         * @param confidence confidence, between 0.0 and 1.0.
+         * @return this builder.
+         */
+        public B confidence(final double confidence) {
+            return set(Setting.CONFIDENCE, estimator -> estimator.setConfidence(confidence));
+        }
+
+        /**
+         * Sets maximum number of iterations of the robust estimation.
+         *
+         * @param maxIterations maximum number of iterations.
+         * @return this builder.
+         */
+        public B maxIterations(final int maxIterations) {
+            return set(Setting.MAX_ITERATIONS, estimator -> estimator.setMaxIterations(maxIterations));
+        }
+
+        /**
+         * Specifies whether the result is refined using the found inliers.
+         *
+         * @param resultRefined true to refine the result.
+         * @return this builder.
+         */
+        public B resultRefined(final boolean resultRefined) {
+            return set(Setting.RESULT_REFINED, estimator -> estimator.setResultRefined(resultRefined));
+        }
+
+        /**
+         * Specifies whether covariance of the refined result is kept.
+         *
+         * @param covarianceKept true to keep covariance.
+         * @return this builder.
+         */
+        public B covarianceKept(final boolean covarianceKept) {
+            return set(Setting.COVARIANCE_KEPT, estimator -> estimator.setCovarianceKept(covarianceKept));
+        }
+
+        /**
+         * Sets threshold to determine whether samples are inliers. This setting is only used by RANSAC, MSAC and
+         * PROSAC estimators, others ignore it.
+         *
+         * @param threshold threshold.
+         * @return this builder.
+         */
+        public B threshold(final double threshold) {
+            return set(Setting.THRESHOLD, estimator -> estimator.setThreshold(threshold));
+        }
+
+        /**
+         * Sets threshold to stop the algorithm. This setting is only used by LMedS and PROMedS estimators, others
+         * ignore it.
+         *
+         * @param stopThreshold stop threshold.
+         * @return this builder.
+         */
+        public B stopThreshold(final double stopThreshold) {
+            return set(Setting.STOP_THRESHOLD, estimator -> estimator.setStopThreshold(stopThreshold));
+        }
+
+        /**
+         * Specifies whether inliers are computed and kept. This setting is only used by RANSAC and PROSAC
+         * estimators, others ignore it.
+         *
+         * @param computeAndKeepInliers true to compute and keep inliers.
+         * @return this builder.
+         */
+        public B computeAndKeepInliers(final boolean computeAndKeepInliers) {
+            return set(Setting.COMPUTE_AND_KEEP_INLIERS,
+                    estimator -> estimator.setComputeAndKeepInliersEnabled(computeAndKeepInliers));
+        }
+
+        /**
+         * Specifies whether residuals are computed and kept. This setting is only used by RANSAC and PROSAC
+         * estimators, others ignore it.
+         *
+         * @param computeAndKeepResiduals true to compute and keep residuals.
+         * @return this builder.
+         */
+        public B computeAndKeepResiduals(final boolean computeAndKeepResiduals) {
+            return set(Setting.COMPUTE_AND_KEEP_RESIDUALS,
+                    estimator -> estimator.setComputeAndKeepResidualsEnabled(computeAndKeepResiduals));
+        }
+
+        /**
+         * Sets listener in charge of attending events raised by the estimator.
+         *
+         * @param listener listener.
+         * @return this builder.
+         */
+        public B listener(final L listener) {
+            return set(Setting.LISTENER, estimator -> estimator.setListener(listener));
+        }
+
+        /**
+         * Builds a new estimator of the chosen robust method with the values provided to this builder. Values
+         * which have not been provided keep their defaults, except the preliminary subset size, which is the
+         * minimum number of readings required by the estimation flags. It can be called more than once, returning
+         * a new instance each time.
+         *
+         * @return a new estimator.
+         * @throws IllegalArgumentException if any of the provided values is rejected by the estimator: readings or
+         *                                  quality scores which are null or not enough for the values to be
+         *                                  estimated, a preliminary subset size smaller than required, a negative
+         *                                  initial transmitted power, or a progress delta, confidence, maximum
+         *                                  number of iterations, threshold or stop threshold out of range.
+         *                                  Settings ignored by the robust method are not validated.
+         */
+        public E build() {
+            final var estimator = create();
+            final var calls = new EnumMap<>(settings);
+            // the default depends on the estimation flags, which are applied before it
+            calls.putIfAbsent(Setting.PRELIMINARY_SUBSET_SIZE,
+                    e -> e.setPreliminarySubsetSize(e.getMinReadings()));
+            try {
+                for (final var call : calls.values()) {
+                    call.applyTo(estimator);
+                }
+            } catch (final LockedException ignored) {
+                // never happens
+            }
+            return estimator;
+        }
+
+        /**
+         * Gets this builder.
+         *
+         * @return this builder.
+         */
+        abstract B self();
+
+        /**
+         * Creates an estimator of the chosen robust method with default values.
+         *
+         * @return a new estimator.
+         */
+        abstract E create();
+
+        /**
+         * Stores a call to a setter, replacing any previous call for the same value.
+         *
+         * @param setting value being set.
+         * @param call call to the setter.
+         * @return this builder.
+         */
+        final B set(final Setting setting, final BuilderSetting<E> call) {
+            settings.put(setting, call);
+            return self();
+        }
+
+        /**
+         * Values that can be provided to the builder, declared in the order in which their setters must be called.
+         */
+        enum Setting {
+            /**
+             * Transmitted power estimation enabled.
+             */
+            TRANSMITTED_POWER_ESTIMATION_ENABLED,
+            /**
+             * Position estimation enabled.
+             */
+            POSITION_ESTIMATION_ENABLED,
+            /**
+             * Path loss estimation enabled.
+             */
+            PATH_LOSS_ESTIMATION_ENABLED,
+            /**
+             * Readings.
+             */
+            READINGS,
+            /**
+             * Initial position.
+             */
+            INITIAL_POSITION,
+            /**
+             * Initial transmitted power.
+             */
+            INITIAL_TRANSMITTED_POWER,
+            /**
+             * Initial path loss exponent.
+             */
+            INITIAL_PATH_LOSS_EXPONENT,
+            /**
+             * Quality scores.
+             */
+            QUALITY_SCORES,
+            /**
+             * Preliminary subset size.
+             */
+            PRELIMINARY_SUBSET_SIZE,
+            /**
+             * Progress delta.
+             */
+            PROGRESS_DELTA,
+            /**
+             * Confidence.
+             */
+            CONFIDENCE,
+            /**
+             * Max iterations.
+             */
+            MAX_ITERATIONS,
+            /**
+             * Result refined.
+             */
+            RESULT_REFINED,
+            /**
+             * Covariance kept.
+             */
+            COVARIANCE_KEPT,
+            /**
+             * Use reading position covariances.
+             */
+            USE_READING_POSITION_COVARIANCES,
+            /**
+             * Homogeneous linear solver used.
+             */
+            HOMOGENEOUS_LINEAR_SOLVER_USED,
+            /**
+             * Homogeneous ranging linear solver used.
+             */
+            HOMOGENEOUS_RANGING_LINEAR_SOLVER_USED,
+            /**
+             * Threshold.
+             */
+            THRESHOLD,
+            /**
+             * Stop threshold.
+             */
+            STOP_THRESHOLD,
+            /**
+             * Compute and keep inliers.
+             */
+            COMPUTE_AND_KEEP_INLIERS,
+            /**
+             * Compute and keep residuals.
+             */
+            COMPUTE_AND_KEEP_RESIDUALS,
+            /**
+             * Listener.
+             */
+            LISTENER
+        }
     }
 }
