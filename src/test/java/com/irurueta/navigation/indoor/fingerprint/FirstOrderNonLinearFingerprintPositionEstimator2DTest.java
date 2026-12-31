@@ -29,6 +29,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -6314,6 +6315,102 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
         assertTrue(bestNum == numBestIsNoMeanRssiPosition || bestNum == numBestIsNoMeanFinderEstimatedPosition
                 || bestNum == numBestIsNoMeanReadingsEstimatedPosition);
         assertTrue(bestPos == 0 || bestPos == 3 || bestPos == 4);
+    }
+
+    @Test
+    void testEstimateChiSqIsNotDividedByDegreesOfFreedom() throws LockedException, NotReadyException,
+            FingerprintEstimationException {
+        final var random = new Random(1L);
+
+        // build sources
+        final var sources = new ArrayList<RadioSourceLocated<Point2D>>();
+        for (var i = 0; i < MIN_SOURCES; i++) {
+            final var position = new InhomogeneousPoint2D(
+                    MIN_POS + (MAX_POS - MIN_POS) * random.nextDouble(),
+                    MIN_POS + (MAX_POS - MIN_POS) * random.nextDouble());
+            final var transmittedPowerdBm = MIN_RSSI + (MAX_RSSI - MIN_RSSI) * random.nextDouble();
+            sources.add(new WifiAccessPointWithPowerAndLocated2D("bssid" + i, FREQUENCY, transmittedPowerdBm,
+                    position));
+        }
+
+        // build located fingerprints
+        final var locatedFingerprints =
+                new ArrayList<RssiFingerprintLocated2D<RadioSource, RssiReading<RadioSource>>>();
+        for (var j = 0; j < MIN_FINGERPRINTS; j++) {
+            final var position = new InhomogeneousPoint2D(
+                    MIN_POS + (MAX_POS - MIN_POS) * random.nextDouble(),
+                    MIN_POS + (MAX_POS - MIN_POS) * random.nextDouble());
+            locatedFingerprints.add(new RssiFingerprintLocated2D<>(
+                    buildChiSqReadings(sources, position, random), position));
+        }
+
+        // build non-located fingerprint
+        final var position = new InhomogeneousPoint2D(
+                MIN_POS + (MAX_POS - MIN_POS) * random.nextDouble(),
+                MIN_POS + (MAX_POS - MIN_POS) * random.nextDouble());
+        final var readings = buildChiSqReadings(sources, position, random);
+        final var fingerprint = new RssiFingerprint<>(readings);
+
+        final var estimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(locatedFingerprints, fingerprint,
+                sources);
+        // use enough nearest fingerprints to have many more samples than parameters
+        estimator.setMinMaxNearestFingerprints(20, -1);
+        estimator.setMeansFromFingerprintReadingsRemoved(false);
+        estimator.setFingerprintRssiStandardDeviationPropagated(false);
+        estimator.setPathlossExponentStandardDeviationPropagated(false);
+        estimator.setFingerprintPositionCovariancePropagated(false);
+        estimator.setRadioSourcePositionCovariancePropagated(false);
+
+        estimator.estimate();
+
+        // chi square is the sum of squared residuals divided by their variances, where the
+        // model is the first order Taylor expansion of received power around each fingerprint
+        final var estimatedPosition = estimator.getEstimatedPosition();
+        final var ln10 = Math.log(10.0);
+        var expected = 0.0;
+        var samples = 0;
+        for (final var locatedFingerprint : estimator.getNearestFingerprints()) {
+            final var p1 = locatedFingerprint.getPosition();
+            for (final var locatedReading : locatedFingerprint.getReadings()) {
+                final var source = sources.get(sources.indexOf(locatedReading.getSource()));
+                final var n = ((RadioSourceWithPower) source).getPathLossExponent();
+                final var pa = source.getPosition();
+                final var d1a2 = p1.sqrDistanceTo(pa);
+                for (final var reading : readings) {
+                    if (!reading.getSource().equals(source)) {
+                        continue;
+                    }
+                    final var predicted = locatedReading.getRssi()
+                            - 10.0 * n * (p1.getInhomX() - pa.getInhomX()) / (ln10 * d1a2)
+                            * (estimatedPosition.getInhomX() - p1.getInhomX())
+                            - 10.0 * n * (p1.getInhomY() - pa.getInhomY()) / (ln10 * d1a2)
+                            * (estimatedPosition.getInhomY() - p1.getInhomY());
+                    final var residual = (reading.getRssi() - predicted) / ERROR_STD;
+                    expected += residual * residual;
+                    samples++;
+                }
+            }
+        }
+
+        // there are more samples than parameters, so a chi square value divided by the
+        // degrees of freedom would be different
+        assertTrue(samples - 2 > 1);
+        assertTrue(expected > 0.0);
+        assertEquals(expected, estimator.getChiSq(), 1e-6 * expected);
+    }
+
+    private static List<RssiReading<RadioSource>> buildChiSqReadings(
+            final List<RadioSourceLocated<Point2D>> sources, final Point2D position, final Random random) {
+        final var readings = new ArrayList<RssiReading<RadioSource>>();
+        for (final var source : sources) {
+            final var distance = source.getPosition().distanceTo(position);
+            final var transmittedPowerdBm = ((WifiAccessPointWithPowerAndLocated2D) source).getTransmittedPower();
+            final var receivedRssi = Utils.powerTodBm(receivedPower(Utils.dBmToPower(transmittedPowerdBm), distance,
+                    LinearFingerprintPositionEstimator2D.DEFAULT_PATH_LOSS_EXPONENT));
+            readings.add(new RssiReading<>((RadioSource) source, receivedRssi + ERROR_STD * random.nextGaussian(),
+                    ERROR_STD));
+        }
+        return readings;
     }
 
     @Override

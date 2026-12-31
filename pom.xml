@@ -32,6 +32,23 @@
     <url>git@github.com:albertoirurueta/irurueta-navigation-indoor.git</url>
   </scm>
 
+  <!--
+  needed while irurueta dependencies are SNAPSHOTs, must be removed before releasing
+  -->
+  <repositories>
+    <repository>
+      <id>central-portal-snapshots</id>
+      <name>Central Portal Snapshots</name>
+      <url>https://central.sonatype.com/repository/maven-snapshots/</url>
+      <releases>
+        <enabled>false</enabled>
+      </releases>
+      <snapshots>
+        <enabled>true</enabled>
+      </snapshots>
+    </repository>
+  </repositories>
+
   <dependencies>
     <dependency>
       <groupId>org.junit.jupiter</groupId>
@@ -60,31 +77,31 @@
     <dependency>
       <groupId>com.irurueta</groupId>
       <artifactId>irurueta-numerical</artifactId>
-      <version>1.7.1</version>
+      <version>1.9.0-SNAPSHOT</version>
       <scope>compile</scope>
     </dependency>
     <dependency>
       <groupId>com.irurueta</groupId>
       <artifactId>irurueta-geometry</artifactId>
-      <version>1.6.2</version>
+      <version>1.7.0-SNAPSHOT</version>
       <scope>compile</scope>
     </dependency>
     <dependency>
       <groupId>com.irurueta</groupId>
       <artifactId>irurueta-units</artifactId>
-      <version>1.4.1</version>
+      <version>1.5.0-SNAPSHOT</version>
       <scope>compile</scope>
     </dependency>
     <dependency>
       <groupId>com.irurueta</groupId>
       <artifactId>irurueta-algebra</artifactId>
-      <version>1.4.1</version>
+      <version>1.8.0-SNAPSHOT</version>
       <scope>compile</scope>
     </dependency>
     <dependency>
       <groupId>com.irurueta</groupId>
       <artifactId>irurueta-navigation</artifactId>
-      <version>1.8.3</version>
+      <version>1.9.0-SNAPSHOT</version>
       <scope>compile</scope>
     </dependency>
   </dependencies>
@@ -293,6 +310,28 @@
                 println("Build info saved at " + file)
                 ]]>
               </source>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <!-- fails the build of a release version that depends on SNAPSHOT versions -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-enforcer-plugin</artifactId>
+        <version>3.7.0</version>
+        <executions>
+          <execution>
+            <id>enforce-release-dependencies</id>
+            <goals>
+              <goal>enforce</goal>
+            </goals>
+            <configuration>
+              <rules>
+                <requireReleaseDeps>
+                  <onlyWhenRelease>true</onlyWhenRelease>
+                  <message>A release version must not depend on SNAPSHOT versions.</message>
+                </requireReleaseDeps>
+              </rules>
             </configuration>
           </execution>
         </executions>

@@ -263,6 +263,8 @@ device position.
   via `NonLinearFingerprintPositionEstimatorType` (default `THIRD_ORDER`).
 * Outputs: `getEstimatedPosition()`, `getNearestFingerprints()`, and for non-linear estimators `getCovariance()`
   / `getChiSq()`; the joint estimator additionally exposes `getEstimatedLocatedSources()`.
+* `getChiSq()` returns the sum of the squared residuals divided by their variances. It is not divided by the degrees
+  of freedom.
 
 == API reference
 

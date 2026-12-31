@@ -38,6 +38,7 @@ import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Random;
 import java.util.UUID;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -4142,6 +4143,56 @@ class RssiRadioSourceEstimator2DTest implements RssiRadioSourceEstimatorListener
         assertEquals(0, estimateEnd);
 
         assertThrows(IndoorException.class, estimator::estimate);
+    }
+
+    @Test
+    void testEstimateChiSqIsNotDividedByDegreesOfFreedom() throws LockedException, NotReadyException,
+            IndoorException {
+        final var random = new Random(1L);
+
+        final var accessPointPosition = new InhomogeneousPoint2D(
+                MIN_POS + (MAX_POS - MIN_POS) * random.nextDouble(),
+                MIN_POS + (MAX_POS - MIN_POS) * random.nextDouble());
+        final var transmittedPowerdBm = MIN_RSSI + (MAX_RSSI - MIN_RSSI) * random.nextDouble();
+        final var transmittedPower = dBmToPower(transmittedPowerdBm);
+        final var accessPoint = new WifiAccessPoint("bssid", FREQUENCY);
+
+        final var readings = new ArrayList<RssiReadingLocated2D<WifiAccessPoint>>();
+        for (var i = 0; i < MAX_READINGS; i++) {
+            final var position = new InhomogeneousPoint2D(
+                    MIN_POS + (MAX_POS - MIN_POS) * random.nextDouble(),
+                    MIN_POS + (MAX_POS - MIN_POS) * random.nextDouble());
+            final var distance = position.distanceTo(accessPointPosition);
+            final var rssi = powerTodBm(receivedPower(transmittedPower, distance, accessPoint.getFrequency(),
+                    MAX_PATH_LOSS_EXPONENT)) + ERROR_STD * random.nextGaussian();
+            readings.add(new RssiReadingLocated2D<>(accessPoint, rssi, position, ERROR_STD));
+        }
+
+        final var estimator = new RssiRadioSourceEstimator2D<>(readings);
+        estimator.setPositionEstimationEnabled(true);
+        estimator.setTransmittedPowerEstimationEnabled(true);
+        estimator.setPathLossEstimationEnabled(false);
+
+        estimator.estimate();
+
+        // chi square is the sum of squared residuals divided by their variances
+        final var estimatedPosition = estimator.getEstimatedPosition();
+        final var pathLossExponent = estimator.getEstimatedPathLossExponent();
+        final var kdB = 10.0 * pathLossExponent * Math.log10(SPEED_OF_LIGHT / (4.0 * Math.PI * FREQUENCY));
+        var expected = 0.0;
+        for (final var reading : readings) {
+            final var sqrDistance = reading.getPosition().sqrDistanceTo(estimatedPosition);
+            final var predicted = kdB + estimator.getEstimatedTransmittedPowerdBm()
+                    - 5.0 * pathLossExponent * Math.log10(sqrDistance);
+            final var residual = (reading.getRssi() - predicted) / ERROR_STD;
+            expected += residual * residual;
+        }
+
+        // with noisy readings, chi square is close to the degrees of freedom (readings minus
+        // parameters), so a value divided by them would be close to one
+        final var degreesOfFreedom = readings.size() - 3;
+        assertTrue(expected > degreesOfFreedom / 2.0);
+        assertEquals(expected, estimator.getChiSq(), ABSOLUTE_ERROR * expected);
     }
 
     @Override

@@ -457,6 +457,8 @@ public abstract class NonLinearFingerprintPositionEstimator<P extends Point<?>> 
 
     /**
      * Gets estimated chi square value.
+     * This value is the sum of the squared residuals divided by their
+     * variances. It is not divided by the degrees of freedom.
      *
      * @return estimated chi square value.
      */
