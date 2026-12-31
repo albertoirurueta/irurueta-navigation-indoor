@@ -18,9 +18,9 @@ package com.irurueta.navigation.indoor.radiosource;
 import com.irurueta.algebra.AlgebraException;
 import com.irurueta.algebra.Matrix;
 import com.irurueta.geometry.Point;
+import com.irurueta.navigation.Constants;
 import com.irurueta.navigation.LockedException;
 import com.irurueta.navigation.NotReadyException;
-import com.irurueta.navigation.geodesic.Constants;
 import com.irurueta.navigation.indoor.RadioSource;
 import com.irurueta.navigation.indoor.RssiReadingLocated;
 import com.irurueta.navigation.indoor.Utils;
@@ -933,6 +933,8 @@ public abstract class RssiRadioSourceEstimator<S extends RadioSource, P extends 
 
     /**
      * Gets estimated chi square value.
+     * This value is the sum of the squared residuals divided by their
+     * variances. It is not divided by the degrees of freedom.
      *
      * @return estimated chi square value.
      */

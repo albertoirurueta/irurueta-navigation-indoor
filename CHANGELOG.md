@@ -7,6 +7,29 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- Upgraded internal dependencies to snapshot versions: `irurueta-numerical` from 1.7.1 to 1.9.0-SNAPSHOT,
+  `irurueta-geometry` from 1.6.2 to 1.7.0-SNAPSHOT, `irurueta-units` from 1.4.1 to 1.5.0-SNAPSHOT,
+  `irurueta-algebra` from 1.4.1 to 1.8.0-SNAPSHOT, and `irurueta-navigation` from 1.8.3 to 1.9.0-SNAPSHOT.
+- Declared the Central Portal snapshots repository (`https://central.sonatype.com/repository/maven-snapshots/`) in
+  `pom.xml` to resolve these snapshot dependencies.
+- `getChiSq()` of `RssiRadioSourceEstimator`, `NonLinearFingerprintPositionEstimator`, and
+  `NonLinearFingerprintPositionAndRadioSourceEstimator` now returns the sum of the squared residuals divided by their
+  variances, which is no longer divided by the degrees of freedom. The previous value is the new one divided by the
+  degrees of freedom (number of samples used in the fit minus number of estimated parameters). No method returns that
+  number, so it has to be computed:
+  - `RssiRadioSourceEstimator`: the samples are `getReadings().size()`. The parameters are the number of position
+    dimensions (2 or 3) if position estimation is enabled, plus one if transmitted power estimation is enabled, plus
+    one if path loss exponent estimation is enabled.
+  - `NonLinearFingerprintPositionEstimator`: there is one sample for each pair made of a reading of
+    `getNearestFingerprints()` whose source is in `getSources()` and a reading of `getFingerprint()` for the same
+    source. The parameters are the number of position dimensions.
+  - `NonLinearFingerprintPositionAndRadioSourceEstimator`: there is one sample for each pair made of a reading of
+    `getNearestFingerprints()` and a reading of `getFingerprint()` for the same source, skipping sources having fewer
+    readings in `getNearestFingerprints()` than the number of position dimensions. The parameters are the number of
+    position dimensions multiplied by one plus `getEstimatedLocatedSources().size()`.
+
 ## [1.6.2] - 2026-11-25
 
 ### Changed

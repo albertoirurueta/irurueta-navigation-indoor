@@ -63,8 +63,8 @@ Latest snapshot:
 </dependency>
 ```
 
-Snapshot versions are published to the Sonatype OSS snapshots repository. Add
-`https://s01.oss.sonatype.org/content/repositories/snapshots/` as a repository to your build in order to resolve
+Snapshot versions are published to the Central Portal snapshots repository. Add
+`https://central.sonatype.com/repository/maven-snapshots/` as a repository to your build in order to resolve
 them.
 
 ## How It Works
