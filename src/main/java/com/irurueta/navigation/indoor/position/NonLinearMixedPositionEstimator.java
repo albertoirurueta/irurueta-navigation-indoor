@@ -96,28 +96,6 @@ public abstract class NonLinearMixedPositionEstimator<P extends Point<?>> extend
     }
 
     /**
-     * Constructor.
-     *
-     * @param initialPosition initial position to start position estimation.
-     */
-    protected NonLinearMixedPositionEstimator(final P initialPosition) {
-        this();
-        this.initialPosition = initialPosition;
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialPosition initial position to start position estimation.
-     * @param listener        listener in charge of handling events.
-     */
-    protected NonLinearMixedPositionEstimator(
-            final P initialPosition, final MixedPositionEstimatorListener<P> listener) {
-        this(listener);
-        this.initialPosition = initialPosition;
-    }
-
-    /**
      * Gets initial position to start position estimation.
      * If not defined, centroid of located sources position will be used to start
      * the estimation.

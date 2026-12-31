@@ -76,6 +76,11 @@ public class WifiAccessPointWithPowerAndLocated2D extends WifiAccessPointWithPow
     /**
      * Creates a builder of WifiAccessPointWithPowerAndLocated2D instances, holding the required values and the
      * defaults of the rest.
+     * <p>
+     * Static methods are inherited, so {@link WifiAccessPoint#builder(String, double)} and
+     * {@link WifiAccessPointWithPower#builder(String, double, double)}
+     * are also reachable through this class. Calling them with fewer arguments than this method compiles, but
+     * builds a {@link WifiAccessPoint} or {@link WifiAccessPointWithPower} instead of an instance of this class.
      *
      * @param bssid            Basic Service Set Identifier of the access point.
      * @param frequency        frequency used by the access point expressed in Hz.

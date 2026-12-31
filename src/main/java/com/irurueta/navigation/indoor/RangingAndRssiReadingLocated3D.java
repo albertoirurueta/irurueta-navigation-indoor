@@ -80,6 +80,10 @@ public class RangingAndRssiReadingLocated3D<S extends RadioSource> extends Rangi
      * <p>
      * Code that runs once per measurement should use the shortest constructor instead, which does not require
      * allocating a builder.
+     * <p>
+     * Static methods are inherited, so {@link RangingAndRssiReading#builder(RadioSource, double, double)}
+     * is also reachable through this class. Calling it with fewer arguments than this method compiles, but
+     * builds a {@link RangingAndRssiReading} instead of an instance of this class.
      *
      * @param <S>      a {@link RadioSource} type.
      * @param source   radio source associated to the reading.

@@ -99,6 +99,10 @@ public class WifiAccessPointLocated3D extends WifiAccessPointLocated<Point3D> {
     /**
      * Creates a builder of WifiAccessPointLocated3D instances, holding the required values and the defaults of the
      * rest.
+     * <p>
+     * Static methods are inherited, so {@link WifiAccessPoint#builder(String, double)}
+     * is also reachable through this class. Calling it with fewer arguments than this method compiles, but
+     * builds a {@link WifiAccessPoint} instead of an instance of this class.
      *
      * @param bssid     Basic Service Set Identifier of the access point.
      * @param frequency frequency used by the access point expressed in Hz.

@@ -72,6 +72,10 @@ public class BeaconLocated3D extends BeaconLocated<Point3D> {
 
     /**
      * Creates a builder of BeaconLocated3D instances, holding the required values and the defaults of the rest.
+     * <p>
+     * Static methods are inherited, so {@link Beacon#builder(List, double)}
+     * is also reachable through this class. Calling it with fewer arguments than this method compiles, but
+     * builds a {@link Beacon} instead of an instance of this class.
      *
      * @param identifiers      list of the multipart identifiers of the beacon.
      * @param transmittedPower calibrated measured Tx power of the Beacon in RSSI (expressed in dBm's).

@@ -108,6 +108,7 @@ BeaconWithPower.builder(identifiers, transmittedPower)
 | Classes | Constructors and factories left | Replacement for the removed ones |
 |---|---|---|
 | `{Linear,NonLinear}{Rssi,Ranging,RangingAndRssi,Mixed}PositionEstimator{2D,3D}` | `()`, `(listener)`, `(sources, fingerprint)`, `(sources, fingerprint, listener)` | `builder()`, or a kept constructor plus setters |
+| `NonLinear{Rssi,Ranging,RangingAndRssi,Mixed}PositionEstimator` (abstract, protected) | `()`, `(listener)` | `setInitialPosition` replaces the removed `(initialPosition)` and `(initialPosition, listener)` |
 | `{RANSAC,MSAC,LMedS}Robust{Rssi,Ranging,RangingAndRssi,Mixed}PositionEstimator{2D,3D}` | the same four | `builder(method)` of the `Robust...PositionEstimator{2D,3D}` class, or a kept constructor plus setters |
 | `{PROSAC,PROMedS}Robust{Rssi,Ranging,RangingAndRssi,Mixed}PositionEstimator{2D,3D}` | `()`, `(listener)`, `(sourceQualityScores, fingerprintReadingsQualityScores, sources, fingerprint)` and the same with `listener` | as above; use `sourceQualityScores` and `fingerprintReadingsQualityScores` |
 | `SequentialRobust{RangingAndRssi,Mixed}PositionEstimator` and their `2D`, `3D` classes | `()`, `(listener)`, `(sourceQualityScores, fingerprintReadingsQualityScores, sources, fingerprint)` and the same with `listener` (protected in the abstract classes) | `builder()` of the 2D and 3D classes, or a kept constructor plus setters |

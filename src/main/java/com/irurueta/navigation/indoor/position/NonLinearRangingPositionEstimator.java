@@ -96,28 +96,6 @@ public abstract class NonLinearRangingPositionEstimator<P extends Point<?>> exte
     }
 
     /**
-     * Constructor.
-     *
-     * @param initialPosition initial position to start position estimation.
-     */
-    protected NonLinearRangingPositionEstimator(final P initialPosition) {
-        this();
-        this.initialPosition = initialPosition;
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialPosition initial position to start position estimation.
-     * @param listener        listener in charge of handling events.
-     */
-    protected NonLinearRangingPositionEstimator(
-            final P initialPosition, final RangingPositionEstimatorListener<P> listener) {
-        this(listener);
-        this.initialPosition = initialPosition;
-    }
-
-    /**
      * Gets initial position to start position estimation.
      * If not defined, centroid of located sources position will be used to start
      * the estimation.

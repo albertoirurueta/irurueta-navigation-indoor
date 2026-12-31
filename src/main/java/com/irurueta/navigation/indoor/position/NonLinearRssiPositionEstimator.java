@@ -95,28 +95,6 @@ public abstract class NonLinearRssiPositionEstimator<P extends Point<?>> extends
     }
 
     /**
-     * Constructor.
-     *
-     * @param initialPosition initial position to start position estimation.
-     */
-    protected NonLinearRssiPositionEstimator(final P initialPosition) {
-        this();
-        this.initialPosition = initialPosition;
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialPosition initial position to start position estimation.
-     * @param listener        listener in charge of handling events.
-     */
-    protected NonLinearRssiPositionEstimator(
-            final P initialPosition, final RssiPositionEstimatorListener<P> listener) {
-        this(listener);
-        this.initialPosition = initialPosition;
-    }
-
-    /**
      * Gets initial position to start position estimation.
      * If not defined, centroid of located sources position will be used to start
      * the estimation.
