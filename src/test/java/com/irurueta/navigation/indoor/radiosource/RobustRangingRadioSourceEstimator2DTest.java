@@ -15,13 +15,23 @@
  */
 package com.irurueta.navigation.indoor.radiosource;
 
+import com.irurueta.algebra.AlgebraException;
+import com.irurueta.algebra.Matrix;
+import com.irurueta.geometry.InhomogeneousPoint2D;
 import com.irurueta.geometry.Point2D;
+import com.irurueta.navigation.indoor.RangingReadingLocated2D;
 import com.irurueta.navigation.indoor.WifiAccessPoint;
+import com.irurueta.numerical.robust.InliersData;
 import com.irurueta.numerical.robust.RobustEstimatorMethod;
 import org.junit.jupiter.api.Test;
 
+import java.util.BitSet;
+import java.util.List;
+
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 class RobustRangingRadioSourceEstimator2DTest implements
         RobustRangingRadioSourceEstimatorListener<WifiAccessPoint, Point2D> {
@@ -83,5 +93,33 @@ class RobustRangingRadioSourceEstimator2DTest implements
 
         // check
         assertInstanceOf(PROMedSRobustRangingRadioSourceEstimator2D.class, estimator);
+    }
+
+    /**
+     * Refines a preliminary solution using a single inlier, which is not enough for the inner estimator, and checks
+     * that the preliminary solution is kept and no covariance is available.
+     *
+     * @throws AlgebraException if the previous covariance cannot be created.
+     */
+    @Test
+    void attemptRefine_whenInliersAreNotEnough_keepsInputSolution() throws AlgebraException {
+        final var estimator = RobustRangingRadioSourceEstimator2D.<WifiAccessPoint>create(RobustEstimatorMethod.RANSAC);
+
+        final var inliers = new BitSet();
+        inliers.set(0);
+        final var inliersData = mock(InliersData.class);
+        when(inliersData.getInliers()).thenReturn(inliers);
+
+        final RangingReadingLocated2D<WifiAccessPoint> reading = mock();
+        estimator.readings = List.of(reading);
+        estimator.inliersData = inliersData;
+        estimator.covariance = new Matrix(1, 1);
+
+        final var initialPosition = new InhomogeneousPoint2D();
+        estimator.attemptRefine(new RobustRangingRadioSourceEstimator.Solution<>(initialPosition));
+
+        assertSame(initialPosition, estimator.getEstimatedPosition());
+        assertNull(estimator.getCovariance());
+        assertNull(estimator.getEstimatedPositionCovariance());
     }
 }

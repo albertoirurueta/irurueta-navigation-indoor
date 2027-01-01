@@ -18,6 +18,7 @@ package com.irurueta.navigation.indoor;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
+import java.io.ObjectStreamClass;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -100,5 +101,13 @@ class RssiReadingTest {
         assertEquals(reading1.getRssi(), reading2.getRssi(), 0.0);
         assertEquals(reading1.getRssiStandardDeviation(), reading2.getRssiStandardDeviation(), 0.0);
         assertEquals(reading1.getType(), reading2.getType());
+    }
+
+    /**
+     * Checks that the serialized form version of {@link RssiReading} remains the pinned one.
+     */
+    @Test
+    void serialization_whenLookedUp_hasPinnedSerialVersionUid() {
+        assertEquals(1460365002970964043L, ObjectStreamClass.lookup(RssiReading.class).getSerialVersionUID());
     }
 }

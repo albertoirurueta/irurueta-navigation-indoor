@@ -28,6 +28,11 @@ import java.util.List;
 public class BeaconLocated<P extends Point<?>> extends Beacon implements RadioSourceLocated<P> {
 
     /**
+     * Version of the serialized form of this class.
+     */
+    private static final long serialVersionUID = -5773619582152786317L;
+
+    /**
      * Position where beacon is located.
      */
     private P position;
@@ -106,6 +111,7 @@ public class BeaconLocated<P extends Point<?>> extends Beacon implements RadioSo
      *
      * @return position where beacon is located.
      */
+    @Override
     public P getPosition() {
         return position;
     }
@@ -115,6 +121,7 @@ public class BeaconLocated<P extends Point<?>> extends Beacon implements RadioSo
      *
      * @return covariance of position or null.
      */
+    @Override
     public Matrix getPositionCovariance() {
         return positionCovariance;
     }

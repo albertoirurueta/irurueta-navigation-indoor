@@ -85,7 +85,8 @@ public class LMedSRobustRangingAndRssiPositionEstimator3D extends RobustRangingA
      */
     public LMedSRobustRangingAndRssiPositionEstimator3D(
             final List<? extends RadioSourceLocated<Point3D>> sources,
-            final RangingAndRssiFingerprint<? extends RadioSource, ? extends RangingAndRssiReading<? extends RadioSource>> fingerprint,
+            final RangingAndRssiFingerprint<? extends RadioSource,
+                                            ? extends RangingAndRssiReading<? extends RadioSource>> fingerprint,
             final RobustRangingAndRssiPositionEstimatorListener<Point3D> listener) {
         super(listener);
         init();

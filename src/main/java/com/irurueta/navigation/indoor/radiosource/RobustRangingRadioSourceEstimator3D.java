@@ -17,14 +17,9 @@ package com.irurueta.navigation.indoor.radiosource;
 
 import com.irurueta.geometry.Point3D;
 import com.irurueta.navigation.LockedException;
-import com.irurueta.navigation.NavigationException;
-import com.irurueta.navigation.indoor.Beacon;
-import com.irurueta.navigation.indoor.BeaconLocated3D;
 import com.irurueta.navigation.indoor.RadioSource;
 import com.irurueta.navigation.indoor.RadioSourceLocated;
 import com.irurueta.navigation.indoor.RangingReadingLocated;
-import com.irurueta.navigation.indoor.WifiAccessPoint;
-import com.irurueta.navigation.indoor.WifiAccessPointLocated3D;
 import com.irurueta.numerical.robust.RobustEstimatorMethod;
 
 import java.util.ArrayList;
@@ -142,7 +137,6 @@ public abstract class RobustRangingRadioSourceEstimator3D<S extends RadioSource>
      *
      * @return estimated located radio source or null.
      */
-    @SuppressWarnings("unchecked")
     @Override
     public RadioSourceLocated<Point3D> getEstimatedRadioSource() {
         final var readings = getReadings();
@@ -156,27 +150,7 @@ public abstract class RobustRangingRadioSourceEstimator3D<S extends RadioSource>
             return null;
         }
 
-        final var estimatedPositionCovariance = getEstimatedPositionCovariance();
-
-        if (source instanceof WifiAccessPoint accessPoint) {
-            return WifiAccessPointLocated3D.builder(accessPoint.getBssid(), accessPoint.getFrequency(),
-                            estimatedPosition)
-                    .ssid(accessPoint.getSsid())
-                    .positionCovariance(estimatedPositionCovariance)
-                    .build();
-        } else if (source instanceof Beacon beacon) {
-            return BeaconLocated3D.builder(beacon.getIdentifiers(), beacon.getTransmittedPower(), estimatedPosition)
-                    .frequency(beacon.getFrequency())
-                    .bluetoothAddress(beacon.getBluetoothAddress())
-                    .beaconTypeCode(beacon.getBeaconTypeCode())
-                    .manufacturer(beacon.getManufacturer())
-                    .serviceUuid(beacon.getServiceUuid())
-                    .bluetoothName(beacon.getBluetoothName())
-                    .positionCovariance(estimatedPositionCovariance)
-                    .build();
-        } else {
-            return null;
-        }
+        return LocatedRadioSources.located3D(source, estimatedPosition, getEstimatedPositionCovariance());
     }
 
     /**
@@ -226,33 +200,7 @@ public abstract class RobustRangingRadioSourceEstimator3D<S extends RadioSource>
      */
     @Override
     protected void solvePreliminarySolutions(final int[] samplesIndices, final List<Solution<Point3D>> solutions) {
-        try {
-            innerReadings.clear();
-            for (final var samplesIndex : samplesIndices) {
-                innerReadings.add(readings.get(samplesIndex));
-            }
-
-            // initial position might or might not be available
-            innerEstimator.setInitialPosition(initialPosition);
-
-            innerEstimator.setReadings(innerReadings);
-
-            // for preliminary solutions, non-linear solver is not needed, and if no
-            // initial position is used, we can obtain faster solutions disabling
-            // non-linear solver and using a linear one only (because covariance is not
-            // required)
-            innerEstimator.setNonLinearSolverEnabled(initialPosition != null);
-
-            // indicates whether readings position covariances must be taken into account
-            innerEstimator.setUseReadingPositionCovariances(useReadingPositionCovariances);
-
-            innerEstimator.estimate();
-
-            final var estimatedPosition = innerEstimator.getEstimatedPosition();
-            solutions.add(new Solution<>(estimatedPosition));
-        } catch (final NavigationException ignore) {
-            // if anything fails, no solution is added
-        }
+        solveWith(innerEstimator, innerReadings, samplesIndices, solutions);
     }
 
     /**
@@ -267,54 +215,7 @@ public abstract class RobustRangingRadioSourceEstimator3D<S extends RadioSource>
      * @param result result to be refined.
      */
     protected void attemptRefine(final Solution<Point3D> result) {
-        final var initialPosition = result.getEstimatedPosition();
-
-        if (refineResult && inliersData != null) {
-            final var inliers = inliersData.getInliers();
-            final var nSamples = readings.size();
-
-            innerReadings.clear();
-
-            for (var i = 0; i < nSamples; i++) {
-                if (inliers.get(i)) {
-                    // sample is inlier
-                    innerReadings.add(readings.get(i));
-                }
-            }
-
-            try {
-                innerEstimator.setInitialPosition(initialPosition);
-                innerEstimator.setReadings(innerReadings);
-
-                innerEstimator.setNonLinearSolverEnabled(true);
-                innerEstimator.setUseReadingPositionCovariances(useReadingPositionCovariances);
-                innerEstimator.estimate();
-
-                final var cov = innerEstimator.getEstimatedCovariance();
-                if (keepCovariance && cov != null) {
-                    // keep covariance
-                    estimatedPositionCovariance = covariance = cov;
-
-                } else {
-                    covariance = null;
-                    estimatedPositionCovariance = null;
-                }
-
-                estimatedPosition = innerEstimator.getEstimatedPosition();
-            } catch (final Exception e) {
-                // refinement failed, so we return input value, and covariance
-                // becomes unavailable
-                covariance = null;
-                estimatedPositionCovariance = null;
-
-                estimatedPosition = initialPosition;
-            }
-        } else {
-            covariance = null;
-            estimatedPositionCovariance = null;
-
-            estimatedPosition = initialPosition;
-        }
+        refineWith(innerEstimator, innerReadings, result);
     }
 
     /**

@@ -45,10 +45,17 @@ public class Beacon implements Serializable, RadioSource {
     public static final double DEFAULT_FREQUENCY = 2.4e9;
 
     /**
+     * Version of the serialized form of this class.
+     */
+    private static final long serialVersionUID = -8943056431270564776L;
+
+    /**
      * The list of the multipart identifiers of the beacon. Together, these identifiers signify
      * a unique beacon. The identifiers are ordered by significance for the purpose of grouping
      * beacons.
      */
+    // The ArrayList type is part of the serialized form.
+    @SuppressWarnings("PMD.LooseCoupling")
     private ArrayList<BeaconIdentifier> identifiers;
 
     /**

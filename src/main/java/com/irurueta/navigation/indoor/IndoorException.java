@@ -23,6 +23,11 @@ import com.irurueta.navigation.NavigationException;
 public class IndoorException extends NavigationException {
 
     /**
+     * Version of the serialized form of this class.
+     */
+    private static final long serialVersionUID = -4511530215774738274L;
+
+    /**
      * Constructor.
      */
     public IndoorException() {

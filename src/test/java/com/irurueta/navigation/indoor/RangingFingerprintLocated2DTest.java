@@ -22,6 +22,7 @@ import com.irurueta.geometry.InhomogeneousPoint2D;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
+import java.io.ObjectStreamClass;
 import java.util.ArrayList;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -106,5 +107,14 @@ class RangingFingerprintLocated2DTest {
         assertEquals(fingerprint1.getReadings(), fingerprint2.getReadings());
         assertEquals(fingerprint1.getPosition(), fingerprint2.getPosition());
         assertEquals(fingerprint1.getPositionCovariance(), fingerprint2.getPositionCovariance());
+    }
+
+    /**
+     * Checks that the serialized form version of {@link RangingFingerprintLocated2D} remains the pinned one.
+     */
+    @Test
+    void serialization_whenLookedUp_hasPinnedSerialVersionUid() {
+        assertEquals(8496122962384915811L,
+                ObjectStreamClass.lookup(RangingFingerprintLocated2D.class).getSerialVersionUID());
     }
 }

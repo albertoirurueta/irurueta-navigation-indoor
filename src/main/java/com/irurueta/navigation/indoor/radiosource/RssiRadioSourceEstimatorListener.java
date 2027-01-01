@@ -19,7 +19,7 @@ import com.irurueta.geometry.Point;
 import com.irurueta.navigation.indoor.RadioSource;
 
 /**
- * Listener defining events of RssiRadioSourceEstimator
+ * Listener defining events of RssiRadioSourceEstimator.
  *
  * @param <S> a {@link RadioSource} type.
  * @param <P> a {@link Point} type.

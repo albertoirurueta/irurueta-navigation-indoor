@@ -116,7 +116,7 @@
     <sonar.projectKey>albertoirurueta_irurueta-navigation-indoor</sonar.projectKey>
     <sonar.host.url>https://sonarcloud.io</sonar.host.url>
     <sonar.coverage.jacoco.xmlReportPaths>target/site/jacoco/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
-    <!-- set -Dquality.skip=true to skip the Checkstyle checks at verify phase -->
+    <!-- set -Dquality.skip=true to skip the Checkstyle, PMD, CPD and SpotBugs checks at verify phase -->
     <quality.skip>false</quality.skip>
   </properties>
 
@@ -220,6 +220,21 @@
         <groupId>com.github.spotbugs</groupId>
         <artifactId>spotbugs-maven-plugin</artifactId>
         <version>4.9.6.0</version>
+        <configuration>
+          <excludeFilterFile>spotbugs-exclude.xml</excludeFilterFile>
+        </configuration>
+        <executions>
+          <execution>
+            <id>quality-spotbugs</id>
+            <phase>verify</phase>
+            <goals>
+              <goal>check</goal>
+            </goals>
+            <configuration>
+              <skip>${quality.skip}</skip>
+            </configuration>
+          </execution>
+        </executions>
       </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
@@ -227,6 +242,8 @@
         <version>3.6.0</version>
         <configuration>
           <configLocation>checkstyle.xml</configLocation>
+          <suppressionsLocation>suppressions.xml</suppressionsLocation>
+          <suppressionsFileExpression>checkstyle.suppressions.file</suppressionsFileExpression>
         </configuration>
         <executions>
           <execution>
@@ -256,6 +273,34 @@
               </sourceDirectories>
               <includeTestSourceDirectory>false</includeTestSourceDirectory>
               <outputFile>${project.build.directory}/checkstyle-test-result.xml</outputFile>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-pmd-plugin</artifactId>
+        <version>3.27.0</version>
+        <configuration>
+          <rulesets>
+            <ruleset>pmd-ruleset.xml</ruleset>
+          </rulesets>
+          <language>java</language>
+          <minimumTokens>100</minimumTokens>
+          <ignoreIdentifiers>false</ignoreIdentifiers>
+          <!-- accepted duplications, each with its reason -->
+          <excludeFromFailureFile>cpd-exclusions.txt</excludeFromFailureFile>
+        </configuration>
+        <executions>
+          <execution>
+            <id>quality-pmd</id>
+            <phase>verify</phase>
+            <goals>
+              <goal>check</goal>
+              <goal>cpd-check</goal>
+            </goals>
+            <configuration>
+              <skip>${quality.skip}</skip>
             </configuration>
           </execution>
         </executions>
@@ -423,6 +468,8 @@
         <version>3.6.0</version>
         <configuration>
           <configLocation>checkstyle.xml</configLocation>
+          <suppressionsLocation>suppressions.xml</suppressionsLocation>
+          <suppressionsFileExpression>checkstyle.suppressions.file</suppressionsFileExpression>
         </configuration>
         <reportSets>
           <reportSet>
@@ -437,11 +484,22 @@
         <groupId>com.github.spotbugs</groupId>
         <artifactId>spotbugs-maven-plugin</artifactId>
         <version>4.9.6.0</version>
+        <configuration>
+          <excludeFilterFile>spotbugs-exclude.xml</excludeFilterFile>
+        </configuration>
       </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-pmd-plugin</artifactId>
         <version>3.27.0</version>
+        <configuration>
+          <rulesets>
+            <ruleset>pmd-ruleset.xml</ruleset>
+          </rulesets>
+          <language>java</language>
+          <minimumTokens>100</minimumTokens>
+          <ignoreIdentifiers>false</ignoreIdentifiers>
+        </configuration>
       </plugin>
       <!--
       adds cross reference into source for easier navigation of source in

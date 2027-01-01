@@ -17,6 +17,7 @@ package com.irurueta.navigation.indoor.radiosource;
 
 import com.irurueta.geometry.Point;
 import com.irurueta.navigation.LockedException;
+import com.irurueta.navigation.NavigationException;
 import com.irurueta.navigation.indoor.RadioSource;
 import com.irurueta.navigation.indoor.RssiReadingLocated;
 import com.irurueta.navigation.indoor.Utils;
@@ -472,7 +473,7 @@ public abstract class RobustRssiRadioSourceEstimator<S extends RadioSource, P ex
      * @param samplesIndices indices of subset samples.
      * @param solutions      instance where solution will be stored.
      */
-    protected abstract void solvePreliminarySolutions(final int[] samplesIndices, final List<Solution<P>> solutions);
+    protected abstract void solvePreliminarySolutions(int[] samplesIndices, List<Solution<P>> solutions);
 
     /**
      * Estimates residual for a solution obtained for a subset of samples.
@@ -483,37 +484,157 @@ public abstract class RobustRssiRadioSourceEstimator<S extends RadioSource, P ex
      */
     @SuppressWarnings("DuplicatedCode")
     protected double residual(final Solution<P> currentEstimation, final int i) {
-        // Model fitted internally is equal to:
-        // Pr (dBm) = 10 * log(Pte * k^n / d^n) = 10*n*log(k) + 10*log(Pte) - 5*n*log(d^2)
-        // where:
-        // Pr is received, expressed in dBm
-        // Pte is equivalent transmitted power, expressed in dBm
-        // k is a constant equal to k = c^2 / (pi * f)^2, where c is speed of light
-        // and d is equal to distance between fingerprint and estimated position
         final var reading = readings.get(i);
-        final var frequency = reading.getSource().getFrequency();
+        return EstimationHelper.rssiResidual(reading.getSource().getFrequency(),
+                currentEstimation.getEstimatedPathLossExponent(), reading.getPosition(),
+                currentEstimation.getEstimatedPosition(), currentEstimation.getEstimatedTransmittedPowerdBm(),
+                reading.getRssi());
+    }
 
-        final var pathLossExponent = currentEstimation.getEstimatedPathLossExponent();
+    /**
+     * Computes a preliminary solution for a subset of samples. Body shared by the 2D and 3D estimators.
+     *
+     * @param inner          estimator used internally.
+     * @param innerReadings  list used to hold the readings of the subset.
+     * @param samplesIndices indices of subset samples.
+     * @param solutions      instance where solution will be stored.
+     */
+    final void solveWith(
+            final RssiRadioSourceEstimator<S, P> inner, final List<RssiReadingLocated<S, P>> innerReadings,
+            final int[] samplesIndices, final List<Solution<P>> solutions) {
 
-        // compute k as the constant part of the isotropic received power formula
-        // so that: Pr = Pte*k^n/d^n
-        final var k = RssiRadioSourceEstimator.SPEED_OF_LIGHT / (4.0 * Math.PI * frequency);
-        final var kdB = 10.0 * pathLossExponent * Math.log10(k);
+        try {
+            selectSamples(samplesIndices, innerReadings);
 
-        // get distance from estimated radio source position and reading position
-        final var readingPosition = reading.getPosition();
-        final var radioSourcePosition = currentEstimation.getEstimatedPosition();
+            // initial transmitted power and position might or might not be available
+            inner.setInitialTransmittedPowerdBm(initialTransmittedPowerdBm);
+            inner.setInitialPosition(initialPosition);
+            inner.setInitialPathLossExponent(initialPathLossExponent);
 
-        final var sqrDistance = radioSourcePosition.sqrDistanceTo(readingPosition);
+            inner.setTransmittedPowerEstimationEnabled(transmittedPowerEstimationEnabled);
+            inner.setPositionEstimationEnabled(positionEstimationEnabled);
+            inner.setPathLossEstimationEnabled(pathLossEstimationEnabled);
 
-        final var transmittedPowerdBm = currentEstimation.getEstimatedTransmittedPowerdBm();
+            inner.setReadings(innerReadings);
 
-        // compute expected received power assuming isotropic transmission
-        // and compare against measured RSSI at fingerprint location
-        final var expectedRSSI = kdB + transmittedPowerdBm - 5.0 * pathLossExponent * Math.log10(sqrDistance);
-        final var rssi = reading.getRssi();
+            inner.estimate();
 
-        return Math.abs(expectedRSSI - rssi);
+            final var estimatedPosition = inner.getEstimatedPosition();
+            final var estimatedTransmittedPowerdBm = inner.getEstimatedTransmittedPowerdBm();
+            final var estimatedPathLossExponent = inner.getEstimatedPathLossExponent();
+            solutions.add(new Solution<>(estimatedPosition, estimatedTransmittedPowerdBm, estimatedPathLossExponent));
+        } catch (final NavigationException ignore) {
+            // if anything fails, no solution is added
+        }
+    }
+
+    /**
+     * Refines a result if requested and stores it as the estimation. Body shared by the 2D and 3D
+     * estimators.
+     *
+     * @param inner         estimator used internally.
+     * @param innerReadings list used to hold the inlier readings.
+     * @param result        result to be refined.
+     */
+    final void refineWith(
+            final RssiRadioSourceEstimator<S, P> inner, final List<RssiReadingLocated<S, P>> innerReadings,
+            final Solution<P> result) {
+        final var initialPosition = result.getEstimatedPosition();
+        final var initialTransmittedPowerdBm = result.getEstimatedTransmittedPowerdBm();
+        final var initialPathLossExponent = result.getEstimatedPathLossExponent();
+
+        if (refineResult && inliersData != null) {
+            selectInliers(innerReadings);
+
+            try {
+                inner.setInitialPosition(initialPosition);
+                inner.setInitialTransmittedPowerdBm(initialTransmittedPowerdBm);
+                inner.setInitialPathLossExponent(initialPathLossExponent);
+                inner.setTransmittedPowerEstimationEnabled(transmittedPowerEstimationEnabled);
+                inner.setPositionEstimationEnabled(positionEstimationEnabled);
+                inner.setPathLossEstimationEnabled(pathLossEstimationEnabled);
+                inner.setReadings(innerReadings);
+
+                inner.estimate();
+
+                final var cov = inner.getEstimatedCovariance();
+                if (keepCovariance && cov != null) {
+                    // keep covariance
+                    covariance = cov;
+
+                    final var dims = getNumberOfDimensions();
+                    var pos = 0;
+                    if (positionEstimationEnabled) {
+                        // position estimation enabled
+                        final var d = dims - 1;
+                        if (estimatedPositionCovariance == null) {
+                            estimatedPositionCovariance = covariance.getSubmatrix(0, 0, d, d);
+                        } else {
+                            covariance.getSubmatrix(0, 0, d, d, estimatedPositionCovariance);
+                        }
+                        pos += dims;
+                    } else {
+                        // position estimation disabled
+                        estimatedPositionCovariance = null;
+                    }
+
+                    if (transmittedPowerEstimationEnabled) {
+                        // transmitted power estimation enabled
+                        estimatedTransmittedPowerVariance = covariance.getElementAt(pos, pos);
+                        pos++;
+                    } else {
+                        // transmitted power estimation disabled
+                        estimatedTransmittedPowerVariance = null;
+                    }
+
+                    if (pathLossEstimationEnabled) {
+                        // path-loss exponent estimation enabled
+                        estimatedPathLossExponentVariance = covariance.getElementAt(pos, pos);
+                    } else {
+                        // path-loss exponent estimation disabled
+                        estimatedPathLossExponentVariance = null;
+                    }
+                } else {
+                    covariance = null;
+                    estimatedPositionCovariance = null;
+                    estimatedTransmittedPowerVariance = null;
+                    estimatedPathLossExponentVariance = null;
+                }
+
+                estimatedPosition = inner.getEstimatedPosition();
+                estimatedTransmittedPowerdBm = inner.getEstimatedTransmittedPowerdBm();
+                estimatedPathLossExponent = inner.getEstimatedPathLossExponent();
+            } catch (final NavigationException | IllegalArgumentException e) {
+                // refinement failed, so we return input value, and covariance
+                // becomes unavailable
+                covariance = null;
+                estimatedPositionCovariance = null;
+                estimatedTransmittedPowerVariance = null;
+                estimatedPathLossExponentVariance = null;
+
+                estimatedPosition = initialPosition;
+                estimatedTransmittedPowerdBm = initialTransmittedPowerdBm;
+                estimatedPathLossExponent = initialPathLossExponent;
+            }
+        } else {
+            covariance = null;
+            estimatedPositionCovariance = null;
+            estimatedTransmittedPowerVariance = null;
+            estimatedPathLossExponentVariance = null;
+
+            estimatedPosition = initialPosition;
+            estimatedTransmittedPowerdBm = initialTransmittedPowerdBm;
+            estimatedPathLossExponent = initialPathLossExponent;
+        }
+    }
+
+    /**
+     * Builds the description of the problem solved by the robust estimators.
+     *
+     * @return the problem being solved.
+     */
+    final RobustEstimationProblem<Solution<P>> problem() {
+        return new RobustEstimationProblem<>(this, listener, this::solvePreliminarySolutions, this::residual);
     }
 
     /**

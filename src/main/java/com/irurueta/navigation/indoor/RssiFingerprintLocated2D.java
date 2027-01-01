@@ -30,6 +30,11 @@ public class RssiFingerprintLocated2D<S extends RadioSource, R extends RssiReadi
         RssiFingerprintLocated<S, R, Point2D> {
 
     /**
+     * Version of the serialized form of this class.
+     */
+    private static final long serialVersionUID = -2796333884692850709L;
+
+    /**
      * Constructor.
      *
      * @param readings non-located RSSI readings defining the fingerprint.

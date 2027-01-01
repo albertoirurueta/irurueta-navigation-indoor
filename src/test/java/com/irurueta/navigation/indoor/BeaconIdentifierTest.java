@@ -19,6 +19,7 @@ import com.irurueta.statistics.UniformRandomizer;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
+import java.io.ObjectStreamClass;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -314,5 +315,13 @@ class BeaconIdentifierTest {
         // check
         assertEquals(id1, id2);
         assertNotSame(id1, id2);
+    }
+
+    /**
+     * Checks that the serialized form version of {@link BeaconIdentifier} remains the pinned one.
+     */
+    @Test
+    void serialization_whenLookedUp_hasPinnedSerialVersionUid() {
+        assertEquals(-6590209068455108357L, ObjectStreamClass.lookup(BeaconIdentifier.class).getSerialVersionUID());
     }
 }

@@ -27,6 +27,11 @@ import com.irurueta.geometry.Point2D;
 public class RangingAndRssiReadingLocated2D<S extends RadioSource> extends RangingAndRssiReadingLocated<S, Point2D> {
 
     /**
+     * Version of the serialized form of this class.
+     */
+    private static final long serialVersionUID = 6971317661411031917L;
+
+    /**
      * Constructor.
      *
      * @param source   radio source associated to this reading.

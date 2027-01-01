@@ -30,6 +30,7 @@ import com.irurueta.navigation.indoor.WifiAccessPointLocated2D;
 import com.irurueta.statistics.UniformRandomizer;
 
 import java.util.ArrayList;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
@@ -129,9 +130,9 @@ class ReadingSorterTest {
 
         var previousQuality = Double.MAX_VALUE;
         for (var j = 0; j < numReadings; j++) {
-            final var readingWithQualityScore = result.getFirst().readingsWithQualityScores.get(j);
-            assertTrue(previousQuality >= readingWithQualityScore.qualityScore);
-            previousQuality = readingWithQualityScore.qualityScore;
+            final var readingWithQualityScore = result.getFirst().getReadingsWithQualityScores().get(j);
+            assertTrue(previousQuality >= readingWithQualityScore.getQualityScore());
+            previousQuality = readingWithQualityScore.getQualityScore();
         }
     }
 
@@ -177,9 +178,9 @@ class ReadingSorterTest {
 
         var previousQuality = Double.MAX_VALUE;
         for (var j = 0; j < numReadings; j++) {
-            final var readingWithQualityScore = result.getFirst().readingsWithQualityScores.get(j);
-            assertTrue(previousQuality >= readingWithQualityScore.qualityScore);
-            previousQuality = readingWithQualityScore.qualityScore;
+            final var readingWithQualityScore = result.getFirst().getReadingsWithQualityScores().get(j);
+            assertTrue(previousQuality >= readingWithQualityScore.getQualityScore());
+            previousQuality = readingWithQualityScore.getQualityScore();
         }
     }
 
@@ -223,9 +224,9 @@ class ReadingSorterTest {
 
         var previousQuality = Double.MAX_VALUE;
         for (var j = 0; j < numReadings; j++) {
-            final var readingWithQualityScore = result.getFirst().readingsWithQualityScores.get(j);
-            assertTrue(previousQuality >= readingWithQualityScore.qualityScore);
-            previousQuality = readingWithQualityScore.qualityScore;
+            final var readingWithQualityScore = result.getFirst().getReadingsWithQualityScores().get(j);
+            assertTrue(previousQuality >= readingWithQualityScore.getQualityScore());
+            previousQuality = readingWithQualityScore.getQualityScore();
         }
     }
 
@@ -277,9 +278,9 @@ class ReadingSorterTest {
         var previousQuality = Double.MAX_VALUE;
         var previousType = ReadingType.RANGING_READING;
         for (k = 0; k < 3 * numReadings; k++) {
-            final var readingWithQualityScore = result.getFirst().readingsWithQualityScores.get(k);
+            final var readingWithQualityScore = result.getFirst().getReadingsWithQualityScores().get(k);
 
-            final var type = readingWithQualityScore.reading.getType();
+            final var type = readingWithQualityScore.getReading().getType();
             if (type != previousType) {
                 // check correct order of type changes
                 if (type == ReadingType.RANGING_AND_RSSI_READING) {
@@ -291,11 +292,11 @@ class ReadingSorterTest {
 
                 // when type changes reset quality score
                 previousQuality = Double.MAX_VALUE;
-                previousType = readingWithQualityScore.reading.getType();
+                previousType = readingWithQualityScore.getReading().getType();
             }
 
-            assertTrue(previousQuality >= readingWithQualityScore.qualityScore);
-            previousQuality = readingWithQualityScore.qualityScore;
+            assertTrue(previousQuality >= readingWithQualityScore.getQualityScore());
+            previousQuality = readingWithQualityScore.getQualityScore();
         }
     }
 
@@ -340,8 +341,8 @@ class ReadingSorterTest {
         assertEquals(1, result.size());
 
         for (var j = 0; j < numReadings; j++) {
-            final var readingWithQualityScore = result.getFirst().readingsWithQualityScores.get(j);
-            assertSame(readingWithQualityScore.reading, readings.get(j));
+            final var readingWithQualityScore = result.getFirst().getReadingsWithQualityScores().get(j);
+            assertSame(readingWithQualityScore.getReading(), readings.get(j));
         }
     }
 
@@ -388,8 +389,8 @@ class ReadingSorterTest {
         assertEquals(1, result.size());
 
         for (var j = 0; j < numReadings; j++) {
-            final var readingWithQualityScore = result.getFirst().readingsWithQualityScores.get(j);
-            assertSame(readingWithQualityScore.reading, readings.get(j));
+            final var readingWithQualityScore = result.getFirst().getReadingsWithQualityScores().get(j);
+            assertSame(readingWithQualityScore.getReading(), readings.get(j));
         }
     }
 
@@ -434,8 +435,8 @@ class ReadingSorterTest {
         assertEquals(1, result.size());
 
         for (var j = 0; j < numReadings; j++) {
-            final var readingWithQualityScore = result.getFirst().readingsWithQualityScores.get(j);
-            assertSame(readingWithQualityScore.reading, readings.get(j));
+            final var readingWithQualityScore = result.getFirst().getReadingsWithQualityScores().get(j);
+            assertSame(readingWithQualityScore.getReading(), readings.get(j));
         }
     }
 
@@ -488,9 +489,9 @@ class ReadingSorterTest {
 
         var previousType = ReadingType.RANGING_READING;
         for (k = 0; k < 3 * numReadings; k++) {
-            final var readingWithQualityScore = result.getFirst().readingsWithQualityScores.get(k);
+            final var readingWithQualityScore = result.getFirst().getReadingsWithQualityScores().get(k);
 
-            final var type = readingWithQualityScore.reading.getType();
+            final var type = readingWithQualityScore.getReading().getType();
             if (type != previousType) {
                 // check correct order of type changes
                 if (type == ReadingType.RANGING_AND_RSSI_READING) {
@@ -501,10 +502,10 @@ class ReadingSorterTest {
                 }
 
                 // when type changes reset quality score
-                previousType = readingWithQualityScore.reading.getType();
+                previousType = readingWithQualityScore.getReading().getType();
             }
 
-            assertEquals(readingQualityScoreValue, readingWithQualityScore.qualityScore, 0.0);
+            assertEquals(readingQualityScoreValue, readingWithQualityScore.getQualityScore(), 0.0);
         }
     }
 
@@ -549,14 +550,14 @@ class ReadingSorterTest {
         var previousSourceQuality = Double.MAX_VALUE;
         for (var i = 0; i < numSources; i++) {
             final var sourceWithQualityScore = result.get(i);
-            assertTrue(previousSourceQuality >= sourceWithQualityScore.qualityScore);
-            previousSourceQuality = sourceWithQualityScore.qualityScore;
+            assertTrue(previousSourceQuality >= sourceWithQualityScore.getQualityScore());
+            previousSourceQuality = sourceWithQualityScore.getQualityScore();
 
             var previousReadingQuality = Double.MAX_VALUE;
             for (var j = 0; j < numReadings; j++) {
-                final var readingWithQualityScore = sourceWithQualityScore.readingsWithQualityScores.get(j);
-                assertTrue(previousReadingQuality >= readingWithQualityScore.qualityScore);
-                previousReadingQuality = readingWithQualityScore.qualityScore;
+                final var readingWithQualityScore = sourceWithQualityScore.getReadingsWithQualityScores().get(j);
+                assertTrue(previousReadingQuality >= readingWithQualityScore.getQualityScore());
+                previousReadingQuality = readingWithQualityScore.getQualityScore();
             }
         }
     }
@@ -604,14 +605,14 @@ class ReadingSorterTest {
         var previousSourceQuality = Double.MAX_VALUE;
         for (var i = 0; i < numSources; i++) {
             final var sourceWithQualityScore = result.get(i);
-            assertTrue(previousSourceQuality >= sourceWithQualityScore.qualityScore);
-            previousSourceQuality = sourceWithQualityScore.qualityScore;
+            assertTrue(previousSourceQuality >= sourceWithQualityScore.getQualityScore());
+            previousSourceQuality = sourceWithQualityScore.getQualityScore();
 
             var previousReadingQuality = Double.MAX_VALUE;
             for (var j = 0; j < numReadings; j++) {
-                final var readingWithQualityScore = sourceWithQualityScore.readingsWithQualityScores.get(j);
-                assertTrue(previousReadingQuality >= readingWithQualityScore.qualityScore);
-                previousReadingQuality = readingWithQualityScore.qualityScore;
+                final var readingWithQualityScore = sourceWithQualityScore.getReadingsWithQualityScores().get(j);
+                assertTrue(previousReadingQuality >= readingWithQualityScore.getQualityScore());
+                previousReadingQuality = readingWithQualityScore.getQualityScore();
             }
         }
     }
@@ -657,14 +658,14 @@ class ReadingSorterTest {
         var previousSourceQuality = Double.MAX_VALUE;
         for (var i = 0; i < numSources; i++) {
             final var sourceWithQualityScore = result.get(i);
-            assertTrue(previousSourceQuality >= sourceWithQualityScore.qualityScore);
-            previousSourceQuality = sourceWithQualityScore.qualityScore;
+            assertTrue(previousSourceQuality >= sourceWithQualityScore.getQualityScore());
+            previousSourceQuality = sourceWithQualityScore.getQualityScore();
 
             var previousReadingQuality = Double.MAX_VALUE;
             for (var j = 0; j < numReadings; j++) {
-                final var readingWithQualityScore = sourceWithQualityScore.readingsWithQualityScores.get(j);
-                assertTrue(previousReadingQuality >= readingWithQualityScore.qualityScore);
-                previousReadingQuality = readingWithQualityScore.qualityScore;
+                final var readingWithQualityScore = sourceWithQualityScore.getReadingsWithQualityScores().get(j);
+                assertTrue(previousReadingQuality >= readingWithQualityScore.getQualityScore());
+                previousReadingQuality = readingWithQualityScore.getQualityScore();
             }
         }
     }
@@ -717,15 +718,15 @@ class ReadingSorterTest {
         var previousSourceQuality = Double.MAX_VALUE;
         for (var i = 0; i < numSources; i++) {
             final var sourceWithQualityScore = result.get(i);
-            assertTrue(previousSourceQuality >= sourceWithQualityScore.qualityScore);
-            previousSourceQuality = sourceWithQualityScore.qualityScore;
+            assertTrue(previousSourceQuality >= sourceWithQualityScore.getQualityScore());
+            previousSourceQuality = sourceWithQualityScore.getQualityScore();
 
             var previousReadingQuality = Double.MAX_VALUE;
             var previousType = ReadingType.RANGING_READING;
             for (k = 0; k < 3 * numReadings; k++) {
-                final var readingWithQualityScore = sourceWithQualityScore.readingsWithQualityScores.get(k);
+                final var readingWithQualityScore = sourceWithQualityScore.getReadingsWithQualityScores().get(k);
 
-                final var type = readingWithQualityScore.reading.getType();
+                final var type = readingWithQualityScore.getReading().getType();
                 if (type != previousType) {
                     // check correct order of type changes
                     if (type == ReadingType.RANGING_AND_RSSI_READING) {
@@ -737,11 +738,11 @@ class ReadingSorterTest {
 
                     // when type changes reset quality score
                     previousReadingQuality = Double.MAX_VALUE;
-                    previousType = readingWithQualityScore.reading.getType();
+                    previousType = readingWithQualityScore.getReading().getType();
                 }
 
-                assertTrue(previousReadingQuality >= readingWithQualityScore.qualityScore);
-                previousReadingQuality = readingWithQualityScore.qualityScore;
+                assertTrue(previousReadingQuality >= readingWithQualityScore.getQualityScore());
+                previousReadingQuality = readingWithQualityScore.getQualityScore();
             }
         }
     }
@@ -788,12 +789,12 @@ class ReadingSorterTest {
         var previousSourceQuality = Double.MAX_VALUE;
         for (var i = 0; i < numSources; i++) {
             final var sourceWithQualityScore = result.get(i);
-            assertTrue(previousSourceQuality >= sourceWithQualityScore.qualityScore);
-            previousSourceQuality = sourceWithQualityScore.qualityScore;
+            assertTrue(previousSourceQuality >= sourceWithQualityScore.getQualityScore());
+            previousSourceQuality = sourceWithQualityScore.getQualityScore();
 
             for (var j = 0; j < numReadings; j++) {
-                final var readingWithQualityScore = sourceWithQualityScore.readingsWithQualityScores.get(j);
-                assertEquals(readingQualityScoreValue, readingWithQualityScore.qualityScore, 0.0);
+                final var readingWithQualityScore = sourceWithQualityScore.getReadingsWithQualityScores().get(j);
+                assertEquals(readingQualityScoreValue, readingWithQualityScore.getQualityScore(), 0.0);
             }
         }
     }
@@ -842,12 +843,12 @@ class ReadingSorterTest {
         var previousSourceQuality = Double.MAX_VALUE;
         for (var i = 0; i < numSources; i++) {
             final var sourceWithQualityScore = result.get(i);
-            assertTrue(previousSourceQuality >= sourceWithQualityScore.qualityScore);
-            previousSourceQuality = sourceWithQualityScore.qualityScore;
+            assertTrue(previousSourceQuality >= sourceWithQualityScore.getQualityScore());
+            previousSourceQuality = sourceWithQualityScore.getQualityScore();
 
             for (var j = 0; j < numReadings; j++) {
-                final var readingWithQualityScore = sourceWithQualityScore.readingsWithQualityScores.get(j);
-                assertEquals(readingQualityScoreValue, readingWithQualityScore.qualityScore, 0.0);
+                final var readingWithQualityScore = sourceWithQualityScore.getReadingsWithQualityScores().get(j);
+                assertEquals(readingQualityScoreValue, readingWithQualityScore.getQualityScore(), 0.0);
             }
         }
     }
@@ -894,12 +895,12 @@ class ReadingSorterTest {
         var previousSourceQuality = Double.MAX_VALUE;
         for (var i = 0; i < numSources; i++) {
             final var sourceWithQualityScore = result.get(i);
-            assertTrue(previousSourceQuality >= sourceWithQualityScore.qualityScore);
-            previousSourceQuality = sourceWithQualityScore.qualityScore;
+            assertTrue(previousSourceQuality >= sourceWithQualityScore.getQualityScore());
+            previousSourceQuality = sourceWithQualityScore.getQualityScore();
 
             for (var j = 0; j < numReadings; j++) {
-                final var readingWithQualityScore = sourceWithQualityScore.readingsWithQualityScores.get(j);
-                assertEquals(readingQualityScoreValue, readingWithQualityScore.qualityScore, 0.0);
+                final var readingWithQualityScore = sourceWithQualityScore.getReadingsWithQualityScores().get(j);
+                assertEquals(readingQualityScoreValue, readingWithQualityScore.getQualityScore(), 0.0);
             }
         }
     }
@@ -953,14 +954,14 @@ class ReadingSorterTest {
         var previousSourceQuality = Double.MAX_VALUE;
         for (var i = 0; i < numSources; i++) {
             final var sourceWithQualityScore = result.get(i);
-            assertTrue(previousSourceQuality >= sourceWithQualityScore.qualityScore);
-            previousSourceQuality = sourceWithQualityScore.qualityScore;
+            assertTrue(previousSourceQuality >= sourceWithQualityScore.getQualityScore());
+            previousSourceQuality = sourceWithQualityScore.getQualityScore();
 
             var previousType = ReadingType.RANGING_READING;
             for (var j = 0; j < numReadings; j++) {
-                final var readingWithQualityScore = sourceWithQualityScore.readingsWithQualityScores.get(j);
+                final var readingWithQualityScore = sourceWithQualityScore.getReadingsWithQualityScores().get(j);
 
-                final var type = readingWithQualityScore.reading.getType();
+                final var type = readingWithQualityScore.getReading().getType();
                 if (type != previousType) {
                     // check correct order of type changes
                     if (type == ReadingType.RANGING_AND_RSSI_READING) {
@@ -971,10 +972,10 @@ class ReadingSorterTest {
                     }
 
                     // when type changes reset quality score
-                    previousType = readingWithQualityScore.reading.getType();
+                    previousType = readingWithQualityScore.getReading().getType();
                 }
 
-                assertEquals(readingQualityScoreValue, readingWithQualityScore.qualityScore, 0.0);
+                assertEquals(readingQualityScoreValue, readingWithQualityScore.getQualityScore(), 0.0);
             }
         }
     }
@@ -1020,14 +1021,14 @@ class ReadingSorterTest {
 
         for (var i = 0; i < numSources; i++) {
             final var sourceWithQualityScore = result.get(i);
-            assertSame(sourceWithQualityScore.source, sources.get(i));
-            assertEquals(sourceWithQualityScore.qualityScore, sourceQualityScoreValue, 0.0);
+            assertSame(sourceWithQualityScore.getSource(), sources.get(i));
+            assertEquals(sourceWithQualityScore.getQualityScore(), sourceQualityScoreValue, 0.0);
 
             var previousReadingQuality = Double.MAX_VALUE;
             for (var j = 0; j < numReadings; j++) {
-                final var readingWithQualityScore = sourceWithQualityScore.readingsWithQualityScores.get(j);
-                assertTrue(previousReadingQuality >= readingWithQualityScore.qualityScore);
-                previousReadingQuality = readingWithQualityScore.qualityScore;
+                final var readingWithQualityScore = sourceWithQualityScore.getReadingsWithQualityScores().get(j);
+                assertTrue(previousReadingQuality >= readingWithQualityScore.getQualityScore());
+                previousReadingQuality = readingWithQualityScore.getQualityScore();
             }
         }
     }
@@ -1075,14 +1076,14 @@ class ReadingSorterTest {
 
         for (var i = 0; i < numSources; i++) {
             final var sourceWithQualityScore = result.get(i);
-            assertSame(sourceWithQualityScore.source, sources.get(i));
-            assertEquals(sourceWithQualityScore.qualityScore, sourceQualityScoreValue, 0.0);
+            assertSame(sourceWithQualityScore.getSource(), sources.get(i));
+            assertEquals(sourceWithQualityScore.getQualityScore(), sourceQualityScoreValue, 0.0);
 
             var previousReadingQuality = Double.MAX_VALUE;
             for (var j = 0; j < numReadings; j++) {
-                final var readingWithQualityScore = sourceWithQualityScore.readingsWithQualityScores.get(j);
-                assertTrue(previousReadingQuality >= readingWithQualityScore.qualityScore);
-                previousReadingQuality = readingWithQualityScore.qualityScore;
+                final var readingWithQualityScore = sourceWithQualityScore.getReadingsWithQualityScores().get(j);
+                assertTrue(previousReadingQuality >= readingWithQualityScore.getQualityScore());
+                previousReadingQuality = readingWithQualityScore.getQualityScore();
             }
         }
     }
@@ -1128,14 +1129,14 @@ class ReadingSorterTest {
 
         for (var i = 0; i < numSources; i++) {
             final var sourceWithQualityScore = result.get(i);
-            assertSame(sourceWithQualityScore.source, sources.get(i));
-            assertEquals(sourceWithQualityScore.qualityScore, sourceQualityScoreValue, 0.0);
+            assertSame(sourceWithQualityScore.getSource(), sources.get(i));
+            assertEquals(sourceWithQualityScore.getQualityScore(), sourceQualityScoreValue, 0.0);
 
             var previousReadingQuality = Double.MAX_VALUE;
             for (var j = 0; j < numReadings; j++) {
-                final var readingWithQualityScore = sourceWithQualityScore.readingsWithQualityScores.get(j);
-                assertTrue(previousReadingQuality >= readingWithQualityScore.qualityScore);
-                previousReadingQuality = readingWithQualityScore.qualityScore;
+                final var readingWithQualityScore = sourceWithQualityScore.getReadingsWithQualityScores().get(j);
+                assertTrue(previousReadingQuality >= readingWithQualityScore.getQualityScore());
+                previousReadingQuality = readingWithQualityScore.getQualityScore();
             }
         }
     }
@@ -1188,15 +1189,15 @@ class ReadingSorterTest {
 
         for (var i = 0; i < numSources; i++) {
             final var sourceWithQualityScore = result.get(i);
-            assertSame(sourceWithQualityScore.source, sources.get(i));
-            assertEquals(sourceWithQualityScore.qualityScore, sourceQualityScoreValue, 0.0);
+            assertSame(sourceWithQualityScore.getSource(), sources.get(i));
+            assertEquals(sourceWithQualityScore.getQualityScore(), sourceQualityScoreValue, 0.0);
 
             var previousReadingQuality = Double.MAX_VALUE;
             var previousType = ReadingType.RANGING_READING;
             for (k = 0; k < 3 * numReadings; k++) {
-                final var readingWithQualityScore = sourceWithQualityScore.readingsWithQualityScores.get(k);
+                final var readingWithQualityScore = sourceWithQualityScore.getReadingsWithQualityScores().get(k);
 
-                final var type = readingWithQualityScore.reading.getType();
+                final var type = readingWithQualityScore.getReading().getType();
                 if (type != previousType) {
                     // check correct order of type changes
                     if (type == ReadingType.RANGING_AND_RSSI_READING) {
@@ -1208,11 +1209,11 @@ class ReadingSorterTest {
 
                     // when type changes reset quality score
                     previousReadingQuality = Double.MAX_VALUE;
-                    previousType = readingWithQualityScore.reading.getType();
+                    previousType = readingWithQualityScore.getReading().getType();
                 }
 
-                assertTrue(previousReadingQuality >= readingWithQualityScore.qualityScore);
-                previousReadingQuality = readingWithQualityScore.qualityScore;
+                assertTrue(previousReadingQuality >= readingWithQualityScore.getQualityScore());
+                previousReadingQuality = readingWithQualityScore.getQualityScore();
             }
         }
     }
@@ -1259,12 +1260,12 @@ class ReadingSorterTest {
 
         for (var i = 0; i < numSources; i++) {
             final var sourceWithQualityScore = result.get(i);
-            assertSame(sourceWithQualityScore.source, sources.get(i));
-            assertEquals(sourceWithQualityScore.qualityScore, sourceQualityScoreValue, 0.0);
+            assertSame(sourceWithQualityScore.getSource(), sources.get(i));
+            assertEquals(sourceWithQualityScore.getQualityScore(), sourceQualityScoreValue, 0.0);
 
             for (var j = 0; j < numReadings; j++) {
-                final var readingWithQualityScore = sourceWithQualityScore.readingsWithQualityScores.get(j);
-                assertEquals(readingQualityScoreValue, readingWithQualityScore.qualityScore, 0.0);
+                final var readingWithQualityScore = sourceWithQualityScore.getReadingsWithQualityScores().get(j);
+                assertEquals(readingQualityScoreValue, readingWithQualityScore.getQualityScore(), 0.0);
             }
         }
     }
@@ -1313,12 +1314,12 @@ class ReadingSorterTest {
 
         for (var i = 0; i < numSources; i++) {
             final var sourceWithQualityScore = result.get(i);
-            assertSame(sourceWithQualityScore.source, sources.get(i));
-            assertEquals(sourceWithQualityScore.qualityScore, sourceQualityScoreValue, 0.0);
+            assertSame(sourceWithQualityScore.getSource(), sources.get(i));
+            assertEquals(sourceWithQualityScore.getQualityScore(), sourceQualityScoreValue, 0.0);
 
             for (var j = 0; j < numReadings; j++) {
-                final var readingWithQualityScore = sourceWithQualityScore.readingsWithQualityScores.get(j);
-                assertEquals(readingQualityScoreValue, readingWithQualityScore.qualityScore, 0.0);
+                final var readingWithQualityScore = sourceWithQualityScore.getReadingsWithQualityScores().get(j);
+                assertEquals(readingQualityScoreValue, readingWithQualityScore.getQualityScore(), 0.0);
             }
         }
     }
@@ -1365,12 +1366,12 @@ class ReadingSorterTest {
 
         for (var i = 0; i < numSources; i++) {
             final var sourceWithQualityScore = result.get(i);
-            assertSame(sourceWithQualityScore.source, sources.get(i));
-            assertEquals(sourceWithQualityScore.qualityScore, sourceQualityScoreValue, 0.0);
+            assertSame(sourceWithQualityScore.getSource(), sources.get(i));
+            assertEquals(sourceWithQualityScore.getQualityScore(), sourceQualityScoreValue, 0.0);
 
             for (var j = 0; j < numReadings; j++) {
-                final var readingWithQualityScore = sourceWithQualityScore.readingsWithQualityScores.get(j);
-                assertEquals(readingQualityScoreValue, readingWithQualityScore.qualityScore, 0.0);
+                final var readingWithQualityScore = sourceWithQualityScore.getReadingsWithQualityScores().get(j);
+                assertEquals(readingQualityScoreValue, readingWithQualityScore.getQualityScore(), 0.0);
             }
         }
     }
@@ -1424,14 +1425,14 @@ class ReadingSorterTest {
 
         for (var i = 0; i < numSources; i++) {
             final var sourceWithQualityScore = result.get(i);
-            assertSame(sourceWithQualityScore.source, sources.get(i));
-            assertEquals(sourceWithQualityScore.qualityScore, sourceQualityScoreValue, 0.0);
+            assertSame(sourceWithQualityScore.getSource(), sources.get(i));
+            assertEquals(sourceWithQualityScore.getQualityScore(), sourceQualityScoreValue, 0.0);
 
             var previousType = ReadingType.RANGING_READING;
             for (k = 0; k < 3 * numReadings; k++) {
-                final var readingWithQualityScore = sourceWithQualityScore.readingsWithQualityScores.get(k);
+                final var readingWithQualityScore = sourceWithQualityScore.getReadingsWithQualityScores().get(k);
 
-                final var type = readingWithQualityScore.reading.getType();
+                final var type = readingWithQualityScore.getReading().getType();
                 if (type != previousType) {
                     // check correct order of type changes
                     if (type == ReadingType.RANGING_AND_RSSI_READING) {
@@ -1442,11 +1443,29 @@ class ReadingSorterTest {
                     }
 
                     // when type changes reset quality score
-                    previousType = readingWithQualityScore.reading.getType();
+                    previousType = readingWithQualityScore.getReading().getType();
                 }
 
-                assertEquals(readingQualityScoreValue, readingWithQualityScore.qualityScore, 0.0);
+                assertEquals(readingQualityScoreValue, readingWithQualityScore.getQualityScore(), 0.0);
             }
         }
+    }
+
+    @Test
+    void sort_whenAllReadingsBelongToASource_keepsOriginalPositions() {
+        final var source = new WifiAccessPointLocated2D("id", FREQUENCY, new InhomogeneousPoint2D());
+        final var readings = List.of(
+                new RssiReading<WifiAccessPoint>(source, MIN_RSSI),
+                new RssiReading<WifiAccessPoint>(source, MAX_RSSI));
+        final var fingerprint = new RssiFingerprint<WifiAccessPoint, RssiReading<WifiAccessPoint>>(readings);
+        final var sorter = new ReadingSorter<>(List.of(source), fingerprint, new double[1], new double[]{1.0, 2.0});
+
+        sorter.sort();
+
+        final var sortedReadings = sorter.getSortedSourcesAndReadings().getFirst().getReadingsWithQualityScores();
+        assertEquals(1, sortedReadings.getFirst().getPosition());
+        assertSame(readings.getLast(), sortedReadings.getFirst().getReading());
+        assertEquals(0, sortedReadings.getLast().getPosition());
+        assertSame(readings.getFirst(), sortedReadings.getLast().getReading());
     }
 }

@@ -30,6 +30,11 @@ public class RangingAndRssiFingerprintLocated3D<S extends RadioSource, R extends
         RangingAndRssiFingerprintLocated<S, R, Point3D> {
 
     /**
+     * Version of the serialized form of this class.
+     */
+    private static final long serialVersionUID = 49440062336088433L;
+
+    /**
      * Constructor.
      *
      * @param readings non-located ranging and RSSI readings defining the

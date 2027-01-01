@@ -17,13 +17,9 @@ package com.irurueta.navigation.indoor.radiosource;
 
 import com.irurueta.geometry.Point2D;
 import com.irurueta.navigation.LockedException;
-import com.irurueta.navigation.indoor.Beacon;
-import com.irurueta.navigation.indoor.BeaconWithPowerAndLocated2D;
 import com.irurueta.navigation.indoor.RadioSource;
 import com.irurueta.navigation.indoor.RadioSourceWithPowerAndLocated;
 import com.irurueta.navigation.indoor.RangingAndRssiReadingLocated;
-import com.irurueta.navigation.indoor.WifiAccessPoint;
-import com.irurueta.navigation.indoor.WifiAccessPointWithPowerAndLocated2D;
 
 import java.util.List;
 
@@ -166,42 +162,10 @@ public class SequentialRobustRangingAndRssiRadioSourceEstimator2D<S extends Radi
             return null;
         }
 
-        final var estimatedPositionCovariance = getEstimatedPositionCovariance();
-
-        final var transmittedPowerVariance = getEstimatedTransmittedPowerVariance();
-        final var transmittedPowerStandardDeviation = transmittedPowerVariance != null
-                ? Math.sqrt(transmittedPowerVariance) : null;
-
-        final var pathlossExponentVariance = getEstimatedPathLossExponentVariance();
-        final var pathlossExponentStandardDeviation = pathlossExponentVariance != null
-                ? Math.sqrt(pathlossExponentVariance) : null;
-
-        if (source instanceof WifiAccessPoint accessPoint) {
-            return WifiAccessPointWithPowerAndLocated2D.builder(accessPoint.getBssid(), source.getFrequency(),
-                            getEstimatedTransmittedPowerdBm(), estimatedPosition)
-                    .ssid(accessPoint.getSsid())
-                    .transmittedPowerStandardDeviation(transmittedPowerStandardDeviation)
-                    .pathLossExponent(getEstimatedPathLossExponent())
-                    .pathLossExponentStandardDeviation(pathlossExponentStandardDeviation)
-                    .positionCovariance(estimatedPositionCovariance)
-                    .build();
-        } else if (source instanceof Beacon beacon) {
-            return BeaconWithPowerAndLocated2D.builder(beacon.getIdentifiers(), getEstimatedTransmittedPowerdBm(),
-                            estimatedPosition)
-                    .frequency(beacon.getFrequency())
-                    .bluetoothAddress(beacon.getBluetoothAddress())
-                    .beaconTypeCode(beacon.getBeaconTypeCode())
-                    .manufacturer(beacon.getManufacturer())
-                    .serviceUuid(beacon.getServiceUuid())
-                    .bluetoothName(beacon.getBluetoothName())
-                    .pathLossExponent(getEstimatedPathLossExponent())
-                    .transmittedPowerStandardDeviation(transmittedPowerStandardDeviation)
-                    .pathLossExponentStandardDeviation(pathlossExponentStandardDeviation)
-                    .positionCovariance(estimatedPositionCovariance)
-                    .build();
-        } else {
-            return null;
-        }
+        return LocatedRadioSources.withPower2D(source, estimatedPosition, getEstimatedPositionCovariance(),
+                new PowerEstimation(getEstimatedTransmittedPowerdBm(), getEstimatedTransmittedPowerVariance(),
+                        getEstimatedPathLossExponent(), getEstimatedPathLossExponentVariance()),
+                false);
     }
 
     /**

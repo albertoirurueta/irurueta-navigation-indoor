@@ -29,6 +29,11 @@ public class RangingReading<S extends RadioSource> extends Reading<S> {
     public static final int DEFAULT_NUM_MEASUREMENTS = 1;
 
     /**
+     * Version of the serialized form of this class.
+     */
+    private static final long serialVersionUID = -3096576175544099138L;
+
+    /**
      * Distance in meters to the radio source.
      */
     private double distance;

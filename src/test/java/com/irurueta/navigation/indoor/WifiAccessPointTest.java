@@ -18,6 +18,7 @@ package com.irurueta.navigation.indoor;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
+import java.io.ObjectStreamClass;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -114,5 +115,13 @@ class WifiAccessPointTest {
         assertEquals(ap1.getFrequency(), ap2.getFrequency(), 0.0);
         assertEquals(ap1.getSsid(), ap2.getSsid());
         assertEquals(ap1.getType(), ap2.getType());
+    }
+
+    /**
+     * Checks that the serialized form version of {@link WifiAccessPoint} remains the pinned one.
+     */
+    @Test
+    void serialization_whenLookedUp_hasPinnedSerialVersionUid() {
+        assertEquals(5095442956580945138L, ObjectStreamClass.lookup(WifiAccessPoint.class).getSerialVersionUID());
     }
 }

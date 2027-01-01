@@ -18,6 +18,7 @@ package com.irurueta.navigation.indoor;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
+import java.io.ObjectStreamClass;
 import java.util.ArrayList;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -82,5 +83,14 @@ class RangingAndRssiFingerprintTest {
         // check
         assertNotSame(fingerprint1, fingerprint2);
         assertEquals(fingerprint1.getReadings(), fingerprint2.getReadings());
+    }
+
+    /**
+     * Checks that the serialized form version of {@link RangingAndRssiFingerprint} remains the pinned one.
+     */
+    @Test
+    void serialization_whenLookedUp_hasPinnedSerialVersionUid() {
+        assertEquals(1227111336994325030L,
+                ObjectStreamClass.lookup(RangingAndRssiFingerprint.class).getSerialVersionUID());
     }
 }

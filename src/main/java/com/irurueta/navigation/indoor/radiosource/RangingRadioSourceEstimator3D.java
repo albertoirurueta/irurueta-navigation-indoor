@@ -19,13 +19,9 @@ import com.irurueta.geometry.Accuracy3D;
 import com.irurueta.geometry.InhomogeneousPoint3D;
 import com.irurueta.geometry.Point3D;
 import com.irurueta.navigation.LockedException;
-import com.irurueta.navigation.indoor.Beacon;
-import com.irurueta.navigation.indoor.BeaconLocated3D;
 import com.irurueta.navigation.indoor.RadioSource;
 import com.irurueta.navigation.indoor.RadioSourceLocated;
 import com.irurueta.navigation.indoor.RangingReadingLocated;
-import com.irurueta.navigation.indoor.WifiAccessPoint;
-import com.irurueta.navigation.indoor.WifiAccessPointLocated3D;
 import com.irurueta.navigation.lateration.HomogeneousLinearLeastSquaresLateration3DSolver;
 import com.irurueta.navigation.lateration.InhomogeneousLinearLeastSquaresLateration3DSolver;
 import com.irurueta.navigation.lateration.NonLinearLeastSquaresLateration3DSolver;
@@ -129,7 +125,6 @@ public class RangingRadioSourceEstimator3D<S extends RadioSource> extends Rangin
      * @return estimated located radio source or null.
      */
     @Override
-    @SuppressWarnings("unchecked")
     public RadioSourceLocated<Point3D> getEstimatedRadioSource() {
         final var readings = getReadings();
         if (readings == null || readings.isEmpty()) {
@@ -142,27 +137,7 @@ public class RangingRadioSourceEstimator3D<S extends RadioSource> extends Rangin
             return null;
         }
 
-        final var estimatedPositionCovariance = getEstimatedPositionCovariance();
-
-        if (source instanceof WifiAccessPoint accessPoint) {
-            return WifiAccessPointLocated3D.builder(accessPoint.getBssid(), accessPoint.getFrequency(),
-                            estimatedPosition)
-                    .ssid(accessPoint.getSsid())
-                    .positionCovariance(estimatedPositionCovariance)
-                    .build();
-        } else if (source instanceof Beacon beacon) {
-            return BeaconLocated3D.builder(beacon.getIdentifiers(), beacon.getTransmittedPower(), estimatedPosition)
-                    .frequency(beacon.getFrequency())
-                    .bluetoothAddress(beacon.getBluetoothAddress())
-                    .beaconTypeCode(beacon.getBeaconTypeCode())
-                    .manufacturer(beacon.getManufacturer())
-                    .serviceUuid(beacon.getServiceUuid())
-                    .bluetoothName(beacon.getBluetoothName())
-                    .positionCovariance(estimatedPositionCovariance)
-                    .build();
-        } else {
-            return null;
-        }
+        return LocatedRadioSources.located3D(source, estimatedPosition, getEstimatedPositionCovariance());
     }
 
     /**
@@ -228,30 +203,8 @@ public class RangingRadioSourceEstimator3D<S extends RadioSource> extends Rangin
             final List<Point3D> positions, final List<Double> distances, final List<Double> distanceStandardDeviations)
             throws LockedException {
 
-        final var size = positions.size();
-        Point3D[] positionsArray = new InhomogeneousPoint3D[size];
-        positionsArray = positions.toArray(positionsArray);
-
-        final var distancesArray = new double[size];
-        final var distanceStandardDeviationsArray = new double[size];
-        for (var i = 0; i < size; i++) {
-            distancesArray[i] = distances.get(i);
-            distanceStandardDeviationsArray[i] = distanceStandardDeviations.get(i);
-        }
-
-        if (initialPosition == null || !nonLinearSolverEnabled) {
-            if (homogeneousLinearSolver != null) {
-                homogeneousLinearSolver.setPositionsAndDistances(positionsArray, distancesArray);
-            }
-            if (inhomogeneousLinearSolver != null) {
-                inhomogeneousLinearSolver.setPositionsAndDistances(positionsArray, distancesArray);
-            }
-        }
-
-        if (nonLinearSolver != null && nonLinearSolverEnabled) {
-            nonLinearSolver.setPositionsDistancesAndStandardDeviations(positionsArray, distancesArray,
-                    distanceStandardDeviationsArray);
-        }
+        setSolversData(positions.toArray(new InhomogeneousPoint3D[0]), distances,
+                distanceStandardDeviations);
     }
 
     /**

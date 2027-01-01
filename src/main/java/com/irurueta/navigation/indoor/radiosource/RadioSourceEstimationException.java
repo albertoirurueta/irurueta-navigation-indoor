@@ -23,6 +23,11 @@ import com.irurueta.navigation.indoor.IndoorException;
 public class RadioSourceEstimationException extends IndoorException {
 
     /**
+     * Version of the serialized form of this class.
+     */
+    private static final long serialVersionUID = -9148868935311909952L;
+
+    /**
      * Constructor.
      */
     public RadioSourceEstimationException() {

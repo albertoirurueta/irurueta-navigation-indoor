@@ -22,6 +22,7 @@ import com.irurueta.geometry.InhomogeneousPoint2D;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
+import java.io.ObjectStreamClass;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -153,5 +154,14 @@ class RangingReadingLocated2DTest {
         assertEquals(reading1.getType(), reading2.getType());
         assertEquals(reading1.getNumAttemptedMeasurements(), reading2.getNumAttemptedMeasurements());
         assertEquals(reading1.getNumSuccessfulMeasurements(), reading2.getNumSuccessfulMeasurements());
+    }
+
+    /**
+     * Checks that the serialized form version of {@link RangingReadingLocated2D} remains the pinned one.
+     */
+    @Test
+    void serialization_whenLookedUp_hasPinnedSerialVersionUid() {
+        assertEquals(8457105521786064516L,
+                ObjectStreamClass.lookup(RangingReadingLocated2D.class).getSerialVersionUID());
     }
 }

@@ -27,6 +27,11 @@ public class WifiAccessPointWithPower extends WifiAccessPoint implements RadioSo
     public static final double DEFAULT_PATH_LOSS_EXPONENT = 2.0;
 
     /**
+     * Version of the serialized form of this class.
+     */
+    private static final long serialVersionUID = 2022518220215818653L;
+
+    /**
      * Transmitted power expressed in dBm's.
      */
     private double transmittedPower;

@@ -16,7 +16,7 @@
 package com.irurueta.navigation.indoor.radiosource;
 
 /**
- * Listener defining events of RssiRadioSourceEstimator
+ * Listener defining events of RssiRadioSourceEstimator.
  *
  * @param <E> a {@link RadioSourceEstimator} type.
  */
@@ -27,12 +27,12 @@ public interface RadioSourceEstimatorListener<E extends RadioSourceEstimator<?, 
      *
      * @param estimator estimator raising the event.
      */
-    void onEstimateStart(final E estimator);
+    void onEstimateStart(E estimator);
 
     /**
      * Called when estimation ends.
      *
      * @param estimator estimator raising the event.
      */
-    void onEstimateEnd(final E estimator);
+    void onEstimateEnd(E estimator);
 }

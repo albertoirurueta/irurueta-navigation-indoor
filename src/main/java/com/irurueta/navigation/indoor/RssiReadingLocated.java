@@ -29,6 +29,11 @@ public class RssiReadingLocated<S extends RadioSource, P extends Point<?>> exten
         ReadingLocated<P> {
 
     /**
+     * Version of the serialized form of this class.
+     */
+    private static final long serialVersionUID = 4370388316657373680L;
+
+    /**
      * Position where radio source reading was made.
      */
     private P position;

@@ -19,18 +19,32 @@ import com.irurueta.algebra.AlgebraException;
 import com.irurueta.algebra.Matrix;
 import com.irurueta.algebra.SingularValueDecomposer;
 import com.irurueta.geometry.Point;
+import com.irurueta.navigation.LockedException;
+import com.irurueta.navigation.NotReadyException;
 import com.irurueta.navigation.indoor.*;
 import com.irurueta.navigation.indoor.radiosource.RssiRadioSourceEstimator;
-import com.irurueta.statistics.MultivariateNormalDist;
+import com.irurueta.navigation.lateration.LaterationException;
+import com.irurueta.navigation.lateration.LaterationSolver;
+import com.irurueta.navigation.lateration.LaterationSolverListener;
+import com.irurueta.navigation.lateration.NonLinearLeastSquaresLaterationSolver;
+import com.irurueta.navigation.lateration.RobustLaterationSolver;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BiConsumer;
+import java.util.function.Supplier;
 
 /**
  * Utility class that converts located radio sources and fingerprints into positions,
  * distances and distance standard deviations that can be used to solve the lateration
  * problem.
  */
-public class PositionEstimatorHelper {
+public final class PositionEstimatorHelper {
+
+    /**
+     * Base of decimal logarithms, used to convert them back into linear values.
+     */
+    private static final double DECIMAL_LOGARITHM_BASE = 10.0;
 
     /**
      * Constructor to prevent instantiation.
@@ -326,6 +340,242 @@ public class PositionEstimatorHelper {
     }
 
     /**
+     * Determines whether there are enough located radio sources and fingerprint readings to build the data of a
+     * lateration problem.
+     *
+     * @param sources     located radio sources, which can be null.
+     * @param fingerprint fingerprint containing readings, which can be null.
+     * @param min         minimum required number of sources and readings.
+     * @return true if both sources and readings are available and contain at least the required number of elements.
+     */
+    static boolean hasEnoughData(
+            final List<?> sources, final Fingerprint<?, ?> fingerprint, final int min) {
+        return sources != null && fingerprint != null && sources.size() >= min && fingerprint.getReadings() != null
+                && fingerprint.getReadings().size() >= min;
+    }
+
+    /**
+     * Checks that located radio sources have been provided and that there are enough of them.
+     *
+     * @param sources located radio sources.
+     * @param min     minimum required number of sources.
+     * @throws IllegalArgumentException if sources are null or fewer than required.
+     */
+    static void checkSources(final List<?> sources, final int min) {
+        if (sources == null || sources.size() < min) {
+            throw new IllegalArgumentException();
+        }
+    }
+
+    /**
+     * Checks that quality scores have been provided and that there are enough of them.
+     *
+     * @param qualityScores quality scores.
+     * @param min           minimum required number of scores.
+     * @throws IllegalArgumentException if quality scores are null or fewer than required.
+     */
+    static void checkQualityScores(final double[] qualityScores, final int min) {
+        if (qualityScores == null || qualityScores.length < min) {
+            throw new IllegalArgumentException();
+        }
+    }
+
+    /**
+     * Collects positions and distances of the fingerprint readings whose source is located, and hands them to the
+     * provided consumer. Nothing is done if there is not enough data.
+     *
+     * @param sources     located radio sources.
+     * @param fingerprint fingerprint containing readings.
+     * @param min         minimum required number of sources and readings.
+     * @param consumer    receives positions and distances.
+     * @param <P>         a {@link Point} type.
+     */
+    static <P extends Point<?>> void collectPositionsAndDistances(
+            final List<? extends RadioSourceLocated<P>> sources,
+            final Fingerprint<? extends RadioSource, ? extends Reading<? extends RadioSource>> fingerprint,
+            final int min, final BiConsumer<List<P>, List<Double>> consumer) {
+        if (!hasEnoughData(sources, fingerprint, min)) {
+            return;
+        }
+
+        final var positions = new ArrayList<P>();
+        final var distances = new ArrayList<Double>();
+        buildPositionsAndDistances(sources, fingerprint, positions, distances);
+
+        consumer.accept(positions, distances);
+    }
+
+    /**
+     * Collects positions, distances and standard deviations of distances of the fingerprint readings whose source is
+     * located, and hands them to the provided consumer. Nothing is done if there is not enough data.
+     *
+     * @param sources                           located radio sources.
+     * @param fingerprint                       fingerprint containing readings.
+     * @param min                               minimum required number of sources and readings.
+     * @param useRadioSourcePositionCovariance  true to take into account radio source position covariance.
+     * @param fallbackDistanceStandardDeviation distance standard deviation used when none can be computed.
+     * @param consumer                          receives positions, distances and their standard deviations.
+     * @param <P>                               a {@link Point} type.
+     */
+    static <P extends Point<?>> void collectPositionsDistancesAndStandardDeviations(
+            final List<? extends RadioSourceLocated<P>> sources,
+            final Fingerprint<? extends RadioSource, ? extends Reading<? extends RadioSource>> fingerprint,
+            final int min, final boolean useRadioSourcePositionCovariance,
+            final double fallbackDistanceStandardDeviation, final LaterationDataConsumer<P> consumer) {
+        if (!hasEnoughData(sources, fingerprint, min)) {
+            return;
+        }
+
+        final var positions = new ArrayList<P>();
+        final var distances = new ArrayList<Double>();
+        final var distanceStandardDeviations = new ArrayList<Double>();
+        buildPositionsDistancesAndDistanceStandardDeviations(sources, fingerprint, useRadioSourcePositionCovariance,
+                fallbackDistanceStandardDeviation, positions, distances, distanceStandardDeviations);
+
+        consumer.accept(positions, distances, distanceStandardDeviations);
+    }
+
+    /**
+     * Sets positions and distances into both linear lateration solvers.
+     *
+     * @param homogeneousSolver   homogeneous linear solver.
+     * @param inhomogeneousSolver inhomogeneous linear solver.
+     * @param positions           positions to be set.
+     * @param distances           distances to be set.
+     * @param <P>                 a {@link Point} type.
+     * @throws IllegalArgumentException if a solver is locked.
+     */
+    static <P extends Point<P>> void setPositionsAndDistances(
+            final LaterationSolver<P> homogeneousSolver, final LaterationSolver<P> inhomogeneousSolver,
+            final P[] positions, final List<Double> distances) {
+        final var distancesArray = toDoubleArray(distances);
+
+        try {
+            homogeneousSolver.setPositionsAndDistances(positions, distancesArray);
+            inhomogeneousSolver.setPositionsAndDistances(positions, distancesArray);
+        } catch (final LockedException e) {
+            throw new IllegalArgumentException(e);
+        }
+    }
+
+    /**
+     * Sets positions, distances and standard deviations of distances into a non-linear lateration solver.
+     *
+     * @param solver                     non-linear solver.
+     * @param positions                  positions to be set.
+     * @param distances                  distances to be set.
+     * @param distanceStandardDeviations standard deviations of distances to be set.
+     * @param <P>                        a {@link Point} type.
+     * @throws IllegalArgumentException if the solver is locked.
+     */
+    static <P extends Point<P>> void setPositionsDistancesAndStandardDeviations(
+            final NonLinearLeastSquaresLaterationSolver<P> solver, final P[] positions, final List<Double> distances,
+            final List<Double> distanceStandardDeviations) {
+        final var distancesArray = toDoubleArray(distances);
+        final var distanceStandardDeviationsArray = toDoubleArray(distanceStandardDeviations);
+
+        try {
+            solver.setPositionsDistancesAndStandardDeviations(positions, distancesArray,
+                    distanceStandardDeviationsArray);
+        } catch (final LockedException e) {
+            throw new IllegalArgumentException(e);
+        }
+    }
+
+    /**
+     * Converts a list of values into an array.
+     *
+     * @param values values to be converted.
+     * @return array containing the values.
+     */
+    static double[] toDoubleArray(final List<Double> values) {
+        return values.stream().mapToDouble(Double::doubleValue).toArray();
+    }
+
+    /**
+     * Sets data of a robust lateration problem into provided solver.
+     *
+     * @param solver                     robust lateration solver.
+     * @param positions                  positions of located radio sources.
+     * @param distances                  distances to located radio sources.
+     * @param distanceStandardDeviations standard deviations of distances.
+     * @param distanceQualityScores      quality scores of distances, or null if not available.
+     * @param <P>                        a {@link Point} type.
+     * @throws IllegalArgumentException if the solver is locked or rejects the data.
+     */
+    static <P extends Point<?>> void setRobustLaterationData(
+            final RobustLaterationSolver<P> solver, final P[] positions, final List<Double> distances,
+            final List<Double> distanceStandardDeviations, final List<Double> distanceQualityScores) {
+        final var distancesArray = toDoubleArray(distances);
+        final var distanceStandardDeviationsArray = toDoubleArray(distanceStandardDeviations);
+        final var qualityScoresArray = distanceQualityScores != null ? toDoubleArray(distanceQualityScores) : null;
+
+        try {
+            solver.setPositionsDistancesAndStandardDeviations(positions, distancesArray,
+                    distanceStandardDeviationsArray);
+
+            if (qualityScoresArray != null) {
+                solver.setQualityScores(qualityScoresArray);
+            }
+        } catch (final LockedException e) {
+            throw new IllegalArgumentException(e);
+        }
+    }
+
+    /**
+     * Solves a lateration problem.
+     *
+     * @param solver lateration solver.
+     * @param <P>    a {@link Point} type.
+     * @return coordinates of the estimated position.
+     * @throws LockedException             if the solver is locked.
+     * @throws NotReadyException           if the solver is not ready.
+     * @throws PositionEstimationException if the position cannot be estimated.
+     */
+    static <P extends Point<?>> double[] solve(final LaterationSolver<P> solver)
+            throws LockedException, NotReadyException, PositionEstimationException {
+        try {
+            solver.solve();
+            return solver.getEstimatedPositionCoordinates();
+        } catch (final LaterationException e) {
+            throw new PositionEstimationException(e);
+        }
+    }
+
+    /**
+     * Creates a listener of a lateration solver which forwards the start and end of the resolution to the listener
+     * of a position estimator.
+     *
+     * @param listener  supplier of the listener of the estimator, which is evaluated on each notification and can
+     *                  supply null.
+     * @param estimator estimator raising the notifications.
+     * @param <P>       a {@link Point} type.
+     * @param <E>       type of position estimator.
+     * @return a new listener.
+     */
+    static <P extends Point<?>, E extends PositionEstimator<?, ?, ?>> LaterationSolverListener<P>
+            forwardingSolverListener(final Supplier<? extends PositionEstimatorListener<E>> listener,
+                                     final E estimator) {
+        return new LaterationSolverListener<>() {
+            @Override
+            public void onSolveStart(final LaterationSolver<P> solver) {
+                final var target = listener.get();
+                if (target != null) {
+                    target.onEstimateStart(estimator);
+                }
+            }
+
+            @Override
+            public void onSolveEnd(final LaterationSolver<P> solver) {
+                final var target = listener.get();
+                if (target != null) {
+                    target.onEstimateEnd(estimator);
+                }
+            }
+        };
+    }
+
+    /**
      * Obtains distance for a ranging reading.
      *
      * @param reading a ranging reading.
@@ -410,7 +660,7 @@ public class PositionEstimatorHelper {
         // and sqrDistance = distance * distance, hence
         // logSqrDistance = Math.log10(distance * distance) = 2 * Math.log10(distance)
 
-        return Math.pow(10.0, logSqrDistance / 2.0);
+        return Math.pow(DECIMAL_LOGARITHM_BASE, logSqrDistance / 2.0);
     }
 
     /**
@@ -579,5 +829,23 @@ public class PositionEstimatorHelper {
             }
             result[1] = Math.sqrt(distanceVariance);
         }
+    }
+
+    /**
+     * Receives positions, distances and standard deviations of distances to be used for lateration.
+     *
+     * @param <P> a {@link Point} type.
+     */
+    @FunctionalInterface
+    interface LaterationDataConsumer<P> {
+
+        /**
+         * Receives lateration data.
+         *
+         * @param positions                  positions of located radio sources.
+         * @param distances                  distances to the radio sources.
+         * @param distanceStandardDeviations standard deviations of the distances.
+         */
+        void accept(List<P> positions, List<Double> distances, List<Double> distanceStandardDeviations);
     }
 }

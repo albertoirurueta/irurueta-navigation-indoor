@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FindBugsFilter>
+	<!--
+	Constructors deliberately throw (e.g. IllegalArgumentException) to validate their arguments, as documented in
+	their Javadoc. Finalizer attacks are not a concern for this library.
+	-->
+	<Match>
+		<Bug pattern="CT_CONSTRUCTOR_THROW"/>
+	</Match>
+
+	<!--
+	Getters intentionally return internal mutable objects (Matrix, Point, lists, arrays, ...) without defensive
+	copies for performance reasons.
+	-->
+	<Match>
+		<Bug pattern="EI_EXPOSE_REP"/>
+	</Match>
+
+	<!--
+	Setters and constructors intentionally keep references to the provided mutable objects (Matrix, Point, lists,
+	arrays, ...) without defensive copies for performance reasons.
+	-->
+	<Match>
+		<Bug pattern="EI_EXPOSE_REP2"/>
+	</Match>
+
+	<!--
+	Radio sources are identified by their identifiers, not by their power or position, so these subclasses
+	intentionally keep the equals and hashCode inherited from their parent class.
+	-->
+	<Match>
+		<Or>
+			<Class name="com.irurueta.navigation.indoor.BeaconLocated"/>
+			<Class name="com.irurueta.navigation.indoor.BeaconWithPower"/>
+			<Class name="com.irurueta.navigation.indoor.BeaconWithPowerAndLocated"/>
+			<Class name="com.irurueta.navigation.indoor.WifiAccessPointWithPower"/>
+			<Class name="com.irurueta.navigation.indoor.WifiAccessPointWithPowerAndLocated"/>
+		</Or>
+		<Bug pattern="EQ_DOESNT_OVERRIDE_EQUALS"/>
+	</Match>
+</FindBugsFilter>

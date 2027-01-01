@@ -76,23 +76,14 @@ public class RadioSourceNoMeanKNearestFinder<P extends Point<?>, S extends Radio
      */
     @SuppressWarnings("Duplicates")
     public static <P extends Point<?>, S extends RadioSource> RssiFingerprintLocated<S, RssiReading<S>, P>
-    findNearestTo(final RssiFingerprint<S, RssiReading<S>> fingerprint,
-                  final Collection<? extends RssiFingerprintLocated<S, RssiReading<S>, P>> fingerprints) {
+            findNearestTo(
+            final RssiFingerprint<S, RssiReading<S>> fingerprint,
+            final Collection<? extends RssiFingerprintLocated<S, RssiReading<S>, P>> fingerprints) {
         if (fingerprint == null || fingerprints == null) {
             throw new IllegalArgumentException();
         }
 
-        var bestSqrDist = Double.MAX_VALUE;
-        RssiFingerprintLocated<S, RssiReading<S>, P> result = null;
-        for (final var f : fingerprints) {
-            final var sqrDist = f.noMeanSqrDistanceTo(fingerprint);
-            if (sqrDist < bestSqrDist) {
-                bestSqrDist = sqrDist;
-                result = f;
-            }
-        }
-
-        return result;
+        return KNearestSearch.findNearest(fingerprints, f -> f.noMeanSqrDistanceTo(fingerprint));
     }
 
     /**
@@ -143,9 +134,10 @@ public class RadioSourceNoMeanKNearestFinder<P extends Point<?>, S extends Radio
      */
     @SuppressWarnings("DuplicatedCode")
     public static <P extends Point<?>, S extends RadioSource> List<RssiFingerprintLocated<S, RssiReading<S>, P>>
-    findKNearestTo(final RssiFingerprint<S, RssiReading<S>> fingerprint,
-                   final Collection<? extends RssiFingerprintLocated<S, RssiReading<S>, P>> fingerprints,
-                   final int k) {
+            findKNearestTo(
+            final RssiFingerprint<S, RssiReading<S>> fingerprint,
+            final Collection<? extends RssiFingerprintLocated<S, RssiReading<S>, P>> fingerprints,
+            final int k) {
 
         final var result = new ArrayList<RssiFingerprintLocated<S, RssiReading<S>, P>>();
         final var nearestSqrDistances = new ArrayList<Double>();
@@ -181,44 +173,8 @@ public class RadioSourceNoMeanKNearestFinder<P extends Point<?>, S extends Radio
             throw new IllegalArgumentException();
         }
 
-        nearestSqrDistances.clear();
-        nearestFingerprints.clear();
-
-        var maxSqrDist = Double.MAX_VALUE;
-        for (final var f : fingerprints) {
-            final var sqrDist = f.noMeanSqrDistanceTo(fingerprint);
-            if (sqrDist < maxSqrDist || nearestSqrDistances.size() < k) {
-
-                // find insertion point
-                var pos = -1;
-                var i = 0;
-                for (final var sd : nearestSqrDistances) {
-                    if (sqrDist < sd) {
-                        // insertion point found
-                        pos = i;
-                        break;
-                    }
-                    i++;
-                }
-
-                if (pos >= 0) {
-                    nearestSqrDistances.add(pos, sqrDist);
-                    nearestFingerprints.add(pos, f);
-                } else {
-                    nearestSqrDistances.add(sqrDist);
-                    nearestFingerprints.add(f);
-                }
-
-                // remove results exceeding required number of k neighbours to be found
-                if (nearestFingerprints.size() > k) {
-                    nearestSqrDistances.remove(k);
-                    nearestFingerprints.remove(k);
-                }
-
-                // update maxSqrDist to the largest squared distance value contained in result list distances
-                maxSqrDist = nearestSqrDistances.getLast();
-            }
-        }
+        KNearestSearch.findKNearest(fingerprints, f -> f.noMeanSqrDistanceTo(fingerprint), k, nearestFingerprints,
+                nearestSqrDistances);
     }
 
     /**

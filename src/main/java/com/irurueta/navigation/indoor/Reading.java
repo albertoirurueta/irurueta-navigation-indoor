@@ -25,6 +25,11 @@ import java.io.Serializable;
 public abstract class Reading<S extends RadioSource> implements Serializable {
 
     /**
+     * Version of the serialized form of this class.
+     */
+    private static final long serialVersionUID = -6424821166230071177L;
+
+    /**
      * Radio source associated to this reading.
      */
     private S source;

@@ -155,15 +155,8 @@ public class SequentialRobustMixedRadioSourceEstimator3D<S extends RadioSource> 
             return null;
         }
 
-        final S source;
-        final var reading = readings.getFirst();
-        if (reading instanceof RangingReadingLocated) {
-            source = ((RangingReadingLocated<S, Point3D>) reading).getSource();
-        } else if (reading instanceof RssiReadingLocated) {
-            source = ((RssiReadingLocated<S, Point3D>) reading).getSource();
-        } else if (reading instanceof RangingAndRssiReadingLocated) {
-            source = ((RangingAndRssiReadingLocated<S, Point3D>) reading).getSource();
-        } else {
+        final S source = EstimationHelper.sourceOf(readings.getFirst());
+        if (source == null) {
             return null;
         }
 
@@ -172,52 +165,9 @@ public class SequentialRobustMixedRadioSourceEstimator3D<S extends RadioSource> 
             return null;
         }
 
-        final var estimatedPositionCovariance = getEstimatedPositionCovariance();
-
-        final var transmittedPowerdBm = getEstimatedTransmittedPowerdBm();
-
-        final var transmittedPowerVariance = getEstimatedTransmittedPowerVariance();
-        final var transmittedPowerStandardDeviation = transmittedPowerVariance != null
-                ? Math.sqrt(transmittedPowerVariance) : null;
-
-        final var pathlossExponentVariance = getEstimatedPathLossExponentVariance();
-        final var pathlossExponentStandardDeviation = pathlossExponentVariance != null
-                ? Math.sqrt(pathlossExponentVariance) : null;
-
-        if (source instanceof WifiAccessPoint accessPoint) {
-            if (transmittedPowerdBm != null) {
-                return WifiAccessPointWithPowerAndLocated3D.builder(accessPoint.getBssid(), source.getFrequency(),
-                                transmittedPowerdBm, estimatedPosition)
-                        .ssid(accessPoint.getSsid())
-                        .transmittedPowerStandardDeviation(transmittedPowerStandardDeviation)
-                        .pathLossExponent(getEstimatedPathLossExponent())
-                        .pathLossExponentStandardDeviation(pathlossExponentStandardDeviation)
-                        .positionCovariance(estimatedPositionCovariance)
-                        .build();
-            } else {
-                return WifiAccessPointLocated3D.builder(accessPoint.getBssid(), source.getFrequency(),
-                                estimatedPosition)
-                        .ssid(accessPoint.getSsid())
-                        .positionCovariance(estimatedPositionCovariance)
-                        .build();
-            }
-        } else if (source instanceof Beacon beacon) {
-            return BeaconWithPowerAndLocated3D.builder(beacon.getIdentifiers(), beacon.getTransmittedPower(),
-                            estimatedPosition)
-                    .frequency(beacon.getFrequency())
-                    .bluetoothAddress(beacon.getBluetoothAddress())
-                    .beaconTypeCode(beacon.getBeaconTypeCode())
-                    .manufacturer(beacon.getManufacturer())
-                    .serviceUuid(beacon.getServiceUuid())
-                    .bluetoothName(beacon.getBluetoothName())
-                    .pathLossExponent(getEstimatedPathLossExponent())
-                    .transmittedPowerStandardDeviation(transmittedPowerStandardDeviation)
-                    .pathLossExponentStandardDeviation(pathlossExponentStandardDeviation)
-                    .positionCovariance(estimatedPositionCovariance)
-                    .build();
-        } else {
-            return null;
-        }
+        return LocatedRadioSources.mixed3D(source, estimatedPosition, getEstimatedPositionCovariance(),
+                new PowerEstimation(getEstimatedTransmittedPowerdBm(), getEstimatedTransmittedPowerVariance(),
+                        getEstimatedPathLossExponent(), getEstimatedPathLossExponentVariance()));
     }
 
     /**

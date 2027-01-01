@@ -29,12 +29,12 @@ public interface BaseFingerprintPositionAndRadioSourceEstimatorListener<
      *
      * @param estimator estimator raising the event.
      */
-    void onEstimateStart(final E estimator);
+    void onEstimateStart(E estimator);
 
     /**
      * Called when estimation ends.
      *
      * @param estimator estimator raising the event.
      */
-    void onEstimateEnd(final E estimator);
+    void onEstimateEnd(E estimator);
 }

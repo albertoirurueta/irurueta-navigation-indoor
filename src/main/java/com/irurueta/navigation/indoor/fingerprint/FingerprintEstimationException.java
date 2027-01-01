@@ -24,6 +24,11 @@ import com.irurueta.navigation.indoor.IndoorException;
 public class FingerprintEstimationException extends IndoorException {
 
     /**
+     * Version of the serialized form of this class.
+     */
+    private static final long serialVersionUID = 8948891739884974738L;
+
+    /**
      * Constructor.
      */
     public FingerprintEstimationException() {

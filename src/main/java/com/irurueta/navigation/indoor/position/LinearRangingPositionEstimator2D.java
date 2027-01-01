@@ -17,7 +17,6 @@ package com.irurueta.navigation.indoor.position;
 
 import com.irurueta.geometry.InhomogeneousPoint2D;
 import com.irurueta.geometry.Point2D;
-import com.irurueta.navigation.LockedException;
 import com.irurueta.navigation.indoor.Fingerprint;
 import com.irurueta.navigation.indoor.RadioSource;
 import com.irurueta.navigation.indoor.RadioSourceLocated;
@@ -129,21 +128,8 @@ public class LinearRangingPositionEstimator2D extends LinearRangingPositionEstim
     @Override
     @SuppressWarnings("Duplicates")
     protected void setPositionsAndDistances(final List<Point2D> positions, final List<Double> distances) {
-        final var size = positions.size();
-        Point2D[] positionsArray = new InhomogeneousPoint2D[size];
-        positionsArray = positions.toArray(positionsArray);
-
-        final var distancesArray = new double[size];
-        for (var i = 0; i < size; i++) {
-            distancesArray[i] = distances.get(i);
-        }
-
-        try {
-            homogeneousTrilaterationSolver.setPositionsAndDistances(positionsArray, distancesArray);
-            inhomogeneousTrilaterationSolver.setPositionsAndDistances(positionsArray, distancesArray);
-        } catch (final LockedException e) {
-            throw new IllegalArgumentException(e);
-        }
+        PositionEstimatorHelper.setPositionsAndDistances(homogeneousTrilaterationSolver,
+                inhomogeneousTrilaterationSolver, positions.toArray(new InhomogeneousPoint2D[0]), distances);
     }
 
     /**

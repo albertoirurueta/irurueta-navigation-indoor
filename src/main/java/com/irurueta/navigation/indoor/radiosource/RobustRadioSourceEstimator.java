@@ -22,12 +22,15 @@ import com.irurueta.navigation.NotReadyException;
 import com.irurueta.navigation.indoor.RadioSourceLocated;
 import com.irurueta.navigation.indoor.ReadingLocated;
 import com.irurueta.numerical.robust.InliersData;
+import com.irurueta.numerical.robust.RobustEstimator;
 import com.irurueta.numerical.robust.RobustEstimatorException;
 import com.irurueta.numerical.robust.RobustEstimatorMethod;
 
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
+import java.util.function.Function;
 
 /**
  * Robustly estimates a radio source. Usually this implies at least the estimation of
@@ -591,6 +594,92 @@ public abstract class RobustRadioSourceEstimator<P extends Point<?>, R extends R
     }
 
     /**
+     * Runs the robust estimation of a problem with the internal robust estimator of a robust method.
+     *
+     * @param <T>           type of the solutions of the problem.
+     * @param <R>           type of the internal robust estimator.
+     * @param problem       problem being solved.
+     * @param factory       creates the internal robust estimator for the problem.
+     * @param configuration applies the settings specific to the robust method to the internal estimator.
+     * @param refine        refines the obtained solution and stores it as the result.
+     * @throws LockedException          if instance is busy during estimation.
+     * @throws NotReadyException        if estimator is not ready.
+     * @throws RobustEstimatorException if estimation fails for any reason
+     *                                  (i.e. numerical instability, no solution available, etc).
+     */
+    final <T, R extends RobustEstimator<T>> void estimateRobustly(
+            final RobustEstimationProblem<T> problem,
+            final Function<RobustEstimationProblem<T>, InnerRobustEstimator<T, R>> factory,
+            final InnerConfiguration<R> configuration, final Consumer<T> refine)
+            throws LockedException, NotReadyException, RobustEstimatorException {
+        if (isLocked()) {
+            throw new LockedException();
+        }
+        if (!isReady()) {
+            throw new NotReadyException();
+        }
+
+        final var inner = factory.apply(problem);
+        final var innerEstimator = inner.estimator();
+
+        try {
+            locked = true;
+
+            problem.notifyStart();
+
+            inliersData = null;
+            configuration.apply(innerEstimator);
+            inner.confidenceSetter().set(confidence);
+            inner.maxIterationsSetter().set(maxIterations);
+            innerEstimator.setProgressDelta(progressDelta);
+            final var result = innerEstimator.estimate();
+            inliersData = innerEstimator.getInliersData();
+            refine.accept(result);
+
+            problem.notifyEnd();
+
+        } catch (final com.irurueta.numerical.LockedException e) {
+            throw new LockedException(e);
+        } catch (final com.irurueta.numerical.NotReadyException e) {
+            throw new NotReadyException(e);
+        } finally {
+            locked = false;
+        }
+    }
+
+    /**
+     * Replaces the contents of a list of readings with the readings of a subset of samples.
+     *
+     * @param samplesIndices indices of subset samples.
+     * @param result         list to be filled.
+     */
+    final void selectSamples(final int[] samplesIndices, final List<R> result) {
+        result.clear();
+        for (final var samplesIndex : samplesIndices) {
+            result.add(readings.get(samplesIndex));
+        }
+    }
+
+    /**
+     * Replaces the contents of a list of readings with the readings considered inliers.
+     *
+     * @param result list to be filled.
+     */
+    final void selectInliers(final List<R> result) {
+        final var inliers = inliersData.getInliers();
+        final var nSamples = readings.size();
+
+        result.clear();
+
+        for (var i = 0; i < nSamples; i++) {
+            if (inliers.get(i)) {
+                // sample is inlier
+                result.add(readings.get(i));
+            }
+        }
+    }
+
+    /**
      * Sets threshold to determine whether samples are inliers. It does nothing: the estimators of the robust
      * methods that support this setting override it. It is used by the builders.
      *
@@ -952,5 +1041,22 @@ public abstract class RobustRadioSourceEstimator<P extends Point<?>, R extends R
              */
             LISTENER
         }
+    }
+
+    /**
+     * Applies settings specific to a robust method to an internal robust estimator.
+     *
+     * @param <R> type of the internal robust estimator.
+     */
+    @FunctionalInterface
+    interface InnerConfiguration<R> {
+
+        /**
+         * Applies the settings.
+         *
+         * @param estimator internal robust estimator.
+         * @throws com.irurueta.numerical.LockedException if the estimator is locked.
+         */
+        void apply(R estimator) throws com.irurueta.numerical.LockedException;
     }
 }

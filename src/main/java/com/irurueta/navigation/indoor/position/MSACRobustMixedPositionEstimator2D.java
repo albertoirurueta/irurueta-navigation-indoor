@@ -44,7 +44,7 @@ public class MSACRobustMixedPositionEstimator2D extends RobustMixedPositionEstim
     }
 
     /**
-     * Constructor
+     * Constructor.
      *
      * @param sources     located radio sources used for lateration.
      * @param fingerprint fingerprint containing readings at an unknown

@@ -21,6 +21,7 @@ import com.irurueta.geometry.InhomogeneousPoint2D;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
+import java.io.ObjectStreamClass;
 import java.util.ArrayList;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -84,5 +85,14 @@ class RssiFingerprintLocated2DTest {
         assertNotSame(f1, f2);
         assertEquals(f1.getReadings(), f2.getReadings());
         assertEquals(f1.getPosition(), f2.getPosition());
+    }
+
+    /**
+     * Checks that the serialized form version of {@link RssiFingerprintLocated2D} remains the pinned one.
+     */
+    @Test
+    void serialization_whenLookedUp_hasPinnedSerialVersionUid() {
+        assertEquals(-2796333884692850709L,
+                ObjectStreamClass.lookup(RssiFingerprintLocated2D.class).getSerialVersionUID());
     }
 }

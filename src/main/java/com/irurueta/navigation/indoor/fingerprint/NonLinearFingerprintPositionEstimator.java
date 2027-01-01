@@ -21,9 +21,7 @@ import com.irurueta.geometry.Point;
 import com.irurueta.navigation.LockedException;
 import com.irurueta.navigation.NotReadyException;
 import com.irurueta.navigation.indoor.RadioSource;
-import com.irurueta.navigation.indoor.RadioSourceKNearestFinder;
 import com.irurueta.navigation.indoor.RadioSourceLocated;
-import com.irurueta.navigation.indoor.RadioSourceNoMeanKNearestFinder;
 import com.irurueta.navigation.indoor.RadioSourceWithPower;
 import com.irurueta.navigation.indoor.RssiFingerprint;
 import com.irurueta.navigation.indoor.RssiFingerprintLocated;
@@ -34,7 +32,6 @@ import com.irurueta.numerical.fitting.LevenbergMarquardtMultiDimensionFitter;
 import com.irurueta.numerical.fitting.LevenbergMarquardtMultiDimensionFunctionEvaluator;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -441,19 +438,7 @@ public abstract class NonLinearFingerprintPositionEstimator<P extends Point<?>> 
                 listener.onEstimateStart(this);
             }
 
-            RadioSourceNoMeanKNearestFinder<P, RadioSource> noMeanFinder = null;
-            RadioSourceKNearestFinder<P, RadioSource> finder = null;
-            if (useNoMeanNearestFingerprintFinder) {
-                //noinspection unchecked
-                noMeanFinder = new RadioSourceNoMeanKNearestFinder<>(
-                        (Collection<RssiFingerprintLocated<RadioSource,
-                                RssiReading<RadioSource>, P>>) locatedFingerprints);
-            } else {
-                //noinspection unchecked
-                finder = new RadioSourceKNearestFinder<>(
-                        (Collection<RssiFingerprintLocated<RadioSource,
-                                RssiReading<RadioSource>, P>>) locatedFingerprints);
-            }
+            final var finder = new NearestFingerprintsFinder<P>(locatedFingerprints, useNoMeanNearestFingerprintFinder);
 
             estimatedPositionCoordinates = null;
             covariance = null;
@@ -463,15 +448,7 @@ public abstract class NonLinearFingerprintPositionEstimator<P extends Point<?>> 
                     locatedFingerprints.size() :
                     Math.min(maxNearestFingerprints, locatedFingerprints.size());
             for (var k = minNearestFingerprints; k <= max; k++) {
-                if (noMeanFinder != null) {
-                    //noinspection unchecked
-                    nearestFingerprints = noMeanFinder.findKNearestTo(
-                            (RssiFingerprint<RadioSource, RssiReading<RadioSource>>) fingerprint, k);
-                } else {
-                    //noinspection unchecked
-                    nearestFingerprints = finder.findKNearestTo(
-                            (RssiFingerprint<RadioSource, RssiReading<RadioSource>>) fingerprint, k);
-                }
+                nearestFingerprints = finder.findKNearestTo(fingerprint, k);
 
                 // Demonstration in 2D:
                 // --------------------
@@ -557,13 +534,16 @@ public abstract class NonLinearFingerprintPositionEstimator<P extends Point<?>> 
                 // (f(x)/g(x))' = (f'(x)*g(x) - f(x)*g'(x))/g(x)^2
 
                 // hence, second order derivatives of Pr(p = (x,y)) are:
-                // diff(Pr(x,y))/diff(x^2) = -10*n/ln(10)*(1*((x - xa)^2 + (y - ya)^2) - (x - xa)*2*(x - xa)) / ((x - xa)^2 + (y - ya)^2)^2
+                // diff(Pr(x,y))/diff(x^2) = -10*n/ln(10)*(1*((x - xa)^2 + (y - ya)^2) - (x - xa)*2*(x - xa))
+                //     / ((x - xa)^2 + (y - ya)^2)^2
                 // diff(Pr(x,y))/diff(x^2) = -10*n*((y - ya)^2 - (x - xa)^2)/(ln(10)*((x - xa)^2 + (y - ya)^2)^2)
 
-                // diff(Pr(x,y))/diff(y^2) = -10*n/ln(10)*(1*((x - xa)^2 + (y - ya)^2) - (y - ya)*2*(y - ya)) / ((x - xa)^2 + (y - ya)^2)^2
+                // diff(Pr(x,y))/diff(y^2) = -10*n/ln(10)*(1*((x - xa)^2 + (y - ya)^2) - (y - ya)*2*(y - ya))
+                //     / ((x - xa)^2 + (y - ya)^2)^2
                 // diff(Pr(x,y))/diff(y^2) = -10*n*((x - xa)^2 - (y - ya)^2)/(ln(10)*((x - xa)^2 + (y - ya)^2)^2)
 
-                // diff(Pr(x,y))/diff(x*y) = -10*n/ln(10)*(0*((x - xa)^2 + (y - ya)^2) - (x - xa)*2*(y - ya))/((x - xa)^2 + (y - ya)^2)^2
+                // diff(Pr(x,y))/diff(x*y) = -10*n/ln(10)*(0*((x - xa)^2 + (y - ya)^2) - (x - xa)*2*(y - ya))/
+                //     ((x - xa)^2 + (y - ya)^2)^2
                 // diff(Pr(x,y))/diff(x*y) = 20*n*((x - xa)*(y - ya))/(ln(10)*((x - xa)^2 + (y - ya)^2)^2)
 
                 // If we evaluate second order derivatives at p1 = (x1,y1), we get:
@@ -648,9 +628,10 @@ public abstract class NonLinearFingerprintPositionEstimator<P extends Point<?>> 
                 // JPr(p = (x,y,z)) = [diff(Pr(x,y,z))/diff(x)     diff(Pr(x,y,z))/diff(y)     diff(Pr(x,y,z))/diff(z)]
 
                 // And the Hessian matrix is equal to
-                // HPr(p = (x,y,z)) = [diff(Pr(x,y,z))/diff(x^2)    diff(Pr(x,y,z))/diff(x*y)     diff(Pr(x,y,z))/diff(x*z)]
-                //                    [diff(Pr(x,y,z))/diff(x*y)    diff(Pr(x,y,z))/diff(y^2)     diff(Pr(x,y,z))/diff(y*z)]
-                //                    [diff(Pr(x,y,z))/diff(x*z)    diff(Pr(x,y,z))/diff(y*z)     diff(Pr(x,y,z))/diff(z^2)]
+                // HPr(p = (x,y,z)) =
+                //     [diff(Pr(x,y,z))/diff(x^2)  diff(Pr(x,y,z))/diff(x*y)  diff(Pr(x,y,z))/diff(x*z)]
+                //     [diff(Pr(x,y,z))/diff(x*y)  diff(Pr(x,y,z))/diff(y^2)  diff(Pr(x,y,z))/diff(y*z)]
+                //     [diff(Pr(x,y,z))/diff(x*z)  diff(Pr(x,y,z))/diff(y*z)  diff(Pr(x,y,z))/diff(z^2)]
 
                 // where the first order derivatives of Pr(p = (x,y)) are:
                 // diff(Pr(x,y,z))/diff(x) = -5*n/(ln(10)*((x - xa)^2 + (y - ya)^2 + (z - za)^2)*2*(x - xa)
@@ -681,31 +662,46 @@ public abstract class NonLinearFingerprintPositionEstimator<P extends Point<?>> 
                 // (f(x)/g(x))' = (f'(x)*g(x) - f(x)*g'(x))/g(x)^2
 
                 // hence, second order derivatives of Pr(p = (x,y,z)) are:
-                // diff(Pr(x,y,z))/diff(x^2) = -10*n/ln(10)*(1*((x - xa)^2 + (y - ya)^2 + (z - za)^2) - (x - xa)*2*(x - xa))/((x - xa)^2 + (y - ya)^2 + (z - za)^2)^2
-                // diff(Pr(x,y,z))/diff(x^2) = -10*n*((y - ya)^2 + (z - za)^2 - (x - xa)^2)/(ln(10)*((x - xa)^2 + (y - ya)^2 + (z - za)^2)^2)
+                // diff(Pr(x,y,z))/diff(x^2) = -10*n/ln(10)*(1*((x - xa)^2 + (y - ya)^2 + (z - za)^2)
+                //     - (x - xa)*2*(x - xa))/((x - xa)^2 + (y - ya)^2 + (z - za)^2)^2
+                // diff(Pr(x,y,z))/diff(x^2) = -10*n*((y - ya)^2 + (z - za)^2 - (x - xa)^2)/
+                //     (ln(10)*((x - xa)^2 + (y - ya)^2 + (z - za)^2)^2)
 
-                // diff(Pr(x,y,z))/diff(y^2) = -10*n/ln(10)*(1*((x - xa)^2 + (y - ya)^2 + (z - za)^2) - (y - ya)*2*(y - ya))/((x - xa)^2 + (y - ya)^2 + (z - za)^2)^2
-                // diff(Pr(x,y,z))/diff(y^2) = -10*n*((x - xa)^2 - (y - ya)^2 + (z - za)^2)/(ln(10)*((x - xa)^2 + (y - ya)^2 + (z - za)^2)^2)
+                // diff(Pr(x,y,z))/diff(y^2) = -10*n/ln(10)*(1*((x - xa)^2 + (y - ya)^2 + (z - za)^2)
+                //     - (y - ya)*2*(y - ya))/((x - xa)^2 + (y - ya)^2 + (z - za)^2)^2
+                // diff(Pr(x,y,z))/diff(y^2) = -10*n*((x - xa)^2 - (y - ya)^2 + (z - za)^2)/
+                //     (ln(10)*((x - xa)^2 + (y - ya)^2 + (z - za)^2)^2)
 
-                // diff(Pr(x,y,z))/diff(z^2) = -10*n/ln(10)*(1*((x - xa)^2 + (y - ya)^2 + (z - za)^2) - (z - za)*2*(z - za))/((x - xa)^2 + (y - ya)^2 + (z - za)^2)^2
-                // diff(Pr(x,y,z))/diff(z^2) = -10*n*((x - xa)^2 + (y - ya)^2 - (z - za)^2)/(ln(10)*((x - xa)^2 + (y - ya)^2 + (z - za)^2)^2)
+                // diff(Pr(x,y,z))/diff(z^2) = -10*n/ln(10)*(1*((x - xa)^2 + (y - ya)^2 + (z - za)^2)
+                //     - (z - za)*2*(z - za))/((x - xa)^2 + (y - ya)^2 + (z - za)^2)^2
+                // diff(Pr(x,y,z))/diff(z^2) = -10*n*((x - xa)^2 + (y - ya)^2 - (z - za)^2)/
+                //     (ln(10)*((x - xa)^2 + (y - ya)^2 + (z - za)^2)^2)
 
-                // diff(Pr(x,y,z))/diff(x*y) = -10*n/ln(10)*(0*((x - xa)^2 + (y - ya)^2 + (z - za)^2) - (x - xa)*2*(y - ya))/((x - xa)^2 + (y - ya)^2 + (z - za)^2)^2
+                // diff(Pr(x,y,z))/diff(x*y) = -10*n/ln(10)*(0*((x - xa)^2 + (y - ya)^2 + (z - za)^2)
+                //     - (x - xa)*2*(y - ya))/((x - xa)^2 + (y - ya)^2 + (z - za)^2)^2
                 // diff(Pr(x,y,z))/diff(x*y) = 20*n*(x - xa)*(y - ya)/(ln(10)*((x - xa)^2 + (y - ya)^2 + (z - za)^2)^2)
 
-                // diff(Pr(x,y,z))/diff(x*z) = -10*n/ln(10)*(0*((x - xa)^2 + (y - ya)^2 + (z - za)^2) - (x - xa)*2*(z - za))/((x - xa)^2 + (y - ya)^2 + (z - za)^2)^2
+                // diff(Pr(x,y,z))/diff(x*z) = -10*n/ln(10)*(0*((x - xa)^2 + (y - ya)^2 + (z - za)^2)
+                //     - (x - xa)*2*(z - za))/((x - xa)^2 + (y - ya)^2 + (z - za)^2)^2
                 // diff(Pr(x,y,z))/diff(x*z) = 20*n*(x - xa)*(z - za)/(ln(10)*((x - xa)^2 + (y - ya)^2 + (z - za)^2)^2)
 
-                // diff(Pr(x,y,z))/diff(y*z) = -10*n/ln(10)*(0*((x - xa)^2 + (y - ya)^2 + (z - za)^2) - (y - ya)*2*(z - za))/((x - xa)^2 + (y - ya)^2 + (z - za)^2)^2
+                // diff(Pr(x,y,z))/diff(y*z) = -10*n/ln(10)*(0*((x - xa)^2 + (y - ya)^2 + (z - za)^2)
+                //     - (y - ya)*2*(z - za))/((x - xa)^2 + (y - ya)^2 + (z - za)^2)^2
                 // diff(Pr(x,y,z))/diff(y*z) = 20*n*(y - ya)*(z - za)/(ln(10)*((x - xa)^2 + (y - ya)^2 + (z - za)^2)^2)
 
                 // If we evaluate second order derivatives at p1 = (x1,y1,z1), we get:
-                // diff(Pr(p1))/diff(x^2) = -10*n*((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)
-                // diff(Pr(p1))/diff(y^2) = -10*n*((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)
-                // diff(Pr(p1))/diff(z^2) = -10*n*((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)
-                // diff(Pr(p1))/diff(x*y) = 20*n*(x1 - xa)*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)
-                // diff(Pr(p1))/diff(x*z) = 20*n*(x1 - xa)*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)
-                // diff(Pr(p1))/diff(y*z) = 20*n*(y1 - ya)*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)
+                // diff(Pr(p1))/diff(x^2) = -10*n*((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)/
+                //     (ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)
+                // diff(Pr(p1))/diff(y^2) = -10*n*((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)/
+                //     (ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)
+                // diff(Pr(p1))/diff(z^2) = -10*n*((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)/
+                //     (ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)
+                // diff(Pr(p1))/diff(x*y) = 20*n*(x1 - xa)*(y1 - ya)/
+                //     (ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)
+                // diff(Pr(p1))/diff(x*z) = 20*n*(x1 - xa)*(z1 - za)/
+                //     (ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)
+                // diff(Pr(p1))/diff(y*z) = 20*n*(y1 - ya)*(z1 - za)/
+                //     (ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)
 
                 // and expressing the second order derivatives in terms of distance between
                 // fingerprint 1 and radio source a d1a, we get:
@@ -722,10 +718,10 @@ public abstract class NonLinearFingerprintPositionEstimator<P extends Point<?>> 
                 //       diff(Pr(p1))/diff(z)*(z - z1) +
                 //       1/2*diff(Pr(p1))/diff(x^2)*(x - x1)^2 +
                 //       1/2*diff(Pr(p1))/diff(y^2)*(y - y1)^2 +
-                //	     1/2*diff(Pr(p1))/diff(z^2)*(z - z1)^2 +
-                //	     diff(Pr(p1))/diff(x*y)*(x - x1)*(y - y1) +
-                //	     diff(Pr(p1))/diff(y*z)*(y - y1)*(z - z1) +
-                //	     diff(Pr(p1))/diff(x*z)*(x - x1)*(z - z1)
+                //       1/2*diff(Pr(p1))/diff(z^2)*(z - z1)^2 +
+                //       diff(Pr(p1))/diff(x*y)*(x - x1)*(y - y1) +
+                //       diff(Pr(p1))/diff(y*z)*(y - y1)*(z - z1) +
+                //       diff(Pr(p1))/diff(x*z)*(x - x1)*(z - z1)
 
                 // Pr(pi) = Pr(p1) - 10*n*(x1 - xa)/(ln(10)*d1a^2)*(xi -x1)
                 //       - 10*n*(y1 - ya)/(ln(10)*d1a^2)*(yi - y1)
@@ -794,7 +790,7 @@ public abstract class NonLinearFingerprintPositionEstimator<P extends Point<?>> 
      * @return function evaluation at provided point.
      */
     protected abstract double evaluate(
-            final int i, final double[] point, final double[] params, final double[] derivatives);
+            int i, double[] point, double[] params, double[] derivatives);
 
     /**
      * Propagates provided variances into RSSI variance of non-located fingerprint
@@ -815,10 +811,9 @@ public abstract class NonLinearFingerprintPositionEstimator<P extends Point<?>> 
      * @return variance of RSSI measured at non located fingerprint reading.
      */
     protected abstract Double propagateVariances(
-            final double fingerprintRssi, final double pathlossExponent, final P fingerprintPosition,
-            final P radioSourcePosition, final P estimatedPosition, final Double fingerprintRssiVariance,
-            final Double pathlossExponentVariance, final Matrix fingerprintPositionCovariance,
-            final Matrix radioSourcePositionCovariance);
+            double fingerprintRssi, double pathlossExponent, P fingerprintPosition, P radioSourcePosition,
+            P estimatedPosition, Double fingerprintRssiVariance, Double pathlossExponentVariance,
+            Matrix fingerprintPositionCovariance, Matrix radioSourcePositionCovariance);
 
     /**
      * Builds data required to solve the problem.

@@ -17,7 +17,6 @@ package com.irurueta.navigation.indoor.position;
 
 import com.irurueta.geometry.InhomogeneousPoint2D;
 import com.irurueta.geometry.Point2D;
-import com.irurueta.navigation.LockedException;
 import com.irurueta.navigation.indoor.Fingerprint;
 import com.irurueta.navigation.indoor.RadioSource;
 import com.irurueta.navigation.indoor.RadioSourceLocated;
@@ -107,6 +106,7 @@ public class NonLinearMixedPositionEstimator2D extends NonLinearMixedPositionEst
      *
      * @return estimated position.
      */
+    @Override
     public Point2D getEstimatedPosition() {
         if (estimatedPositionCoordinates == null) {
             return null;
@@ -130,24 +130,8 @@ public class NonLinearMixedPositionEstimator2D extends NonLinearMixedPositionEst
     protected void setPositionsDistancesAndDistanceStandardDeviations(
             final List<Point2D> positions, final List<Double> distances,
             final List<Double> distanceStandardDeviations) {
-
-        final var size = positions.size();
-        Point2D[] positionsArray = new InhomogeneousPoint2D[size];
-        positionsArray = positions.toArray(positionsArray);
-
-        final var distancesArray = new double[size];
-        final var distanceStandardDeviationsArray = new double[size];
-        for (var i = 0; i < size; i++) {
-            distancesArray[i] = distances.get(i);
-            distanceStandardDeviationsArray[i] = distanceStandardDeviations.get(i);
-        }
-
-        try {
-            trilaterationSolver.setPositionsDistancesAndStandardDeviations(positionsArray, distancesArray,
-                    distanceStandardDeviationsArray);
-        } catch (final LockedException e) {
-            throw new IllegalArgumentException(e);
-        }
+        PositionEstimatorHelper.setPositionsDistancesAndStandardDeviations(trilaterationSolver,
+                positions.toArray(new InhomogeneousPoint2D[0]), distances, distanceStandardDeviations);
     }
 
     /**

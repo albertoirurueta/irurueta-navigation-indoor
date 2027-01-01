@@ -35,7 +35,8 @@ public interface RadioSource extends Serializable {
      * @param obj radio source to be compared.
      * @return true if both radio sources are considered equal, false otherwise.
      */
-    boolean equals(final Object obj);
+    @Override
+    boolean equals(Object obj);
 
     /**
      * Gets radio source type, which can be either a Wi-Fi Access point or a bluetooth Beacon.

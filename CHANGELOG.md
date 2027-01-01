@@ -31,8 +31,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
     `getNearestFingerprints()` and a reading of `getFingerprint()` for the same source, skipping sources having fewer
     readings in `getNearestFingerprints()` than the number of position dimensions. The parameters are the number of
     position dimensions multiplied by one plus `getEstimatedLocatedSources().size()`.
+- Serializable classes, exceptions included, now declare an explicit `serialVersionUID` equal to the default value they
+  had before, so their serialized form does not change.
+- `Utils`, `AltBeaconUtils`, `BuildInfo` and `PositionEstimatorHelper` are now `final`. They only have private
+  constructors, so they could not be subclassed before either.
 
 ### Added
+
+- The build now fails at `mvn verify` on Checkstyle, PMD, CPD or SpotBugs violations. `-Dquality.skip=true` skips all
+  these checks.
 
 - Release builds now fail if any dependency is a SNAPSHOT version (`maven-enforcer-plugin`). Development
   (`-SNAPSHOT`) builds are not affected.

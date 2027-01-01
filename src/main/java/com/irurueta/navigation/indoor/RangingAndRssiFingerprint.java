@@ -28,6 +28,11 @@ public class RangingAndRssiFingerprint<S extends RadioSource, R extends RangingA
         Fingerprint<S, R> {
 
     /**
+     * Version of the serialized form of this class.
+     */
+    private static final long serialVersionUID = 1227111336994325030L;
+
+    /**
      * Constructor.
      */
     public RangingAndRssiFingerprint() {

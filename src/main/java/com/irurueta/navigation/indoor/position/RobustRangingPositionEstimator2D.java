@@ -17,7 +17,6 @@ package com.irurueta.navigation.indoor.position;
 
 import com.irurueta.geometry.InhomogeneousPoint2D;
 import com.irurueta.geometry.Point2D;
-import com.irurueta.navigation.LockedException;
 import com.irurueta.navigation.indoor.RadioSource;
 import com.irurueta.navigation.indoor.RangingReading;
 import com.irurueta.numerical.robust.RobustEstimatorMethod;
@@ -115,37 +114,9 @@ public abstract class RobustRangingPositionEstimator2D extends
     protected void setPositionsDistancesDistanceStandardDeviationsAndQualityScores(
             final List<Point2D> positions, final List<Double> distances, final List<Double> distanceStandardDeviations,
             final List<Double> distanceQualityScores) {
-        final var size = positions.size();
-        Point2D[] positionsArray = new InhomogeneousPoint2D[size];
-        positionsArray = positions.toArray(positionsArray);
-
-        final var distancesArray = new double[size];
-        final var distanceStandardDeviationsArray = new double[size];
-
-        double[] qualityScoresArray = null;
-        if (distanceQualityScores != null) {
-            qualityScoresArray = new double[size];
-        }
-
-        for (var i = 0; i < size; i++) {
-            distancesArray[i] = distances.get(i);
-            distanceStandardDeviationsArray[i] = distanceStandardDeviations.get(i);
-
-            if (qualityScoresArray != null) {
-                qualityScoresArray[i] = distanceQualityScores.get(i);
-            }
-        }
-
-        try {
-            laterationSolver.setPositionsDistancesAndStandardDeviations(positionsArray, distancesArray,
-                    distanceStandardDeviationsArray);
-
-            if (qualityScoresArray != null) {
-                laterationSolver.setQualityScores(qualityScoresArray);
-            }
-        } catch (final LockedException e) {
-            throw new IllegalArgumentException(e);
-        }
+        PositionEstimatorHelper.setRobustLaterationData(laterationSolver,
+                positions.toArray(new InhomogeneousPoint2D[0]), distances, distanceStandardDeviations,
+                distanceQualityScores);
     }
 
     /**

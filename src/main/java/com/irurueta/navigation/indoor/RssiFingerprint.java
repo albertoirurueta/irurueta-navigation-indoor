@@ -27,6 +27,11 @@ import java.util.List;
 public class RssiFingerprint<S extends RadioSource, R extends RssiReading<S>> extends Fingerprint<S, R> {
 
     /**
+     * Version of the serialized form of this class.
+     */
+    private static final long serialVersionUID = 6744748538282828480L;
+
+    /**
      * Constructor.
      */
     public RssiFingerprint() {
@@ -156,7 +161,7 @@ public class RssiFingerprint<S extends RadioSource, R extends RssiReading<S>> ex
         for (final var reading : readings) {
             for (final var otherReading : otherReadings) {
                 if (reading.hasSameSource(otherReading)) {
-                    final var diff = (reading.getRssi() - avgRssiThis) - (otherReading.getRssi() - avgRssiOther);
+                    final var diff = reading.getRssi() - avgRssiThis - (otherReading.getRssi() - avgRssiOther);
                     result += diff * diff;
                 }
             }
