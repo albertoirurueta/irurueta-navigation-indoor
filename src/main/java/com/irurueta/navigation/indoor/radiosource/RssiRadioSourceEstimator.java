@@ -732,7 +732,7 @@ public abstract class RssiRadioSourceEstimator<S extends RadioSource, P extends 
                     final var diff = params[j] - point[j];
                     sqrDistance += diff * diff;
 
-                    // n is mInitialPathLossExponent, which is typically 2.0
+                    // n is initialPathLossExponent, which is typically 2.0
                     derivatives[j] = -10.0 * initialPathLossExponent * diff;
                 }
 
@@ -1031,7 +1031,7 @@ public abstract class RssiRadioSourceEstimator<S extends RadioSource, P extends 
                     final var diff = params[j] - point[j];
                     sqrDistance += diff * diff;
 
-                    // n is mInitialPathLossExponent, which is typically 2.0
+                    // n is initialPathLossExponent, which is typically 2.0
                     derivatives[j] = -10.0 * initialPathLossExponent * diff;
                 }
 
@@ -1153,7 +1153,7 @@ public abstract class RssiRadioSourceEstimator<S extends RadioSource, P extends 
                     final var diff = params[j] - point[j];
                     sqrDistance += diff * diff;
 
-                    // n is mInitialPathLossExponent, which is typically 2.0
+                    // n is initialPathLossExponent, which is typically 2.0
                     derivatives[j] = -10.0 * pathLossExponent * diff;
                 }
 
@@ -1387,7 +1387,7 @@ public abstract class RssiRadioSourceEstimator<S extends RadioSource, P extends 
                     final var diff = params[j] - point[j];
                     sqrDistance += diff * diff;
 
-                    // n is mInitialPathLossExponent, which is typically 2.0
+                    // n is initialPathLossExponent, which is typically 2.0
                     derivatives[j] = -10.0 * pathLossExponent * diff;
                 }
 
