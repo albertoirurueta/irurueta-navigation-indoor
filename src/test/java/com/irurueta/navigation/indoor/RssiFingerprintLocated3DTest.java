@@ -28,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class RssiFingerprintLocated3DTest {
 
     @Test
-    void constructor_whenCalled_setsExpectedValues() throws WrongSizeException {
+    void constructor_whenValidAndInvalidArguments_setsValuesOrThrows() throws WrongSizeException {
         // test empty constructor
         var f = new RssiFingerprintLocated3D<WifiAccessPoint, RssiReading<WifiAccessPoint>>();
 

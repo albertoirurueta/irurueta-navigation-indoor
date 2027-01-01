@@ -35,7 +35,7 @@ class WifiAccessPointWithPowerTest {
     private static final double MAX_PATH_LOSS_EXPONENT = 2.0;
 
     @Test
-    void constructor_whenCalled_setsExpectedValues() {
+    void constructor_whenValidAndInvalidArguments_setsValuesOrThrows() {
         // test empty constructor
         var ap = new WifiAccessPointWithPower();
 

@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class BeaconIdentifierTest {
 
     @Test
-    void constructor_whenCalled_setsExpectedValues() {
+    void constructor_whenValidAndInvalidArguments_setsValuesOrThrows() {
         // test empty constructor
         var id = new BeaconIdentifier();
 

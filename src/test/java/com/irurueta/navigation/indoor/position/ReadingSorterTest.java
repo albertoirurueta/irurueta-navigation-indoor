@@ -52,7 +52,7 @@ class ReadingSorterTest {
     private static final double MAX_RSSI = -50;
 
     @Test
-    void constructor_whenCalled_setsExpectedValues() {
+    void constructor_whenValidAndInvalidArguments_setsValuesOrThrows() {
         final var randomizer = new UniformRandomizer();
         final var numSources = randomizer.nextInt(MIN_SOURCES, MAX_SOURCES);
         final var numReadings = randomizer.nextInt(MIN_READINGS, MAX_READINGS);

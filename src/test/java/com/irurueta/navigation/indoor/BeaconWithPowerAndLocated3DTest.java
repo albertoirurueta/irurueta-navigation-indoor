@@ -30,7 +30,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class BeaconWithPowerAndLocated3DTest {
 
     @Test
-    void constructor_whenCalled_setsExpectedValues() throws AlgebraException {
+    void constructor_whenValidAndInvalidArguments_setsValuesOrThrows() throws AlgebraException {
         // test empty constructor
         var b = new BeaconWithPowerAndLocated3D();
 

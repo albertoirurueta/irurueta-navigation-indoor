@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class RangingFingerprintTest {
 
     @Test
-    void constructor_whenCalled_setsExpectedValues() {
+    void constructor_whenValidAndInvalidArguments_setsValuesOrThrows() {
         var fingerprint = new RangingFingerprint<>();
 
         // check

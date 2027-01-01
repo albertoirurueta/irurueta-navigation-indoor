@@ -111,7 +111,7 @@ class MSACRobustRssiRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void constructor_whenCalled_setsExpectedValues() {
+    void constructor_whenValidAndInvalidArguments_setsValuesOrThrows() {
         final var randomizer = new UniformRandomizer();
 
         // test empty constructor

@@ -121,7 +121,7 @@ class MSACRobustRangingAndRssiPositionEstimator3DTest implements
     }
 
     @Test
-    void constructor_whenCalled_setsExpectedValues() {
+    void constructor_whenValidAndInvalidArguments_setsValuesOrThrows() {
         // empty constructor
         var estimator = new MSACRobustRangingAndRssiPositionEstimator3D();
 

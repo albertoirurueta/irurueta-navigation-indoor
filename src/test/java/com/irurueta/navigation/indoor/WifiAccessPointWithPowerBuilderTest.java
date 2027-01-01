@@ -151,7 +151,7 @@ class WifiAccessPointWithPowerBuilderTest {
      * Checks that the built instance has the exact expected class.
      */
     @Test
-    void build_whenCalled_returnsExactClass() {
+    void build_whenRequiredValuesProvided_returnsExactClass() {
         final var result = WifiAccessPointWithPower.builder(BSSID, FREQUENCY, TRANSMITTED_POWER).build();
 
         assertEquals(WifiAccessPointWithPower.class, result.getClass());

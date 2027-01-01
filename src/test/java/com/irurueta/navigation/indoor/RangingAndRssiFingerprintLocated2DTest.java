@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class RangingAndRssiFingerprintLocated2DTest {
 
     @Test
-    void constructor_whenCalled_setsExpectedValues() throws AlgebraException {
+    void constructor_whenValidAndInvalidArguments_setsValuesOrThrows() throws AlgebraException {
         // empty constructor
         var fingerprint = new RangingAndRssiFingerprintLocated2D<RadioSource, RangingAndRssiReading<RadioSource>>();
 

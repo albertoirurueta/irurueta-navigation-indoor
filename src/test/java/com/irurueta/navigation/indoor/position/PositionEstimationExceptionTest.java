@@ -22,7 +22,7 @@ import org.junit.jupiter.api.Test;
 class PositionEstimationExceptionTest {
 
     @Test
-    void constructor_whenCalled_createsInstance() {
+    void constructor_whenEachOverloadIsUsed_createsInstance() {
         var ex = new PositionEstimationException();
         assertNotNull(ex);
 

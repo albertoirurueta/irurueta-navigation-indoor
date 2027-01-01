@@ -165,7 +165,7 @@ class BeaconBuilderTest {
      * Checks that the built instance has the exact expected class.
      */
     @Test
-    void build_whenCalled_returnsExactClass() {
+    void build_whenRequiredValuesProvided_returnsExactClass() {
         final var identifiers = createIdentifiers();
 
         assertEquals(Beacon.class, Beacon.builder(identifiers, TRANSMITTED_POWER).build().getClass());

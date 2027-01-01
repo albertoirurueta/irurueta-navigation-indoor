@@ -72,7 +72,7 @@ class NonLinearMixedPositionEstimator2DTest implements MixedPositionEstimatorLis
     }
 
     @Test
-    void constructor_whenCalled_setsExpectedValues() {
+    void constructor_whenValidAndInvalidArguments_setsValuesOrThrows() {
         // empty constructor
         var estimator = new NonLinearMixedPositionEstimator2D();
 

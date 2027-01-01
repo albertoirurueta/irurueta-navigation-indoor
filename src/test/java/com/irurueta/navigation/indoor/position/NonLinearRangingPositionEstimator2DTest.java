@@ -63,7 +63,7 @@ class NonLinearRangingPositionEstimator2DTest implements RangingPositionEstimato
     }
 
     @Test
-    void constructor_whenCalled_setsExpectedValues() {
+    void constructor_whenValidAndInvalidArguments_setsValuesOrThrows() {
         // empty constructor
         var estimator = new NonLinearRangingPositionEstimator2D();
 

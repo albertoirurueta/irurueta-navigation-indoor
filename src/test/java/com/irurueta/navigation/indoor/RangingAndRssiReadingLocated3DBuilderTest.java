@@ -164,7 +164,7 @@ class RangingAndRssiReadingLocated3DBuilderTest {
      * Build returns an instance of the exact class.
      */
     @Test
-    void build_whenCalled_returnsExactClass() {
+    void build_whenRequiredValuesProvided_returnsExactClass() {
         final var ap = new WifiAccessPoint("bssid", FREQUENCY);
         final var position = new InhomogeneousPoint3D();
 

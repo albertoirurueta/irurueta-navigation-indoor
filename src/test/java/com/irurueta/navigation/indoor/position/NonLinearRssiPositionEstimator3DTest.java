@@ -69,7 +69,7 @@ class NonLinearRssiPositionEstimator3DTest implements RssiPositionEstimatorListe
     }
 
     @Test
-    void constructor_whenCalled_setsExpectedValues() {
+    void constructor_whenValidAndInvalidArguments_setsValuesOrThrows() {
         // empty constructor
         var estimator = new NonLinearRssiPositionEstimator3D();
 

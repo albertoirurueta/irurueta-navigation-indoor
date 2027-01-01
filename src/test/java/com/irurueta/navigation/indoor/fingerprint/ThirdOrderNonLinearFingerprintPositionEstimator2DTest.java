@@ -90,7 +90,7 @@ class ThirdOrderNonLinearFingerprintPositionEstimator2DTest implements Fingerpri
     }
 
     @Test
-    void constructor_whenCalled_setsExpectedValues() {
+    void constructor_whenValidAndInvalidArguments_setsValuesOrThrows() {
         // test empty constructor
         var estimator = new ThirdOrderNonLinearFingerprintPositionEstimator2D();
 

@@ -36,7 +36,7 @@ class WifiAccessPointLocated3DTest {
     private static final double MAX_POS = 50.0;
 
     @Test
-    void constructor_whenCalled_setsExpectedValues() throws AlgebraException {
+    void constructor_whenValidAndInvalidArguments_setsValuesOrThrows() throws AlgebraException {
         // test empty constructor
         var ap = new WifiAccessPointLocated3D();
 

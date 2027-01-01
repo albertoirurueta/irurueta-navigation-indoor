@@ -29,7 +29,7 @@ class RangingAndRssiReadingLocated3DTest {
     private static final double FREQUENCY = 2.4e9;
 
     @Test
-    void constructor_whenCalled_setsExpectedValues() throws AlgebraException {
+    void constructor_whenValidAndInvalidArguments_setsValuesOrThrows() throws AlgebraException {
         // test empty constructor
         var reading = new RangingAndRssiReadingLocated3D<WifiAccessPoint>();
 

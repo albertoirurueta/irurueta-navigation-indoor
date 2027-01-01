@@ -91,7 +91,7 @@ class SecondOrderNonLinearFingerprintPositionEstimator2DTest
     }
 
     @Test
-    void constructor_whenCalled_setsExpectedValues() {
+    void constructor_whenValidAndInvalidArguments_setsValuesOrThrows() {
         // test empty constructor
         var estimator = new SecondOrderNonLinearFingerprintPositionEstimator2D();
 

@@ -112,7 +112,7 @@ class WifiAccessPointBuilderTest {
      * Checks that the built instance has the exact expected class.
      */
     @Test
-    void build_whenCalled_returnsExactClass() {
+    void build_whenRequiredValuesProvided_returnsExactClass() {
         assertEquals(WifiAccessPoint.class, WifiAccessPoint.builder(BSSID, FREQUENCY).build().getClass());
     }
 

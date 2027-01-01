@@ -35,7 +35,7 @@ class BuildInfoTest {
     }
 
     @Test
-    void getVersion_whenCalled_returnsBuildInformation() {
+    void getInstance_whenBuildInfoLoaded_returnsBuildInformation() {
         final var info = BuildInfo.getInstance();
 
         final var buildNumber = info.getBuildNumber();

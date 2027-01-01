@@ -105,7 +105,7 @@ class SequentialRobustMixedPositionEstimator2DTest implements SequentialRobustMi
     }
 
     @Test
-    void constructor_whenCalled_setsExpectedValues() {
+    void constructor_whenValidAndInvalidArguments_setsValuesOrThrows() {
         // empty constructor
         var estimator = new SequentialRobustMixedPositionEstimator2D();
 

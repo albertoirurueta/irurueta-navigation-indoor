@@ -28,7 +28,7 @@ class WifiAccessPointTest {
     private static final double FREQUENCY = 2.4e9;
 
     @Test
-    void constructor_whenCalled_setsExpectedValues() {
+    void constructor_whenValidAndInvalidArguments_setsValuesOrThrows() {
         // test empty constructor
         var ap = new WifiAccessPoint();
 

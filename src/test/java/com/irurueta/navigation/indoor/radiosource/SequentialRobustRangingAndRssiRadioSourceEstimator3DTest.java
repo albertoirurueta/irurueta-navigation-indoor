@@ -109,7 +109,7 @@ class SequentialRobustRangingAndRssiRadioSourceEstimator3DTest implements
     }
 
     @Test
-    void constructor_whenCalled_setsExpectedValues() throws LockedException {
+    void constructor_whenValidAndInvalidArguments_setsValuesOrThrows() throws LockedException {
         final var randomizer = new UniformRandomizer();
 
         // test empty constructor

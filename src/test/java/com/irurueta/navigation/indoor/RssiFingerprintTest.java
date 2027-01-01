@@ -36,7 +36,7 @@ class RssiFingerprintTest {
     private static final double FREQUENCY = 2.4e9;
 
     @Test
-    void constructor_whenCalled_setsExpectedValues() {
+    void constructor_whenValidAndInvalidArguments_setsValuesOrThrows() {
         // test empty constructor
         var f = new RssiFingerprint<WifiAccessPoint, RssiReading<WifiAccessPoint>>();
 
@@ -136,7 +136,7 @@ class RssiFingerprintTest {
     }
 
     @Test
-    void getMeanRssi_whenCalled_returnsExpectedValue() {
+    void getMeanRssi_whenReadingsAvailable_returnsMeanOfReadings() {
         final var randomizer = new UniformRandomizer();
 
         final var numReadings = randomizer.nextInt(MIN_READINGS, MAX_READINGS);

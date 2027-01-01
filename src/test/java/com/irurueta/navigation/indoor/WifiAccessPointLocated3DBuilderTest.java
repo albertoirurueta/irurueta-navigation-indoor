@@ -148,7 +148,7 @@ class WifiAccessPointLocated3DBuilderTest {
      * Checks that the built instance has the exact expected class.
      */
     @Test
-    void build_whenCalled_returnsExactClass() {
+    void build_whenRequiredValuesProvided_returnsExactClass() {
         final var position = new InhomogeneousPoint3D(1.0, 2.0, 3.0);
 
         final var result = WifiAccessPointLocated3D.builder(BSSID, FREQUENCY, position).build();

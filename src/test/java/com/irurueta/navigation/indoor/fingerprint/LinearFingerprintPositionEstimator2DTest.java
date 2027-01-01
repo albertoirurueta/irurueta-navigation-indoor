@@ -75,7 +75,7 @@ class LinearFingerprintPositionEstimator2DTest implements FingerprintPositionEst
     }
 
     @Test
-    void constructor_whenCalled_setsExpectedValues() {
+    void constructor_whenValidAndInvalidArguments_setsValuesOrThrows() {
         // test empty constructor
         var estimator = new LinearFingerprintPositionEstimator2D();
 

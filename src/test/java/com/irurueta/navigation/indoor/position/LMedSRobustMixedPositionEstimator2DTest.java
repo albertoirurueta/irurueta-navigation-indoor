@@ -125,7 +125,7 @@ class LMedSRobustMixedPositionEstimator2DTest implements RobustMixedPositionEsti
     }
 
     @Test
-    void constructor_whenCalled_setsExpectedValues() {
+    void constructor_whenValidAndInvalidArguments_setsValuesOrThrows() {
         // empty constructor
         var estimator = new LMedSRobustMixedPositionEstimator2D();
 

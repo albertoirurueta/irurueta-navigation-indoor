@@ -82,7 +82,7 @@ class WeightedKNearestNeighboursPositionSolver3DTest implements
     }
 
     @Test
-    void constructor_whenCalled_setsExpectedValues() {
+    void constructor_whenValidAndInvalidArguments_setsValuesOrThrows() {
         // test empty constructor
         var solver = new WeightedKNearestNeighboursPositionSolver3D();
 

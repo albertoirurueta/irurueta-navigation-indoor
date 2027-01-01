@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class RangingAndRssiFingerprintTest {
 
     @Test
-    void constructor_whenCalled_setsExpectedValues() {
+    void constructor_whenValidAndInvalidArguments_setsValuesOrThrows() {
         // empty constructor
         var fingerprint = new RangingAndRssiFingerprint<>();
 

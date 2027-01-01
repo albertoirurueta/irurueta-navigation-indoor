@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 class IndoorExceptionTest {
 
     @Test
-    void constructor_whenCalled_setsExpectedValues() {
+    void constructor_whenEachOverloadIsUsed_setsExpectedValues() {
         var ex = new IndoorException();
         assertNotNull(ex);
 

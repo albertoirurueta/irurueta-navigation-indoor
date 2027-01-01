@@ -106,7 +106,7 @@ class PROMedSRobustRangingPositionEstimator3DTest implements RobustRangingPositi
     }
 
     @Test
-    void constructor_whenCalled_setsExpectedValues() {
+    void constructor_whenValidAndInvalidArguments_setsValuesOrThrows() {
         // empty constructor
         var estimator = new PROMedSRobustRangingPositionEstimator3D();
 

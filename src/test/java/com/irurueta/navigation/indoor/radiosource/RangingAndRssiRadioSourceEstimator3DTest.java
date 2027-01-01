@@ -102,7 +102,7 @@ class RangingAndRssiRadioSourceEstimator3DTest implements
     }
 
     @Test
-    void constructor_whenCalled_setsExpectedValues() {
+    void constructor_whenValidAndInvalidArguments_setsValuesOrThrows() {
         final var randomizer = new UniformRandomizer();
 
         // test empty constructor
@@ -257,7 +257,7 @@ class RangingAndRssiRadioSourceEstimator3DTest implements
     }
 
     @Test
-    void getMinReadings_whenCalled_returnsExpectedValue() throws LockedException {
+    void getMinReadings_whenEstimatedParametersChange_returnsExpectedValue() throws LockedException {
         final var estimator = new RangingAndRssiRadioSourceEstimator3D<WifiAccessPoint>();
 
         // check default value

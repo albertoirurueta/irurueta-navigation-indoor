@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class BeaconWithPowerTest {
 
     @Test
-    void constructor_whenCalled_setsExpectedValues() {
+    void constructor_whenValidAndInvalidArguments_setsValuesOrThrows() {
         // test empty constructor
         var b = new BeaconWithPower();
 

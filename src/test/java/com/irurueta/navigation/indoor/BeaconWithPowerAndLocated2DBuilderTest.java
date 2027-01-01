@@ -229,7 +229,7 @@ class BeaconWithPowerAndLocated2DBuilderTest {
      * Checks that the built instance has the exact expected class.
      */
     @Test
-    void build_whenCalled_returnsExactClass() {
+    void build_whenRequiredValuesProvided_returnsExactClass() {
         final var identifiers = createIdentifiers();
         final var position = new InhomogeneousPoint2D(1.0, 2.0);
 
