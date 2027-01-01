@@ -1,0 +1,298 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RssiReadingLocated.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">com.irurueta:irurueta-navigation-indoor</a> &gt; <a href="index.source.html" class="el_package">com.irurueta.navigation.indoor</a> &gt; <span class="el_source">RssiReadingLocated.java</span></div><h1>RssiReadingLocated.java</h1><pre class="source lang-java linenums">/*
+ * Copyright (C) 2018 Alberto Irurueta Carro (alberto@irurueta.com)
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *         http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.irurueta.navigation.indoor;
+
+import com.irurueta.algebra.Matrix;
+import com.irurueta.geometry.Point;
+
+/**
+ * Contains a located signal strength reading associated to a given radio source
+ * (e.g. Wi-Fi access point or bluetooth beacon).
+ *
+ * @param &lt;S&gt; a {@link RadioSource} type.
+ * @param &lt;P&gt; a {@link Point} type.
+ */
+public class RssiReadingLocated&lt;S extends RadioSource, P extends Point&lt;?&gt;&gt; extends RssiReading&lt;S&gt; implements
+        ReadingLocated&lt;P&gt; {
+
+    /**
+     * Version of the serialized form of this class.
+     */
+    private static final long serialVersionUID = 4370388316657373680L;
+
+    /**
+     * Position where radio source reading was made.
+     */
+    private P position;
+
+    /**
+     * Covariance of inhomogeneous coordinates of current position
+     * (if available).
+     */
+    private Matrix positionCovariance;
+
+    /**
+     * Constructor.
+     *
+     * @param source   radio source associated to this reading.
+     * @param rssi     received signal strength indicator in dBm.
+     * @param position position where reading was made.
+     * @throws IllegalArgumentException if either radio source data or position
+     *                                  are null.
+     */
+    public RssiReadingLocated(final S source, final double rssi, final P position) {
+<span class="fc" id="L57">        super(source, rssi);</span>
+
+<span class="fc bfc" id="L59" title="All 2 branches covered.">        if (position == null) {</span>
+<span class="fc" id="L60">            throw new IllegalArgumentException();</span>
+        }
+
+<span class="fc" id="L63">        this.position = position;</span>
+<span class="fc" id="L64">    }</span>
+
+    /**
+     * Constructor.
+     *
+     * @param source                radio source associated to this reading.
+     * @param rssi                  received signal strength indicator in dBm.
+     * @param position              position where reading was made.
+     * @param rssiStandardDeviation standard deviation of RSSI, if available.
+     * @throws IllegalArgumentException if either radio source data or position
+     *                                  are null.
+     */
+    public RssiReadingLocated(final S source, final double rssi, final P position, final Double rssiStandardDeviation) {
+<span class="fc" id="L77">        super(source, rssi, rssiStandardDeviation);</span>
+
+<span class="fc bfc" id="L79" title="All 2 branches covered.">        if (position == null) {</span>
+<span class="fc" id="L80">            throw new IllegalArgumentException();</span>
+        }
+
+<span class="fc" id="L83">        this.position = position;</span>
+<span class="fc" id="L84">    }</span>
+
+    /**
+     * Constructor.
+     *
+     * @param source             radio source associated to this reading.
+     * @param rssi               received signal strength indicator in dBm.
+     * @param position           position where reading was made.
+     * @param positionCovariance covariance of inhomogeneous coordinates of
+     *                           current position (if available).
+     * @throws IllegalArgumentException if either radio source or position are
+     *                                  null, or covariance has invalid size.
+     */
+    public RssiReadingLocated(final S source, final double rssi, final P position, final Matrix positionCovariance) {
+<span class="fc" id="L98">        this(source, rssi, position);</span>
+
+<span class="fc bfc" id="L100" title="All 2 branches covered.">        if (positionCovariance != null) {</span>
+<span class="fc" id="L101">            final var dims = position.getDimensions();</span>
+<span class="pc bpc" id="L102" title="1 of 4 branches missed.">            if (positionCovariance.getRows() != dims || positionCovariance.getColumns() != dims) {</span>
+<span class="fc" id="L103">                throw new IllegalArgumentException();</span>
+            }
+        }
+<span class="fc" id="L106">        this.positionCovariance = positionCovariance;</span>
+<span class="fc" id="L107">    }</span>
+
+    /**
+     * Constructor.
+     *
+     * @param source                radio source associated to this reading.
+     * @param rssi                  received signal strength indicator in dBm.
+     * @param position              position where reading was made.
+     * @param rssiStandardDeviation standard deviation of RSSI, if available.
+     * @param positionCovariance    covariance of inhomogeneous coordinates of
+     *                              current position (if available).
+     * @throws IllegalArgumentException if either radio source or position are
+     *                                  null, or covariance has invalid size.
+     */
+    public RssiReadingLocated(
+            final S source, final double rssi, final P position, final Double rssiStandardDeviation,
+            final Matrix positionCovariance) {
+<span class="fc" id="L124">        this(source, rssi, position, rssiStandardDeviation);</span>
+
+<span class="fc bfc" id="L126" title="All 2 branches covered.">        if (positionCovariance != null) {</span>
+<span class="fc" id="L127">            final var dims = position.getDimensions();</span>
+<span class="fc bfc" id="L128" title="All 4 branches covered.">            if (positionCovariance.getRows() != dims || positionCovariance.getColumns() != dims) {</span>
+<span class="fc" id="L129">                throw new IllegalArgumentException();</span>
+            }
+        }
+<span class="fc" id="L132">        this.positionCovariance = positionCovariance;</span>
+<span class="fc" id="L133">    }</span>
+
+    /**
+     * Empty constructor.
+     */
+    protected RssiReadingLocated() {
+<span class="fc" id="L139">        super();</span>
+<span class="fc" id="L140">    }</span>
+
+    /**
+     * Gets position where reading was made.
+     *
+     * @return position where reading was made.
+     */
+    @Override
+    public P getPosition() {
+<span class="fc" id="L149">        return position;</span>
+    }
+
+    /**
+     * Gets covariance of inhomogeneous coordinates of current position (if available).
+     *
+     * @return covariance of position or null.
+     */
+    @Override
+    public Matrix getPositionCovariance() {
+<span class="fc" id="L159">        return positionCovariance;</span>
+    }
+
+    /**
+     * Base class of the builders of located subclasses of {@link RssiReadingLocated}.
+     * &lt;p&gt;
+     * Code that runs once per measurement should use the shortest constructor instead, which does not require
+     * allocating a builder.
+     *
+     * @param &lt;S&gt; a {@link RadioSource} type.
+     * @param &lt;P&gt; a {@link Point} type.
+     * @param &lt;T&gt; type of reading being built.
+     * @param &lt;B&gt; the actual builder type.
+     */
+    public abstract static class AbstractLocatedBuilder&lt;S extends RadioSource, P extends Point&lt;?&gt;,
+            T extends RssiReadingLocated&lt;S, P&gt;, B extends AbstractLocatedBuilder&lt;S, P, T, B&gt;&gt; {
+
+        /**
+         * Radio source associated to the reading.
+         */
+        private final S source;
+
+        /**
+         * Received signal strength indicator in dBm.
+         */
+        private final double rssi;
+
+        /**
+         * Position where reading was made.
+         */
+        private final P position;
+
+        /**
+         * Standard deviation of RSSI, or null if not available.
+         */
+        private Double rssiStandardDeviation;
+
+        /**
+         * Covariance of inhomogeneous coordinates of position, or null if not available.
+         */
+        private Matrix positionCovariance;
+
+        /**
+         * Constructor.
+         *
+         * @param source   radio source associated to the reading.
+         * @param rssi     received signal strength indicator in dBm.
+         * @param position position where reading was made.
+         */
+<span class="fc" id="L208">        AbstractLocatedBuilder(final S source, final double rssi, final P position) {</span>
+<span class="fc" id="L209">            this.source = source;</span>
+<span class="fc" id="L210">            this.rssi = rssi;</span>
+<span class="fc" id="L211">            this.position = position;</span>
+<span class="fc" id="L212">        }</span>
+
+        /**
+         * Sets standard deviation of RSSI.
+         *
+         * @param rssiStandardDeviation standard deviation of RSSI, or null if not available.
+         * @return this builder.
+         */
+        public B rssiStandardDeviation(final Double rssiStandardDeviation) {
+<span class="fc" id="L221">            this.rssiStandardDeviation = rssiStandardDeviation;</span>
+<span class="fc" id="L222">            return self();</span>
+        }
+
+        /**
+         * Sets covariance of inhomogeneous coordinates of position.
+         *
+         * @param positionCovariance covariance of inhomogeneous coordinates of position, or null if not
+         *                           available.
+         * @return this builder.
+         */
+        public B positionCovariance(final Matrix positionCovariance) {
+<span class="fc" id="L233">            this.positionCovariance = positionCovariance;</span>
+<span class="fc" id="L234">            return self();</span>
+        }
+
+        /**
+         * Creates a new reading using the values held by this builder.
+         *
+         * @return a new reading.
+         * @throws IllegalArgumentException if any of the values is invalid.
+         */
+        public abstract T build();
+
+        /**
+         * Returns this builder typed as its actual class, so that calls can be chained.
+         *
+         * @return this builder.
+         */
+        abstract B self();
+
+        /**
+         * Gets radio source associated to the reading.
+         *
+         * @return radio source associated to the reading.
+         */
+        S getSource() {
+<span class="fc" id="L258">            return source;</span>
+        }
+
+        /**
+         * Gets received signal strength indicator in dBm.
+         *
+         * @return received signal strength indicator in dBm.
+         */
+        double getRssi() {
+<span class="fc" id="L267">            return rssi;</span>
+        }
+
+        /**
+         * Gets position where reading was made.
+         *
+         * @return position where reading was made.
+         */
+        P getPosition() {
+<span class="fc" id="L276">            return position;</span>
+        }
+
+        /**
+         * Gets standard deviation of RSSI, or null if not available.
+         *
+         * @return standard deviation of RSSI, or null if not available.
+         */
+        Double getRssiStandardDeviation() {
+<span class="fc" id="L285">            return rssiStandardDeviation;</span>
+        }
+
+        /**
+         * Gets covariance of inhomogeneous coordinates of position, or null if not available.
+         *
+         * @return covariance of inhomogeneous coordinates of position, or null if not available.
+         */
+        Matrix getPositionCovariance() {
+<span class="fc" id="L294">            return positionCovariance;</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

@@ -1,0 +1,298 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>BeaconWithPower.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">com.irurueta:irurueta-navigation-indoor</a> &gt; <a href="index.source.html" class="el_package">com.irurueta.navigation.indoor</a> &gt; <span class="el_source">BeaconWithPower.java</span></div><h1>BeaconWithPower.java</h1><pre class="source lang-java linenums">/*
+ * Copyright (C) 2018 Alberto Irurueta Carro (alberto@irurueta.com)
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *         http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.irurueta.navigation.indoor;
+
+import java.util.List;
+
+/**
+ * Data related to a beacon whose transmitted power and standard deviation of
+ * such transmitted power is known.
+ */
+public class BeaconWithPower extends Beacon implements RadioSourceWithPower {
+
+    /**
+     * Default exponent typically used on free space for path loss propagation in
+     * terms of distance. This value is used for free space environments.
+     */
+    public static final double DEFAULT_PATH_LOSS_EXPONENT = 2.0;
+
+    /**
+     * Version of the serialized form of this class.
+     */
+    private static final long serialVersionUID = 6315472452571982790L;
+
+    /**
+     * Standard deviation of transmitted power value or null if unknown.
+     */
+    private Double transmittedPowerStandardDeviation;
+
+    /**
+     * Exponent typically used on free space for path loss propagation in
+     * terms of distance.
+     * On different environments path loss exponent might have different values:
+     * - Free space: 2.0
+     * - Urban Area: 2.7 to 3.5
+     * - Suburban Area: 3 to 5
+     * - Indoor (line-of-sight): 1.6 to 1.8
+     * If path loss exponent estimation is not enabled, this value will always be equal to
+     * {@link #DEFAULT_PATH_LOSS_EXPONENT}
+     */
+<span class="fc" id="L53">    private double pathLossExponent = DEFAULT_PATH_LOSS_EXPONENT;</span>
+
+    /**
+     * Standard deviation of path loss exponent or null if unknown.
+     */
+    private Double pathLossExponentStandardDeviation;
+
+    /**
+     * Constructor.
+     *
+     * @param identifiers      list of the multipart identifiers of the beacon.
+     * @param transmittedPower calibrated measured Tx power of the Beacon in RSSI (expressed in dBm's).
+     * @throws IllegalArgumentException if identifiers is null.
+     */
+    public BeaconWithPower(final List&lt;BeaconIdentifier&gt; identifiers, final double transmittedPower) {
+<span class="fc" id="L68">        super(identifiers, transmittedPower);</span>
+<span class="fc" id="L69">    }</span>
+
+    /**
+     * Constructor.
+     *
+     * @param identifiers                       list of the multipart identifiers of the beacon.
+     * @param transmittedPower                  calibrated measured Tx power of the Beacon in RSSI (expressed in dBm's).
+     * @param frequency                         frequency used by this Beacon.
+     * @param bluetoothAddress                  the bluetooth mac address.
+     * @param beaconTypeCode                    the two byte value indicating the type of beacon.
+     * @param manufacturer                      a two byte code indicating the beacon manufacturer.
+     * @param serviceUuid                       a 32 bit service uuid for the beacon.
+     * @param bluetoothName                     the bluetooth device name.
+     * @param pathLossExponent                  path loss exponent. By default, this is 2.0.
+     * @param transmittedPowerStandardDeviation standard deviation of transmitted power value or null
+     *                                          if unknown.
+     * @param pathLossExponentStandardDeviation standard deviation of path loss exponent or null if
+     *                                          unknown.
+     * @throws IllegalArgumentException if identifiers is null.
+     */
+    public BeaconWithPower(final List&lt;BeaconIdentifier&gt; identifiers, final double transmittedPower,
+                           final double frequency, final String bluetoothAddress, final int beaconTypeCode,
+                           final int manufacturer, final int serviceUuid, final String bluetoothName,
+                           final double pathLossExponent, final Double transmittedPowerStandardDeviation,
+                           final Double pathLossExponentStandardDeviation) {
+<span class="fc" id="L94">        super(identifiers, transmittedPower, frequency, bluetoothAddress, beaconTypeCode, manufacturer, serviceUuid,</span>
+                bluetoothName);
+<span class="fc" id="L96">        this.pathLossExponent = pathLossExponent;</span>
+
+<span class="fc bfc" id="L98" title="All 4 branches covered.">        if (transmittedPowerStandardDeviation != null &amp;&amp; transmittedPowerStandardDeviation &lt; 0.0) {</span>
+<span class="fc" id="L99">            throw new IllegalArgumentException();</span>
+        }
+<span class="fc bfc" id="L101" title="All 4 branches covered.">        if (pathLossExponentStandardDeviation != null &amp;&amp; pathLossExponentStandardDeviation &lt; 0.0) {</span>
+<span class="fc" id="L102">            throw new IllegalArgumentException();</span>
+        }
+
+<span class="fc" id="L105">        this.transmittedPowerStandardDeviation = transmittedPowerStandardDeviation;</span>
+<span class="fc" id="L106">        this.pathLossExponentStandardDeviation = pathLossExponentStandardDeviation;</span>
+<span class="fc" id="L107">    }</span>
+
+    /**
+     * Empty constructor.
+     */
+    protected BeaconWithPower() {
+<span class="fc" id="L113">        super();</span>
+<span class="fc" id="L114">    }</span>
+
+    /**
+     * Creates a builder of BeaconWithPower instances, holding the required values and the defaults of the rest.
+     *
+     * @param identifiers      list of the multipart identifiers of the beacon.
+     * @param transmittedPower calibrated measured Tx power of the Beacon in RSSI (expressed in dBm's).
+     * @return                 a new builder.
+     */
+    public static Builder&lt;?, ?&gt; builder(final List&lt;BeaconIdentifier&gt; identifiers, final double transmittedPower) {
+<span class="fc" id="L124">        return new DefaultBuilder(identifiers, transmittedPower);</span>
+    }
+
+    /**
+     * Gets standard deviation of transmitted power value or null if unknown.
+     *
+     * @return standard deviation of transmitted power value or null if unknown.
+     */
+    @Override
+    public Double getTransmittedPowerStandardDeviation() {
+<span class="fc" id="L134">        return transmittedPowerStandardDeviation;</span>
+    }
+
+    /**
+     * Gets exponent typically used on free space for path loss propagation in
+     * terms of distance.
+     * On different environments path loss exponent might have different values:
+     * - Free space: 2.0
+     * - Urban Area: 2.7 to 3.5
+     * - Suburban Area: 3 to 5
+     * - Indoor (line-of-sight): 1.6 to 1.8
+     * If path loss exponent estimation is not enabled, this value will always be equal to
+     * {@link #DEFAULT_PATH_LOSS_EXPONENT}
+     *
+     * @return path loss exponent.
+     */
+    @Override
+    public double getPathLossExponent() {
+<span class="fc" id="L152">        return pathLossExponent;</span>
+    }
+
+    /**
+     * Gets standard deviation of path loss exponent or null if unknown.
+     *
+     * @return standard deviation of path loss exponent or null if unknown.
+     */
+    @Override
+    public Double getPathLossExponentStandardDeviation() {
+<span class="fc" id="L162">        return pathLossExponentStandardDeviation;</span>
+    }
+
+    /**
+     * Builder of BeaconWithPower instances. Holds the values to build them, starting from their default values.
+     *
+     * @param &lt;T&gt; type of the instances being built.
+     * @param &lt;B&gt; concrete type of the builder, returned by every method to chain calls.
+     */
+    public abstract static class Builder&lt;T extends BeaconWithPower, B extends Builder&lt;T, B&gt;&gt;
+            extends Beacon.Builder&lt;T, B&gt; {
+
+        /**
+         * Path loss exponent.
+         */
+<span class="fc" id="L177">        private double pathLossExponent = DEFAULT_PATH_LOSS_EXPONENT;</span>
+
+        /**
+         * Standard deviation of transmitted power value or null if unknown.
+         */
+        private Double transmittedPowerStandardDeviation;
+
+        /**
+         * Standard deviation of path loss exponent or null if unknown.
+         */
+        private Double pathLossExponentStandardDeviation;
+
+        /**
+         * Constructor.
+         *
+         * @param identifiers      list of the multipart identifiers of the beacon.
+         * @param transmittedPower calibrated measured Tx power of the Beacon in RSSI (expressed in dBm's).
+         */
+        protected Builder(final List&lt;BeaconIdentifier&gt; identifiers, final double transmittedPower) {
+<span class="fc" id="L196">            super(identifiers, transmittedPower);</span>
+<span class="fc" id="L197">        }</span>
+
+        /**
+         * Sets path loss exponent.
+         *
+         * @param pathLossExponent path loss exponent.
+         * @return                 this builder.
+         */
+        public B pathLossExponent(final double pathLossExponent) {
+<span class="fc" id="L206">            this.pathLossExponent = pathLossExponent;</span>
+<span class="fc" id="L207">            return self();</span>
+        }
+
+        /**
+         * Sets standard deviation of transmitted power value or null if unknown.
+         *
+         * @param transmittedPowerStandardDeviation standard deviation of transmitted power value or null if unknown.
+         * @return                                  this builder.
+         */
+        public B transmittedPowerStandardDeviation(final Double transmittedPowerStandardDeviation) {
+<span class="fc" id="L217">            this.transmittedPowerStandardDeviation = transmittedPowerStandardDeviation;</span>
+<span class="fc" id="L218">            return self();</span>
+        }
+
+        /**
+         * Sets standard deviation of path loss exponent or null if unknown.
+         *
+         * @param pathLossExponentStandardDeviation standard deviation of path loss exponent or null if unknown.
+         * @return                                  this builder.
+         */
+        public B pathLossExponentStandardDeviation(final Double pathLossExponentStandardDeviation) {
+<span class="fc" id="L228">            this.pathLossExponentStandardDeviation = pathLossExponentStandardDeviation;</span>
+<span class="fc" id="L229">            return self();</span>
+        }
+
+        /**
+         * Gets path loss exponent.
+         *
+         * @return path loss exponent.
+         */
+        double getPathLossExponent() {
+<span class="fc" id="L238">            return pathLossExponent;</span>
+        }
+
+        /**
+         * Gets standard deviation of transmitted power value or null if unknown.
+         *
+         * @return standard deviation of transmitted power value or null if unknown.
+         */
+        Double getTransmittedPowerStandardDeviation() {
+<span class="fc" id="L247">            return transmittedPowerStandardDeviation;</span>
+        }
+
+        /**
+         * Gets standard deviation of path loss exponent or null if unknown.
+         *
+         * @return standard deviation of path loss exponent or null if unknown.
+         */
+        Double getPathLossExponentStandardDeviation() {
+<span class="fc" id="L256">            return pathLossExponentStandardDeviation;</span>
+        }
+    }
+
+    /**
+     * Implementation of the builder of BeaconWithPower instances.
+     */
+    private static final class DefaultBuilder extends Builder&lt;BeaconWithPower, DefaultBuilder&gt; {
+
+        /**
+         * Constructor.
+         *
+         * @param identifiers      list of the multipart identifiers of the beacon.
+         * @param transmittedPower calibrated measured Tx power of the Beacon in RSSI (expressed in dBm's).
+         */
+        private DefaultBuilder(final List&lt;BeaconIdentifier&gt; identifiers, final double transmittedPower) {
+<span class="fc" id="L272">            super(identifiers, transmittedPower);</span>
+<span class="fc" id="L273">        }</span>
+
+        /**
+         * Builds a new beacon with the values held by this builder.
+         *
+         * @return                          a new beacon.
+         * @throws IllegalArgumentException if identifiers is null, or frequency or any standard deviation is
+         *                                  negative.
+         */
+        @Override
+        public BeaconWithPower build() {
+<span class="fc" id="L284">            return new BeaconWithPower(getIdentifiers(), getTransmittedPower(), getFrequency(), getBluetoothAddress(),</span>
+<span class="fc" id="L285">                    getBeaconTypeCode(), getManufacturer(), getServiceUuid(), getBluetoothName(), getPathLossExponent(),</span>
+<span class="fc" id="L286">                    getTransmittedPowerStandardDeviation(), getPathLossExponentStandardDeviation());</span>
+        }
+
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        protected DefaultBuilder self() {
+<span class="fc" id="L294">            return this;</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

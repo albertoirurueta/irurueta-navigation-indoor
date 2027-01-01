@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SequentialPositionEstimatorHelper.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">com.irurueta:irurueta-navigation-indoor</a> &gt; <a href="index.source.html" class="el_package">com.irurueta.navigation.indoor.position</a> &gt; <span class="el_source">SequentialPositionEstimatorHelper.java</span></div><h1>SequentialPositionEstimatorHelper.java</h1><pre class="source lang-java linenums">/*
+ * Copyright (C) 2026 Alberto Irurueta Carro (alberto@irurueta.com)
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *         http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.irurueta.navigation.indoor.position;
+
+import com.irurueta.geometry.Point;
+import com.irurueta.navigation.LockedException;
+import com.irurueta.navigation.NotReadyException;
+import com.irurueta.navigation.indoor.Fingerprint;
+import com.irurueta.navigation.indoor.RadioSource;
+import com.irurueta.navigation.indoor.RadioSourceLocated;
+import com.irurueta.navigation.indoor.RangingAndRssiReading;
+import com.irurueta.navigation.indoor.RangingReading;
+import com.irurueta.navigation.indoor.Reading;
+import com.irurueta.navigation.indoor.RssiReading;
+import com.irurueta.numerical.robust.RobustEstimatorException;
+
+import java.util.List;
+
+/**
+ * Logic shared by the sequential robust position estimators, which estimate a coarse position from RSSI readings
+ * and then refine it using ranging readings.
+ */
+final class SequentialPositionEstimatorHelper {
+
+    /**
+     * Constructor to prevent instantiation.
+     */
+    private SequentialPositionEstimatorHelper() {
+    }
+
+    /**
+     * Creates a ranging reading from the ranging data of a ranging and RSSI reading.
+     *
+     * @param reading ranging and RSSI reading.
+     * @return a new ranging reading.
+     */
+    static RangingReading&lt;RadioSource&gt; createRangingReading(
+            final RangingAndRssiReading&lt;? extends RadioSource&gt; reading) {
+<span class="fc" id="L52">        return new RangingReading&lt;&gt;(reading.getSource(), reading.getDistance(), reading.getDistanceStandardDeviation(),</span>
+<span class="fc" id="L53">                reading.getNumAttemptedMeasurements(), reading.getNumSuccessfulMeasurements());</span>
+    }
+
+    /**
+     * Creates an RSSI reading from the RSSI data of a ranging and RSSI reading.
+     *
+     * @param reading ranging and RSSI reading.
+     * @return a new RSSI reading.
+     */
+    static RssiReading&lt;RadioSource&gt; createRssiReading(final RangingAndRssiReading&lt;? extends RadioSource&gt; reading) {
+<span class="fc" id="L63">        return new RssiReading&lt;&gt;(reading.getSource(), reading.getRssi(), reading.getRssiStandardDeviation());</span>
+    }
+
+    /**
+     * Sets data, settings and listener of an internal estimator.
+     *
+     * @param estimator   internal estimator.
+     * @param sources     located radio sources.
+     * @param fingerprint fingerprint containing the readings used by the internal estimator.
+     * @param settings    settings of the internal estimator.
+     * @param listener    listener of the internal estimator.
+     * @param &lt;P&gt;         a {@link Point} type.
+     * @param &lt;R&gt;         type of reading.
+     * @param &lt;L&gt;         type of listener.
+     * @throws LockedException if the internal estimator is locked.
+     */
+    static &lt;P extends Point&lt;?&gt;, R extends Reading&lt;? extends RadioSource&gt;,
+            L extends RobustPositionEstimatorListener&lt;? extends RobustPositionEstimator&lt;?, ?, ?&gt;&gt;&gt; void configure(
+            final RobustPositionEstimator&lt;P, R, L&gt; estimator, final List&lt;? extends RadioSourceLocated&lt;P&gt;&gt; sources,
+            final Fingerprint&lt;? extends RadioSource, ? extends R&gt; fingerprint,
+            final InnerEstimatorSettings&lt;P&gt; settings, final L listener) throws LockedException {
+<span class="fc" id="L84">        estimator.setSources(sources);</span>
+<span class="fc" id="L85">        estimator.setFingerprint(fingerprint);</span>
+<span class="fc" id="L86">        estimator.setRadioSourcePositionCovarianceUsed(settings.radioSourcePositionCovarianceUsed());</span>
+<span class="fc" id="L87">        estimator.setEvenlyDistributeReadings(settings.readingsEvenlyDistributed());</span>
+<span class="fc" id="L88">        estimator.setFallbackDistanceStandardDeviation(settings.fallbackDistanceStandardDeviation());</span>
+<span class="fc" id="L89">        estimator.setProgressDelta(settings.progressDelta());</span>
+<span class="fc" id="L90">        estimator.setConfidence(settings.confidence());</span>
+<span class="fc" id="L91">        estimator.setMaxIterations(settings.maxIterations());</span>
+<span class="fc bfc" id="L92" title="All 2 branches covered.">        if (settings.resultRefined() != null) {</span>
+<span class="fc" id="L93">            estimator.setResultRefined(settings.resultRefined());</span>
+        }
+<span class="fc" id="L95">        estimator.setCovarianceKept(settings.covarianceKept());</span>
+<span class="fc" id="L96">        estimator.setInitialPosition(settings.initialPosition());</span>
+<span class="fc" id="L97">        estimator.setLinearSolverUsed(settings.linearSolverUsed());</span>
+<span class="fc" id="L98">        estimator.setHomogeneousLinearSolverUsed(settings.homogeneousLinearSolverUsed());</span>
+<span class="fc" id="L99">        estimator.setPreliminarySolutionRefined(settings.preliminarySolutionRefined());</span>
+<span class="fc" id="L100">        estimator.setSourceQualityScores(settings.sourceQualityScores());</span>
+<span class="fc" id="L101">        estimator.setFingerprintReadingsQualityScores(settings.fingerprintReadingsQualityScores());</span>
+<span class="fc" id="L102">        estimator.setListener(listener);</span>
+
+<span class="fc" id="L104">        estimator.setPreliminarySubsetSize(</span>
+<span class="fc" id="L105">                Math.max(settings.preliminarySubsetSize(), estimator.getMinRequiredSources()));</span>
+<span class="fc" id="L106">    }</span>
+
+    /**
+     * Estimates the coarse position using the internal RSSI estimator.
+     *
+     * @param estimator internal RSSI estimator.
+     * @param &lt;P&gt;       a {@link Point} type.
+     * @return the estimated position, or null if the robust estimation fails.
+     * @throws LockedException   if the internal estimator is locked.
+     * @throws NotReadyException if the internal estimator is not ready.
+     */
+    static &lt;P extends Point&lt;?&gt;&gt; P estimateOrNull(final RobustRssiPositionEstimator&lt;P&gt; estimator)
+            throws LockedException, NotReadyException {
+        try {
+<span class="fc" id="L120">            return estimator.estimate();</span>
+<span class="fc" id="L121">        } catch (final RobustEstimatorException e) {</span>
+<span class="fc" id="L122">            return null;</span>
+        }
+    }
+
+    /**
+     * Creates a listener of the internal Rssi estimator which forwards its progress changes.
+     *
+     * @param forwarder receives the progress changes.
+     * @param &lt;P&gt;       a {@link Point} type.
+     * @return a new listener.
+     */
+    static &lt;P extends Point&lt;?&gt;&gt; RobustRssiPositionEstimatorListener&lt;P&gt; rssiProgressListener(
+            final ProgressForwarder forwarder) {
+<span class="fc" id="L135">        return new RobustRssiPositionEstimatorListener&lt;&gt;() {</span>
+            @Override
+            public void onEstimateStart(final RobustRssiPositionEstimator&lt;P&gt; estimator) {
+                // not used
+<span class="fc" id="L139">            }</span>
+
+            @Override
+            public void onEstimateEnd(final RobustRssiPositionEstimator&lt;P&gt; estimator) {
+                // not used
+<span class="fc" id="L144">            }</span>
+
+            @Override
+            public void onEstimateNextIteration(final RobustRssiPositionEstimator&lt;P&gt; estimator, final int iteration) {
+                // not used
+<span class="fc" id="L149">            }</span>
+
+            @Override
+            public void onEstimateProgressChange(
+                    final RobustRssiPositionEstimator&lt;P&gt; estimator, final float progress) {
+<span class="fc" id="L154">                forwarder.forward(progress);</span>
+<span class="fc" id="L155">            }</span>
+        };
+    }
+
+    /**
+     * Creates a listener of the internal Ranging estimator which forwards its progress changes.
+     *
+     * @param forwarder receives the progress changes.
+     * @param &lt;P&gt;       a {@link Point} type.
+     * @return a new listener.
+     */
+    static &lt;P extends Point&lt;?&gt;&gt; RobustRangingPositionEstimatorListener&lt;P&gt; rangingProgressListener(
+            final ProgressForwarder forwarder) {
+<span class="fc" id="L168">        return new RobustRangingPositionEstimatorListener&lt;&gt;() {</span>
+            @Override
+            public void onEstimateStart(final RobustRangingPositionEstimator&lt;P&gt; estimator) {
+                // not used
+<span class="fc" id="L172">            }</span>
+
+            @Override
+            public void onEstimateEnd(final RobustRangingPositionEstimator&lt;P&gt; estimator) {
+                // not used
+<span class="fc" id="L177">            }</span>
+
+            @Override
+            public void onEstimateNextIteration(
+                    final RobustRangingPositionEstimator&lt;P&gt; estimator, final int iteration) {
+                // not used
+<span class="fc" id="L183">            }</span>
+
+            @Override
+            public void onEstimateProgressChange(
+                    final RobustRangingPositionEstimator&lt;P&gt; estimator, final float progress) {
+<span class="fc" id="L188">                forwarder.forward(progress);</span>
+<span class="fc" id="L189">            }</span>
+        };
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

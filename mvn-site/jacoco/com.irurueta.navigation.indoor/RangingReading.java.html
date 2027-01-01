@@ -1,0 +1,402 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RangingReading.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">com.irurueta:irurueta-navigation-indoor</a> &gt; <a href="index.source.html" class="el_package">com.irurueta.navigation.indoor</a> &gt; <span class="el_source">RangingReading.java</span></div><h1>RangingReading.java</h1><pre class="source lang-java linenums">/*
+ * Copyright (C) 2018 Alberto Irurueta Carro (alberto@irurueta.com)
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *         http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.irurueta.navigation.indoor;
+
+/**
+ * Contains a ranging reading associated to a given radio source (e.g. Wi-Fi
+ * access point or bluetooth beacon), indicating the distance to such source.
+ *
+ * @param &lt;S&gt; a {@link RadioSource} type.
+ */
+public class RangingReading&lt;S extends RadioSource&gt; extends Reading&lt;S&gt; {
+
+    /**
+     * Default number of measurements.
+     */
+    public static final int DEFAULT_NUM_MEASUREMENTS = 1;
+
+    /**
+     * Version of the serialized form of this class.
+     */
+    private static final long serialVersionUID = -3096576175544099138L;
+
+    /**
+     * Distance in meters to the radio source.
+     */
+    private double distance;
+
+    /**
+     * Standard deviation of distance, if available.
+     */
+    private Double distanceStandardDeviation;
+
+    /**
+     * Number of attempted measurements used in the RTT exchange.
+     */
+<span class="fc" id="L49">    private int numAttemptedMeasurements = DEFAULT_NUM_MEASUREMENTS;</span>
+
+    /**
+     * Number of successful measurements used to calculate the distance and standard
+     * deviation.
+     */
+<span class="fc" id="L55">    private int numSuccessfulMeasurements = DEFAULT_NUM_MEASUREMENTS;</span>
+
+    /**
+     * Constructor.
+     *
+     * @param source   radio source associated to this reading.
+     * @param distance distance in meters to the radio source.
+     * @throws IllegalArgumentException if radio source data is null or distance is negative.
+     */
+    public RangingReading(final S source, final double distance) {
+<span class="fc" id="L65">        super(source);</span>
+
+<span class="fc bfc" id="L67" title="All 2 branches covered.">        if (distance &lt; 0.0) {</span>
+<span class="fc" id="L68">            throw new IllegalArgumentException();</span>
+        }
+
+<span class="fc" id="L71">        this.distance = distance;</span>
+<span class="fc" id="L72">    }</span>
+
+    /**
+     * Constructor.
+     *
+     * @param source                    radio source associated to this reading.
+     * @param distance                  distance in meters to the radio source.
+     * @param numAttemptedMeasurements  number of attempted measurements used in the RTT exchange.
+     * @param numSuccessfulMeasurements number of successful measurements used to calculate the
+     *                                  distance and standard deviation.
+     * @throws IllegalArgumentException if radio source data is null, distance is negative,
+     *                                  number of attempted measures is less than 1 or number of successful measures is negative.
+     */
+    public RangingReading(
+            final S source, final double distance, final int numAttemptedMeasurements,
+            final int numSuccessfulMeasurements) {
+<span class="fc" id="L88">        this(source, distance);</span>
+
+<span class="fc bfc" id="L90" title="All 4 branches covered.">        if (numAttemptedMeasurements &lt; DEFAULT_NUM_MEASUREMENTS || numSuccessfulMeasurements &lt; 0) {</span>
+<span class="fc" id="L91">            throw new IllegalArgumentException();</span>
+        }
+
+<span class="fc" id="L94">        this.numAttemptedMeasurements = numAttemptedMeasurements;</span>
+<span class="fc" id="L95">        this.numSuccessfulMeasurements = numSuccessfulMeasurements;</span>
+<span class="fc" id="L96">    }</span>
+
+    /**
+     * Constructor.
+     *
+     * @param source                    radio source associated to this reading.
+     * @param distance                  distance in meters to the radio source.
+     * @param distanceStandardDeviation standard deviation of distance, if available.
+     * @throws IllegalArgumentException if radio source data is null, distance is negative or
+     *                                  standard deviation is zero or negative.
+     */
+    public RangingReading(
+            final S source, final double distance, final Double distanceStandardDeviation) {
+<span class="fc" id="L109">        this(source, distance);</span>
+
+<span class="fc bfc" id="L111" title="All 4 branches covered.">        if (distanceStandardDeviation != null &amp;&amp; distanceStandardDeviation &lt;= 0.0) {</span>
+<span class="fc" id="L112">            throw new IllegalArgumentException();</span>
+        }
+
+<span class="fc" id="L115">        this.distanceStandardDeviation = distanceStandardDeviation;</span>
+<span class="fc" id="L116">    }</span>
+
+    /**
+     * Constructor.
+     *
+     * @param source                    radio source associated to this reading.
+     * @param distance                  distance in meters to the radio source.
+     * @param distanceStandardDeviation standard deviation of distance, if available.
+     * @param numAttemptedMeasurements  number of attempted measurements used in the RTT exchange.
+     * @param numSuccessfulMeasurements number of successful measurements used to calculate the
+     *                                  distance and standard deviation.
+     * @throws IllegalArgumentException if radio source data is null, distance is negative or
+     *                                  standard deviation is zero or negative, number of attempted measures is less
+     *                                  than 1 or number of successful measures is negative.
+     */
+    public RangingReading(
+            final S source, final double distance, final Double distanceStandardDeviation,
+            final int numAttemptedMeasurements, final int numSuccessfulMeasurements) {
+<span class="fc" id="L134">        this(source, distance, distanceStandardDeviation);</span>
+
+<span class="fc bfc" id="L136" title="All 4 branches covered.">        if (numAttemptedMeasurements &lt; DEFAULT_NUM_MEASUREMENTS || numSuccessfulMeasurements &lt; 0) {</span>
+<span class="fc" id="L137">            throw new IllegalArgumentException();</span>
+        }
+
+<span class="fc" id="L140">        this.numAttemptedMeasurements = numAttemptedMeasurements;</span>
+<span class="fc" id="L141">        this.numSuccessfulMeasurements = numSuccessfulMeasurements;</span>
+<span class="fc" id="L142">    }</span>
+
+    /**
+     * Empty constructor.
+     */
+    protected RangingReading() {
+<span class="fc" id="L148">        super();</span>
+<span class="fc" id="L149">    }</span>
+
+    /**
+     * Creates a builder of {@link RangingReading} instances.
+     * &lt;p&gt;
+     * Code that runs once per measurement should use the shortest constructor instead, which does not require
+     * allocating a builder.
+     *
+     * @param &lt;S&gt;      a {@link RadioSource} type.
+     * @param source   radio source associated to the reading.
+     * @param distance distance in meters to the radio source.
+     * @return a new builder.
+     */
+    public static &lt;S extends RadioSource&gt; Builder&lt;S&gt; builder(final S source, final double distance) {
+<span class="fc" id="L163">        return new Builder&lt;&gt;(source, distance);</span>
+    }
+
+    /**
+     * Contains radio source reading type.
+     *
+     * @return reading type.
+     */
+    @Override
+    public ReadingType getType() {
+<span class="fc" id="L173">        return ReadingType.RANGING_READING;</span>
+    }
+
+    /**
+     * Gets distance in meters to the radio source.
+     *
+     * @return distance in meters to the radio source.
+     */
+    public double getDistance() {
+<span class="fc" id="L182">        return distance;</span>
+    }
+
+    /**
+     * Gets standard deviation of distance, if available.
+     *
+     * @return standard deviation of distance or null.
+     */
+    public Double getDistanceStandardDeviation() {
+<span class="fc" id="L191">        return distanceStandardDeviation;</span>
+    }
+
+    /**
+     * Gets number of attempted measurements used in the RTT exchange.
+     *
+     * @return number of attempted measurements used in the RTT exchange.
+     */
+    public int getNumAttemptedMeasurements() {
+<span class="fc" id="L200">        return numAttemptedMeasurements;</span>
+    }
+
+    /**
+     * Gets number of successful measurements used to calculate the distance and
+     * standard deviation.
+     *
+     * @return number of successful measurements used to calculate the distance and
+     * standard deviation.
+     */
+    public int getNumSuccessfulMeasurements() {
+<span class="fc" id="L211">        return numSuccessfulMeasurements;</span>
+    }
+
+    /**
+     * Builder of {@link RangingReading} instances.
+     * &lt;p&gt;
+     * Code that runs once per measurement should use the shortest constructor instead, which does not require
+     * allocating a builder.
+     *
+     * @param &lt;S&gt; a {@link RadioSource} type.
+     */
+    public static final class Builder&lt;S extends RadioSource&gt;
+            extends AbstractBuilder&lt;S, RangingReading&lt;S&gt;, Builder&lt;S&gt;&gt; {
+
+        /**
+         * Constructor.
+         *
+         * @param source   radio source associated to the reading.
+         * @param distance distance in meters to the radio source.
+         */
+        private Builder(final S source, final double distance) {
+<span class="fc" id="L232">            super(source, distance);</span>
+<span class="fc" id="L233">        }</span>
+
+        /**
+         * Creates a new {@link RangingReading} using the values held by this builder.
+         *
+         * @return a new reading.
+         * @throws IllegalArgumentException if any of the values is invalid.
+         */
+        @Override
+        public RangingReading&lt;S&gt; build() {
+<span class="fc" id="L243">            return new RangingReading&lt;&gt;(getSource(), getDistance(), getDistanceStandardDeviation(),</span>
+<span class="fc" id="L244">                    getNumAttemptedMeasurements(), getNumSuccessfulMeasurements());</span>
+        }
+
+        /**
+         * Returns this builder.
+         *
+         * @return this builder.
+         */
+        @Override
+        Builder&lt;S&gt; self() {
+<span class="fc" id="L254">            return this;</span>
+        }
+    }
+
+    /**
+     * Base class of the builders of {@link RangingReading} and its subclasses.
+     * &lt;p&gt;
+     * Code that runs once per measurement should use the shortest constructor instead, which does not require
+     * allocating a builder.
+     *
+     * @param &lt;S&gt; a {@link RadioSource} type.
+     * @param &lt;T&gt; type of reading being built.
+     * @param &lt;B&gt; the actual builder type.
+     */
+    public abstract static class AbstractBuilder&lt;S extends RadioSource, T extends RangingReading&lt;S&gt;,
+            B extends AbstractBuilder&lt;S, T, B&gt;&gt; {
+
+        /**
+         * Radio source associated to the reading.
+         */
+        private final S source;
+
+        /**
+         * Distance in meters to the radio source.
+         */
+        private final double distance;
+
+        /**
+         * Standard deviation of distance, or null if not available.
+         */
+        private Double distanceStandardDeviation;
+
+        /**
+         * Number of attempted measurements used in the RTT exchange.
+         */
+<span class="fc" id="L289">        private int numAttemptedMeasurements = DEFAULT_NUM_MEASUREMENTS;</span>
+
+        /**
+         * Number of successful measurements used to calculate the distance and standard deviation.
+         */
+<span class="fc" id="L294">        private int numSuccessfulMeasurements = DEFAULT_NUM_MEASUREMENTS;</span>
+
+        /**
+         * Constructor.
+         *
+         * @param source   radio source associated to the reading.
+         * @param distance distance in meters to the radio source.
+         */
+<span class="fc" id="L302">        AbstractBuilder(final S source, final double distance) {</span>
+<span class="fc" id="L303">            this.source = source;</span>
+<span class="fc" id="L304">            this.distance = distance;</span>
+<span class="fc" id="L305">        }</span>
+
+        /**
+         * Sets standard deviation of distance.
+         *
+         * @param distanceStandardDeviation standard deviation of distance, or null if not available.
+         * @return this builder.
+         */
+        public B distanceStandardDeviation(final Double distanceStandardDeviation) {
+<span class="fc" id="L314">            this.distanceStandardDeviation = distanceStandardDeviation;</span>
+<span class="fc" id="L315">            return self();</span>
+        }
+
+        /**
+         * Sets number of attempted measurements used in the RTT exchange.
+         *
+         * @param numAttemptedMeasurements number of attempted measurements used in the RTT exchange.
+         * @return this builder.
+         */
+        public B numAttemptedMeasurements(final int numAttemptedMeasurements) {
+<span class="fc" id="L325">            this.numAttemptedMeasurements = numAttemptedMeasurements;</span>
+<span class="fc" id="L326">            return self();</span>
+        }
+
+        /**
+         * Sets number of successful measurements used to calculate the distance and standard deviation.
+         *
+         * @param numSuccessfulMeasurements number of successful measurements used to calculate the distance and
+         *                                  standard deviation.
+         * @return this builder.
+         */
+        public B numSuccessfulMeasurements(final int numSuccessfulMeasurements) {
+<span class="fc" id="L337">            this.numSuccessfulMeasurements = numSuccessfulMeasurements;</span>
+<span class="fc" id="L338">            return self();</span>
+        }
+
+        /**
+         * Creates a new reading using the values held by this builder.
+         *
+         * @return a new reading.
+         * @throws IllegalArgumentException if any of the values is invalid.
+         */
+        public abstract T build();
+
+        /**
+         * Returns this builder typed as its actual class, so that calls can be chained.
+         *
+         * @return this builder.
+         */
+        abstract B self();
+
+        /**
+         * Gets radio source associated to the reading.
+         *
+         * @return radio source associated to the reading.
+         */
+        S getSource() {
+<span class="fc" id="L362">            return source;</span>
+        }
+
+        /**
+         * Gets distance in meters to the radio source.
+         *
+         * @return distance in meters to the radio source.
+         */
+        double getDistance() {
+<span class="fc" id="L371">            return distance;</span>
+        }
+
+        /**
+         * Gets standard deviation of distance, or null if not available.
+         *
+         * @return standard deviation of distance, or null if not available.
+         */
+        Double getDistanceStandardDeviation() {
+<span class="fc" id="L380">            return distanceStandardDeviation;</span>
+        }
+
+        /**
+         * Gets number of attempted measurements used in the RTT exchange.
+         *
+         * @return number of attempted measurements used in the RTT exchange.
+         */
+        int getNumAttemptedMeasurements() {
+<span class="fc" id="L389">            return numAttemptedMeasurements;</span>
+        }
+
+        /**
+         * Gets number of successful measurements used to calculate the distance and standard deviation.
+         *
+         * @return number of successful measurements used to calculate the distance and standard deviation.
+         */
+        int getNumSuccessfulMeasurements() {
+<span class="fc" id="L398">            return numSuccessfulMeasurements;</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

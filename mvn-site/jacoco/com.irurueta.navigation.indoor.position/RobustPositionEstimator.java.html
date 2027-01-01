@@ -1,0 +1,1315 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RobustPositionEstimator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">com.irurueta:irurueta-navigation-indoor</a> &gt; <a href="index.source.html" class="el_package">com.irurueta.navigation.indoor.position</a> &gt; <span class="el_source">RobustPositionEstimator.java</span></div><h1>RobustPositionEstimator.java</h1><pre class="source lang-java linenums">/*
+ * Copyright (C) 2019 Alberto Irurueta Carro (alberto@irurueta.com)
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *         http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.irurueta.navigation.indoor.position;
+
+import com.irurueta.algebra.Matrix;
+import com.irurueta.geometry.Point;
+import com.irurueta.navigation.LockedException;
+import com.irurueta.navigation.NotReadyException;
+import com.irurueta.navigation.indoor.Fingerprint;
+import com.irurueta.navigation.indoor.RadioSource;
+import com.irurueta.navigation.indoor.RadioSourceLocated;
+import com.irurueta.navigation.indoor.Reading;
+import com.irurueta.navigation.lateration.NonLinearLeastSquaresLaterationSolver;
+import com.irurueta.navigation.lateration.RobustLaterationSolver;
+import com.irurueta.navigation.lateration.RobustLaterationSolverListener;
+import com.irurueta.numerical.robust.InliersData;
+import com.irurueta.numerical.robust.RobustEstimatorException;
+import com.irurueta.numerical.robust.RobustEstimatorMethod;
+
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Base class for robust position estimators using located radio sources and their
+ * readings at unknown locations.
+ * These kind of estimators can be used to robustly determine the position of a given
+ * device by getting readings at an unknown location of different radio sources whose
+ * locations are known.
+ * Implementations of this class should be able to detect and discard outliers in order
+ * to find the best solution.
+ *
+ * @param &lt;P&gt; a {@link Point} type.
+ * @param &lt;R&gt; a {@link Reading} type.
+ * @param &lt;L&gt; a {@link RobustPositionEstimatorListener} type.
+ */
+public abstract class RobustPositionEstimator&lt;P extends Point&lt;?&gt;,
+        R extends Reading&lt;? extends RadioSource&gt;,
+        L extends RobustPositionEstimatorListener&lt;? extends RobustPositionEstimator&lt;?, ?, ?&gt;&gt;&gt; {
+
+    /**
+     * Default robust estimator method when none is provided.
+     */
+<span class="fc" id="L58">    public static final RobustEstimatorMethod DEFAULT_ROBUST_METHOD = RobustEstimatorMethod.PROMEDS;</span>
+
+    /**
+     * Indicates that by default located radio source position covariance is taken
+     * into account (if available) to determine distance standard deviation.
+     */
+    public static final boolean DEFAULT_USE_RADIO_SOURCE_POSITION_COVARIANCE = true;
+
+    /**
+     * Indicates that by default readings are distributed evenly among radio sources
+     * taking into account quality scores of both radio sources and readings.
+     */
+    public static final boolean DEFAULT_EVENLY_DISTRIBUTE_READINGS = true;
+
+    /**
+     * Distance standard deviation assumed for provided distances as a fallback when
+     * none can be determined.
+     */
+    public static final double FALLBACK_DISTANCE_STANDARD_DEVIATION =
+            NonLinearLeastSquaresLaterationSolver.DEFAULT_DISTANCE_STANDARD_DEVIATION;
+
+    /**
+     * Located radio sources  used for lateration.
+     */
+    protected List&lt;? extends RadioSourceLocated&lt;P&gt;&gt; sources;
+
+    /**
+     * Fingerprint containing readings at an unknown location for provided located
+     * radio sources.
+     */
+    protected Fingerprint&lt;? extends RadioSource, ? extends R&gt; fingerprint;
+
+    /**
+     * Listener to be notified of events raised by this instance.
+     */
+    protected L listener;
+
+    /**
+     * A robust lateration solver to solve position.
+     */
+    protected RobustLaterationSolver&lt;P&gt; laterationSolver;
+
+    /**
+     * Listener for the robust lateration solver.
+     */
+    protected RobustLaterationSolverListener&lt;P&gt; trilaterationSolverListener;
+
+    /**
+     * Size of subsets to be checked during robust estimation.
+     */
+    protected int preliminarySubsetSize;
+
+    /**
+     * Indicates whether located radio source position covariances must be taken into
+     * account (if available) to determine distance standard deviation.
+     */
+<span class="fc" id="L114">    private boolean useRadioSourcePositionCovariance = DEFAULT_USE_RADIO_SOURCE_POSITION_COVARIANCE;</span>
+
+    /**
+     * Indicates whether readings are evenly distributed among radio sources
+     * taking into account quality scores of both radio sources and readings.
+     */
+<span class="fc" id="L120">    private boolean evenlyDistributeReadings = DEFAULT_EVENLY_DISTRIBUTE_READINGS;</span>
+
+    /**
+     * Distance standard deviation fallback value to use when none can be determined
+     * from provided radio sources and fingerprint readings.
+     */
+<span class="fc" id="L126">    private double fallbackDistanceStandardDeviation = FALLBACK_DISTANCE_STANDARD_DEVIATION;</span>
+
+    /**
+     * Constructor.
+     */
+<span class="fc" id="L131">    protected RobustPositionEstimator() {</span>
+<span class="fc" id="L132">    }</span>
+
+    /**
+     * Constructor.
+     *
+     * @param listener listener in charge of handling events.
+     */
+<span class="fc" id="L139">    protected RobustPositionEstimator(final L listener) {</span>
+<span class="fc" id="L140">        this.listener = listener;</span>
+<span class="fc" id="L141">    }</span>
+
+    /**
+     * Gets located radio sources used for lateration.
+     *
+     * @return located radio sources used for lateration.
+     */
+    public List&lt;RadioSourceLocated&lt;P&gt;&gt; getSources() {
+        //noinspection unchecked
+<span class="fc" id="L150">        return (List&lt;RadioSourceLocated&lt;P&gt;&gt;) sources;</span>
+    }
+
+    /**
+     * Sets located radio sources used for lateration.
+     *
+     * @param sources located radio sources used for lateration.
+     * @throws LockedException          if estimator is locked.
+     * @throws IllegalArgumentException if provided value is null or the number of
+     *                                  provided sources is less than the required
+     *                                  minimum.
+     */
+    public void setSources(final List&lt;? extends RadioSourceLocated&lt;P&gt;&gt; sources) throws LockedException {
+<span class="fc bfc" id="L163" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L164">            throw new LockedException();</span>
+        }
+
+<span class="fc" id="L167">        internalSetSources(sources);</span>
+<span class="fc" id="L168">    }</span>
+
+    /**
+     * Gets fingerprint containing readings at an unknown location for provided located
+     * radio sources.
+     *
+     * @return fingerprint containing readings at an unknown location for provided
+     * located radio sources.
+     */
+    public Fingerprint&lt;RadioSource, Reading&lt;RadioSource&gt;&gt; getFingerprint() {
+        //noinspection unchecked
+<span class="fc" id="L179">        return (Fingerprint&lt;RadioSource, Reading&lt;RadioSource&gt;&gt;) fingerprint;</span>
+    }
+
+    /**
+     * Sets fingerprint containing readings at an unknown location for provided located
+     * radio sources.
+     *
+     * @param fingerprint fingerprint containing readings at an unknown location for
+     *                    provided located radio sources.
+     * @throws LockedException if estimator is locked.
+     */
+    public void setFingerprint(
+            final Fingerprint&lt;? extends RadioSource, ? extends R&gt; fingerprint) throws LockedException {
+<span class="fc bfc" id="L192" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L193">            throw new LockedException();</span>
+        }
+
+<span class="fc" id="L196">        internalSetFingerprint(fingerprint);</span>
+<span class="fc" id="L197">    }</span>
+
+    /**
+     * Gets listener to be notified of events raised by this instance.
+     *
+     * @return listener to be notified of events raised by this instance.
+     */
+    public L getListener() {
+<span class="fc" id="L205">        return listener;</span>
+    }
+
+    /**
+     * Sets listener to be notified of events raised by this instance.
+     *
+     * @param listener listener to be notified of events raised by this instance.
+     * @throws LockedException if estimator is locked.
+     */
+    public void setListener(final L listener) throws LockedException {
+<span class="fc bfc" id="L215" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L216">            throw new LockedException();</span>
+        }
+<span class="fc" id="L218">        this.listener = listener;</span>
+<span class="fc" id="L219">    }</span>
+
+    /**
+     * Indicates whether located radio source position covariance must be taken into
+     * account (if available) to determine distance standard deviation.
+     *
+     * @return true to take radio source position covariance into account, false
+     * otherwise.
+     */
+    public boolean isRadioSourcePositionCovarianceUsed() {
+<span class="fc" id="L229">        return useRadioSourcePositionCovariance;</span>
+    }
+
+    /**
+     * Specifies whether located radio source position covariance must be taken into
+     * account (if available) to determine distance standard deviation.
+     *
+     * @param useRadioSourcePositionCovariance true to take radio source position
+     *                                         covariance into account, false otherwise.
+     * @throws LockedException if estimator is locked.
+     */
+    public void setRadioSourcePositionCovarianceUsed(
+            final boolean useRadioSourcePositionCovariance) throws LockedException {
+<span class="fc bfc" id="L242" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L243">            throw new LockedException();</span>
+        }
+<span class="fc" id="L245">        this.useRadioSourcePositionCovariance = useRadioSourcePositionCovariance;</span>
+
+<span class="fc" id="L247">        buildPositionsDistancesDistanceStandardDeviationsAndQualityScores();</span>
+<span class="fc" id="L248">    }</span>
+
+    /**
+     * Indicates whether readings are evenly distributed among radio sources taking
+     * into account quality scores of both radio sources and readings.
+     *
+     * @return true if readings are evenly distributed, false otherwise.
+     */
+    public boolean getEvenlyDistributeReadings() {
+<span class="fc" id="L257">        return evenlyDistributeReadings;</span>
+    }
+
+    /**
+     * Specifies whether readings are evenly distributed among radio sources taking
+     * into account quality scores of both radio sources and readings.
+     *
+     * @param evenlyDistributeReadings true if readings are evenly distributed, false
+     *                                 otherwise.
+     * @throws LockedException if estimator is locked.
+     */
+    public void setEvenlyDistributeReadings(final boolean evenlyDistributeReadings) throws LockedException {
+<span class="fc bfc" id="L269" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L270">            throw new LockedException();</span>
+        }
+<span class="fc" id="L272">        this.evenlyDistributeReadings = evenlyDistributeReadings;</span>
+
+<span class="fc" id="L274">        buildPositionsDistancesDistanceStandardDeviationsAndQualityScores();</span>
+<span class="fc" id="L275">    }</span>
+
+    /**
+     * Gets distance standard deviation fallback value to use when none can be
+     * determined from provided radio sources and fingerprint readings.
+     *
+     * @return distance standard deviation to use as fallback.
+     */
+    public double getFallbackDistanceStandardDeviation() {
+<span class="fc" id="L284">        return fallbackDistanceStandardDeviation;</span>
+    }
+
+    /**
+     * Sets distance standard deviation fallback value to use when none can be
+     * determined from provided radio sources and fingerprint readings.
+     *
+     * @param fallbackDistanceStandardDeviation distance standard deviation to use
+     *                                          as fallback.
+     * @throws LockedException if estimator is locked.
+     */
+    public void setFallbackDistanceStandardDeviation(final double fallbackDistanceStandardDeviation)
+            throws LockedException {
+<span class="fc bfc" id="L297" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L298">            throw new LockedException();</span>
+        }
+<span class="fc" id="L300">        this.fallbackDistanceStandardDeviation = fallbackDistanceStandardDeviation;</span>
+
+<span class="fc" id="L302">        buildPositionsDistancesDistanceStandardDeviationsAndQualityScores();</span>
+<span class="fc" id="L303">    }</span>
+
+    /**
+     * Returns boolean indicating if estimator is locked because estimation is
+     * under progress.
+     *
+     * @return true if estimator is locked, false otherwise.
+     */
+    public boolean isLocked() {
+<span class="fc" id="L312">        return laterationSolver.isLocked();</span>
+    }
+
+    /**
+     * Returns amount of progress variation before notifying a progress change during
+     * estimation.
+     *
+     * @return amount of progress variation before notifying a progress change during
+     * estimation.
+     */
+    public float getProgressDelta() {
+<span class="fc" id="L323">        return laterationSolver.getProgressDelta();</span>
+    }
+
+    /**
+     * Sets amount of progress variation before notifying a progress change during
+     * estimation.
+     *
+     * @param progressDelta amount of progress variation before notifying a progress
+     *                      change during estimation.
+     * @throws LockedException          if this instance is locked.
+     * @throws IllegalArgumentException if progress delta is less than zero or greater
+     *                                  than 1.
+     */
+    public void setProgressDelta(final float progressDelta) throws LockedException {
+<span class="fc" id="L337">        laterationSolver.setProgressDelta(progressDelta);</span>
+<span class="fc" id="L338">    }</span>
+
+    /**
+     * Returns amount of confidence expressed as a value between 0.0 and 1.0 (which is
+     * equivalent to 100%). The amount of confidence indicates the probability that the
+     * estimated result is correct. Usually this value will be close to 1.0, but not
+     * exactly 1.0.
+     *
+     * @return amount of confidence as a value between 0.0 and 1.0.
+     */
+    public double getConfidence() {
+<span class="fc" id="L349">        return laterationSolver.getConfidence();</span>
+    }
+
+    /**
+     * Sets amount of confidence expressed as a value between 0.0 and 1.0 (which is
+     * equivalent to 100%). The amount of confidence indicates the probability that the
+     * estimated result is correct. Usually this value will be close to 1.0, but not
+     * exactly 1.0.
+     *
+     * @param confidence confidence to be set as a value between 0.0 and 1.0.
+     * @throws LockedException          if this instance is locked.
+     * @throws IllegalArgumentException if provided value is not between 0.0 and 1.0.
+     */
+    public void setConfidence(final double confidence) throws LockedException {
+<span class="fc" id="L363">        laterationSolver.setConfidence(confidence);</span>
+<span class="fc" id="L364">    }</span>
+
+    /**
+     * Returns maximum allowed number of iterations. If maximum allowed number of
+     * iterations is achieved without converging to a result when calling solve(),
+     * a RobustEstimatorException will be raised.
+     *
+     * @return maximum allowed number of iterations.
+     */
+    public int getMaxIterations() {
+<span class="fc" id="L374">        return laterationSolver.getMaxIterations();</span>
+    }
+
+    /**
+     * Sets maximum allowed number of iterations. When the maximum number of iterations
+     * is exceeded, result will not be available, however an approximate result will be
+     * available for retrieval.
+     *
+     * @param maxIterations maximum allowed number of iterations to be set.
+     * @throws LockedException          if this instance is locked.
+     * @throws IllegalArgumentException if provided value is less than 1.
+     */
+    public void setMaxIterations(final int maxIterations) throws LockedException {
+<span class="fc" id="L387">        laterationSolver.setMaxIterations(maxIterations);</span>
+<span class="fc" id="L388">    }</span>
+
+    /**
+     * Indicates whether result must be refined using a non-linear estimator over found
+     * inliers.
+     *
+     * @return true to refine result, false to simply use result found by robust
+     * estimator without further refining.
+     */
+    public boolean isResultRefined() {
+<span class="fc" id="L398">        return laterationSolver.isResultRefined();</span>
+    }
+
+    /**
+     * Specifies whether result must be refined using a non-linear estimator over found
+     * inliers.
+     *
+     * @param refineResult true to refine result, false to simply use result found by
+     *                     robust estimator without further refining.
+     * @throws LockedException if this instance is locked.
+     */
+    public void setResultRefined(final boolean refineResult) throws LockedException {
+<span class="fc" id="L410">        laterationSolver.setResultRefined(refineResult);</span>
+<span class="fc" id="L411">    }</span>
+
+    /**
+     * Indicates whether covariance must be kept after refining result.
+     * This setting is only taken into account if result is refined.
+     *
+     * @return true if covariance must be kept after refining result, false otherwise.
+     */
+    public boolean isCovarianceKept() {
+<span class="fc" id="L420">        return laterationSolver.isCovarianceKept();</span>
+    }
+
+    /**
+     * Specifies whether covariance must be kept after refining result.
+     * This setting is only taken into account if result is refined.
+     *
+     * @param keepCovariance true if covariance must be kept after refining result,
+     *                       false otherwise.
+     * @throws LockedException if this instance is locked.
+     */
+    public void setCovarianceKept(final boolean keepCovariance) throws LockedException {
+<span class="fc" id="L432">        laterationSolver.setCovarianceKept(keepCovariance);</span>
+<span class="fc" id="L433">    }</span>
+
+    /**
+     * Gets initial position to use as a starting point to find a new solution.
+     * This is optional, but if provided, when no linear solvers are used, this is
+     * taken into account. If linear solvers are used, this is ignored.
+     *
+     * @return an initial position.
+     */
+    public P getInitialPosition() {
+<span class="fc" id="L443">        return laterationSolver.getInitialPosition();</span>
+    }
+
+    /**
+     * Sets initial position to use as a starting point to find a new solution.
+     * This is optional, but if provided, when no linear solvers are used, this is
+     * taken into account. If linear solvers are used, this is ignored.
+     *
+     * @param initialPosition an initial position.
+     * @throws LockedException if this instance is locked.
+     */
+    public void setInitialPosition(final P initialPosition) throws LockedException {
+<span class="fc" id="L455">        laterationSolver.setInitialPosition(initialPosition);</span>
+<span class="fc" id="L456">    }</span>
+
+    /**
+     * Indicates whether a linear solver is used or not (either homogeneous or
+     * inhomogeneous) for preliminary solutions.
+     *
+     * @return true if a linear solver is used, false otherwise.
+     */
+    public boolean isLinearSolverUsed() {
+<span class="fc" id="L465">        return laterationSolver.isLinearSolverUsed();</span>
+    }
+
+    /**
+     * Specifies whether a linear solver is used or not (either homogeneous or
+     * inhomogeneous) for preliminary solutions.
+     *
+     * @param linearSolverUsed true if a linear solver is used, false otherwise.
+     * @throws LockedException if this instance is locked.
+     */
+    public void setLinearSolverUsed(final boolean linearSolverUsed) throws LockedException {
+<span class="fc" id="L476">        laterationSolver.setLinearSolverUsed(linearSolverUsed);</span>
+<span class="fc" id="L477">    }</span>
+
+    /**
+     * Indicates whether an homogeneous linear solver is used either to estimate
+     * preliminary solutions or an initial solution for preliminary solutions that will
+     * be later refined.
+     *
+     * @return true if homogeneous linear solver is used, false otherwise.
+     */
+    public boolean isHomogeneousLinearSolverUsed() {
+<span class="fc" id="L487">        return laterationSolver.isHomogeneousLinearSolverUsed();</span>
+    }
+
+    /**
+     * Specifies whether an homogeneous linear solver is used either to estimate
+     * preliminary solutions or an initial solution for preliminary solutions that will
+     * be later refined.
+     *
+     * @param useHomogeneousLinearSolver true if homogeneous linear solver is used,
+     *                                   false otherwise.
+     * @throws LockedException if estimator is locked.
+     */
+    public void setHomogeneousLinearSolverUsed(final boolean useHomogeneousLinearSolver) throws LockedException {
+<span class="fc" id="L500">        laterationSolver.setHomogeneousLinearSolverUsed(useHomogeneousLinearSolver);</span>
+<span class="fc" id="L501">    }</span>
+
+    /**
+     * Indicates whether preliminary solutions must be refined after an initial linear
+     * solution is found.
+     * If no initial solution is found using a linear solver, a non-linear solver will
+     * be used regardless of this value using an average solution as the initial value
+     * to be refined.
+     *
+     * @return true if preliminary solutions must be refined after an initial linear
+     * solution, false otherwise.
+     */
+    public boolean isPreliminarySolutionRefined() {
+<span class="fc" id="L514">        return laterationSolver.isPreliminarySolutionRefined();</span>
+    }
+
+    /**
+     * Specifies whether preliminary solutions must be refined after an initial linear
+     * solution is found.
+     * If no initial solution is found using a linear solver, a non-linear solver will
+     * be used regardless of this value using an average solution as the initial value
+     * to be refined.
+     *
+     * @param preliminarySolutionRefined true if preliminary solutions must be refined
+     *                                   after an initial linear solution, false
+     *                                   otherwise.
+     * @throws LockedException if estimator is locked.
+     */
+    public void setPreliminarySolutionRefined(final boolean preliminarySolutionRefined) throws LockedException {
+<span class="fc" id="L530">        laterationSolver.setPreliminarySolutionRefined(preliminarySolutionRefined);</span>
+<span class="fc" id="L531">    }</span>
+
+    /**
+     * Gets data related to inliers found after estimation.
+     * Inlier data is related to the internal positions and distances used for
+     * solving lateration.
+     *
+     * @return data related to inliers found after estimation.
+     */
+    public InliersData getInliersData() {
+<span class="fc" id="L541">        return laterationSolver.getInliersData();</span>
+    }
+
+    /**
+     * Gets known positions of radio sources used internally to solve lateration.
+     *
+     * @return known positions used internally.
+     */
+    public P[] getPositions() {
+<span class="fc" id="L550">        return laterationSolver.getPositions();</span>
+    }
+
+    /**
+     * Gets Euclidean distances from known located radio sources to the location of
+     * provided readings in a fingerprint.
+     * Distance values are used internally to solve lateration.
+     *
+     * @return Euclidean distances used internally.
+     */
+    public double[] getDistances() {
+<span class="fc" id="L561">        return laterationSolver.getDistances();</span>
+    }
+
+    /**
+     * Gets standard deviation distances from known located radio sources to the
+     * location of provided readings in a fingerprint.
+     * Distance standard deviations are used internally to solve lateration.
+     *
+     * @return standard deviations used internally.
+     */
+    public double[] getDistanceStandardDeviations() {
+<span class="fc" id="L572">        return laterationSolver.getDistanceStandardDeviations();</span>
+    }
+
+    /**
+     * Indicates whether estimator is ready to find a solution.
+     *
+     * @return true if estimator is ready, false otherwise.
+     */
+    public boolean isReady() {
+<span class="fc" id="L581">        return laterationSolver.isReady();</span>
+    }
+
+    /**
+     * Returns quality scores corresponding to each radio source.
+     * The larger the score value the better the quality of the sample.
+     * This implementation always returns null.
+     * Subclasses using quality scores must implement proper behavior.
+     *
+     * @return quality scores corresponding to each radio source.
+     */
+    public double[] getSourceQualityScores() {
+<span class="fc" id="L593">        return null;</span>
+    }
+
+    /**
+     * Sets quality scores corresponding to each radio source.
+     * The larger the score value the better the quality of the radio source.
+     * This implementation makes no action.
+     * Subclasses using quality scores must implement proper behavior.
+     *
+     * @param sourceQualityScores quality scores corresponding to each radio source.
+     * @throws LockedException          if this instance is locked.
+     * @throws IllegalArgumentException if provided quality scores length is smaller
+     *                                  than minimum required samples.
+     */
+    public void setSourceQualityScores(final double[] sourceQualityScores) throws LockedException {
+<span class="fc" id="L608">    }</span>
+
+    /**
+     * Gets quality scores corresponding to each reading within provided fingerprint.
+     * The larger the score value the better the quality of the reading.
+     * This implementation always returns null.
+     * Subclasses using quality scores must implement proper behavior.
+     *
+     * @return quality scores corresponding to each reading within provided
+     * fingerprint.
+     */
+    public double[] getFingerprintReadingsQualityScores() {
+<span class="fc" id="L620">        return null;</span>
+    }
+
+    /**
+     * Sets quality scores corresponding to each reading within provided fingerprint.
+     * The larger the score value the better the quality of the reading.
+     * This implementation makes no action.
+     * Subclasses using quality scores must implement proper behavior.
+     *
+     * @param fingerprintReadingsQualityScores quality scores corresponding to each
+     *                                         reading within provided fingerprint.
+     * @throws LockedException          if this instance is locked.
+     * @throws IllegalArgumentException if provided quality scores length is smaller
+     *                                  than minimum required samples.
+     */
+    public void setFingerprintReadingsQualityScores(final double[] fingerprintReadingsQualityScores)
+            throws LockedException {
+<span class="fc" id="L637">    }</span>
+
+    /**
+     * Gets size of subsets to be checked during robust estimation.
+     * This has to be at least {@link #getMinRequiredSources()}.
+     *
+     * @return size of subsets to be checked during robust estimation.
+     */
+    public int getPreliminarySubsetSize() {
+<span class="fc" id="L646">        return preliminarySubsetSize;</span>
+    }
+
+    /**
+     * Sets size of subsets to be checked during robust estimation.
+     * This has to be at least {@link #getMinRequiredSources()}.
+     *
+     * @param preliminarySubsetSize size of subsets to be checked during robust estimation.
+     * @throws LockedException          if instance is busy solving the lateration problem.
+     * @throws IllegalArgumentException if provided value is less than {@link #getMinRequiredSources()}.
+     */
+    public void setPreliminarySubsetSize(final int preliminarySubsetSize) throws LockedException {
+<span class="fc bfc" id="L658" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L659">            throw new LockedException();</span>
+        }
+<span class="fc bfc" id="L661" title="All 2 branches covered.">        if (preliminarySubsetSize &lt; getMinRequiredSources()) {</span>
+<span class="fc" id="L662">            throw new IllegalArgumentException();</span>
+        }
+
+<span class="fc" id="L665">        this.preliminarySubsetSize = preliminarySubsetSize;</span>
+
+<span class="fc" id="L667">        buildPositionsDistancesDistanceStandardDeviationsAndQualityScores();</span>
+<span class="fc" id="L668">    }</span>
+
+    /**
+     * Gets estimated covariance of estimated position if available.
+     * This is only available when result has been refined and covariance is kept.
+     *
+     * @return estimated covariance or null.
+     */
+    public Matrix getCovariance() {
+<span class="fc" id="L677">        return laterationSolver.getCovariance();</span>
+    }
+
+    /**
+     * Gets estimated position.
+     *
+     * @return estimated position.
+     */
+    public P getEstimatedPosition() {
+<span class="fc" id="L686">        return laterationSolver.getEstimatedPosition();</span>
+    }
+
+    /**
+     * Gets number of dimensions of provided points.
+     *
+     * @return number of dimensions of provided points.
+     */
+    public int getNumberOfDimensions() {
+<span class="fc" id="L695">        return laterationSolver.getNumberOfDimensions();</span>
+    }
+
+    /**
+     * Estimates position based on provided located radio sources and readings of such
+     * sources at an unknown location.
+     *
+     * @return estimated position.
+     * @throws LockedException          if estimator is locked.
+     * @throws NotReadyException        if estimator is not ready.
+     * @throws RobustEstimatorException if estimation fails for some other reason.
+     */
+    public P estimate() throws LockedException, NotReadyException, RobustEstimatorException {
+<span class="fc" id="L708">        laterationSolver.setPreliminarySubsetSize(preliminarySubsetSize);</span>
+<span class="fc" id="L709">        return laterationSolver.solve();</span>
+    }
+
+    /**
+     * Gets minimum required number of located radio sources to perform lateration.
+     *
+     * @return minimum required number of located radio sources to perform
+     * lateration.
+     */
+    public abstract int getMinRequiredSources();
+
+    /**
+     * Returns method being used for robust estimation.
+     *
+     * @return method being used for robust estimation.
+     */
+    public abstract RobustEstimatorMethod getMethod();
+
+    /**
+     * Internally sets located radio sources used for lateration.
+     *
+     * @param sources located radio sources used for lateration.
+     * @throws IllegalArgumentException if provided value is null or the number of
+     *                                  provided sources is less than the required minimum.
+     */
+    @SuppressWarnings(&quot;Duplicates&quot;)
+    protected void internalSetSources(final List&lt;? extends RadioSourceLocated&lt;P&gt;&gt; sources) {
+<span class="fc bfc" id="L736" title="All 2 branches covered.">        if (sources == null) {</span>
+<span class="fc" id="L737">            throw new IllegalArgumentException();</span>
+        }
+
+<span class="fc bfc" id="L740" title="All 2 branches covered.">        if (sources.size() &lt; getMinRequiredSources()) {</span>
+<span class="fc" id="L741">            throw new IllegalArgumentException();</span>
+        }
+
+<span class="fc" id="L744">        this.sources = sources;</span>
+
+<span class="fc" id="L746">        buildPositionsDistancesDistanceStandardDeviationsAndQualityScores();</span>
+<span class="fc" id="L747">    }</span>
+
+    /**
+     * Internally sets fingerprint containing readings at an unknown location for
+     * provided located radio sources.
+     *
+     * @param fingerprint fingerprint containing readings at an unknown location for
+     *                    provided located radio sources.
+     * @throws IllegalArgumentException if provided value is null.
+     */
+    protected void internalSetFingerprint(final Fingerprint&lt;? extends RadioSource, ? extends R&gt; fingerprint) {
+<span class="fc bfc" id="L758" title="All 2 branches covered.">        if (fingerprint == null) {</span>
+<span class="fc" id="L759">            throw new IllegalArgumentException();</span>
+        }
+
+<span class="fc" id="L762">        this.fingerprint = fingerprint;</span>
+
+<span class="fc" id="L764">        buildPositionsDistancesDistanceStandardDeviationsAndQualityScores();</span>
+<span class="fc" id="L765">    }</span>
+
+    /**
+     * Sets positions, distances and standard deviations of distances on internal
+     * lateration solver.
+     *
+     * @param positions                  positions to be set.
+     * @param distances                  distances to be set.
+     * @param distanceStandardDeviations standard deviations of distances to be set.
+     * @param distanceQualityScores      distance quality scores or null if not required.
+     */
+    protected abstract void setPositionsDistancesDistanceStandardDeviationsAndQualityScores(
+            List&lt;P&gt; positions, List&lt;Double&gt; distances, List&lt;Double&gt; distanceStandardDeviations,
+            List&lt;Double&gt; distanceQualityScores);
+
+    /**
+     * Builds positions, distances, standard deviation of distances and quality scores
+     * for the internal lateration solver.
+     */
+    @SuppressWarnings(&quot;Duplicates&quot;)
+    protected void buildPositionsDistancesDistanceStandardDeviationsAndQualityScores() {
+<span class="pc bpc" id="L786" title="1 of 2 branches missed.">        if (laterationSolver == null) {</span>
+<span class="nc" id="L787">            return;</span>
+        }
+
+<span class="fc" id="L790">        final var min = getPreliminarySubsetSize();</span>
+<span class="pc bpc" id="L791" title="2 of 8 branches missed.">        if (sources == null || fingerprint == null || sources.size() &lt; min || fingerprint.getReadings() == null</span>
+<span class="fc bfc" id="L792" title="All 2 branches covered.">                || fingerprint.getReadings().size() &lt; min) {</span>
+<span class="fc" id="L793">            return;</span>
+        }
+
+<span class="fc" id="L796">        final var positions = new ArrayList&lt;P&gt;();</span>
+<span class="fc" id="L797">        final var distances = new ArrayList&lt;Double&gt;();</span>
+<span class="fc" id="L798">        final var distanceStandardDeviations = new ArrayList&lt;Double&gt;();</span>
+
+<span class="fc" id="L800">        var sourceQualityScores = getSourceQualityScores();</span>
+<span class="fc" id="L801">        var fingerprintReadingsQualityScores = getFingerprintReadingsQualityScores();</span>
+
+<span class="fc bfc" id="L803" title="All 2 branches covered.">        if (evenlyDistributeReadings) {</span>
+            // distribute evenly by modifying the relative values of quality scores
+<span class="fc bfc" id="L805" title="All 2 branches covered.">            if (sourceQualityScores == null) {</span>
+<span class="fc" id="L806">                sourceQualityScores = new double[sources.size()];</span>
+            }
+<span class="fc bfc" id="L808" title="All 2 branches covered.">            if (fingerprintReadingsQualityScores == null) {</span>
+<span class="fc" id="L809">                fingerprintReadingsQualityScores = new double[fingerprint.getReadings().size()];</span>
+            }
+
+<span class="fc" id="L812">            final var sorter = new ReadingSorter&lt;P, R&gt;(sources, fingerprint, sourceQualityScores,</span>
+                    fingerprintReadingsQualityScores);
+<span class="fc" id="L814">            sorter.sort();</span>
+
+<span class="fc" id="L816">            final var sortedSources = sorter.getSortedSourcesAndReadings();</span>
+
+<span class="fc" id="L818">            var j = 0;</span>
+<span class="fc" id="L819">            var k = 0;</span>
+            boolean finished;
+            do {
+<span class="fc" id="L822">                var i = 0;</span>
+<span class="fc" id="L823">                finished = true;</span>
+<span class="fc bfc" id="L824" title="All 2 branches covered.">                for (final var sortedSource : sortedSources) {</span>
+<span class="fc" id="L825">                    sourceQualityScores[sortedSource.getPosition()] = i;</span>
+<span class="fc" id="L826">                    i--;</span>
+
+<span class="fc" id="L828">                    final var sortedReadings = sortedSource.getReadingsWithQualityScores();</span>
+<span class="pc bpc" id="L829" title="1 of 2 branches missed.">                    if (k &lt; sortedReadings.size()) {</span>
+<span class="nc" id="L830">                        finished = false;</span>
+<span class="nc" id="L831">                        final var sortedReading = sortedReadings.get(k);</span>
+
+<span class="nc" id="L833">                        fingerprintReadingsQualityScores[sortedReading.getPosition()] = j;</span>
+<span class="nc" id="L834">                        j--;</span>
+                    }
+<span class="fc" id="L836">                }</span>
+<span class="fc" id="L837">                k++;</span>
+<span class="pc bpc" id="L838" title="1 of 2 branches missed.">            } while (!finished);</span>
+        }
+
+<span class="fc" id="L841">        List&lt;Double&gt; distanceQualityScores = null;</span>
+<span class="pc bpc" id="L842" title="1 of 4 branches missed.">        if (sourceQualityScores != null || fingerprintReadingsQualityScores != null) {</span>
+<span class="fc" id="L843">            distanceQualityScores = new ArrayList&lt;&gt;();</span>
+        }
+<span class="fc" id="L845">        PositionEstimatorHelper.buildPositionsDistancesDistanceStandardDeviationsAndQualityScores(</span>
+                sources, fingerprint, sourceQualityScores, fingerprintReadingsQualityScores,
+<span class="fc" id="L847">                isRadioSourcePositionCovarianceUsed(), getFallbackDistanceStandardDeviation(), positions, distances,</span>
+                distanceStandardDeviations, distanceQualityScores);
+
+<span class="fc" id="L850">        setPositionsDistancesDistanceStandardDeviationsAndQualityScores(positions, distances,</span>
+                distanceStandardDeviations, distanceQualityScores);
+<span class="fc" id="L852">    }</span>
+
+    /**
+     * Sets threshold to determine whether samples are inliers.
+     * This setting is only used by RANSAC, MSAC and PROSAC estimators, which override this method.
+     * It does nothing otherwise.
+     *
+     * @param threshold threshold to determine whether samples are inliers.
+     * @throws LockedException if estimator is locked.
+     */
+    void setThreshold(final double threshold) throws LockedException {
+        // setting not supported by the robust method
+<span class="fc" id="L864">    }</span>
+
+    /**
+     * Sets threshold to stop the algorithm.
+     * This setting is only used by LMedS and PROMedS estimators, which override this method.
+     * It does nothing otherwise.
+     *
+     * @param stopThreshold threshold to stop the algorithm.
+     * @throws LockedException if estimator is locked.
+     */
+    void setStopThreshold(final double stopThreshold) throws LockedException {
+        // setting not supported by the robust method
+<span class="fc" id="L876">    }</span>
+
+    /**
+     * Sets whether inliers are computed and kept.
+     * This setting is only used by RANSAC and PROSAC estimators, which override this method.
+     * It does nothing otherwise.
+     *
+     * @param computeAndKeepInliers whether inliers are computed and kept.
+     * @throws LockedException if estimator is locked.
+     */
+    void setComputeAndKeepInliersEnabled(final boolean computeAndKeepInliers) throws LockedException {
+        // setting not supported by the robust method
+<span class="fc" id="L888">    }</span>
+
+    /**
+     * Sets whether residuals are computed and kept.
+     * This setting is only used by RANSAC and PROSAC estimators, which override this method.
+     * It does nothing otherwise.
+     *
+     * @param computeAndKeepResiduals whether residuals are computed and kept.
+     * @throws LockedException if estimator is locked.
+     */
+    void setComputeAndKeepResidualsEnabled(final boolean computeAndKeepResiduals) throws LockedException {
+        // setting not supported by the robust method
+<span class="fc" id="L900">    }</span>
+
+    /**
+     * Base builder of robust position estimators. It only stores the provided values; {@link #build()} creates
+     * the estimator of the chosen robust method with its default values and then calls the setters of the provided
+     * values in a fixed order, so that the order of the calls to the builder does not change the result.
+     * Settings that the chosen method does not support are ignored.
+     *
+     * @param &lt;P&gt; a {@link Point} type.
+     * @param &lt;R&gt; a {@link Reading} type.
+     * @param &lt;L&gt; a {@link RobustPositionEstimatorListener} type.
+     * @param &lt;E&gt; type of estimator being built.
+     * @param &lt;B&gt; type of builder.
+     */
+    public abstract static class Builder&lt;P extends Point&lt;?&gt;,
+            R extends Reading&lt;? extends RadioSource&gt;,
+            L extends RobustPositionEstimatorListener&lt;? extends RobustPositionEstimator&lt;?, ?, ?&gt;&gt;,
+            E extends RobustPositionEstimator&lt;P, R, L&gt;,
+            B extends Builder&lt;P, R, L, E, B&gt;&gt; {
+
+        /**
+         * Calls to setters of the provided values, iterated in the order in which they must be made.
+         */
+<span class="fc" id="L923">        private final Map&lt;Setting, BuilderSetting&lt;E&gt;&gt; settings = new EnumMap&lt;&gt;(Setting.class);</span>
+
+        /**
+         * Constructor.
+         */
+<span class="fc" id="L928">        Builder() {</span>
+<span class="fc" id="L929">        }</span>
+
+        /**
+         * Specifies whether readings are evenly distributed among sources taking into account quality scores.
+         *
+         * @param evenlyDistributeReadings true to distribute readings evenly.
+         * @return this builder.
+         */
+        public B evenlyDistributeReadings(final boolean evenlyDistributeReadings) {
+<span class="fc" id="L938">            return set(Setting.EVENLY_DISTRIBUTE_READINGS,</span>
+<span class="fc" id="L939">                    estimator -&gt; estimator.setEvenlyDistributeReadings(evenlyDistributeReadings));</span>
+        }
+
+        /**
+         * Sets located radio sources used for lateration.
+         *
+         * @param sources located radio sources.
+         * @return this builder.
+         */
+        public B sources(final List&lt;? extends RadioSourceLocated&lt;P&gt;&gt; sources) {
+<span class="fc" id="L949">            return set(Setting.SOURCES, estimator -&gt; estimator.setSources(sources));</span>
+        }
+
+        /**
+         * Sets fingerprint containing readings at an unknown location.
+         *
+         * @param fingerprint fingerprint containing readings at an unknown location.
+         * @return this builder.
+         */
+        public B fingerprint(final Fingerprint&lt;? extends RadioSource, ? extends R&gt; fingerprint) {
+<span class="fc" id="L959">            return set(Setting.FINGERPRINT, estimator -&gt; estimator.setFingerprint(fingerprint));</span>
+        }
+
+        /**
+         * Sets initial position to start position estimation.
+         *
+         * @param initialPosition initial position.
+         * @return this builder.
+         */
+        public B initialPosition(final P initialPosition) {
+<span class="fc" id="L969">            return set(Setting.INITIAL_POSITION, estimator -&gt; estimator.setInitialPosition(initialPosition));</span>
+        }
+
+        /**
+         * Sets quality scores of the radio sources.
+         * This setting is only used by PROSAC and PROMedS estimators, others ignore it. The array is not copied and it
+         * is overwritten while evenlyDistributeReadings is enabled, as with the setter.
+         *
+         * @param sourceQualityScores quality scores of the radio sources.
+         * @return this builder.
+         */
+        public B sourceQualityScores(final double[] sourceQualityScores) {
+<span class="fc" id="L981">            return set(Setting.SOURCE_QUALITY_SCORES,</span>
+<span class="fc" id="L982">                    estimator -&gt; estimator.setSourceQualityScores(sourceQualityScores));</span>
+        }
+
+        /**
+         * Sets quality scores of the fingerprint readings.
+         * This setting is only used by PROSAC and PROMedS estimators, others ignore it. The array is not copied and it
+         * is overwritten while evenlyDistributeReadings is enabled, as with the setter.
+         *
+         * @param fingerprintReadingsQualityScores quality scores of the fingerprint readings.
+         * @return this builder.
+         */
+        public B fingerprintReadingsQualityScores(final double[] fingerprintReadingsQualityScores) {
+<span class="fc" id="L994">            return set(Setting.FINGERPRINT_READINGS_QUALITY_SCORES,</span>
+<span class="fc" id="L995">                    estimator -&gt; estimator.setFingerprintReadingsQualityScores(fingerprintReadingsQualityScores));</span>
+        }
+
+        /**
+         * Sets size of the preliminary subsets.
+         *
+         * @param preliminarySubsetSize size of preliminary subsets.
+         * @return this builder.
+         */
+        public B preliminarySubsetSize(final int preliminarySubsetSize) {
+<span class="fc" id="L1005">            return set(Setting.PRELIMINARY_SUBSET_SIZE,</span>
+<span class="fc" id="L1006">                    estimator -&gt; estimator.setPreliminarySubsetSize(preliminarySubsetSize));</span>
+        }
+
+        /**
+         * Specifies whether located radio source position covariance is taken into account.
+         *
+         * @param radioSourcePositionCovarianceUsed true to take radio source position covariance into account.
+         * @return this builder.
+         */
+        public B radioSourcePositionCovarianceUsed(final boolean radioSourcePositionCovarianceUsed) {
+<span class="fc" id="L1016">            return set(Setting.RADIO_SOURCE_POSITION_COVARIANCE_USED,</span>
+<span class="fc" id="L1017">                    estimator -&gt; estimator.setRadioSourcePositionCovarianceUsed(radioSourcePositionCovarianceUsed));</span>
+        }
+
+        /**
+         * Sets distance standard deviation used when none can be determined.
+         *
+         * @param fallbackDistanceStandardDeviation fallback distance standard deviation.
+         * @return this builder.
+         */
+        public B fallbackDistanceStandardDeviation(final double fallbackDistanceStandardDeviation) {
+<span class="fc" id="L1027">            return set(Setting.FALLBACK_DISTANCE_STANDARD_DEVIATION,</span>
+<span class="fc" id="L1028">                    estimator -&gt; estimator.setFallbackDistanceStandardDeviation(fallbackDistanceStandardDeviation));</span>
+        }
+
+        /**
+         * Sets amount of progress variation before notifying a progress change.
+         *
+         * @param progressDelta amount of progress variation.
+         * @return this builder.
+         */
+        public B progressDelta(final float progressDelta) {
+<span class="fc" id="L1038">            return set(Setting.PROGRESS_DELTA, estimator -&gt; estimator.setProgressDelta(progressDelta));</span>
+        }
+
+        /**
+         * Sets required confidence of the estimation.
+         *
+         * @param confidence confidence expressed as a value between 0.0 and 1.0.
+         * @return this builder.
+         */
+        public B confidence(final double confidence) {
+<span class="fc" id="L1048">            return set(Setting.CONFIDENCE, estimator -&gt; estimator.setConfidence(confidence));</span>
+        }
+
+        /**
+         * Sets maximum allowed number of iterations.
+         *
+         * @param maxIterations maximum number of iterations.
+         * @return this builder.
+         */
+        public B maxIterations(final int maxIterations) {
+<span class="fc" id="L1058">            return set(Setting.MAX_ITERATIONS, estimator -&gt; estimator.setMaxIterations(maxIterations));</span>
+        }
+
+        /**
+         * Specifies whether the result is refined.
+         *
+         * @param resultRefined true to refine the result.
+         * @return this builder.
+         */
+        public B resultRefined(final boolean resultRefined) {
+<span class="fc" id="L1068">            return set(Setting.RESULT_REFINED, estimator -&gt; estimator.setResultRefined(resultRefined));</span>
+        }
+
+        /**
+         * Specifies whether covariance is kept after refining the result.
+         *
+         * @param covarianceKept true to keep covariance.
+         * @return this builder.
+         */
+        public B covarianceKept(final boolean covarianceKept) {
+<span class="fc" id="L1078">            return set(Setting.COVARIANCE_KEPT, estimator -&gt; estimator.setCovarianceKept(covarianceKept));</span>
+        }
+
+        /**
+         * Specifies whether a linear solver is used for preliminary solutions.
+         *
+         * @param linearSolverUsed true to use a linear solver.
+         * @return this builder.
+         */
+        public B linearSolverUsed(final boolean linearSolverUsed) {
+<span class="fc" id="L1088">            return set(Setting.LINEAR_SOLVER_USED, estimator -&gt; estimator.setLinearSolverUsed(linearSolverUsed));</span>
+        }
+
+        /**
+         * Specifies whether the linear solver is homogeneous.
+         *
+         * @param homogeneousLinearSolverUsed true to use an homogeneous linear solver.
+         * @return this builder.
+         */
+        public B homogeneousLinearSolverUsed(final boolean homogeneousLinearSolverUsed) {
+<span class="fc" id="L1098">            return set(Setting.HOMOGENEOUS_LINEAR_SOLVER_USED,</span>
+<span class="fc" id="L1099">                    estimator -&gt; estimator.setHomogeneousLinearSolverUsed(homogeneousLinearSolverUsed));</span>
+        }
+
+        /**
+         * Specifies whether preliminary solutions are refined.
+         *
+         * @param preliminarySolutionRefined true to refine preliminary solutions.
+         * @return this builder.
+         */
+        public B preliminarySolutionRefined(final boolean preliminarySolutionRefined) {
+<span class="fc" id="L1109">            return set(Setting.PRELIMINARY_SOLUTION_REFINED,</span>
+<span class="fc" id="L1110">                    estimator -&gt; estimator.setPreliminarySolutionRefined(preliminarySolutionRefined));</span>
+        }
+
+        /**
+         * Sets threshold to determine whether samples are inliers.
+         * This setting is only used by RANSAC, MSAC and PROSAC estimators, others ignore it.
+         *
+         * @param threshold threshold.
+         * @return this builder.
+         */
+        public B threshold(final double threshold) {
+<span class="fc" id="L1121">            return set(Setting.THRESHOLD, estimator -&gt; estimator.setThreshold(threshold));</span>
+        }
+
+        /**
+         * Sets threshold to stop the algorithm.
+         * This setting is only used by LMedS and PROMedS estimators, others ignore it.
+         *
+         * @param stopThreshold stop threshold.
+         * @return this builder.
+         */
+        public B stopThreshold(final double stopThreshold) {
+<span class="fc" id="L1132">            return set(Setting.STOP_THRESHOLD, estimator -&gt; estimator.setStopThreshold(stopThreshold));</span>
+        }
+
+        /**
+         * Specifies whether inliers are computed and kept.
+         * This setting is only used by RANSAC and PROSAC estimators, others ignore it.
+         *
+         * @param computeAndKeepInliers true to compute and keep inliers.
+         * @return this builder.
+         */
+        public B computeAndKeepInliers(final boolean computeAndKeepInliers) {
+<span class="fc" id="L1143">            return set(Setting.COMPUTE_AND_KEEP_INLIERS,</span>
+<span class="fc" id="L1144">                    estimator -&gt; estimator.setComputeAndKeepInliersEnabled(computeAndKeepInliers));</span>
+        }
+
+        /**
+         * Specifies whether residuals are computed and kept.
+         * This setting is only used by RANSAC and PROSAC estimators, others ignore it.
+         *
+         * @param computeAndKeepResiduals true to compute and keep residuals.
+         * @return this builder.
+         */
+        public B computeAndKeepResiduals(final boolean computeAndKeepResiduals) {
+<span class="fc" id="L1155">            return set(Setting.COMPUTE_AND_KEEP_RESIDUALS,</span>
+<span class="fc" id="L1156">                    estimator -&gt; estimator.setComputeAndKeepResidualsEnabled(computeAndKeepResiduals));</span>
+        }
+
+        /**
+         * Sets listener to be notified of events raised by the built estimator.
+         *
+         * @param listener listener to be notified of events.
+         * @return this builder.
+         */
+        public B listener(final L listener) {
+<span class="fc" id="L1166">            return set(Setting.LISTENER, estimator -&gt; estimator.setListener(listener));</span>
+        }
+
+        /**
+         * Builds a new estimator of the chosen robust method with the values provided to this builder. Values
+         * which have not been provided keep their defaults. It can be called more than once, returning a new
+         * instance each time.
+         *
+         * @return a new estimator.
+         * @throws IllegalArgumentException if any of the provided values is rejected by the estimator: located
+         *                                  radio sources which are null or fewer than required, a null
+         *                                  fingerprint, a preliminary subset size smaller than the required number
+         *                                  of sources, or a progress delta, confidence, maximum number of
+         *                                  iterations, threshold, stop threshold or quality scores out of range.
+         *                                  Settings ignored by the robust method are not validated.
+         */
+        public E build() {
+<span class="fc" id="L1183">            final var estimator = create();</span>
+            try {
+<span class="fc bfc" id="L1185" title="All 2 branches covered.">                for (final var setting : settings.values()) {</span>
+<span class="fc" id="L1186">                    setting.applyTo(estimator);</span>
+<span class="fc" id="L1187">                }</span>
+<span class="nc" id="L1188">            } catch (final LockedException ignored) {</span>
+                // never happens
+<span class="fc" id="L1190">            }</span>
+<span class="fc" id="L1191">            return estimator;</span>
+        }
+
+        /**
+         * Gets this builder.
+         *
+         * @return this builder.
+         */
+        abstract B self();
+
+        /**
+         * Creates an estimator of the chosen robust method with default values.
+         *
+         * @return a new estimator.
+         */
+        abstract E create();
+
+        /**
+         * Stores the call to a setter, replacing any previous one for the same setting.
+         *
+         * @param setting setting being provided.
+         * @param call    call to the setter.
+         * @return this builder.
+         */
+        private B set(final Setting setting, final BuilderSetting&lt;E&gt; call) {
+<span class="fc" id="L1216">            settings.put(setting, call);</span>
+<span class="fc" id="L1217">            return self();</span>
+        }
+
+        /**
+         * Settings of the estimator, declared in the order in which their setters must be called.
+         */
+<span class="fc" id="L1223">        private enum Setting {</span>
+            /**
+             * Setting of evenlyDistributeReadings.
+             */
+<span class="fc" id="L1227">            EVENLY_DISTRIBUTE_READINGS,</span>
+            /**
+             * Setting of sources.
+             */
+<span class="fc" id="L1231">            SOURCES,</span>
+            /**
+             * Setting of fingerprint.
+             */
+<span class="fc" id="L1235">            FINGERPRINT,</span>
+            /**
+             * Setting of initialPosition.
+             */
+<span class="fc" id="L1239">            INITIAL_POSITION,</span>
+            /**
+             * Setting of sourceQualityScores.
+             */
+<span class="fc" id="L1243">            SOURCE_QUALITY_SCORES,</span>
+            /**
+             * Setting of fingerprintReadingsQualityScores.
+             */
+<span class="fc" id="L1247">            FINGERPRINT_READINGS_QUALITY_SCORES,</span>
+            /**
+             * Setting of preliminarySubsetSize.
+             */
+<span class="fc" id="L1251">            PRELIMINARY_SUBSET_SIZE,</span>
+            /**
+             * Setting of radioSourcePositionCovarianceUsed.
+             */
+<span class="fc" id="L1255">            RADIO_SOURCE_POSITION_COVARIANCE_USED,</span>
+            /**
+             * Setting of fallbackDistanceStandardDeviation.
+             */
+<span class="fc" id="L1259">            FALLBACK_DISTANCE_STANDARD_DEVIATION,</span>
+            /**
+             * Setting of progressDelta.
+             */
+<span class="fc" id="L1263">            PROGRESS_DELTA,</span>
+            /**
+             * Setting of confidence.
+             */
+<span class="fc" id="L1267">            CONFIDENCE,</span>
+            /**
+             * Setting of maxIterations.
+             */
+<span class="fc" id="L1271">            MAX_ITERATIONS,</span>
+            /**
+             * Setting of resultRefined.
+             */
+<span class="fc" id="L1275">            RESULT_REFINED,</span>
+            /**
+             * Setting of covarianceKept.
+             */
+<span class="fc" id="L1279">            COVARIANCE_KEPT,</span>
+            /**
+             * Setting of linearSolverUsed.
+             */
+<span class="fc" id="L1283">            LINEAR_SOLVER_USED,</span>
+            /**
+             * Setting of homogeneousLinearSolverUsed.
+             */
+<span class="fc" id="L1287">            HOMOGENEOUS_LINEAR_SOLVER_USED,</span>
+            /**
+             * Setting of preliminarySolutionRefined.
+             */
+<span class="fc" id="L1291">            PRELIMINARY_SOLUTION_REFINED,</span>
+            /**
+             * Setting of threshold.
+             */
+<span class="fc" id="L1295">            THRESHOLD,</span>
+            /**
+             * Setting of stopThreshold.
+             */
+<span class="fc" id="L1299">            STOP_THRESHOLD,</span>
+            /**
+             * Setting of computeAndKeepInliers.
+             */
+<span class="fc" id="L1303">            COMPUTE_AND_KEEP_INLIERS,</span>
+            /**
+             * Setting of computeAndKeepResiduals.
+             */
+<span class="fc" id="L1307">            COMPUTE_AND_KEEP_RESIDUALS,</span>
+            /**
+             * Setting of listener.
+             */
+<span class="fc" id="L1311">            LISTENER</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

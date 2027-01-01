@@ -1,0 +1,287 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LinearRangingAndRssiPositionEstimator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">com.irurueta:irurueta-navigation-indoor</a> &gt; <a href="index.source.html" class="el_package">com.irurueta.navigation.indoor.position</a> &gt; <span class="el_source">LinearRangingAndRssiPositionEstimator.java</span></div><h1>LinearRangingAndRssiPositionEstimator.java</h1><pre class="source lang-java linenums">/*
+ * Copyright (C) 2019 Alberto Irurueta Carro (alberto@irurueta.com)
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *         http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.irurueta.navigation.indoor.position;
+
+import com.irurueta.geometry.Point;
+import com.irurueta.navigation.LockedException;
+import com.irurueta.navigation.NotReadyException;
+import com.irurueta.navigation.indoor.Fingerprint;
+import com.irurueta.navigation.indoor.RadioSource;
+import com.irurueta.navigation.indoor.RadioSourceLocated;
+import com.irurueta.navigation.indoor.RangingAndRssiReading;
+import com.irurueta.navigation.lateration.HomogeneousLinearLeastSquaresLaterationSolver;
+import com.irurueta.navigation.lateration.InhomogeneousLinearLeastSquaresLaterationSolver;
+import com.irurueta.navigation.lateration.LaterationSolverListener;
+
+import java.util.List;
+
+/**
+ * Linearly estimates position using located radio sources and their RSSI+ranging readings
+ * at unknown locations.
+ * These kind of estimators can be used to determine the position of a given device by
+ * getting RSSI+ranging readings at an unknown location of different radio sources whose
+ * locations are known.
+ *
+ * @param &lt;P&gt; a {@link Point} type.
+ */
+public abstract class LinearRangingAndRssiPositionEstimator&lt;P extends Point&lt;P&gt;&gt; extends
+        RangingAndRssiPositionEstimator&lt;P&gt; {
+
+    /**
+     * Indicates that by default an homogeneous linear solver is used to estimate
+     * position.
+     */
+    public static final boolean DEFAULT_USE_HOMOGENEOUS_LINEAR_SOLVER = true;
+
+    /**
+     * An homogeneous linear lateration solver to solve position.
+     */
+    protected HomogeneousLinearLeastSquaresLaterationSolver&lt;P&gt; homogeneousTrilaterationSolver;
+
+    /**
+     * An inhomogeneous linear lateration solver to solve position.
+     */
+    protected InhomogeneousLinearLeastSquaresLaterationSolver&lt;P&gt; inhomogeneousTrilaterationSolver;
+
+    /**
+     * Listener for the lateration solver.
+     */
+    protected LaterationSolverListener&lt;P&gt; laterationSolverListener;
+
+    /**
+     * Indicates whether an homogeneous linear solver is used to estimate position.
+     */
+<span class="fc" id="L67">    protected boolean useHomogeneousLinearSolver = DEFAULT_USE_HOMOGENEOUS_LINEAR_SOLVER;</span>
+
+    /**
+     * Constructor.
+     */
+    protected LinearRangingAndRssiPositionEstimator() {
+<span class="fc" id="L73">        super();</span>
+<span class="fc" id="L74">        init();</span>
+<span class="fc" id="L75">    }</span>
+
+    /**
+     * Constructor.
+     *
+     * @param listener listener in charge of handling events.
+     */
+    protected LinearRangingAndRssiPositionEstimator(final RangingAndRssiPositionEstimatorListener&lt;P&gt; listener) {
+<span class="fc" id="L83">        super(listener);</span>
+<span class="fc" id="L84">        init();</span>
+<span class="fc" id="L85">    }</span>
+
+    /**
+     * Indicates whether an homogeneous linear solver is used to estimate position.
+     *
+     * @return true if homogeneous linear solver is used, false if an inhomogeneous
+     * linear one is used instead.
+     */
+    public boolean isHomogeneousLinearSolverUsed() {
+<span class="fc" id="L94">        return useHomogeneousLinearSolver;</span>
+    }
+
+    /**
+     * Specifies whether an homogeneous linear solver is used to estimate position.
+     *
+     * @param useHomogeneousLinearSolver true if homogeneous linear solver is used, false
+     *                                   if an inhomogeneous linear one is used instead.
+     * @throws LockedException if estimator is locked.
+     */
+    public void setHomogeneousLinearSolverUsed(final boolean useHomogeneousLinearSolver) throws LockedException {
+<span class="fc bfc" id="L105" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L106">            throw new LockedException();</span>
+        }
+
+<span class="fc" id="L109">        this.useHomogeneousLinearSolver = useHomogeneousLinearSolver;</span>
+<span class="fc" id="L110">    }</span>
+
+    /**
+     * Gets minimum required number of located radio sources to perform lateration.
+     *
+     * @return minimum required number of located radio sources to perform lateration.
+     */
+    @Override
+    public int getMinRequiredSources() {
+<span class="fc bfc" id="L119" title="All 2 branches covered.">        return useHomogeneousLinearSolver ? homogeneousTrilaterationSolver.getMinRequiredPositionsAndDistances()</span>
+<span class="fc" id="L120">                : inhomogeneousTrilaterationSolver.getMinRequiredPositionsAndDistances();</span>
+    }
+
+    /**
+     * Indicates whether estimator is ready to find a solution.
+     *
+     * @return true if estimator is ready, false otherwise.
+     */
+    @Override
+    public boolean isReady() {
+<span class="pc bpc" id="L130" title="2 of 6 branches missed.">        return (!useHomogeneousLinearSolver &amp;&amp; inhomogeneousTrilaterationSolver.isReady())</span>
+<span class="fc bfc" id="L131" title="All 2 branches covered.">                || (useHomogeneousLinearSolver &amp;&amp; homogeneousTrilaterationSolver.isReady());</span>
+    }
+
+    /**
+     * Returns boolean indicating whether this estimator is locked because an estimation is already in progress.
+     *
+     * @return true if estimator is locked, false otherwise.
+     */
+    @Override
+    public boolean isLocked() {
+<span class="fc bfc" id="L141" title="All 4 branches covered.">        return inhomogeneousTrilaterationSolver.isLocked() || homogeneousTrilaterationSolver.isLocked();</span>
+    }
+
+    /**
+     * Estimates position based on provided located radio sources and RSSI readings of
+     * such radio sources at an unknown location.
+     *
+     * @throws LockedException             if estimator is locked.
+     * @throws NotReadyException           if estimator is not ready.
+     * @throws PositionEstimationException if estimation fails for some other reason.
+     */
+    @SuppressWarnings(&quot;Duplicates&quot;)
+    @Override
+    public void estimate() throws LockedException, NotReadyException, PositionEstimationException {
+<span class="fc bfc" id="L155" title="All 2 branches covered.">        estimatedPositionCoordinates = PositionEstimatorHelper.solve(useHomogeneousLinearSolver</span>
+<span class="fc" id="L156">                ? homogeneousTrilaterationSolver : inhomogeneousTrilaterationSolver);</span>
+<span class="fc" id="L157">    }</span>
+
+    /**
+     * Gets known positions of radio sources used internally to solve lateration.
+     *
+     * @return known positions used internally.
+     */
+    @Override
+    public P[] getPositions() {
+<span class="fc bfc" id="L166" title="All 2 branches covered.">        return useHomogeneousLinearSolver ? homogeneousTrilaterationSolver.getPositions()</span>
+<span class="fc" id="L167">                : inhomogeneousTrilaterationSolver.getPositions();</span>
+    }
+
+    /**
+     * Gets Euclidean distances from known located radio sources to
+     * the location of provided readings in a fingerprint.
+     * Distance values are used internally to solve lateration.
+     *
+     * @return Euclidean distances used internally.
+     */
+    @Override
+    public double[] getDistances() {
+<span class="fc bfc" id="L179" title="All 2 branches covered.">        return useHomogeneousLinearSolver ? homogeneousTrilaterationSolver.getDistances()</span>
+<span class="fc" id="L180">                : inhomogeneousTrilaterationSolver.getDistances();</span>
+    }
+
+    /**
+     * Internally sets located radio sources used for lateration.
+     *
+     * @param sources located radio sources used for lateration.
+     * @throws IllegalArgumentException if provided value is null or the number of
+     *                                  provided sources is less than the required
+     *                                  minimum.
+     */
+    @Override
+    protected void internalSetSources(final List&lt;? extends RadioSourceLocated&lt;P&gt;&gt; sources) {
+<span class="fc" id="L193">        super.internalSetSources(sources);</span>
+<span class="fc" id="L194">        buildPositionsAndDistances();</span>
+<span class="fc" id="L195">    }</span>
+
+    /**
+     * Internally sets fingerprint containing readings at an unknown location for provided
+     * located radio sources.
+     *
+     * @param fingerprint fingerprint containing readings at an unknown location for
+     *                    provided located radio sources.
+     * @throws IllegalArgumentException if provided value is null.
+     */
+    @Override
+    protected void internalSetFingerprint(
+            final Fingerprint&lt;? extends RadioSource,
+                              ? extends RangingAndRssiReading&lt;? extends RadioSource&gt;&gt; fingerprint) {
+<span class="fc" id="L209">        super.internalSetFingerprint(fingerprint);</span>
+<span class="fc" id="L210">        buildPositionsAndDistances();</span>
+<span class="fc" id="L211">    }</span>
+
+    /**
+     * Sets positions and distances on internal lateration solver.
+     *
+     * @param positions positions to be set.
+     * @param distances distances to be set.
+     */
+    protected abstract void setPositionsAndDistances(List&lt;P&gt; positions, List&lt;Double&gt; distances);
+
+    /**
+     * Initializes the listener of lateration solvers.
+     */
+    private void init() {
+<span class="fc" id="L225">        laterationSolverListener = PositionEstimatorHelper.forwardingSolverListener(() -&gt; listener, this);</span>
+<span class="fc" id="L226">    }</span>
+
+    /**
+     * Builds positions and distances for the internal lateration solver.
+     */
+    @SuppressWarnings(&quot;Duplicates&quot;)
+    private void buildPositionsAndDistances() {
+<span class="pc bpc" id="L233" title="2 of 8 branches missed.">        if ((useHomogeneousLinearSolver &amp;&amp; homogeneousTrilaterationSolver == null)</span>
+                || (!useHomogeneousLinearSolver &amp;&amp; inhomogeneousTrilaterationSolver == null)) {
+<span class="nc" id="L235">            return;</span>
+        }
+
+<span class="fc" id="L238">        PositionEstimatorHelper.collectPositionsAndDistances(sources, fingerprint, getMinRequiredSources(),</span>
+                this::setPositionsAndDistances);
+<span class="fc" id="L240">    }</span>
+
+    /**
+     * Base builder of {@link LinearRangingAndRssiPositionEstimator} instances.
+     *
+     * @param &lt;P&gt; a {@link Point} type.
+     * @param &lt;E&gt; type of estimator being built.
+     * @param &lt;B&gt; type of builder.
+     */
+    public abstract static class Builder&lt;P extends Point&lt;P&gt;,
+            E extends LinearRangingAndRssiPositionEstimator&lt;P&gt;,
+            B extends Builder&lt;P, E, B&gt;&gt;
+            extends PositionEstimator.Builder&lt;P, RangingAndRssiReading&lt;? extends RadioSource&gt;,
+            RangingAndRssiPositionEstimatorListener&lt;P&gt;, E, B&gt; {
+
+        /**
+         * Sets homogeneousLinearSolverUsed, or null if not provided.
+         */
+        private BuilderSetting&lt;E&gt; homogeneousLinearSolverUsed;
+
+        /**
+         * Constructor.
+         */
+<span class="fc" id="L263">        Builder() {</span>
+<span class="fc" id="L264">        }</span>
+
+        /**
+         * Specifies whether an homogeneous linear solver is used to estimate position.
+         *
+         * @param homogeneousLinearSolverUsed
+         *        true to use an homogeneous linear solver, false to use an inhomogeneous one.
+         * @return this builder.
+         */
+        public B homogeneousLinearSolverUsed(final boolean homogeneousLinearSolverUsed) {
+<span class="fc" id="L274">            this.homogeneousLinearSolverUsed =</span>
+<span class="fc" id="L275">                    estimator -&gt; estimator.setHomogeneousLinearSolverUsed(homogeneousLinearSolverUsed);</span>
+<span class="fc" id="L276">            return self();</span>
+        }
+
+        @Override
+        final void applySettingsBeforeInputs(final E estimator) throws LockedException {
+<span class="fc bfc" id="L281" title="All 2 branches covered.">            if (homogeneousLinearSolverUsed != null) {</span>
+<span class="fc" id="L282">                homogeneousLinearSolverUsed.applyTo(estimator);</span>
+            }
+<span class="fc" id="L284">        }</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

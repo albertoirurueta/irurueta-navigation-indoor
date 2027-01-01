@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>KNearestSearch.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">com.irurueta:irurueta-navigation-indoor</a> &gt; <a href="index.source.html" class="el_package">com.irurueta.navigation.indoor</a> &gt; <span class="el_source">KNearestSearch.java</span></div><h1>KNearestSearch.java</h1><pre class="source lang-java linenums">/*
+ * Copyright (C) 2018 Alberto Irurueta Carro (alberto@irurueta.com)
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *         http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.irurueta.navigation.indoor;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.function.ToDoubleFunction;
+
+/**
+ * Search of the nearest elements of a collection, shared by k-nearest finders, which only differ in how distances are
+ * computed.
+ */
+final class KNearestSearch {
+
+    /**
+     * Constructor.
+     */
+    private KNearestSearch() {
+    }
+
+    /**
+     * Finds the element at the smallest distance. When several elements are at the same distance, the first one is
+     * returned.
+     *
+     * @param candidates  elements to search.
+     * @param sqrDistance computes the squared distance of an element.
+     * @param &lt;T&gt;         type of elements.
+     * @return nearest element or null if none could be found.
+     */
+    static &lt;T&gt; T findNearest(
+            final Collection&lt;? extends T&gt; candidates, final ToDoubleFunction&lt;? super T&gt; sqrDistance) {
+<span class="fc" id="L45">        var bestSqrDist = Double.MAX_VALUE;</span>
+<span class="fc" id="L46">        T result = null;</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">        for (final var candidate : candidates) {</span>
+<span class="fc" id="L48">            final var sqrDist = sqrDistance.applyAsDouble(candidate);</span>
+<span class="fc bfc" id="L49" title="All 2 branches covered.">            if (sqrDist &lt; bestSqrDist) {</span>
+<span class="fc" id="L50">                bestSqrDist = sqrDist;</span>
+<span class="fc" id="L51">                result = candidate;</span>
+            }
+<span class="fc" id="L53">        }</span>
+
+<span class="fc" id="L55">        return result;</span>
+    }
+
+    /**
+     * Finds the k elements at the smallest distances. When several elements are at the same distance, they keep the
+     * order in which they are found.
+     *
+     * @param candidates          elements to search.
+     * @param sqrDistance         computes the squared distance of an element.
+     * @param k                   number of nearest elements to find. Must be at least 1.
+     * @param nearest             list where found nearest elements will be stored ordered from closest to farthest.
+     *                            Its previous contents are removed.
+     * @param nearestSqrDistances list where squared distances of found elements will be stored. Its previous contents
+     *                            are removed.
+     * @param &lt;T&gt;                 type of elements.
+     */
+    static &lt;T&gt; void findKNearest(
+            final Collection&lt;? extends T&gt; candidates, final ToDoubleFunction&lt;? super T&gt; sqrDistance, final int k,
+            final List&lt;T&gt; nearest, final List&lt;Double&gt; nearestSqrDistances) {
+
+<span class="fc" id="L75">        nearestSqrDistances.clear();</span>
+<span class="fc" id="L76">        nearest.clear();</span>
+
+<span class="fc" id="L78">        var maxSqrDist = Double.MAX_VALUE;</span>
+<span class="fc bfc" id="L79" title="All 2 branches covered.">        for (final var candidate : candidates) {</span>
+<span class="fc" id="L80">            final var sqrDist = sqrDistance.applyAsDouble(candidate);</span>
+<span class="fc bfc" id="L81" title="All 4 branches covered.">            if (sqrDist &lt; maxSqrDist || nearestSqrDistances.size() &lt; k) {</span>
+
+                // find insertion point
+<span class="fc" id="L84">                var pos = -1;</span>
+<span class="fc" id="L85">                var i = 0;</span>
+<span class="fc bfc" id="L86" title="All 2 branches covered.">                for (final var sd : nearestSqrDistances) {</span>
+<span class="fc bfc" id="L87" title="All 2 branches covered.">                    if (sqrDist &lt; sd) {</span>
+                        // insertion point found
+<span class="fc" id="L89">                        pos = i;</span>
+<span class="fc" id="L90">                        break;</span>
+                    }
+<span class="fc" id="L92">                    i++;</span>
+<span class="fc" id="L93">                }</span>
+
+<span class="fc bfc" id="L95" title="All 2 branches covered.">                if (pos &gt;= 0) {</span>
+<span class="fc" id="L96">                    nearestSqrDistances.add(pos, sqrDist);</span>
+<span class="fc" id="L97">                    nearest.add(pos, candidate);</span>
+                } else {
+<span class="fc" id="L99">                    nearestSqrDistances.add(sqrDist);</span>
+<span class="fc" id="L100">                    nearest.add(candidate);</span>
+                }
+
+                // remove results exceeding required number of k neighbours to be found
+<span class="fc bfc" id="L104" title="All 2 branches covered.">                if (nearest.size() &gt; k) {</span>
+<span class="fc" id="L105">                    nearestSqrDistances.remove(k);</span>
+<span class="fc" id="L106">                    nearest.remove(k);</span>
+                }
+
+                // update maxSqrDist to the largest squared distance value contained in result list distances
+<span class="fc" id="L110">                maxSqrDist = nearestSqrDistances.getLast();</span>
+            }
+<span class="fc" id="L112">        }</span>
+<span class="fc" id="L113">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

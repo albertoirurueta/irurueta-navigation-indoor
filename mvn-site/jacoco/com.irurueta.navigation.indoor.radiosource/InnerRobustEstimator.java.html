@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>InnerRobustEstimator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">com.irurueta:irurueta-navigation-indoor</a> &gt; <a href="index.source.html" class="el_package">com.irurueta.navigation.indoor.radiosource</a> &gt; <span class="el_source">InnerRobustEstimator.java</span></div><h1>InnerRobustEstimator.java</h1><pre class="source lang-java linenums">/*
+ * Copyright (C) 2026 Alberto Irurueta Carro (alberto@irurueta.com)
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *         http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.irurueta.navigation.indoor.radiosource;
+
+import com.irurueta.numerical.robust.LMedSRobustEstimator;
+import com.irurueta.numerical.robust.MSACRobustEstimator;
+import com.irurueta.numerical.robust.PROMedSRobustEstimator;
+import com.irurueta.numerical.robust.PROSACRobustEstimator;
+import com.irurueta.numerical.robust.RANSACRobustEstimator;
+import com.irurueta.numerical.robust.RobustEstimator;
+
+import java.util.function.DoubleSupplier;
+import java.util.function.Supplier;
+
+/**
+ * Internal robust estimator of any robust method, along with the access to the settings that all methods have
+ * but {@link RobustEstimator} does not declare.
+ *
+ * @param &lt;T&gt; type of the solutions of the problem.
+ * @param &lt;R&gt; type of the internal robust estimator.
+ * @param estimator           internal robust estimator.
+ * @param confidenceSetter    sets the confidence of the estimator.
+ * @param maxIterationsSetter sets the maximum number of iterations of the estimator.
+ */
+<span class="fc" id="L38">record InnerRobustEstimator&lt;T, R extends RobustEstimator&lt;T&gt;&gt;(</span>
+        R estimator, ConfidenceSetter confidenceSetter, MaxIterationsSetter maxIterationsSetter) {
+
+    /**
+     * Creates the internal estimator of the RANSAC method.
+     *
+     * @param &lt;T&gt;     type of the solutions of the problem.
+     * @param problem problem being solved.
+     * @param threshold supplies the threshold.
+     * @return the internal estimator.
+     */
+    static &lt;T&gt; InnerRobustEstimator&lt;T, RANSACRobustEstimator&lt;T&gt;&gt;
+        ransac(
+            final RobustEstimationProblem&lt;T&gt; problem,
+            final DoubleSupplier threshold) {
+<span class="fc" id="L53">        final var estimator = new RANSACRobustEstimator&lt;&gt;(new RobustListener.Ransac&lt;&gt;(problem, threshold));</span>
+<span class="fc" id="L54">        return new InnerRobustEstimator&lt;&gt;(estimator, estimator::setConfidence, estimator::setMaxIterations);</span>
+    }
+
+    /**
+     * Creates the internal estimator of the LMedS method.
+     *
+     * @param &lt;T&gt;     type of the solutions of the problem.
+     * @param problem problem being solved.
+     * @return the internal estimator.
+     */
+    static &lt;T&gt; InnerRobustEstimator&lt;T, LMedSRobustEstimator&lt;T&gt;&gt;
+        lmeds(
+            final RobustEstimationProblem&lt;T&gt; problem) {
+<span class="fc" id="L67">        final var estimator = new LMedSRobustEstimator&lt;&gt;(new RobustListener.LMedS&lt;&gt;(problem));</span>
+<span class="fc" id="L68">        return new InnerRobustEstimator&lt;&gt;(estimator, estimator::setConfidence, estimator::setMaxIterations);</span>
+    }
+
+    /**
+     * Creates the internal estimator of the MSAC method.
+     *
+     * @param &lt;T&gt;     type of the solutions of the problem.
+     * @param problem problem being solved.
+     * @param threshold supplies the threshold.
+     * @return the internal estimator.
+     */
+    static &lt;T&gt; InnerRobustEstimator&lt;T, MSACRobustEstimator&lt;T&gt;&gt;
+        msac(
+            final RobustEstimationProblem&lt;T&gt; problem,
+            final DoubleSupplier threshold) {
+<span class="fc" id="L83">        final var estimator = new MSACRobustEstimator&lt;&gt;(new RobustListener.Msac&lt;&gt;(problem, threshold));</span>
+<span class="fc" id="L84">        return new InnerRobustEstimator&lt;&gt;(estimator, estimator::setConfidence, estimator::setMaxIterations);</span>
+    }
+
+    /**
+     * Creates the internal estimator of the PROSAC method.
+     *
+     * @param &lt;T&gt;     type of the solutions of the problem.
+     * @param problem problem being solved.
+     * @param threshold     supplies the threshold.
+     * @param qualityScores supplies the quality scores.
+     * @return the internal estimator.
+     */
+    static &lt;T&gt; InnerRobustEstimator&lt;T, PROSACRobustEstimator&lt;T&gt;&gt;
+        prosac(
+            final RobustEstimationProblem&lt;T&gt; problem,
+            final DoubleSupplier threshold, final Supplier&lt;double[]&gt; qualityScores) {
+<span class="fc" id="L100">        final var estimator = new PROSACRobustEstimator&lt;&gt;(</span>
+                new RobustListener.Prosac&lt;&gt;(problem, threshold, qualityScores));
+<span class="fc" id="L102">        return new InnerRobustEstimator&lt;&gt;(estimator, estimator::setConfidence, estimator::setMaxIterations);</span>
+    }
+
+    /**
+     * Creates the internal estimator of the PROMedS method.
+     *
+     * @param &lt;T&gt;     type of the solutions of the problem.
+     * @param problem problem being solved.
+     * @param stopThreshold supplies the stop threshold.
+     * @param qualityScores supplies the quality scores.
+     * @return the internal estimator.
+     */
+    static &lt;T&gt; InnerRobustEstimator&lt;T, PROMedSRobustEstimator&lt;T&gt;&gt;
+        promeds(
+            final RobustEstimationProblem&lt;T&gt; problem,
+            final DoubleSupplier stopThreshold, final Supplier&lt;double[]&gt; qualityScores) {
+<span class="fc" id="L118">        final var estimator = new PROMedSRobustEstimator&lt;&gt;(</span>
+                new RobustListener.Promeds&lt;&gt;(problem, stopThreshold, qualityScores));
+<span class="fc" id="L120">        return new InnerRobustEstimator&lt;&gt;(estimator, estimator::setConfidence, estimator::setMaxIterations);</span>
+    }
+
+    /**
+     * Sets the confidence of an internal estimator.
+     */
+    @FunctionalInterface
+    interface ConfidenceSetter {
+
+        /**
+         * Sets the confidence.
+         *
+         * @param confidence confidence to be set.
+         * @throws com.irurueta.numerical.LockedException if the estimator is locked.
+         */
+        void set(double confidence) throws com.irurueta.numerical.LockedException;
+    }
+
+    /**
+     * Sets the maximum number of iterations of an internal estimator.
+     */
+    @FunctionalInterface
+    interface MaxIterationsSetter {
+
+        /**
+         * Sets the maximum number of iterations.
+         *
+         * @param maxIterations maximum number of iterations to be set.
+         * @throws com.irurueta.numerical.LockedException if the estimator is locked.
+         */
+        void set(int maxIterations) throws com.irurueta.numerical.LockedException;
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

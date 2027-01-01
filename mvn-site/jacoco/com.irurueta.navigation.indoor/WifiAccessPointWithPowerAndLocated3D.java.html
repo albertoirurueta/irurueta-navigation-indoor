@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>WifiAccessPointWithPowerAndLocated3D.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">com.irurueta:irurueta-navigation-indoor</a> &gt; <a href="index.source.html" class="el_package">com.irurueta.navigation.indoor</a> &gt; <span class="el_source">WifiAccessPointWithPowerAndLocated3D.java</span></div><h1>WifiAccessPointWithPowerAndLocated3D.java</h1><pre class="source lang-java linenums">/*
+ * Copyright (C) 2018 Alberto Irurueta Carro (alberto@irurueta.com)
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *         http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.irurueta.navigation.indoor;
+
+import com.irurueta.algebra.Matrix;
+import com.irurueta.geometry.Point3D;
+
+/**
+ * Data related to a Wi-Fi access point with estimated transmitted power and
+ * known 3D location.
+ */
+public class WifiAccessPointWithPowerAndLocated3D extends WifiAccessPointWithPowerAndLocated&lt;Point3D&gt; {
+
+    /**
+     * Version of the serialized form of this class.
+     */
+    private static final long serialVersionUID = 6171493928857894580L;
+
+    /**
+     * Constructor.
+     *
+     * @param bssid            basic service set identifier of this access point in the form of a six-byte MAC address:
+     *                         xx:xx:xx:xx:xx:xx.
+     * @param frequency        frequency used by this Access Point (expressed in Hz).
+     * @param transmittedPower transmitted power by this access point (expressed in dBm's).
+     * @param position         position where access point is located.
+     * @throws IllegalArgumentException if BSSID is null or frequency is negative.
+     */
+    public WifiAccessPointWithPowerAndLocated3D(
+            final String bssid, final double frequency, final double transmittedPower, final Point3D position) {
+<span class="fc" id="L44">        super(bssid, frequency, transmittedPower, position);</span>
+<span class="fc" id="L45">    }</span>
+
+    /**
+     * Constructor.
+     *
+     * @param bssid                             basic service set identifier of this access point in the form of a six-byte MAC address:
+     *                                          xx:xx:xx:xx:xx:xx.
+     * @param frequency                         frequency used by this Access Point (expressed in Hz).
+     * @param ssid                              service set identifier (SSID) of this 802.11 network.
+     * @param transmittedPower                  transmitted power by this access point (expressed in dBM's).
+     * @param transmittedPowerStandardDeviation standard deviation of transmitted power value or null
+     *                                          if unknown.
+     * @param pathLossExponent                  path loss exponent. By default, this is 2.0.
+     * @param pathLossExponentStandardDeviation standard deviation of path loss exponent or null if
+     *                                          unknown.
+     * @param position                          position where access point is located.
+     * @param positionCovariance                covariance of inhomogeneous coordinates of current
+     *                                          position (if available).
+     * @throws IllegalArgumentException if either BSSID is null, frequency is negative,
+     *                                  any standard deviation is negative or covariance has invalid size.
+     */
+    public WifiAccessPointWithPowerAndLocated3D(
+            final String bssid, final double frequency, final String ssid, final double transmittedPower,
+            final Double transmittedPowerStandardDeviation, final double pathLossExponent,
+            final Double pathLossExponentStandardDeviation, final Point3D position, final Matrix positionCovariance) {
+<span class="fc" id="L70">        super(bssid, frequency, ssid, transmittedPower, transmittedPowerStandardDeviation, pathLossExponent,</span>
+                pathLossExponentStandardDeviation, position, positionCovariance);
+<span class="fc" id="L72">    }</span>
+
+    /**
+     * Empty constructor.
+     */
+    protected WifiAccessPointWithPowerAndLocated3D() {
+<span class="fc" id="L78">        super();</span>
+<span class="fc" id="L79">    }</span>
+
+    /**
+     * Creates a builder of WifiAccessPointWithPowerAndLocated3D instances, holding the required values and the
+     * defaults of the rest.
+     * &lt;p&gt;
+     * Static methods are inherited, so {@link WifiAccessPoint#builder(String, double)} and
+     * {@link WifiAccessPointWithPower#builder(String, double, double)}
+     * are also reachable through this class. Calling them with fewer arguments than this method compiles, but
+     * builds a {@link WifiAccessPoint} or {@link WifiAccessPointWithPower} instead of an instance of this class.
+     *
+     * @param bssid            Basic Service Set Identifier of the access point.
+     * @param frequency        frequency used by the access point expressed in Hz.
+     * @param transmittedPower transmitted power expressed in dBm's.
+     * @param position         position where the access point is located.
+     * @return                 a new builder.
+     */
+    public static Builder builder(final String bssid, final double frequency, final double transmittedPower,
+            final Point3D position) {
+<span class="fc" id="L98">        return new Builder(bssid, frequency, transmittedPower, position);</span>
+    }
+
+    /**
+     * Builder of WifiAccessPointWithPowerAndLocated3D instances. Holds the values to build them, starting from their
+     * default values.
+     */
+    public static final class Builder
+            extends WifiAccessPointWithPowerAndLocated.Builder&lt;WifiAccessPointWithPowerAndLocated3D, Point3D, Builder&gt; {
+
+        /**
+         * Constructor.
+         *
+         * @param bssid            Basic Service Set Identifier of the access point.
+         * @param frequency        frequency used by the access point expressed in Hz.
+         * @param transmittedPower transmitted power expressed in dBm's.
+         * @param position         position where the access point is located.
+         */
+        private Builder(final String bssid, final double frequency, final double transmittedPower,
+                final Point3D position) {
+<span class="fc" id="L118">            super(bssid, frequency, transmittedPower, position);</span>
+<span class="fc" id="L119">        }</span>
+
+        /**
+         * Builds a new access point with the values held by this builder.
+         *
+         * @return                          a new access point.
+         * @throws IllegalArgumentException if bssid or position are null, frequency or any standard deviation is
+         *                                  negative, or position covariance has an invalid size.
+         */
+        @Override
+        public WifiAccessPointWithPowerAndLocated3D build() {
+<span class="fc" id="L130">            return new WifiAccessPointWithPowerAndLocated3D(getBssid(), getFrequency(), getSsid(),</span>
+<span class="fc" id="L131">                    getTransmittedPower(), getTransmittedPowerStandardDeviation(), getPathLossExponent(),</span>
+<span class="fc" id="L132">                    getPathLossExponentStandardDeviation(), getPosition(), getPositionCovariance());</span>
+        }
+
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        protected Builder self() {
+<span class="fc" id="L140">            return this;</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>InnerEstimatorSettings.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">com.irurueta:irurueta-navigation-indoor</a> &gt; <a href="index.source.html" class="el_package">com.irurueta.navigation.indoor.position</a> &gt; <span class="el_source">InnerEstimatorSettings.java</span></div><h1>InnerEstimatorSettings.java</h1><pre class="source lang-java linenums">/*
+ * Copyright (C) 2026 Alberto Irurueta Carro (alberto@irurueta.com)
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *         http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.irurueta.navigation.indoor.position;
+
+import com.irurueta.geometry.Point;
+
+/**
+ * Settings of one of the internal estimators of a sequential estimator.
+ *
+ * @param radioSourcePositionCovarianceUsed true to take radio source position covariance into account.
+ * @param readingsEvenlyDistributed         true to evenly distribute readings among radio sources.
+ * @param fallbackDistanceStandardDeviation distance standard deviation used when none can be determined.
+ * @param progressDelta                     amount of progress variation before notifying a progress change.
+ * @param confidence                        required confidence of the estimation.
+ * @param maxIterations                     maximum number of iterations.
+ * @param resultRefined                     true to refine the result, or null to keep the default value of the
+ *                                          internal estimator.
+ * @param covarianceKept                    true to keep covariance.
+ * @param initialPosition                   initial position.
+ * @param linearSolverUsed                  true to use a linear solver for preliminary solutions.
+ * @param homogeneousLinearSolverUsed       true to use a homogeneous linear solver.
+ * @param preliminarySolutionRefined        true to refine preliminary solutions.
+ * @param sourceQualityScores               quality scores of radio sources.
+ * @param fingerprintReadingsQualityScores  quality scores of fingerprint readings.
+ * @param preliminarySubsetSize             size of preliminary subsets, which is raised to the minimum required
+ *                                          number of sources of the internal estimator.
+ * @param &lt;P&gt;                               a {@link Point} type.
+ */
+<span class="fc" id="L42">record InnerEstimatorSettings&lt;P extends Point&lt;?&gt;&gt;(</span>
+        boolean radioSourcePositionCovarianceUsed,
+        boolean readingsEvenlyDistributed,
+        double fallbackDistanceStandardDeviation,
+        float progressDelta,
+        double confidence,
+        int maxIterations,
+        Boolean resultRefined,
+        boolean covarianceKept,
+        P initialPosition,
+        boolean linearSolverUsed,
+        boolean homogeneousLinearSolverUsed,
+        boolean preliminarySolutionRefined,
+        double[] sourceQualityScores,
+        double[] fingerprintReadingsQualityScores,
+        int preliminarySubsetSize) {
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

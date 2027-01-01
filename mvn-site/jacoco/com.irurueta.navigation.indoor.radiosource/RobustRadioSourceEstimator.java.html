@@ -1,0 +1,1063 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RobustRadioSourceEstimator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">com.irurueta:irurueta-navigation-indoor</a> &gt; <a href="index.source.html" class="el_package">com.irurueta.navigation.indoor.radiosource</a> &gt; <span class="el_source">RobustRadioSourceEstimator.java</span></div><h1>RobustRadioSourceEstimator.java</h1><pre class="source lang-java linenums">/*
+ * Copyright (C) 2018 Alberto Irurueta Carro (alberto@irurueta.com)
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *         http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.irurueta.navigation.indoor.radiosource;
+
+import com.irurueta.algebra.Matrix;
+import com.irurueta.geometry.Point;
+import com.irurueta.navigation.LockedException;
+import com.irurueta.navigation.NotReadyException;
+import com.irurueta.navigation.indoor.RadioSourceLocated;
+import com.irurueta.navigation.indoor.ReadingLocated;
+import com.irurueta.numerical.robust.InliersData;
+import com.irurueta.numerical.robust.RobustEstimator;
+import com.irurueta.numerical.robust.RobustEstimatorException;
+import com.irurueta.numerical.robust.RobustEstimatorMethod;
+
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Consumer;
+import java.util.function.Function;
+
+/**
+ * Robustly estimates a radio source. Usually this implies at least the estimation of
+ * the radio source location, however, implementations of this class might estimate
+ * additional parameters.
+ *
+ * @param &lt;P&gt; a {@link Point} type.
+ * @param &lt;R&gt; a {@link ReadingLocated} type.
+ * @param &lt;L&gt; a {@link RobustRadioSourceEstimatorListener} type.
+ */
+public abstract class RobustRadioSourceEstimator&lt;P extends Point&lt;?&gt;, R extends ReadingLocated&lt;P&gt;,
+        L extends RobustRadioSourceEstimatorListener&lt;? extends RobustRadioSourceEstimator&lt;?, ?, ?&gt;&gt;&gt; {
+
+    /**
+     * Default robust estimator method when none is provided.
+     */
+<span class="fc" id="L50">    public static final RobustEstimatorMethod DEFAULT_ROBUST_METHOD = RobustEstimatorMethod.PROMEDS;</span>
+
+    /**
+     * Indicates that result is refined by default using all found inliers.
+     */
+    public static final boolean DEFAULT_REFINE_RESULT = true;
+
+    /**
+     * Indicates that covariance is kept by default after refining result.
+     */
+    public static final boolean DEFAULT_KEEP_COVARIANCE = true;
+
+    /**
+     * Default amount of progress variation before notifying a change in estimation progress.
+     * By default, this is set to 5%.
+     */
+    public static final float DEFAULT_PROGRESS_DELTA = 0.05f;
+
+    /**
+     * Minimum allowed value for progress delta.
+     */
+    public static final float MIN_PROGRESS_DELTA = 0.0f;
+
+    /**
+     * Maximum allowed value for progress delta.
+     */
+    public static final float MAX_PROGRESS_DELTA = 1.0f;
+
+    /**
+     * Constant defining default confidence of the estimated result, which is
+     * 99%. This means that with a probability of 99% estimation will be
+     * accurate because chosen sub-samples will be inliers.
+     */
+    public static final double DEFAULT_CONFIDENCE = 0.99;
+
+    /**
+     * Default maximum allowed number of iterations.
+     */
+    public static final int DEFAULT_MAX_ITERATIONS = 5000;
+
+    /**
+     * Minimum allowed confidence value.
+     */
+    public static final double MIN_CONFIDENCE = 0.0;
+
+    /**
+     * Maximum allowed confidence value.
+     */
+    public static final double MAX_CONFIDENCE = 1.0;
+
+    /**
+     * Minimum allowed number of iterations.
+     */
+    public static final int MIN_ITERATIONS = 1;
+
+    /**
+     * Signal readings belonging to the same radio source to be estimated.
+     */
+    protected List&lt;? extends R&gt; readings;
+
+    /**
+     * Listener to be notified of events such as when estimation starts, ends or its
+     * progress significantly changes.
+     */
+    protected L listener;
+
+    /**
+     * Estimated position.
+     */
+    protected P estimatedPosition;
+
+    /**
+     * Indicates if this instance is locked because estimation is being executed.
+     */
+    protected boolean locked;
+
+    /**
+     * Amount of progress variation before notifying a progress change during estimation.
+     */
+<span class="fc" id="L129">    protected float progressDelta = DEFAULT_PROGRESS_DELTA;</span>
+
+    /**
+     * Amount of confidence expressed as a value between 0.0 and 1.0 (which is equivalent
+     * to 100%). The amount of confidence indicates the probability that the estimated
+     * result is correct. Usually this value will be close to 1.0, but not exactly 1.0.
+     */
+<span class="fc" id="L136">    protected double confidence = DEFAULT_CONFIDENCE;</span>
+
+    /**
+     * Maximum allowed number of iterations. When the maximum number of iterations is
+     * exceeded, result will not be available, however an approximate result will be
+     * available for retrieval.
+     */
+<span class="fc" id="L143">    protected int maxIterations = DEFAULT_MAX_ITERATIONS;</span>
+
+    /**
+     * Data related to inliers found after estimation.
+     */
+    protected InliersData inliersData;
+
+    /**
+     * Indicates whether result must be refined using found inliers.
+     * If true, inliers will be computed and kept in any implementation regardless of the
+     * settings.
+     */
+<span class="fc" id="L155">    protected boolean refineResult = DEFAULT_REFINE_RESULT;</span>
+
+    /**
+     * Indicates whether covariance must be kept after refining result.
+     * This setting is only taken into account if result is refined.
+     */
+<span class="fc" id="L161">    protected boolean keepCovariance = DEFAULT_KEEP_COVARIANCE;</span>
+
+    /**
+     * Covariance of estimated position, power and/or path-loss exponent.
+     * This is only available when result has been refined and covariance is kept.
+     */
+    protected Matrix covariance;
+
+    /**
+     * Covariance of estimated position.
+     * Size of this matrix will depend on the number of dimensions
+     * of estimated position (either 2 or 3).
+     * This value will only be available when position estimation is enabled.
+     */
+    protected Matrix estimatedPositionCovariance;
+
+    /**
+     * Size of subsets to be checked during robust estimation.
+     */
+    protected int preliminarySubsetSize;
+
+    /**
+     * Constructor.
+     */
+<span class="fc" id="L185">    protected RobustRadioSourceEstimator() {</span>
+<span class="fc" id="L186">    }</span>
+
+    /**
+     * Constructor.
+     * Sets located radio signal readings belonging to the same radio source.
+     *
+     * @param readings radio signal readings belonging to the same
+     *                 radio source.
+     * @throws IllegalArgumentException if readings are not valid.
+     */
+<span class="fc" id="L196">    protected RobustRadioSourceEstimator(final List&lt;? extends R&gt; readings) {</span>
+<span class="fc" id="L197">        internalSetReadings(readings);</span>
+<span class="fc" id="L198">    }</span>
+
+    /**
+     * Constructor.
+     *
+     * @param listener listener in charge of attending events raised by this instance.
+     */
+<span class="fc" id="L205">    protected RobustRadioSourceEstimator(final L listener) {</span>
+<span class="fc" id="L206">        this.listener = listener;</span>
+<span class="fc" id="L207">    }</span>
+
+    /**
+     * Constructor.
+     * Sets located radio signal readings belonging to the same radio source.
+     *
+     * @param readings radio signal readings belonging to the same
+     *                 radio source.
+     * @param listener listener in charge of attending events raised by this instance.
+     * @throws IllegalArgumentException if readings are not valid.
+     */
+    protected RobustRadioSourceEstimator(final List&lt;? extends R&gt; readings, final L listener) {
+<span class="fc" id="L219">        this(readings);</span>
+<span class="fc" id="L220">        this.listener = listener;</span>
+<span class="fc" id="L221">    }</span>
+
+    /**
+     * Indicates whether estimator is locked during estimation.
+     *
+     * @return true if estimator is locked, false otherwise.
+     */
+    public boolean isLocked() {
+<span class="fc" id="L229">        return locked;</span>
+    }
+
+    /**
+     * Returns amount of progress variation before notifying a progress change during
+     * estimation.
+     *
+     * @return amount of progress variation before notifying a progress change during
+     * estimation.
+     */
+    public float getProgressDelta() {
+<span class="fc" id="L240">        return progressDelta;</span>
+    }
+
+    /**
+     * Sets amount of progress variation before notifying a progress change during
+     * estimation.
+     *
+     * @param progressDelta amount of progress variation before notifying a progress
+     *                      change during estimation.
+     * @throws IllegalArgumentException if progress delta is less than zero or greater than 1.
+     * @throws LockedException          if this estimator is locked.
+     */
+    public void setProgressDelta(final float progressDelta) throws LockedException {
+<span class="fc bfc" id="L253" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L254">            throw new LockedException();</span>
+        }
+<span class="fc bfc" id="L256" title="All 4 branches covered.">        if (progressDelta &lt; MIN_PROGRESS_DELTA || progressDelta &gt; MAX_PROGRESS_DELTA) {</span>
+<span class="fc" id="L257">            throw new IllegalArgumentException();</span>
+        }
+<span class="fc" id="L259">        this.progressDelta = progressDelta;</span>
+<span class="fc" id="L260">    }</span>
+
+    /**
+     * Returns amount of confidence expressed as a value between 0.0 and 1.0
+     * (which is equivalent to 100%). The amount of confidence indicates the probability
+     * that the estimated result is correct. Usually this value will be close to 1.0, but
+     * not exactly 1.0.
+     *
+     * @return amount of confidence as a value between 0.0 and 1.0.
+     */
+    public double getConfidence() {
+<span class="fc" id="L271">        return confidence;</span>
+    }
+
+    /**
+     * Sets amount of confidence expressed as a value between 0.0 and 1.0 (which is
+     * equivalent to 100%). The amount of confidence indicates the probability that
+     * the estimated result is correct. Usually this value will be close to 1.0, but
+     * not exactly 1.0.
+     *
+     * @param confidence confidence to be set as a value between 0.0 and 1.0.
+     * @throws IllegalArgumentException if provided value is not between 0.0 and 1.0.
+     * @throws LockedException          if estimator is locked.
+     */
+    public void setConfidence(final double confidence) throws LockedException {
+<span class="fc bfc" id="L285" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L286">            throw new LockedException();</span>
+        }
+<span class="fc bfc" id="L288" title="All 4 branches covered.">        if (confidence &lt; MIN_CONFIDENCE || confidence &gt; MAX_CONFIDENCE) {</span>
+<span class="fc" id="L289">            throw new IllegalArgumentException();</span>
+        }
+<span class="fc" id="L291">        this.confidence = confidence;</span>
+<span class="fc" id="L292">    }</span>
+
+    /**
+     * Returns maximum allowed number of iterations. If maximum allowed number of
+     * iterations is achieved without converging to a result when calling estimate(),
+     * a RobustEstimatorException will be raised.
+     *
+     * @return maximum allowed number of iterations.
+     */
+    public int getMaxIterations() {
+<span class="fc" id="L302">        return maxIterations;</span>
+    }
+
+    /**
+     * Sets maximum allowed number of iterations. When the maximum number of iterations
+     * is exceeded, result will not be available, however an approximate result will be
+     * available for retrieval.
+     *
+     * @param maxIterations maximum allowed number of iterations to be set.
+     * @throws IllegalArgumentException if provided value is less than 1.
+     * @throws LockedException          if this estimator is locked.
+     */
+    public void setMaxIterations(final int maxIterations) throws LockedException {
+<span class="fc bfc" id="L315" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L316">            throw new LockedException();</span>
+        }
+<span class="fc bfc" id="L318" title="All 2 branches covered.">        if (maxIterations &lt; MIN_ITERATIONS) {</span>
+<span class="fc" id="L319">            throw new IllegalArgumentException();</span>
+        }
+<span class="fc" id="L321">        this.maxIterations = maxIterations;</span>
+<span class="fc" id="L322">    }</span>
+
+    /**
+     * Gets data related to inliers found after estimation.
+     *
+     * @return data related to inliers found after estimation.
+     */
+    public InliersData getInliersData() {
+<span class="fc" id="L330">        return inliersData;</span>
+    }
+
+    /**
+     * Indicates whether result must be refined using a non-linear solver over found inliers.
+     *
+     * @return true to refine result, false to simply use result found by robust estimator
+     * without further refining.
+     */
+    public boolean isResultRefined() {
+<span class="fc" id="L340">        return refineResult;</span>
+    }
+
+    /**
+     * Specifies whether result must be refined using a non-linear solver over found inliers.
+     *
+     * @param refineResult true to refine result, false to simply use result found by robust
+     *                     estimator without further refining.
+     * @throws LockedException if estimator is locked.
+     */
+    public void setResultRefined(final boolean refineResult) throws LockedException {
+<span class="fc bfc" id="L351" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L352">            throw new LockedException();</span>
+        }
+<span class="fc" id="L354">        this.refineResult = refineResult;</span>
+<span class="fc" id="L355">    }</span>
+
+    /**
+     * Indicates whether covariance must be kept after refining result.
+     * This setting is only taken into account if result is refined.
+     *
+     * @return true if covariance must be kept after refining result, false otherwise.
+     */
+    public boolean isCovarianceKept() {
+<span class="fc" id="L364">        return keepCovariance;</span>
+    }
+
+    /**
+     * Specifies whether covariance must be kept after refining result.
+     * This setting is only taken into account if result is refined.
+     *
+     * @param keepCovariance true if covariance must be kept after refining result,
+     *                       false otherwise.
+     * @throws LockedException if estimator is locked.
+     */
+    public void setCovarianceKept(final boolean keepCovariance) throws LockedException {
+<span class="fc bfc" id="L376" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L377">            throw new LockedException();</span>
+        }
+<span class="fc" id="L379">        this.keepCovariance = keepCovariance;</span>
+<span class="fc" id="L380">    }</span>
+
+    /**
+     * Gets signal readings belonging to the same radio source.
+     *
+     * @return signal readings belonging to the same radio source.
+     */
+    public List&lt;R&gt; getReadings() {
+        //noinspection unchecked
+<span class="fc" id="L389">        return (List&lt;R&gt;) readings;</span>
+    }
+
+    /**
+     * Sets signal readings belonging to the same radio source.
+     *
+     * @param readings signal readings belonging to the same
+     *                 radio source.
+     * @throws LockedException          if estimator is locked.
+     * @throws IllegalArgumentException if readings are not valid.
+     */
+    public void setReadings(final List&lt;? extends R&gt; readings) throws LockedException {
+<span class="fc bfc" id="L401" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L402">            throw new LockedException();</span>
+        }
+
+<span class="fc" id="L405">        internalSetReadings(readings);</span>
+<span class="fc" id="L406">    }</span>
+
+    /**
+     * Gets listener in charge of attending events raised by this instance.
+     *
+     * @return listener in charge of attending events raised by this instance.
+     */
+    public L getListener() {
+<span class="fc" id="L414">        return listener;</span>
+    }
+
+    /**
+     * Sets listener in charge of attending events raised by this instance.
+     *
+     * @param listener listener in charge of attending events raised by this
+     *                 instance.
+     * @throws LockedException if estimator is locked.
+     */
+    public void setListener(final L listener) throws LockedException {
+<span class="fc bfc" id="L425" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L426">            throw new LockedException();</span>
+        }
+
+<span class="fc" id="L429">        this.listener = listener;</span>
+<span class="fc" id="L430">    }</span>
+
+    /**
+     * Returns quality scores corresponding to each pair of
+     * positions and distances (i.e. sample).
+     * The larger the score value the better the quality of the sample.
+     * This implementation always returns null.
+     * Subclasses using quality scores must implement proper behavior.
+     *
+     * @return quality scores corresponding to each sample.
+     */
+    public double[] getQualityScores() {
+<span class="fc" id="L442">        return null;</span>
+    }
+
+    /**
+     * Sets quality scores corresponding to each pair of positions and
+     * distances (i.e. sample).
+     * The larger the score value the better the quality of the sample.
+     * This implementation makes no action.
+     * Subclasses using quality scores must implement proper behaviour.
+     *
+     * @param qualityScores quality scores corresponding to each pair of
+     *                      matched points.
+     * @throws IllegalArgumentException if provided quality scores length
+     *                                  is smaller than minimum required samples.
+     * @throws LockedException          if robust solver is locked because an
+     *                                  estimation is already in progress.
+     */
+    public void setQualityScores(final double[] qualityScores) throws LockedException {
+<span class="fc" id="L460">    }</span>
+
+    /**
+     * Gets size of subsets to be checked during robust estimation.
+     * This has to be at least {@link #getMinReadings()}
+     *
+     * @return size of subsets to be checked during robust estimation.
+     */
+    public int getPreliminarySubsetSize() {
+<span class="fc" id="L469">        return preliminarySubsetSize;</span>
+    }
+
+    /**
+     * Sets size of subsets to be checked during estimation.
+     * This has to be at least {@link #getMinReadings()}.
+     *
+     * @param preliminarySubsetSize size of subsets to be checked during robust estimation.
+     * @throws LockedException          if instance is busy solving the lateration problem.
+     * @throws IllegalArgumentException if provided value is less than {@link #getMinReadings()}.
+     */
+    public void setPreliminarySubsetSize(final int preliminarySubsetSize) throws LockedException {
+<span class="fc bfc" id="L481" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L482">            throw new LockedException();</span>
+        }
+<span class="fc bfc" id="L484" title="All 2 branches covered.">        if (preliminarySubsetSize &lt; getMinReadings()) {</span>
+<span class="fc" id="L485">            throw new IllegalArgumentException();</span>
+        }
+
+<span class="fc" id="L488">        this.preliminarySubsetSize = preliminarySubsetSize;</span>
+<span class="fc" id="L489">    }</span>
+
+    /**
+     * Gets covariance for estimated position, power and path-loss.
+     * Matrix contains information in the following order:
+     * Top-left sub-matrix contains covariance of position,
+     * then follows transmitted power variance, and finally
+     * the last element contains path-loss exponent variance.
+     * This is only available when result has been refined and covariance is kept.
+     *
+     * @return covariance for estimated position and power.
+     */
+    public Matrix getCovariance() {
+<span class="fc" id="L502">        return covariance;</span>
+    }
+
+    /**
+     * Gets estimated position covariance.
+     * Size of this matrix will depend on the number of dimensions
+     * of estimated position (either 2 or 3).
+     * This is only available when result has been refined and covariance is kept.
+     *
+     * @return estimated position covariance.
+     */
+    public Matrix getEstimatedPositionCovariance() {
+<span class="fc" id="L514">        return estimatedPositionCovariance;</span>
+    }
+
+    /**
+     * Gets estimated position.
+     *
+     * @return estimated position.
+     */
+    public P getEstimatedPosition() {
+<span class="fc" id="L523">        return estimatedPosition;</span>
+    }
+
+    /**
+     * Indicates whether readings are valid or not.
+     * Readings are considered valid when there are enough readings.
+     *
+     * @param readings readings to be validated.
+     * @return true if readings are valid, false otherwise.
+     */
+    public boolean areValidReadings(final List&lt;? extends R&gt; readings) {
+<span class="fc bfc" id="L534" title="All 4 branches covered.">        return readings != null &amp;&amp; readings.size() &gt;= getMinReadings();</span>
+    }
+
+    /**
+     * Indicates whether this instance is ready to start the estimation.
+     *
+     * @return true if this instance is ready, false otherwise.
+     */
+    public abstract boolean isReady();
+
+    /**
+     * Gets minimum required number of readings to estimate
+     * power, position and path-loss exponent.
+     * This value depends on the number of parameters to
+     * be estimated, but for position only, this is 3
+     * readings for 2D, and 4 readings for 3D.
+     *
+     * @return minimum required number of readings.
+     */
+    public abstract int getMinReadings();
+
+    /**
+     * Gets number of dimensions of position points.
+     *
+     * @return number of dimensions of position points.
+     */
+    public abstract int getNumberOfDimensions();
+
+    /**
+     * Robustly estimates position, transmitted power and path-loss exponent for a
+     * radio source.
+     *
+     * @throws LockedException          if instance is busy during estimation.
+     * @throws NotReadyException        if estimator is not ready.
+     * @throws RobustEstimatorException if estimation fails for any reason
+     *                                  (i.e. numerical instability, no solution available, etc).
+     */
+    public abstract void estimate() throws LockedException, NotReadyException, RobustEstimatorException;
+
+    /**
+     * Gets estimated located radio source.
+     *
+     * @param &lt;S&gt; type of located radio source.
+     * @return estimated located radio source.
+     */
+    public abstract &lt;S extends RadioSourceLocated&lt;P&gt;&gt; S getEstimatedRadioSource();
+
+    /**
+     * Internally sets signal readings belonging to the same radio source.
+     *
+     * @param readings signal readings belonging to the same radio source.
+     * @throws IllegalArgumentException if readings are null, not enough readings
+     *                                  are available, or readings do not belong to the same access point.
+     */
+    protected void internalSetReadings(final List&lt;? extends R&gt; readings) {
+<span class="fc bfc" id="L589" title="All 2 branches covered.">        if (!areValidReadings(readings)) {</span>
+<span class="fc" id="L590">            throw new IllegalArgumentException();</span>
+        }
+
+<span class="fc" id="L593">        this.readings = readings;</span>
+<span class="fc" id="L594">    }</span>
+
+    /**
+     * Runs the robust estimation of a problem with the internal robust estimator of a robust method.
+     *
+     * @param &lt;T&gt;           type of the solutions of the problem.
+     * @param &lt;R&gt;           type of the internal robust estimator.
+     * @param problem       problem being solved.
+     * @param factory       creates the internal robust estimator for the problem.
+     * @param configuration applies the settings specific to the robust method to the internal estimator.
+     * @param refine        refines the obtained solution and stores it as the result.
+     * @throws LockedException          if instance is busy during estimation.
+     * @throws NotReadyException        if estimator is not ready.
+     * @throws RobustEstimatorException if estimation fails for any reason
+     *                                  (i.e. numerical instability, no solution available, etc).
+     */
+    final &lt;T, R extends RobustEstimator&lt;T&gt;&gt; void estimateRobustly(
+            final RobustEstimationProblem&lt;T&gt; problem,
+            final Function&lt;RobustEstimationProblem&lt;T&gt;, InnerRobustEstimator&lt;T, R&gt;&gt; factory,
+            final InnerConfiguration&lt;R&gt; configuration, final Consumer&lt;T&gt; refine)
+            throws LockedException, NotReadyException, RobustEstimatorException {
+<span class="fc bfc" id="L615" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L616">            throw new LockedException();</span>
+        }
+<span class="fc bfc" id="L618" title="All 2 branches covered.">        if (!isReady()) {</span>
+<span class="fc" id="L619">            throw new NotReadyException();</span>
+        }
+
+<span class="fc" id="L622">        final var inner = factory.apply(problem);</span>
+<span class="fc" id="L623">        final var innerEstimator = inner.estimator();</span>
+
+        try {
+<span class="fc" id="L626">            locked = true;</span>
+
+<span class="fc" id="L628">            problem.notifyStart();</span>
+
+<span class="fc" id="L630">            inliersData = null;</span>
+<span class="fc" id="L631">            configuration.apply(innerEstimator);</span>
+<span class="fc" id="L632">            inner.confidenceSetter().set(confidence);</span>
+<span class="fc" id="L633">            inner.maxIterationsSetter().set(maxIterations);</span>
+<span class="fc" id="L634">            innerEstimator.setProgressDelta(progressDelta);</span>
+<span class="fc" id="L635">            final var result = innerEstimator.estimate();</span>
+<span class="fc" id="L636">            inliersData = innerEstimator.getInliersData();</span>
+<span class="fc" id="L637">            refine.accept(result);</span>
+
+<span class="fc" id="L639">            problem.notifyEnd();</span>
+
+<span class="nc" id="L641">        } catch (final com.irurueta.numerical.LockedException e) {</span>
+<span class="nc" id="L642">            throw new LockedException(e);</span>
+<span class="nc" id="L643">        } catch (final com.irurueta.numerical.NotReadyException e) {</span>
+<span class="nc" id="L644">            throw new NotReadyException(e);</span>
+        } finally {
+<span class="fc" id="L646">            locked = false;</span>
+        }
+<span class="fc" id="L648">    }</span>
+
+    /**
+     * Replaces the contents of a list of readings with the readings of a subset of samples.
+     *
+     * @param samplesIndices indices of subset samples.
+     * @param result         list to be filled.
+     */
+    final void selectSamples(final int[] samplesIndices, final List&lt;R&gt; result) {
+<span class="fc" id="L657">        result.clear();</span>
+<span class="fc bfc" id="L658" title="All 2 branches covered.">        for (final var samplesIndex : samplesIndices) {</span>
+<span class="fc" id="L659">            result.add(readings.get(samplesIndex));</span>
+        }
+<span class="fc" id="L661">    }</span>
+
+    /**
+     * Replaces the contents of a list of readings with the readings considered inliers.
+     *
+     * @param result list to be filled.
+     */
+    final void selectInliers(final List&lt;R&gt; result) {
+<span class="fc" id="L669">        final var inliers = inliersData.getInliers();</span>
+<span class="fc" id="L670">        final var nSamples = readings.size();</span>
+
+<span class="fc" id="L672">        result.clear();</span>
+
+<span class="fc bfc" id="L674" title="All 2 branches covered.">        for (var i = 0; i &lt; nSamples; i++) {</span>
+<span class="fc bfc" id="L675" title="All 2 branches covered.">            if (inliers.get(i)) {</span>
+                // sample is inlier
+<span class="fc" id="L677">                result.add(readings.get(i));</span>
+            }
+        }
+<span class="fc" id="L680">    }</span>
+
+    /**
+     * Sets threshold to determine whether samples are inliers. It does nothing: the estimators of the robust
+     * methods that support this setting override it. It is used by the builders.
+     *
+     * @param threshold value to be set.
+     * @throws LockedException if estimator is locked.
+     */
+    void setThreshold(final double threshold) throws LockedException {
+        // setting not supported by the robust method
+<span class="fc" id="L691">    }</span>
+
+    /**
+     * Sets threshold to stop the algorithm. It does nothing: the estimators of the robust methods that support
+     * this setting override it. It is used by the builders.
+     *
+     * @param stopThreshold value to be set.
+     * @throws LockedException if estimator is locked.
+     */
+    void setStopThreshold(final double stopThreshold) throws LockedException {
+        // setting not supported by the robust method
+<span class="fc" id="L702">    }</span>
+
+    /**
+     * Sets whether inliers are computed and kept. It does nothing: the estimators of the robust methods that
+     * support this setting override it. It is used by the builders.
+     *
+     * @param computeAndKeepInliers value to be set.
+     * @throws LockedException if estimator is locked.
+     */
+    void setComputeAndKeepInliersEnabled(final boolean computeAndKeepInliers) throws LockedException {
+        // setting not supported by the robust method
+<span class="fc" id="L713">    }</span>
+
+    /**
+     * Sets whether residuals are computed and kept. It does nothing: the estimators of the robust methods that
+     * support this setting override it. It is used by the builders.
+     *
+     * @param computeAndKeepResiduals value to be set.
+     * @throws LockedException if estimator is locked.
+     */
+    void setComputeAndKeepResidualsEnabled(final boolean computeAndKeepResiduals) throws LockedException {
+        // setting not supported by the robust method
+<span class="fc" id="L724">    }</span>
+
+    /**
+     * Base builder of robust radio source estimators. It only stores the provided values; {@link #build()} creates
+     * the estimator of the chosen robust method with its default values and then calls the setters of the provided
+     * values in a fixed order, so that the order of the calls to the builder does not change the result:
+     * estimation flags, readings and initial values, quality scores, preliminary subset size, remaining settings
+     * and listener. Settings that the chosen method does not support are ignored.
+     *
+     * @param &lt;P&gt; a {@link Point} type.
+     * @param &lt;R&gt; a {@link ReadingLocated} type.
+     * @param &lt;L&gt; a listener type.
+     * @param &lt;E&gt; type of estimator being built.
+     * @param &lt;B&gt; type of builder.
+     */
+    public abstract static class Builder&lt;P extends Point&lt;?&gt;,
+            R extends ReadingLocated&lt;P&gt;,
+            L extends RobustRadioSourceEstimatorListener&lt;? extends RobustRadioSourceEstimator&lt;?, ?, ?&gt;&gt;,
+            E extends RobustRadioSourceEstimator&lt;P, R, L&gt;,
+            B extends Builder&lt;P, R, L, E, B&gt;&gt; {
+
+        /**
+         * Calls to setters of the provided values, iterated in the order in which they must be made.
+         */
+<span class="fc" id="L748">        private final Map&lt;Setting, BuilderSetting&lt;E&gt;&gt; settings = new EnumMap&lt;&gt;(Setting.class);</span>
+
+        /**
+         * Constructor.
+         */
+<span class="fc" id="L753">        Builder() {</span>
+<span class="fc" id="L754">        }</span>
+
+        /**
+         * Sets located readings belonging to the radio source to be estimated.
+         *
+         * @param readings located readings.
+         * @return this builder.
+         */
+        public B readings(final List&lt;? extends R&gt; readings) {
+<span class="fc" id="L763">            return set(Setting.READINGS, estimator -&gt; estimator.setReadings(readings));</span>
+        }
+
+        /**
+         * Sets quality scores of the readings. The larger the score, the better the reading. This setting is only
+         * used by PROSAC and PROMedS estimators, others ignore it. The array is not copied.
+         *
+         * @param qualityScores quality scores, one per reading.
+         * @return this builder.
+         */
+        public B qualityScores(final double[] qualityScores) {
+<span class="fc" id="L774">            return set(Setting.QUALITY_SCORES, estimator -&gt; estimator.setQualityScores(qualityScores));</span>
+        }
+
+        /**
+         * Sets size of the subsets of readings used during robust estimation. When it is not provided, the minimum
+         * number of readings required by the estimation flags is used.
+         *
+         * @param preliminarySubsetSize preliminary subset size.
+         * @return this builder.
+         */
+        public B preliminarySubsetSize(final int preliminarySubsetSize) {
+<span class="fc" id="L785">            return set(Setting.PRELIMINARY_SUBSET_SIZE,</span>
+<span class="fc" id="L786">                    estimator -&gt; estimator.setPreliminarySubsetSize(preliminarySubsetSize));</span>
+        }
+
+        /**
+         * Sets amount of progress variation before the listener is notified.
+         *
+         * @param progressDelta progress delta.
+         * @return this builder.
+         */
+        public B progressDelta(final float progressDelta) {
+<span class="fc" id="L796">            return set(Setting.PROGRESS_DELTA, estimator -&gt; estimator.setProgressDelta(progressDelta));</span>
+        }
+
+        /**
+         * Sets confidence of the robust estimation.
+         *
+         * @param confidence confidence, between 0.0 and 1.0.
+         * @return this builder.
+         */
+        public B confidence(final double confidence) {
+<span class="fc" id="L806">            return set(Setting.CONFIDENCE, estimator -&gt; estimator.setConfidence(confidence));</span>
+        }
+
+        /**
+         * Sets maximum number of iterations of the robust estimation.
+         *
+         * @param maxIterations maximum number of iterations.
+         * @return this builder.
+         */
+        public B maxIterations(final int maxIterations) {
+<span class="fc" id="L816">            return set(Setting.MAX_ITERATIONS, estimator -&gt; estimator.setMaxIterations(maxIterations));</span>
+        }
+
+        /**
+         * Specifies whether the result is refined using the found inliers.
+         *
+         * @param resultRefined true to refine the result.
+         * @return this builder.
+         */
+        public B resultRefined(final boolean resultRefined) {
+<span class="fc" id="L826">            return set(Setting.RESULT_REFINED, estimator -&gt; estimator.setResultRefined(resultRefined));</span>
+        }
+
+        /**
+         * Specifies whether covariance of the refined result is kept.
+         *
+         * @param covarianceKept true to keep covariance.
+         * @return this builder.
+         */
+        public B covarianceKept(final boolean covarianceKept) {
+<span class="fc" id="L836">            return set(Setting.COVARIANCE_KEPT, estimator -&gt; estimator.setCovarianceKept(covarianceKept));</span>
+        }
+
+        /**
+         * Sets threshold to determine whether samples are inliers. This setting is only used by RANSAC, MSAC and
+         * PROSAC estimators, others ignore it.
+         *
+         * @param threshold threshold.
+         * @return this builder.
+         */
+        public B threshold(final double threshold) {
+<span class="fc" id="L847">            return set(Setting.THRESHOLD, estimator -&gt; estimator.setThreshold(threshold));</span>
+        }
+
+        /**
+         * Sets threshold to stop the algorithm. This setting is only used by LMedS and PROMedS estimators, others
+         * ignore it.
+         *
+         * @param stopThreshold stop threshold.
+         * @return this builder.
+         */
+        public B stopThreshold(final double stopThreshold) {
+<span class="fc" id="L858">            return set(Setting.STOP_THRESHOLD, estimator -&gt; estimator.setStopThreshold(stopThreshold));</span>
+        }
+
+        /**
+         * Specifies whether inliers are computed and kept. This setting is only used by RANSAC and PROSAC
+         * estimators, others ignore it.
+         *
+         * @param computeAndKeepInliers true to compute and keep inliers.
+         * @return this builder.
+         */
+        public B computeAndKeepInliers(final boolean computeAndKeepInliers) {
+<span class="fc" id="L869">            return set(Setting.COMPUTE_AND_KEEP_INLIERS,</span>
+<span class="fc" id="L870">                    estimator -&gt; estimator.setComputeAndKeepInliersEnabled(computeAndKeepInliers));</span>
+        }
+
+        /**
+         * Specifies whether residuals are computed and kept. This setting is only used by RANSAC and PROSAC
+         * estimators, others ignore it.
+         *
+         * @param computeAndKeepResiduals true to compute and keep residuals.
+         * @return this builder.
+         */
+        public B computeAndKeepResiduals(final boolean computeAndKeepResiduals) {
+<span class="fc" id="L881">            return set(Setting.COMPUTE_AND_KEEP_RESIDUALS,</span>
+<span class="fc" id="L882">                    estimator -&gt; estimator.setComputeAndKeepResidualsEnabled(computeAndKeepResiduals));</span>
+        }
+
+        /**
+         * Sets listener in charge of attending events raised by the estimator.
+         *
+         * @param listener listener.
+         * @return this builder.
+         */
+        public B listener(final L listener) {
+<span class="fc" id="L892">            return set(Setting.LISTENER, estimator -&gt; estimator.setListener(listener));</span>
+        }
+
+        /**
+         * Builds a new estimator of the chosen robust method with the values provided to this builder. Values
+         * which have not been provided keep their defaults, except the preliminary subset size, which is the
+         * minimum number of readings required by the estimation flags. It can be called more than once, returning
+         * a new instance each time.
+         *
+         * @return a new estimator.
+         * @throws IllegalArgumentException if any of the provided values is rejected by the estimator: readings or
+         *                                  quality scores which are null or not enough for the values to be
+         *                                  estimated, a preliminary subset size smaller than required, a negative
+         *                                  initial transmitted power, or a progress delta, confidence, maximum
+         *                                  number of iterations, threshold or stop threshold out of range.
+         *                                  Settings ignored by the robust method are not validated.
+         */
+        public E build() {
+<span class="fc" id="L910">            final var estimator = create();</span>
+<span class="fc" id="L911">            final var calls = new EnumMap&lt;&gt;(settings);</span>
+            // the default depends on the estimation flags, which are applied before it
+<span class="fc" id="L913">            calls.putIfAbsent(Setting.PRELIMINARY_SUBSET_SIZE,</span>
+<span class="fc" id="L914">                    e -&gt; e.setPreliminarySubsetSize(e.getMinReadings()));</span>
+            try {
+<span class="fc bfc" id="L916" title="All 2 branches covered.">                for (final var call : calls.values()) {</span>
+<span class="fc" id="L917">                    call.applyTo(estimator);</span>
+<span class="fc" id="L918">                }</span>
+<span class="nc" id="L919">            } catch (final LockedException ignored) {</span>
+                // never happens
+<span class="fc" id="L921">            }</span>
+<span class="fc" id="L922">            return estimator;</span>
+        }
+
+        /**
+         * Gets this builder.
+         *
+         * @return this builder.
+         */
+        abstract B self();
+
+        /**
+         * Creates an estimator of the chosen robust method with default values.
+         *
+         * @return a new estimator.
+         */
+        abstract E create();
+
+        /**
+         * Stores a call to a setter, replacing any previous call for the same value.
+         *
+         * @param setting value being set.
+         * @param call call to the setter.
+         * @return this builder.
+         */
+        final B set(final Setting setting, final BuilderSetting&lt;E&gt; call) {
+<span class="fc" id="L947">            settings.put(setting, call);</span>
+<span class="fc" id="L948">            return self();</span>
+        }
+
+        /**
+         * Values that can be provided to the builder, declared in the order in which their setters must be called.
+         */
+<span class="fc" id="L954">        enum Setting {</span>
+            /**
+             * Transmitted power estimation enabled.
+             */
+<span class="fc" id="L958">            TRANSMITTED_POWER_ESTIMATION_ENABLED,</span>
+            /**
+             * Position estimation enabled.
+             */
+<span class="fc" id="L962">            POSITION_ESTIMATION_ENABLED,</span>
+            /**
+             * Path loss estimation enabled.
+             */
+<span class="fc" id="L966">            PATH_LOSS_ESTIMATION_ENABLED,</span>
+            /**
+             * Readings.
+             */
+<span class="fc" id="L970">            READINGS,</span>
+            /**
+             * Initial position.
+             */
+<span class="fc" id="L974">            INITIAL_POSITION,</span>
+            /**
+             * Initial transmitted power.
+             */
+<span class="fc" id="L978">            INITIAL_TRANSMITTED_POWER,</span>
+            /**
+             * Initial path loss exponent.
+             */
+<span class="fc" id="L982">            INITIAL_PATH_LOSS_EXPONENT,</span>
+            /**
+             * Quality scores.
+             */
+<span class="fc" id="L986">            QUALITY_SCORES,</span>
+            /**
+             * Preliminary subset size.
+             */
+<span class="fc" id="L990">            PRELIMINARY_SUBSET_SIZE,</span>
+            /**
+             * Progress delta.
+             */
+<span class="fc" id="L994">            PROGRESS_DELTA,</span>
+            /**
+             * Confidence.
+             */
+<span class="fc" id="L998">            CONFIDENCE,</span>
+            /**
+             * Max iterations.
+             */
+<span class="fc" id="L1002">            MAX_ITERATIONS,</span>
+            /**
+             * Result refined.
+             */
+<span class="fc" id="L1006">            RESULT_REFINED,</span>
+            /**
+             * Covariance kept.
+             */
+<span class="fc" id="L1010">            COVARIANCE_KEPT,</span>
+            /**
+             * Use reading position covariances.
+             */
+<span class="fc" id="L1014">            USE_READING_POSITION_COVARIANCES,</span>
+            /**
+             * Homogeneous linear solver used.
+             */
+<span class="fc" id="L1018">            HOMOGENEOUS_LINEAR_SOLVER_USED,</span>
+            /**
+             * Homogeneous ranging linear solver used.
+             */
+<span class="fc" id="L1022">            HOMOGENEOUS_RANGING_LINEAR_SOLVER_USED,</span>
+            /**
+             * Threshold.
+             */
+<span class="fc" id="L1026">            THRESHOLD,</span>
+            /**
+             * Stop threshold.
+             */
+<span class="fc" id="L1030">            STOP_THRESHOLD,</span>
+            /**
+             * Compute and keep inliers.
+             */
+<span class="fc" id="L1034">            COMPUTE_AND_KEEP_INLIERS,</span>
+            /**
+             * Compute and keep residuals.
+             */
+<span class="fc" id="L1038">            COMPUTE_AND_KEEP_RESIDUALS,</span>
+            /**
+             * Listener.
+             */
+<span class="fc" id="L1042">            LISTENER</span>
+        }
+    }
+
+    /**
+     * Applies settings specific to a robust method to an internal robust estimator.
+     *
+     * @param &lt;R&gt; type of the internal robust estimator.
+     */
+    @FunctionalInterface
+    interface InnerConfiguration&lt;R&gt; {
+
+        /**
+         * Applies the settings.
+         *
+         * @param estimator internal robust estimator.
+         * @throws com.irurueta.numerical.LockedException if the estimator is locked.
+         */
+        void apply(R estimator) throws com.irurueta.numerical.LockedException;
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

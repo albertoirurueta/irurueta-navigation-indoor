@@ -1,0 +1,2155 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SequentialRobustRangingAndRssiPositionEstimator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">com.irurueta:irurueta-navigation-indoor</a> &gt; <a href="index.source.html" class="el_package">com.irurueta.navigation.indoor.position</a> &gt; <span class="el_source">SequentialRobustRangingAndRssiPositionEstimator.java</span></div><h1>SequentialRobustRangingAndRssiPositionEstimator.java</h1><pre class="source lang-java linenums">/*
+ * Copyright (C) 2019 Alberto Irurueta Carro (alberto@irurueta.com)
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *         http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.irurueta.navigation.indoor.position;
+
+import com.irurueta.algebra.Matrix;
+import com.irurueta.geometry.Point;
+import com.irurueta.navigation.LockedException;
+import com.irurueta.navigation.NotReadyException;
+import com.irurueta.navigation.indoor.RadioSource;
+import com.irurueta.navigation.indoor.RadioSourceLocated;
+import com.irurueta.navigation.indoor.RangingAndRssiFingerprint;
+import com.irurueta.navigation.indoor.RangingAndRssiReading;
+import com.irurueta.navigation.indoor.RangingFingerprint;
+import com.irurueta.navigation.indoor.RangingReading;
+import com.irurueta.navigation.indoor.RssiFingerprint;
+import com.irurueta.navigation.indoor.RssiReading;
+import com.irurueta.numerical.robust.InliersData;
+import com.irurueta.numerical.robust.RobustEstimatorException;
+import com.irurueta.numerical.robust.RobustEstimatorMethod;
+
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Base class for robust position estimation, using RSSI readings first to obtain
+ * an initial coarse position estimation, and then ranging readings to refine such
+ * estimation.
+ *
+ * @param &lt;P&gt; a {@link Point} type.
+ */
+public abstract class SequentialRobustRangingAndRssiPositionEstimator&lt;P extends Point&lt;?&gt;&gt; {
+
+    /**
+     * Default robust estimator method for robust position estimation using ranging
+     * data when no robust method is provided.
+     */
+<span class="fc" id="L52">    public static final RobustEstimatorMethod DEFAULT_RANGING_ROBUST_METHOD = RobustEstimatorMethod.PROMEDS;</span>
+
+    /**
+     * Default robust method for coarse robust position estimation using RSSI
+     * data when no robust method is provided.
+     */
+<span class="fc" id="L58">    public static final RobustEstimatorMethod DEFAULT_RSSI_ROBUST_METHOD = RobustEstimatorMethod.PROMEDS;</span>
+
+    /**
+     * Indicates that by default located radio source position covariance is taken
+     * into account (if available) to determine distance standard deviation for ranging
+     * measurements.
+     */
+    public static final boolean DEFAULT_USE_RANGING_RADIO_SOURCE_POSITION_COVARIANCE = true;
+
+    /**
+     * Indicates that by default located radio source position covariance is taken
+     * into account (if available) to determine distance standard deviation for RSSI
+     * measurements.
+     */
+    public static final boolean DEFAULT_USE_RSSI_RADIO_SOURCE_POSITION_COVARIANCE = true;
+
+    /**
+     * Indicates that by default readings are distributed evenly among radio sources
+     * taking into account quality scores of both radio sources and ranging readings.
+     */
+    public static final boolean DEFAULT_EVENLY_DISTRIBUTE_RANGING_READINGS = true;
+
+    /**
+     * Indicates that by default readings are distributed evenly among radio sources
+     * taking into account quality scores of both radio sources and RSSI readings.
+     */
+    public static final boolean DEFAULT_EVENLY_DISTRIBUTE_RSSI_READINGS = true;
+
+    /**
+     * Distance standard deviation assumed for provided distances as a fallback when
+     * none can be determined.
+     */
+    public static final double FALLBACK_DISTANCE_STANDARD_DEVIATION =
+            RobustPositionEstimator.FALLBACK_DISTANCE_STANDARD_DEVIATION;
+
+    /**
+     * Default amount of progress variation before notifying a change in estimation progress.
+     * By default, this is set to 5%.
+     */
+    public static final float DEFAULT_PROGRESS_DELTA = 0.05f;
+
+    /**
+     * Minimum allowed value for progress delta.
+     */
+    public static final float MIN_PROGRESS_DELTA = 0.0f;
+
+    /**
+     * Maximum allowed value for progress delta.
+     */
+    public static final float MAX_PROGRESS_DELTA = 1.0f;
+
+    /**
+     * Constant defining default confidence of the estimated result, which is
+     * 99%. This means that with a probability of 99% estimation will be
+     * accurate because chosen sub-samples will be inliers.
+     */
+    public static final double DEFAULT_CONFIDENCE = 0.99;
+
+    /**
+     * Default maximum allowed number of iterations.
+     */
+    public static final int DEFAULT_MAX_ITERATIONS = 5000;
+
+    /**
+     * Minimum allowed confidence value.
+     */
+    public static final double MIN_CONFIDENCE = 0.0;
+
+    /**
+     * Maximum allowed confidence value.
+     */
+    public static final double MAX_CONFIDENCE = 1.0;
+
+    /**
+     * Minimum allowed number of iterations.
+     */
+    public static final int MIN_ITERATIONS = 1;
+
+    /**
+     * Indicates that result is refined by default using all found inliers.
+     */
+    public static final boolean DEFAULT_REFINE_RESULT = true;
+
+    /**
+     * Indicates that covariance is kept by default after refining result.
+     */
+    public static final boolean DEFAULT_KEEP_COVARIANCE = true;
+
+    /**
+     * Indicates that by default a linear solver is used for preliminary solution
+     * estimation using ranging measurements.
+     * The result obtained on each preliminary solution might be later refined.
+     */
+    public static final boolean DEFAULT_USE_RANGING_LINEAR_SOLVER = true;
+
+    /**
+     * Indicates that by default a linear solver is used for preliminary solution
+     * estimation using RSSI measurements.
+     * The result obtained on each preliminary solution might be later refined.
+     */
+    public static final boolean DEFAULT_USE_RSSI_LINEAR_SOLVER = true;
+
+    /**
+     * Indicates that by default an homogeneous linear solver is used either to
+     * estimate preliminary solutions or an initial solution for preliminary solutions
+     * that will be later refined on the ranging fine estimation.
+     */
+    public static final boolean DEFAULT_USE_RANGING_HOMOGENEOUS_LINEAR_SOLVER = false;
+
+    /**
+     * Indicates that by default an homogeneous linear solver is used either to
+     * estimate preliminary solutions or an initial solution for preliminary solutions
+     * that will be later refined on the RSSI coarse estimation.
+     */
+    public static final boolean DEFAULT_USE_RSSI_HOMOGENEOUS_LINEAR_SOLVER = false;
+
+    /**
+     * Indicates that by default preliminary ranging solutions are refined.
+     */
+    public static final boolean DEFAULT_REFINE_RANGING_PRELIMINARY_SOLUTIONS = true;
+
+    /**
+     * Indicates that by default preliminary RSSI solutions are refined.
+     */
+    public static final boolean DEFAULT_REFINE_RSSI_PRELIMINARY_SOLUTIONS = true;
+
+    /**
+     * Internal robust estimator for position estimation using ranging readings.
+     */
+    protected RobustRangingPositionEstimator&lt;P&gt; rangingEstimator;
+
+    /**
+     * Internal robust estimator for coarse position estimation using RSSI readings.
+     */
+    protected RobustRssiPositionEstimator&lt;P&gt; rssiEstimator;
+
+    /**
+     * Robust method used for robust position estimation using ranging data.
+     */
+<span class="fc" id="L197">    protected RobustEstimatorMethod rangingRobustMethod = DEFAULT_RANGING_ROBUST_METHOD;</span>
+
+    /**
+     * Robust method used for coarse robust position estimation using RSSI data.
+     */
+<span class="fc" id="L202">    protected RobustEstimatorMethod rssiRobustMethod = DEFAULT_RSSI_ROBUST_METHOD;</span>
+
+    /**
+     * Size of subsets to be checked during robust estimation.
+     */
+    protected int rangingPreliminarySubsetSize;
+
+    /**
+     * Size of subsets to be checked during RSSI robust estimation.
+     */
+    protected int rssiPreliminarySubsetSize;
+
+    /**
+     * Indicates whether located radio source position covariance is taken into account
+     * (if available) to determine distance standard deviation for ranging measurements.
+     */
+<span class="fc" id="L218">    private boolean useRangingRadioSourcePositionCovariance = DEFAULT_USE_RANGING_RADIO_SOURCE_POSITION_COVARIANCE;</span>
+
+    /**
+     * Indicates whether located radio source position covariance is taken into account
+     * (if available) to determine distance standard deviation for RSSI measurements.
+     */
+<span class="fc" id="L224">    private boolean useRssiRadioSourcePositionCovariance = DEFAULT_USE_RSSI_RADIO_SOURCE_POSITION_COVARIANCE;</span>
+
+    /**
+     * Indicates whether ranging readings are evenly distributed among radio sources
+     * taking into account quality scores of both radio sources and ranging readings.
+     */
+<span class="fc" id="L230">    private boolean evenlyDistributeRangingReadings = DEFAULT_EVENLY_DISTRIBUTE_RANGING_READINGS;</span>
+
+    /**
+     * Indicates whether RSSI readings are evenly distributed among radio sources
+     * taking into account quality scores of both radio sources and RSSI readings.
+     */
+<span class="fc" id="L236">    private boolean evenlyDistributeRssiReadings = DEFAULT_EVENLY_DISTRIBUTE_RSSI_READINGS;</span>
+
+    /**
+     * Distance standard deviation fallback value to use when none can be determined
+     * from provided RSSI measurements.
+     */
+<span class="fc" id="L242">    private double rssiFallbackDistanceStandardDeviation = FALLBACK_DISTANCE_STANDARD_DEVIATION;</span>
+
+    /**
+     * Distance standard deviation fallback value to use when none can be determined
+     * from provided ranging measurements.
+     */
+<span class="fc" id="L248">    private double rangingFallbackDistanceStandardDeviation = FALLBACK_DISTANCE_STANDARD_DEVIATION;</span>
+
+    /**
+     * Amount of progress variation before notifying a progress change during
+     * estimation.
+     */
+<span class="fc" id="L254">    private float progressDelta = DEFAULT_PROGRESS_DELTA;</span>
+
+    /**
+     * Amount of confidence expressed as a value between 0.0 and 1.0 (which is
+     * equivalent to 100%) for robust position estimation on ranging data. The amount
+     * of confidence indicates the probability that the estimated result is correct.
+     * Usually this value will be close to 1.0, but not exactly 1.0.
+     */
+<span class="fc" id="L262">    private double rangingConfidence = DEFAULT_CONFIDENCE;</span>
+
+    /**
+     * Amount of confidence expressed as a value between 0.0 and 1.0 (which is
+     * equivalent to 100%) for robust position estimation on RSSI data. The amount
+     * of confidence indicates the probability that the estimated result is correct.
+     * Usually this value will be close to 1.0, but not exactly 1.0.
+     */
+<span class="fc" id="L270">    private double rssiConfidence = DEFAULT_CONFIDENCE;</span>
+
+    /**
+     * Maximum allowed number of iterations for robust ranging position estimation.
+     * When the maximum number of iterations is exceeded, an approximate result
+     * might be available for retrieval.
+     */
+<span class="fc" id="L277">    private int rangingMaxIterations = DEFAULT_MAX_ITERATIONS;</span>
+
+    /**
+     * Maximum allowed number of iterations for robust RSSI position estimation.
+     * When the maximum number of iterations is exceeded, an approximate result
+     * might be available for retrieval.
+     */
+<span class="fc" id="L284">    private int rssiMaxIterations = DEFAULT_MAX_ITERATIONS;</span>
+
+    /**
+     * Indicates whether result is refined using all found inliers.
+     */
+<span class="fc" id="L289">    private boolean refineResult = DEFAULT_REFINE_RESULT;</span>
+
+    /**
+     * Indicates that covariance is kept after refining result.
+     */
+<span class="fc" id="L294">    private boolean keepCovariance = DEFAULT_KEEP_COVARIANCE;</span>
+
+    /**
+     * Indicates that a linear solver is used for preliminary solution estimation
+     * using ranging measurements.
+     * The result obtained on each preliminary solution might be later refined.
+     */
+<span class="fc" id="L301">    private boolean useRangingLinearSolver = DEFAULT_USE_RANGING_LINEAR_SOLVER;</span>
+
+    /**
+     * Indicates that a linear solver is used for preliminary solution estimation
+     * using RSSI measurements.
+     * The result obtained on each preliminary solution might be later refined.
+     */
+<span class="fc" id="L308">    private boolean useRssiLinearSolver = DEFAULT_USE_RSSI_LINEAR_SOLVER;</span>
+
+    /**
+     * Indicates whether an homogeneous linear solver is used either to estimate
+     * preliminary solutions or an initial solution for preliminary solutions that
+     * will be later refined on the ranging fine estimation.
+     */
+<span class="fc" id="L315">    private boolean useRangingHomogeneousLinearSolver = DEFAULT_USE_RANGING_HOMOGENEOUS_LINEAR_SOLVER;</span>
+
+    /**
+     * Indicates whether an homogeneous linear solver is used either to estimate
+     * preliminary solutions or an initial solution for preliminary solutions that
+     * will be later refined on the RSSI coarse estimation.
+     */
+<span class="fc" id="L322">    private boolean useRssiHomogeneousLinearSolver = DEFAULT_USE_RSSI_HOMOGENEOUS_LINEAR_SOLVER;</span>
+
+    /**
+     * Indicates whether preliminary ranging solutions are refined.
+     */
+<span class="fc" id="L327">    private boolean refineRangingPreliminarySolutions = DEFAULT_REFINE_RANGING_PRELIMINARY_SOLUTIONS;</span>
+
+    /**
+     * Indicates whether preliminary RSSI solutions are refined.
+     */
+<span class="fc" id="L332">    private boolean refineRssiPreliminarySolutions = DEFAULT_REFINE_RSSI_PRELIMINARY_SOLUTIONS;</span>
+
+    /**
+     * Threshold to determine when samples are inliers or not used during ranging
+     * position estimation.
+     * If not defined, default threshold will be used.
+     */
+    private Double rangingThreshold;
+
+    /**
+     * Threshold to determine when samples are inliers or not used during RSSI
+     * position estimation.
+     * If not defined, default threshold will be used.
+     */
+    private Double rssiThreshold;
+
+    /**
+     * Listener in charge of handling events.
+     */
+    private SequentialRobustRangingAndRssiPositionEstimatorListener&lt;P&gt; listener;
+
+    /**
+     * Located radio sources used for lateration.
+     */
+    private List&lt;? extends RadioSourceLocated&lt;P&gt;&gt; sources;
+
+    /**
+     * Fingerprint containing readings at an unknown location for provided located
+     * radio sources.
+     */
+    private RangingAndRssiFingerprint&lt;? extends RadioSource, ? extends RangingAndRssiReading&lt;?
+            extends RadioSource&gt;&gt; fingerprint;
+
+    /**
+     * Quality scores corresponding to each provided located radio source.
+     * The larger the score value the better the quality of the radio source.
+     */
+    private double[] sourceQualityScores;
+
+    /**
+     * Quality scores corresponding to each reading within provided fingerprint.
+     * The larger the score value the better the quality of the reading.
+     */
+    private double[] fingerprintReadingsQualityScores;
+
+    /**
+     * An initial position to start the estimation from. This can be useful if we only
+     * intend to refine a previously known estimation.
+     */
+    private P initialPosition;
+
+    /**
+     * Indicates if this instance is locked because estimation is being executed.
+     */
+    private boolean locked;
+
+    /**
+     * Constructor.
+     */
+<span class="fc" id="L391">    protected SequentialRobustRangingAndRssiPositionEstimator() {</span>
+<span class="fc" id="L392">    }</span>
+
+    /**
+     * Constructor.
+     *
+     * @param listener listener in charge of handling events.
+     */
+    protected SequentialRobustRangingAndRssiPositionEstimator(
+<span class="fc" id="L400">            final SequentialRobustRangingAndRssiPositionEstimatorListener&lt;P&gt; listener) {</span>
+<span class="fc" id="L401">        this.listener = listener;</span>
+<span class="fc" id="L402">    }</span>
+
+    /**
+     * Constructor.
+     *
+     * @param sourceQualityScores             quality scores corresponding to
+     *                                        each provided located radio source.
+     *                                        The larger the score value the better
+     *                                        the quality of the radio source.
+     * @param fingerprintReadingQualityScores quality scores corresponding to readings
+     *                                        within provided fingerprint. The larger
+     *                                        the score the better the quality of the
+     *                                        reading.
+     * @param sources                         located radio sources used for
+     *                                        lateration.
+     * @param fingerprint                     fingerprint containing ranging+RSSI
+     *                                        readings at an unknown location for
+     *                                        provided located radio sources.
+     * @throws IllegalArgumentException if either provided sources or fingerprint is null
+     *                                  or the number of provided sources is less than the required minimum.
+     */
+    protected SequentialRobustRangingAndRssiPositionEstimator(
+            final double[] sourceQualityScores, final double[] fingerprintReadingQualityScores,
+            final List&lt;? extends RadioSourceLocated&lt;P&gt;&gt; sources,
+            final RangingAndRssiFingerprint&lt;? extends RadioSource, ? extends RangingAndRssiReading&lt;?
+<span class="fc" id="L427">                    extends RadioSource&gt;&gt; fingerprint) {</span>
+<span class="fc" id="L428">        internalSetSources(sources);</span>
+<span class="fc" id="L429">        internalSetFingerprint(fingerprint);</span>
+<span class="fc" id="L430">        internalSetSourceQualityScores(sourceQualityScores);</span>
+<span class="fc" id="L431">        internalSetFingerprintReadingsQualityScores(fingerprintReadingQualityScores);</span>
+<span class="fc" id="L432">    }</span>
+
+    /**
+     * Constructor.
+     *
+     * @param sourceQualityScores             quality scores corresponding to
+     *                                        each provided located radio source.
+     *                                        The larger the score value the better
+     *                                        the quality of the radio source.
+     * @param fingerprintReadingQualityScores quality scores corresponding to readings
+     *                                        within provided fingerprint. The larger
+     *                                        the score the better the quality of the
+     *                                        reading.
+     * @param sources                         located radio sources used for
+     *                                        lateration.
+     * @param fingerprint                     fingerprint containing ranging+RSSI
+     *                                        readings at an unknown location for
+     *                                        provided located radio sources.
+     * @param listener                        listener in charge of handling events.
+     * @throws IllegalArgumentException if either provided sources or fingerprint is null
+     *                                  or the number of provided sources is less than the required minimum.
+     */
+    protected SequentialRobustRangingAndRssiPositionEstimator(
+            final double[] sourceQualityScores, final double[] fingerprintReadingQualityScores,
+            final List&lt;? extends RadioSourceLocated&lt;P&gt;&gt; sources,
+            final RangingAndRssiFingerprint&lt;? extends RadioSource, ? extends RangingAndRssiReading&lt;?
+                    extends RadioSource&gt;&gt; fingerprint,
+            final SequentialRobustRangingAndRssiPositionEstimatorListener&lt;P&gt; listener) {
+<span class="fc" id="L460">        this(sourceQualityScores, fingerprintReadingQualityScores, sources, fingerprint);</span>
+<span class="fc" id="L461">        this.listener = listener;</span>
+<span class="fc" id="L462">    }</span>
+
+    /**
+     * Gets robust method used for robust position estimation using ranging data.
+     *
+     * @return robust method used for robust position estimation using ranging data.
+     */
+    public RobustEstimatorMethod getRangingRobustMethod() {
+<span class="fc" id="L470">        return rangingRobustMethod;</span>
+    }
+
+    /**
+     * Sets robust method for robust position estimation using ranging data.
+     *
+     * @param rangingRobustMethod robust method used for robust position estimation
+     *                            using ranging data.
+     * @throws LockedException if this instance is locked.
+     */
+    public void setRangingRobustMethod(final RobustEstimatorMethod rangingRobustMethod) throws LockedException {
+<span class="fc bfc" id="L481" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L482">            throw new LockedException();</span>
+        }
+
+<span class="fc" id="L485">        this.rangingRobustMethod = rangingRobustMethod;</span>
+<span class="fc" id="L486">    }</span>
+
+    /**
+     * Gets robust method used for coarse robust position estimation using RSSI data.
+     *
+     * @return robust method used for coarse robust position estimation using RSSI data.
+     */
+    public RobustEstimatorMethod getRssiRobustMethod() {
+<span class="fc" id="L494">        return rssiRobustMethod;</span>
+    }
+
+    /**
+     * Sets robust method used for coarse robust position estimation using RSSI data.
+     *
+     * @param rssiRobustMethod robust method used for coarse robust position estimation
+     *                         using RSSI data.
+     * @throws LockedException if this instance is locked.
+     */
+    public void setRssiRobustMethod(final RobustEstimatorMethod rssiRobustMethod) throws LockedException {
+<span class="fc bfc" id="L505" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L506">            throw new LockedException();</span>
+        }
+
+<span class="fc" id="L509">        this.rssiRobustMethod = rssiRobustMethod;</span>
+<span class="fc" id="L510">    }</span>
+
+    /**
+     * Indicates whether located radio source position covariance is taken into account
+     * (if available) to determine distance standard deviation for ranging measurements.
+     *
+     * @return true to take into account radio source position covariance during
+     * ranging position estimation, false otherwise.
+     */
+    public boolean isRangingRadioSourcePositionCovarianceUsed() {
+<span class="fc" id="L520">        return useRangingRadioSourcePositionCovariance;</span>
+    }
+
+    /**
+     * Specifies whether located radio source position covariance is taken into account
+     * (if available) to determine distance standard deviation for ranging measurements.
+     *
+     * @param useRangingRadioSourcePositionCovariance true to take into account radio
+     *                                                source position covariance during
+     *                                                ranging position estimation, false
+     *                                                otherwise.
+     * @throws LockedException if this instance is locked.
+     */
+    public void setRangingRadioSourcePositionCovarianceUsed(final boolean useRangingRadioSourcePositionCovariance)
+            throws LockedException {
+<span class="fc bfc" id="L535" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L536">            throw new LockedException();</span>
+        }
+
+<span class="fc" id="L539">        this.useRangingRadioSourcePositionCovariance = useRangingRadioSourcePositionCovariance;</span>
+<span class="fc" id="L540">    }</span>
+
+    /**
+     * Indicates whether located radio source position covariance is taken into
+     * account (if available) to determine distance standard deviation for RSSI
+     * measurements.
+     *
+     * @return true to take into account radio source position covariance during
+     * RSSI position estimation, false otherwise.
+     */
+    public boolean isRssiRadioSourcePositionCovarianceUsed() {
+<span class="fc" id="L551">        return useRssiRadioSourcePositionCovariance;</span>
+    }
+
+    /**
+     * Specifies whether located radio source position covariance is taken into
+     * account (if available) to determine distance standard deviation for RSSI
+     * measurements.
+     *
+     * @param useRssiRadioSourcePositionCovariance true to take into account radio
+     *                                             source position covariance during
+     *                                             RSSI position estimation, false
+     *                                             otherwise.
+     * @throws LockedException if this instance is locked.
+     */
+    public void setRssiRadioSourcePositionCovarianceUsed(final boolean useRssiRadioSourcePositionCovariance)
+            throws LockedException {
+<span class="fc bfc" id="L567" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L568">            throw new LockedException();</span>
+        }
+
+<span class="fc" id="L571">        this.useRssiRadioSourcePositionCovariance = useRssiRadioSourcePositionCovariance;</span>
+<span class="fc" id="L572">    }</span>
+
+    /**
+     * Indicates whether ranging readings are evenly distributed among radio sources
+     * taking into account quality scores of both radio sources and ranging readings.
+     *
+     * @return true if ranging readings are evenly distributed among radio sources,
+     * false otherwise.
+     */
+    public boolean isRangingReadingsEvenlyDistributed() {
+<span class="fc" id="L582">        return evenlyDistributeRangingReadings;</span>
+    }
+
+    /**
+     * Specifies whether ranging readings are evenly distributed among radio sources
+     * taking into account quality scores of both radio sources and ranging readings.
+     *
+     * @param evenlyDistributeRangingReadings true if ranging readings are evenly
+     *                                        distributed among radio sources, false
+     *                                        otherwise.
+     * @throws LockedException if this instance is locked.
+     */
+    public void setRangingReadingsEvenlyDistributed(final boolean evenlyDistributeRangingReadings)
+            throws LockedException {
+<span class="fc bfc" id="L596" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L597">            throw new LockedException();</span>
+        }
+
+<span class="fc" id="L600">        this.evenlyDistributeRangingReadings = evenlyDistributeRangingReadings;</span>
+<span class="fc" id="L601">    }</span>
+
+    /**
+     * Gets distance standard deviation fallback value to use when none can be
+     * determined from provided RSSI measurements.
+     *
+     * @return distance standard deviation fallback value to use when none can be
+     * determined from provided RSSI measurements.
+     */
+    public double getRssiFallbackDistanceStandardDeviation() {
+<span class="fc" id="L611">        return rssiFallbackDistanceStandardDeviation;</span>
+    }
+
+    /**
+     * Sets distance standard deviation fallback value to use when none can be
+     * determined from provided RSSI measurements.
+     *
+     * @param rssiFallbackDistanceStandardDeviation distance standard deviation
+     *                                              fallback value to use when none can
+     *                                              be determined from provided RSSI
+     *                                              measurements.
+     * @throws LockedException if this instance is locked.
+     */
+    public void setRssiFallbackDistanceStandardDeviation(final double rssiFallbackDistanceStandardDeviation)
+            throws LockedException {
+<span class="fc bfc" id="L626" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L627">            throw new LockedException();</span>
+        }
+<span class="fc" id="L629">        this.rssiFallbackDistanceStandardDeviation = rssiFallbackDistanceStandardDeviation;</span>
+<span class="fc" id="L630">    }</span>
+
+    /**
+     * Gets distance standard deviation fallback value to use when none can be
+     * determined from provided ranging measurements.
+     *
+     * @return distance standard deviation fallback value to use when none can be
+     * determined from provided ranging measurements.
+     */
+    public double getRangingFallbackDistanceStandardDeviation() {
+<span class="fc" id="L640">        return rangingFallbackDistanceStandardDeviation;</span>
+    }
+
+    /**
+     * Sets distance standard deviation fallback value to use when none can be
+     * determined from provided ranging measurements.
+     *
+     * @param rangingFallbackDistanceStandardDeviation distance standard deviation
+     *                                                 fallback value to use when none can
+     *                                                 be determined from provided ranging
+     *                                                 measurements.
+     * @throws LockedException if this instance is locked.
+     */
+    public void setRangingFallbackDistanceStandardDeviation(final double rangingFallbackDistanceStandardDeviation)
+            throws LockedException {
+<span class="fc bfc" id="L655" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L656">            throw new LockedException();</span>
+        }
+<span class="fc" id="L658">        this.rangingFallbackDistanceStandardDeviation = rangingFallbackDistanceStandardDeviation;</span>
+<span class="fc" id="L659">    }</span>
+
+    /**
+     * Indicates whether RSSI readings are evenly distributed among radio sources
+     * taking into account quality scores of both radio sources and RSSI readings.
+     *
+     * @return true if RSSI readings are evenly distributed among radio sources,
+     * false otherwise.
+     */
+    public boolean isRssiReadingsEvenlyDistributed() {
+<span class="fc" id="L669">        return evenlyDistributeRssiReadings;</span>
+    }
+
+    /**
+     * Specifies whether RSSI readings are evenly distributed among radio sources
+     * taking into account quality scores of both radio sources and RSSI readings.
+     *
+     * @param evenlyDistributeRssiReadings true if RSSI readings are evenly distributed
+     *                                     among radio sources, false otherwise.
+     * @throws LockedException if this instance is locked.
+     */
+    public void setRssiReadingsEvenlyDistributed(final boolean evenlyDistributeRssiReadings) throws LockedException {
+<span class="fc bfc" id="L681" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L682">            throw new LockedException();</span>
+        }
+
+<span class="fc" id="L685">        this.evenlyDistributeRssiReadings = evenlyDistributeRssiReadings;</span>
+<span class="fc" id="L686">    }</span>
+
+    /**
+     * Gets amount of progress variation before notifying a progress change during
+     * estimation.
+     *
+     * @return amount of progress variation before notifying a progress change during
+     * estimation.
+     */
+    public float getProgressDelta() {
+<span class="fc" id="L696">        return progressDelta;</span>
+    }
+
+    /**
+     * Sets amount of progress variation before notifying a progress change during
+     * estimation.
+     *
+     * @param progressDelta amount of progress variation before notifying a progress
+     *                      change during estimation.
+     * @throws IllegalArgumentException if progress delta is less than zero or greater than 1.
+     * @throws LockedException          if this instance is locked.
+     */
+    public void setProgressDelta(final float progressDelta) throws LockedException {
+<span class="fc bfc" id="L709" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L710">            throw new LockedException();</span>
+        }
+<span class="pc bpc" id="L712" title="1 of 4 branches missed.">        if (progressDelta &lt; MIN_PROGRESS_DELTA || progressDelta &gt; MAX_PROGRESS_DELTA) {</span>
+<span class="fc" id="L713">            throw new IllegalArgumentException();</span>
+        }
+<span class="fc" id="L715">        this.progressDelta = progressDelta;</span>
+<span class="fc" id="L716">    }</span>
+
+    /**
+     * Returns amount of confidence expressed as a value between 0.0 and 1.0 (which is
+     * equivalent to 100%) for robust position estimation on ranging data. The amount
+     * of confidence indicates the probability that the estimated result is correct.
+     * Usually this value will be close to 1.0, but not exactly 1.0.
+     *
+     * @return amount of confidence for robust position estimation as a value between
+     * 0.0 and 1.0.
+     */
+    public double getRangingConfidence() {
+<span class="fc" id="L728">        return rangingConfidence;</span>
+    }
+
+    /**
+     * Sets amount of confidence expressed as a value between 0.0 and 1.0 (which is
+     * equivalent to 100%) for robust position estimation on ranging data. The amount
+     * of confidence indicates the probability that the estimated result is correct.
+     * Usually this value will be close to 1.0, but not exactly 1.0.
+     *
+     * @param rangingConfidence confidence to be set for robust position estimation
+     *                          as a value between 0.0 and 1.0.
+     * @throws IllegalArgumentException if provided value is not between 0.0 and 1.0.
+     * @throws LockedException          if estimator is locked.
+     */
+    public void setRangingConfidence(final double rangingConfidence) throws LockedException {
+<span class="fc bfc" id="L743" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L744">            throw new LockedException();</span>
+        }
+<span class="pc bpc" id="L746" title="1 of 4 branches missed.">        if (rangingConfidence &lt; MIN_CONFIDENCE || rangingConfidence &gt; MAX_CONFIDENCE) {</span>
+<span class="fc" id="L747">            throw new IllegalArgumentException();</span>
+        }
+<span class="fc" id="L749">        this.rangingConfidence = rangingConfidence;</span>
+<span class="fc" id="L750">    }</span>
+
+    /**
+     * Returns amount of confidence expressed as a value between 0.0 and 1.0 (which is
+     * equivalent to 100%) for robust position estimation on RSSI data. The amount
+     * of confidence indicates the probability that the estimated result is correct.
+     * Usually this value will be close to 1.0, but not exactly 1.0.
+     *
+     * @return amount of confidence for robust position estimation as a value between
+     * 0.0 and 1.0.
+     */
+    public double getRssiConfidence() {
+<span class="fc" id="L762">        return rssiConfidence;</span>
+    }
+
+    /**
+     * Sets amount of confidence expressed as a value between 0.0 and 1.0 (which is
+     * equivalent to 100%) for robust position estimation on RSSI data. The amount
+     * of confidence indicates the probability that the estimated result is correct.
+     * Usually this value will be close to 1.0, but not exactly 1.0.
+     *
+     * @param rssiConfidence amount of confidence for robust position estimation as a
+     *                       value between 0.0 and 1.0.
+     * @throws IllegalArgumentException if provided value is not between 0.0 and 1.0.
+     * @throws LockedException          if estimator is locked.
+     */
+    public void setRssiConfidence(final double rssiConfidence) throws LockedException {
+<span class="fc bfc" id="L777" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L778">            throw new LockedException();</span>
+        }
+<span class="pc bpc" id="L780" title="1 of 4 branches missed.">        if (rssiConfidence &lt; MIN_CONFIDENCE || rssiConfidence &gt; MAX_CONFIDENCE) {</span>
+<span class="fc" id="L781">            throw new IllegalArgumentException();</span>
+        }
+<span class="fc" id="L783">        this.rssiConfidence = rssiConfidence;</span>
+<span class="fc" id="L784">    }</span>
+
+    /**
+     * Gets maximum allowed number of iterations for robust ranging position estimation.
+     * When the maximum number of iterations is exceeded, an approximate result might
+     * be available for retrieval.
+     *
+     * @return maximum allowed number of iterations for position estimation.
+     */
+    public int getRangingMaxIterations() {
+<span class="fc" id="L794">        return rangingMaxIterations;</span>
+    }
+
+    /**
+     * Sets maximum allowed number of iterations for robust ranging position
+     * estimation.
+     * When the maximum number of iterations is exceeded, an approximate result might
+     * be available for retrieval.
+     *
+     * @param rangingMaxIterations maximum allowed number of iterations to be set for
+     *                             position estimation.
+     * @throws IllegalArgumentException if provided value is less than 1.
+     * @throws LockedException          if estimator is locked.
+     */
+    public void setRangingMaxIterations(final int rangingMaxIterations) throws LockedException {
+<span class="fc bfc" id="L809" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L810">            throw new LockedException();</span>
+        }
+<span class="fc bfc" id="L812" title="All 2 branches covered.">        if (rangingMaxIterations &lt; MIN_ITERATIONS) {</span>
+<span class="fc" id="L813">            throw new IllegalArgumentException();</span>
+        }
+<span class="fc" id="L815">        this.rangingMaxIterations = rangingMaxIterations;</span>
+<span class="fc" id="L816">    }</span>
+
+    /**
+     * Gets maximum allowed number of iterations for robust RSSI position estimation.
+     * When the maximum number of iterations is exceeded, an approximate result might
+     * be available for retrieval.
+     *
+     * @return maximum allowed number of iterations for position estimation.
+     */
+    public int getRssiMaxIterations() {
+<span class="fc" id="L826">        return rssiMaxIterations;</span>
+    }
+
+    /**
+     * Sets maximum allowed number of iterations for robust RSSI position estimation.
+     * When the maximum number of iterations is exceeded, an approximate result might
+     * be available for retrieval.
+     *
+     * @param rssiMaxIterations maximum allowed number of iterations to be set for
+     *                          position estimation.
+     * @throws IllegalArgumentException if provided value is less than 1.
+     * @throws LockedException          if estimator is locked.
+     */
+    public void setRssiMaxIterations(final int rssiMaxIterations) throws LockedException {
+<span class="fc bfc" id="L840" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L841">            throw new LockedException();</span>
+        }
+<span class="fc bfc" id="L843" title="All 2 branches covered.">        if (rssiMaxIterations &lt; MIN_ITERATIONS) {</span>
+<span class="fc" id="L844">            throw new IllegalArgumentException();</span>
+        }
+<span class="fc" id="L846">        this.rssiMaxIterations = rssiMaxIterations;</span>
+<span class="fc" id="L847">    }</span>
+
+    /**
+     * Indicates whether result is refined using all found inliers.
+     *
+     * @return true if result is refined, false otherwise.
+     */
+    public boolean isResultRefined() {
+<span class="fc" id="L855">        return refineResult;</span>
+    }
+
+    /**
+     * Specifies whether result is refined using all found inliers.
+     *
+     * @param refineResult true if result is refined, false otherwise.
+     * @throws LockedException if this instance is locked.
+     */
+    public void setResultRefined(final boolean refineResult) throws LockedException {
+<span class="fc bfc" id="L865" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L866">            throw new LockedException();</span>
+        }
+
+<span class="fc" id="L869">        this.refineResult = refineResult;</span>
+<span class="fc" id="L870">    }</span>
+
+    /**
+     * Indicates whether covariance must be kept after refining result.
+     * This setting is only taken into account if result is refined.
+     *
+     * @return true if covariance must be kept after refining result, false otherwise.
+     */
+    public boolean isCovarianceKept() {
+<span class="fc" id="L879">        return keepCovariance;</span>
+    }
+
+    /**
+     * Specifies whether covariance must be kept after refining result.
+     * This setting is only taken into account if result is refined.
+     *
+     * @param keepCovariance true if covariance must be kept after refining result,
+     *                       false otherwise.
+     * @throws LockedException if estimator is locked.
+     */
+    public void setCovarianceKept(final boolean keepCovariance) throws LockedException {
+<span class="fc bfc" id="L891" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L892">            throw new LockedException();</span>
+        }
+<span class="fc" id="L894">        this.keepCovariance = keepCovariance;</span>
+<span class="fc" id="L895">    }</span>
+
+    /**
+     * Indicates whether a linear solver is used for preliminary solution estimation
+     * using ranging measurements.
+     * The result obtained on each preliminary solution might be later refined.
+     *
+     * @return true if a linear solver is used for preliminary solution estimation on
+     * ranging readings.
+     */
+    public boolean isRangingLinearSolverUsed() {
+<span class="fc" id="L906">        return useRangingLinearSolver;</span>
+    }
+
+    /**
+     * Specifies whether a linear solver is used for preliminary solution estimation
+     * using ranging measurements.
+     * The result obtained on each preliminary solution might be later refined.
+     *
+     * @param useRangingLinearSolver true if a linear solver is used for preliminary
+     *                               solution estimation on ranging readings.
+     * @throws LockedException if estimator is locked.
+     */
+    public void setRangingLinearSolverUsed(final boolean useRangingLinearSolver) throws LockedException {
+<span class="fc bfc" id="L919" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L920">            throw new LockedException();</span>
+        }
+<span class="fc" id="L922">        this.useRangingLinearSolver = useRangingLinearSolver;</span>
+<span class="fc" id="L923">    }</span>
+
+    /**
+     * Indicates whether a linear solver is used for preliminary solution estimation
+     * using RSSI measurements.
+     * The result obtained on each preliminary solution might be later refined.
+     *
+     * @return true if a linear solver is used for preliminary solution estimation on
+     * RSSI readings.
+     */
+    public boolean isRssiLinearSolverUsed() {
+<span class="fc" id="L934">        return useRssiLinearSolver;</span>
+    }
+
+    /**
+     * Specifies whether a linear solver is used for preliminary solution estimation
+     * using RSSI measurements.
+     * The result obtained on each preliminary solution might be later refined.
+     *
+     * @param useRssiLinearSolver true if a linear solver is used for preliminary
+     *                            solution estimation on RSSI readings.
+     * @throws LockedException if estimator is locked.
+     */
+    public void setRssiLinearSolverUsed(final boolean useRssiLinearSolver) throws LockedException {
+<span class="fc bfc" id="L947" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L948">            throw new LockedException();</span>
+        }
+<span class="fc" id="L950">        this.useRssiLinearSolver = useRssiLinearSolver;</span>
+<span class="fc" id="L951">    }</span>
+
+    /**
+     * Indicates whether an homogeneous linear solver is used either to estimate
+     * preliminary solutions or an initial solution for preliminary solutions that
+     * will be later refined on the ranging fine estimation.
+     *
+     * @return true to use an homogeneous linear solver for preliminary solutions
+     * during ranging fine position estimation.
+     */
+    public boolean isRangingHomogeneousLinearSolverUsed() {
+<span class="fc" id="L962">        return useRangingHomogeneousLinearSolver;</span>
+    }
+
+    /**
+     * Specifies whether an homogeneous linear solver is used either to estimate
+     * preliminary solutions or an initial solution for preliminary solutions that
+     * will be later refined on the ranging fine estimation.
+     *
+     * @param useRangingHomogeneousLinearSolver true to use an homogeneous linear
+     *                                          solver for preliminary solutions during
+     *                                          ranging fine position estimation.
+     * @throws LockedException if estimator is locked.
+     */
+    public void setRangingHomogeneousLinearSolverUsed(final boolean useRangingHomogeneousLinearSolver)
+            throws LockedException {
+<span class="fc bfc" id="L977" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L978">            throw new LockedException();</span>
+        }
+<span class="fc" id="L980">        this.useRangingHomogeneousLinearSolver = useRangingHomogeneousLinearSolver;</span>
+<span class="fc" id="L981">    }</span>
+
+    /**
+     * Indicates whether an homogeneous linear solver is used either to estimate
+     * preliminary solutions or an initial solution for preliminary solutions that
+     * will be later refined on the RSSI coarse estimation.
+     *
+     * @return true to use an homogeneous linear solver for preliminary solutions
+     * during RSSI coarse position estimation.
+     */
+    public boolean isRssiHomogeneousLinearSolverUsed() {
+<span class="fc" id="L992">        return useRssiHomogeneousLinearSolver;</span>
+    }
+
+    /**
+     * Specifies whether an homogeneous linear solver is used either to estimate
+     * preliminary solutions or an initial solution for preliminary solutions that
+     * will be later refined on the RSSI coarse estimation.
+     *
+     * @param useRssiHomogeneousLinearSolver true to use an homogeneous linear solver
+     *                                       for preliminary solutions during RSSI fine
+     *                                       position estimation.
+     * @throws LockedException if estimator is locked.
+     */
+    public void setRssiHomogeneousLinearSolverUsed(final boolean useRssiHomogeneousLinearSolver)
+            throws LockedException {
+<span class="fc bfc" id="L1007" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L1008">            throw new LockedException();</span>
+        }
+<span class="fc" id="L1010">        this.useRssiHomogeneousLinearSolver = useRssiHomogeneousLinearSolver;</span>
+<span class="fc" id="L1011">    }</span>
+
+    /**
+     * Indicates whether preliminary ranging solutions are refined after an initial
+     * linear solution is found.
+     * If no initial preliminary solution is found using a linear solver, a non-linear
+     * solver will be used regardless of this value using an average solution
+     * as the initial value to be refined.
+     *
+     * @return true if preliminary ranging solutions must be refined after an initial
+     * linear solution, false otherwise.
+     */
+    public boolean isRangingPreliminarySolutionRefined() {
+<span class="fc" id="L1024">        return refineRangingPreliminarySolutions;</span>
+    }
+
+    /**
+     * Specifies whether preliminary ranging solutions are refined after an initial
+     * linear solution is found.
+     * If no initial preliminary solution is found using a linear solver, a non-linear
+     * solver will be used regardless of this value using an average solution
+     * as the initial value to be refined.
+     *
+     * @param refineRangingPreliminarySolutions true if preliminary ranging solutions
+     *                                          must be refined after an initial linear
+     *                                          solution, false otherwise.
+     * @throws LockedException if estimator is locked.
+     */
+    public void setRangingPreliminarySolutionRefined(final boolean refineRangingPreliminarySolutions)
+            throws LockedException {
+<span class="fc bfc" id="L1041" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L1042">            throw new LockedException();</span>
+        }
+<span class="fc" id="L1044">        this.refineRangingPreliminarySolutions = refineRangingPreliminarySolutions;</span>
+<span class="fc" id="L1045">    }</span>
+
+    /**
+     * Indicates whether preliminary RSSI solutions are refined after an initial
+     * linear solution is found.
+     * If no initial preliminary solution is found using a linear solver, a non-linear
+     * solver will be used regardless of this value using an average solution
+     * as the initial value to be refined.
+     *
+     * @return true if preliminary RSSI solutions must be refined after an initial
+     * linear solution, false otherwise.
+     */
+    public boolean isRssiPreliminarySolutionRefined() {
+<span class="fc" id="L1058">        return refineRssiPreliminarySolutions;</span>
+    }
+
+    /**
+     * Specifies whether preliminary RSSI solutions are refined after an initial
+     * linear solution is found.
+     * If no initial preliminary solution is found using a linear solver, a non-linear
+     * solver will be used regardless of this value using an average solution
+     * as the initial value to be refined.
+     *
+     * @param refineRssiPreliminarySolutions true if preliminary RSSI solutions must
+     *                                       be refined after an initial linear
+     *                                       solution, false otherwise.
+     * @throws LockedException if estimator is locked.
+     */
+    public void setRssiPreliminarySolutionRefined(final boolean refineRssiPreliminarySolutions) throws LockedException {
+<span class="fc bfc" id="L1074" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L1075">            throw new LockedException();</span>
+        }
+<span class="fc" id="L1077">        this.refineRssiPreliminarySolutions = refineRssiPreliminarySolutions;</span>
+<span class="fc" id="L1078">    }</span>
+
+    /**
+     * Gets size of subsets to be checked during ranging robust estimation.
+     *
+     * @return size of subsets to be checked during ranging robust estimation.
+     */
+    public int getRangingPreliminarySubsetSize() {
+<span class="fc" id="L1086">        return rangingPreliminarySubsetSize;</span>
+    }
+
+    /**
+     * Sets size of subsets to be checked during ranging robust estimation.
+     *
+     * @param rangingPreliminarySubsetSize size of subsets to be checked during
+     *                                     ranging robust estimation.
+     * @throws LockedException          if estimator is locked.
+     * @throws IllegalArgumentException if provided value is less than {@link #getMinRequiredSources()}.
+     */
+    public void setRangingPreliminarySubsetSize(final int rangingPreliminarySubsetSize) throws LockedException {
+<span class="fc bfc" id="L1098" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L1099">            throw new LockedException();</span>
+        }
+<span class="fc bfc" id="L1101" title="All 2 branches covered.">        if (rangingPreliminarySubsetSize &lt; getMinRequiredSources()) {</span>
+<span class="fc" id="L1102">            throw new IllegalArgumentException();</span>
+        }
+
+<span class="fc" id="L1105">        this.rangingPreliminarySubsetSize = rangingPreliminarySubsetSize;</span>
+<span class="fc" id="L1106">    }</span>
+
+    /**
+     * Gets size of subsets to be checked during RSSI robust estimation.
+     *
+     * @return size of subsets to be checked during RSSI robust estimation.
+     */
+    public int getRssiPreliminarySubsetSize() {
+<span class="fc" id="L1114">        return rssiPreliminarySubsetSize;</span>
+    }
+
+    /**
+     * Sets size of subsets to be checked during RSSI robust estimation.
+     *
+     * @param rssiPreliminarySubsetSize size of subsets to be checked during
+     *                                  RSSI robust estimation.
+     * @throws LockedException          if estimator is locked.
+     * @throws IllegalArgumentException if provided value is less than {@link #getMinRequiredSources()}.
+     */
+    public void setRssiPreliminarySubsetSize(final int rssiPreliminarySubsetSize) throws LockedException {
+<span class="fc bfc" id="L1126" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L1127">            throw new LockedException();</span>
+        }
+<span class="fc bfc" id="L1129" title="All 2 branches covered.">        if (rssiPreliminarySubsetSize &lt; getMinRequiredSources()) {</span>
+<span class="fc" id="L1130">            throw new IllegalArgumentException();</span>
+        }
+
+<span class="fc" id="L1133">        this.rssiPreliminarySubsetSize = rssiPreliminarySubsetSize;</span>
+<span class="fc" id="L1134">    }</span>
+
+    /**
+     * Gets threshold to determine when samples are inliers or not, used during robust
+     * fine ranging position estimation.
+     * If not defined, default threshold will be used.
+     *
+     * @return threshold for ranging estimation or null.
+     */
+    public Double getRangingThreshold() {
+<span class="fc" id="L1144">        return rangingThreshold;</span>
+    }
+
+    /**
+     * Sets threshold to determine when samples are inliers or not, used during robust
+     * fine ranging position estimation.
+     * If not defined, default threshold will be used.
+     *
+     * @param rangingThreshold threshold for ranging estimation or null.
+     * @throws LockedException if estimator is locked.
+     */
+    public void setRangingThreshold(final Double rangingThreshold) throws LockedException {
+<span class="fc bfc" id="L1156" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L1157">            throw new LockedException();</span>
+        }
+<span class="fc" id="L1159">        this.rangingThreshold = rangingThreshold;</span>
+<span class="fc" id="L1160">    }</span>
+
+    /**
+     * Gets threshold to determine when samples are inliers or not, used during robust
+     * coarse RSSI position estimation.
+     * If not defined, default threshold will be used.
+     *
+     * @return threshold for RSSI estimation or null.
+     */
+    public Double getRssiThreshold() {
+<span class="fc" id="L1170">        return rssiThreshold;</span>
+    }
+
+    /**
+     * Sets threshold to determine when samples are inliers or not, used during robust
+     * coarse RSSI position estimation.
+     * If not defined, default threshold will be used.
+     *
+     * @param rssiThreshold threshold for RSSI estimation or null.
+     * @throws LockedException if estimator is locked.
+     */
+    public void setRssiThreshold(final Double rssiThreshold) throws LockedException {
+<span class="fc bfc" id="L1182" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L1183">            throw new LockedException();</span>
+        }
+<span class="fc" id="L1185">        this.rssiThreshold = rssiThreshold;</span>
+<span class="fc" id="L1186">    }</span>
+
+    /**
+     * Gets located radio sources used for lateration.
+     *
+     * @return located radio sources used for lateration.
+     */
+    public List&lt;RadioSourceLocated&lt;P&gt;&gt; getSources() {
+        //noinspection unchecked
+<span class="fc" id="L1195">        return (List&lt;RadioSourceLocated&lt;P&gt;&gt;) sources;</span>
+    }
+
+    /**
+     * Sets located radio sources used for lateration.
+     *
+     * @param sources located radio sources used for lateration.
+     * @throws LockedException          if estimator is locked.
+     * @throws IllegalArgumentException if provided value is null or the number of
+     *                                  provided sources is less than the required
+     *                                  minimum.
+     */
+    public void setSources(final List&lt;? extends RadioSourceLocated&lt;P&gt;&gt; sources) throws LockedException {
+<span class="fc bfc" id="L1208" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L1209">            throw new LockedException();</span>
+        }
+
+<span class="fc" id="L1212">        internalSetSources(sources);</span>
+<span class="fc" id="L1213">    }</span>
+
+    /**
+     * Gets fingerprint containing ranging+RSSI readings at an unknown location for
+     * provided located radio sources.
+     *
+     * @return fingerprint containing readings at an unknown location for provided
+     * located radio sources.
+     */
+    public RangingAndRssiFingerprint&lt;RadioSource, RangingAndRssiReading&lt;RadioSource&gt;&gt; getFingerprint() {
+        //noinspection unchecked
+<span class="fc" id="L1224">        return (RangingAndRssiFingerprint&lt;RadioSource, RangingAndRssiReading&lt;RadioSource&gt;&gt;) fingerprint;</span>
+    }
+
+    /**
+     * Sets fingerprint containing ranging+RSSI readings at an unknown location for
+     * provided located radio sources.
+     *
+     * @param fingerprint fingerprint containing readings at an unknown location for
+     *                    provided located radio sources.
+     * @throws LockedException if estimator is locked.
+     */
+    public void setFingerprint(
+            final RangingAndRssiFingerprint&lt;? extends RadioSource, ? extends RangingAndRssiReading&lt;?
+                    extends RadioSource&gt;&gt; fingerprint) throws LockedException {
+<span class="fc bfc" id="L1238" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L1239">            throw new LockedException();</span>
+        }
+
+<span class="fc" id="L1242">        internalSetFingerprint(fingerprint);</span>
+<span class="fc" id="L1243">    }</span>
+
+    /**
+     * Returns quality scores corresponding to each radio source.
+     * The larger the score value the better the quality of radio source.
+     *
+     * @return quality scores corresponding to each radio source.
+     */
+    public double[] getSourceQualityScores() {
+<span class="fc" id="L1252">        return sourceQualityScores;</span>
+    }
+
+    /**
+     * Sets quality scores corresponding to each radio source.
+     * The larger the score value the better the quality of the radio source.
+     *
+     * @param sourceQualityScores quality scores corresponding to each radio source.
+     * @throws LockedException          if this instance is locked.
+     * @throws IllegalArgumentException if provided quality scores length is smaller
+     *                                  than minimum required samples.
+     */
+    public void setSourceQualityScores(final double[] sourceQualityScores) throws LockedException {
+<span class="fc bfc" id="L1265" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L1266">            throw new LockedException();</span>
+        }
+<span class="fc" id="L1268">        internalSetSourceQualityScores(sourceQualityScores);</span>
+<span class="fc" id="L1269">    }</span>
+
+    /**
+     * Gets quality scores corresponding to each reading within provided fingerprint.
+     * The larger the score value the better the quality of the reading.
+     *
+     * @return quality scores corresponding to each reading within provided
+     * fingerprint.
+     */
+    public double[] getFingerprintReadingsQualityScores() {
+<span class="fc" id="L1279">        return fingerprintReadingsQualityScores;</span>
+    }
+
+    /**
+     * Sets quality scores corresponding to each reading within provided fingerprint.
+     * The larger the score value the better the quality of the reading.
+     *
+     * @param fingerprintReadingsQualityScores quality scores corresponding to each
+     *                                         reading within provided fingerprint.
+     * @throws LockedException          if this instance is locked.
+     * @throws IllegalArgumentException if provided quality scores length is smaller
+     *                                  than minimum required samples.
+     */
+    public void setFingerprintReadingsQualityScores(final double[] fingerprintReadingsQualityScores)
+            throws LockedException {
+<span class="fc bfc" id="L1294" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L1295">            throw new LockedException();</span>
+        }
+<span class="fc" id="L1297">        internalSetFingerprintReadingsQualityScores(fingerprintReadingsQualityScores);</span>
+<span class="fc" id="L1298">    }</span>
+
+    /**
+     * Gets listener to be notified of events raised by this instance.
+     *
+     * @return listener to be notified of events raised by this instance.
+     */
+    public SequentialRobustRangingAndRssiPositionEstimatorListener&lt;P&gt; getListener() {
+<span class="fc" id="L1306">        return listener;</span>
+    }
+
+    /**
+     * Sets listener to be notified of events raised by this instance.
+     *
+     * @param listener listener to be notified of events raised by this instance.
+     * @throws LockedException if estimator is locked.
+     */
+    public void setListener(final SequentialRobustRangingAndRssiPositionEstimatorListener&lt;P&gt; listener)
+            throws LockedException {
+<span class="fc bfc" id="L1317" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L1318">            throw new LockedException();</span>
+        }
+<span class="fc" id="L1320">        this.listener = listener;</span>
+<span class="fc" id="L1321">    }</span>
+
+    /**
+     * Gets initial position to use as a starting point to find a new solution.
+     * This is optional, but if provided, when no linear solvers are used, this is
+     * taken into account. If linear solvers are used, this is ignored.
+     *
+     * @return an initial position.
+     */
+    public P getInitialPosition() {
+<span class="fc" id="L1331">        return initialPosition;</span>
+    }
+
+    /**
+     * Sets initial position to use as a starting point to find a new solution.
+     * This is optional, but if provided, when no linear solvers are used, this is
+     * taken into account. If linear solvers are used, this is ignored.
+     *
+     * @param initialPosition an initial position.
+     * @throws LockedException if estimator is locked.
+     */
+    public void setInitialPosition(final P initialPosition) throws LockedException {
+<span class="fc bfc" id="L1343" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L1344">            throw new LockedException();</span>
+        }
+<span class="fc" id="L1346">        this.initialPosition = initialPosition;</span>
+<span class="fc" id="L1347">    }</span>
+
+    /**
+     * Returns boolean indicating if estimator is locked because estimation is
+     * under progress.
+     *
+     * @return true if estimator is locked, false otherwise.
+     */
+    public boolean isLocked() {
+<span class="fc" id="L1356">        return locked;</span>
+    }
+
+    /**
+     * Indicates whether this instance is ready to start the estimation.
+     *
+     * @return true if this instance is ready, false otherwise.
+     */
+    public boolean isReady() {
+<span class="fc bfc" id="L1365" title="All 2 branches covered.">        final var numSources = sources != null ? sources.size() : 0;</span>
+<span class="pc bpc" id="L1366" title="1 of 4 branches missed.">        final var numReadings = fingerprint != null &amp;&amp; fingerprint.getReadings() != null</span>
+<span class="fc" id="L1367">                ? fingerprint.getReadings().size() : 0;</span>
+
+<span class="pc bpc" id="L1369" title="1 of 4 branches missed.">        return numSources &gt; getMinRequiredSources() &amp;&amp; numReadings &gt;= numSources;</span>
+    }
+
+    /**
+     * Estimates position based on provided located radio sources and readings of such
+     * sources at an unknown location.
+     *
+     * @return estimated position.
+     * @throws LockedException          if estimator is locked.
+     * @throws NotReadyException        if estimator is not ready.
+     * @throws RobustEstimatorException if estimation fails for some other reason.
+     */
+    public P estimate() throws LockedException, NotReadyException, RobustEstimatorException {
+<span class="fc bfc" id="L1382" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L1383">            throw new LockedException();</span>
+        }
+
+        // create inner estimators
+<span class="fc" id="L1387">        buildEstimators();</span>
+<span class="fc" id="L1388">        setupEstimators();</span>
+
+<span class="pc bpc" id="L1390" title="2 of 6 branches missed.">        if (!isReady() || !rssiEstimator.isReady() || !rangingEstimator.isReady()) {</span>
+<span class="fc" id="L1391">            throw new NotReadyException();</span>
+        }
+
+<span class="fc" id="L1394">        locked = true;</span>
+<span class="pc bpc" id="L1395" title="1 of 2 branches missed.">        if (listener != null) {</span>
+<span class="fc" id="L1396">            listener.onEstimateStart(this);</span>
+        }
+
+        // estimate coarse position using RSSI data
+<span class="fc" id="L1400">        final var coarsePosition = SequentialPositionEstimatorHelper.estimateOrNull(rssiEstimator);</span>
+
+        // use coarse position as initial position for ranging estimation
+<span class="pc bpc" id="L1403" title="1 of 2 branches missed.">        if (coarsePosition != null) {</span>
+<span class="fc" id="L1404">            rangingEstimator.setInitialPosition(coarsePosition);</span>
+        }
+
+        try {
+<span class="fc" id="L1408">            final var result = rangingEstimator.estimate();</span>
+
+<span class="pc bpc" id="L1410" title="1 of 2 branches missed.">            if (listener != null) {</span>
+<span class="fc" id="L1411">                listener.onEstimateEnd(this);</span>
+            }
+
+<span class="fc" id="L1414">            return result;</span>
+        } finally {
+<span class="fc" id="L1416">            locked = false;</span>
+        }
+    }
+
+    /**
+     * Gets data related to inliers found after estimation.
+     *
+     * @return data related to inliers found after estimation.
+     */
+    public InliersData getInliersData() {
+<span class="fc bfc" id="L1426" title="All 2 branches covered.">        return rangingEstimator != null ? rangingEstimator.getInliersData() : null;</span>
+    }
+
+    /**
+     * Gets known positions of radio sources used internally to solve lateration.
+     *
+     * @return known positions used internally.
+     */
+    public P[] getPositions() {
+<span class="fc bfc" id="L1435" title="All 2 branches covered.">        return rangingEstimator != null ? rangingEstimator.getPositions() : null;</span>
+    }
+
+    /**
+     * Gets Euclidean distances from known located radio sources to the location of
+     * provided readings in a fingerprint.
+     * Distance values are used internally to solve lateration.
+     *
+     * @return Euclidean distances used internally.
+     */
+    public double[] getDistances() {
+<span class="fc bfc" id="L1446" title="All 2 branches covered.">        return rangingEstimator != null ? rangingEstimator.getDistances() : null;</span>
+    }
+
+    /**
+     * Gets standard deviation distances from known located radio sources to the
+     * location of provided readings in a fingerprint.
+     * Distance standard deviations are used internally to solve lateration.
+     *
+     * @return standard deviations used internally.
+     */
+    public double[] getDistanceStandardDeviations() {
+<span class="pc bpc" id="L1457" title="1 of 2 branches missed.">        return rangingEstimator != null ? rangingEstimator.getDistanceStandardDeviations() : null;</span>
+    }
+
+    /**
+     * Gets estimated covariance of estimated position if available.
+     * This is only available when result has been refined and covariance is kept.
+     *
+     * @return estimated covariance or null.
+     */
+    public Matrix getCovariance() {
+<span class="fc bfc" id="L1467" title="All 2 branches covered.">        return rangingEstimator != null ? rangingEstimator.getCovariance() : null;</span>
+    }
+
+    /**
+     * Gets estimated position.
+     *
+     * @return estimated position.
+     */
+    public P getEstimatedPosition() {
+<span class="fc bfc" id="L1476" title="All 2 branches covered.">        return rangingEstimator != null ? rangingEstimator.getEstimatedPosition() : null;</span>
+    }
+
+    /**
+     * Gets number of dimensions of provided points.
+     *
+     * @return number of dimensions of provided points.
+     */
+    public abstract int getNumberOfDimensions();
+
+    /**
+     * Gets minimum required number of located radio sources to perform lateration.
+     *
+     * @return minimum required number of located radio sources to perform
+     * lateration.
+     */
+    public abstract int getMinRequiredSources();
+
+    /**
+     * Builds ranging and RSSI internal estimators.
+     */
+    protected abstract void buildEstimators();
+
+    /**
+     * Setups ranging and RSSI internal estimators.
+     *
+     * @throws LockedException if estimator is locked.
+     */
+    @SuppressWarnings(&quot;DuplicatedCode&quot;)
+    private void setupEstimators() throws LockedException {
+<span class="fc bfc" id="L1506" title="All 2 branches covered.">        if (fingerprint != null) {</span>
+            // builds separated RSSI and ranging readings
+<span class="fc" id="L1508">            final var readings = fingerprint.getReadings();</span>
+
+<span class="fc" id="L1510">            final var rangingReadings = new ArrayList&lt;RangingReading&lt;RadioSource&gt;&gt;();</span>
+<span class="fc" id="L1511">            final var rssiReadings = new ArrayList&lt;RssiReading&lt;RadioSource&gt;&gt;();</span>
+
+<span class="fc bfc" id="L1513" title="All 2 branches covered.">            for (final var reading : readings) {</span>
+<span class="fc" id="L1514">                rangingReadings.add(SequentialPositionEstimatorHelper.createRangingReading(reading));</span>
+<span class="fc" id="L1515">                rssiReadings.add(SequentialPositionEstimatorHelper.createRssiReading(reading));</span>
+<span class="fc" id="L1516">            }</span>
+
+<span class="fc" id="L1518">            final var rssiFingerprint = new RssiFingerprint&lt;&gt;(rssiReadings);</span>
+<span class="fc" id="L1519">            final var rangingFingerprint = new RangingFingerprint&lt;&gt;(rangingReadings);</span>
+
+            // set data and configuration on both internal estimators
+<span class="fc" id="L1522">            final var rssiSettings = new InnerEstimatorSettings&lt;&gt;(useRssiRadioSourcePositionCovariance,</span>
+                    evenlyDistributeRssiReadings, rssiFallbackDistanceStandardDeviation, 2.0f * progressDelta,
+<span class="fc" id="L1524">                    rssiConfidence, rssiMaxIterations, refineResult, keepCovariance, initialPosition,</span>
+                    useRssiLinearSolver, useRssiHomogeneousLinearSolver, refineRssiPreliminarySolutions,
+                    sourceQualityScores, fingerprintReadingsQualityScores,
+                    rssiPreliminarySubsetSize);
+<span class="fc" id="L1528">            SequentialPositionEstimatorHelper.configure(rssiEstimator, sources, rssiFingerprint, rssiSettings,</span>
+<span class="fc" id="L1529">                    SequentialPositionEstimatorHelper.rssiProgressListener(</span>
+<span class="fc" id="L1530">                            progress -&gt; notifyProgressChange(0.5f * progress)));</span>
+
+<span class="fc" id="L1532">            final var rangingSettings = new InnerEstimatorSettings&lt;&gt;(useRangingRadioSourcePositionCovariance,</span>
+                    evenlyDistributeRangingReadings, rangingFallbackDistanceStandardDeviation, 2.0f * progressDelta,
+                    rangingConfidence, rangingMaxIterations, null, keepCovariance, initialPosition,
+                    useRangingLinearSolver, useRangingHomogeneousLinearSolver, refineRangingPreliminarySolutions,
+                    sourceQualityScores, fingerprintReadingsQualityScores,
+                    rangingPreliminarySubsetSize);
+<span class="fc" id="L1538">            SequentialPositionEstimatorHelper.configure(rangingEstimator, sources, rangingFingerprint, rangingSettings,</span>
+<span class="fc" id="L1539">                    SequentialPositionEstimatorHelper.rangingProgressListener(</span>
+<span class="fc" id="L1540">                            progress -&gt; notifyProgressChange(0.5f + 0.5f * progress)));</span>
+        }
+<span class="fc" id="L1542">    }</span>
+
+    /**
+     * Internally sets located radio sources used for lateration.
+     *
+     * @param sources located radio sources used for lateration.
+     * @throws IllegalArgumentException if provided value is null or the number of
+     *                                  provided sources is less than the required minimum.
+     */
+    private void internalSetSources(final List&lt;? extends RadioSourceLocated&lt;P&gt;&gt; sources) {
+<span class="fc" id="L1552">        PositionEstimatorHelper.checkSources(sources, getMinRequiredSources());</span>
+
+<span class="fc" id="L1554">        this.sources = sources;</span>
+<span class="fc" id="L1555">    }</span>
+
+    /**
+     * Internally sets fingerprint containing readings at an unknown location for
+     * provided located radio sources.
+     *
+     * @param fingerprint fingerprint containing readings at an unknown location for
+     *                    provided located radio sources.
+     * @throws IllegalArgumentException if provided value is null.
+     */
+    private void internalSetFingerprint(
+            final RangingAndRssiFingerprint&lt;? extends RadioSource, ? extends RangingAndRssiReading&lt;?
+                    extends RadioSource&gt;&gt; fingerprint) {
+<span class="fc bfc" id="L1568" title="All 2 branches covered.">        if (fingerprint == null) {</span>
+<span class="fc" id="L1569">            throw new IllegalArgumentException();</span>
+        }
+
+<span class="fc" id="L1572">        this.fingerprint = fingerprint;</span>
+<span class="fc" id="L1573">    }</span>
+
+    /**
+     * Sets quality scores corresponding to each provided located radio source.
+     * This method is used internally and does not check whether instance is
+     * locked or not.
+     *
+     * @param sourceQualityScores quality scores to be set.
+     * @throws IllegalArgumentException if provided quality scores length
+     *                                  is smaller than 3 samples for 2D or 4 samples for 3D.
+     */
+    private void internalSetSourceQualityScores(final double[] sourceQualityScores) {
+<span class="fc" id="L1585">        PositionEstimatorHelper.checkQualityScores(sourceQualityScores, getMinRequiredSources());</span>
+
+<span class="fc" id="L1587">        this.sourceQualityScores = sourceQualityScores;</span>
+<span class="fc" id="L1588">    }</span>
+
+    /**
+     * Sets quality scores corresponding to each provided reading within provided
+     * fingerprint.
+     * This method is used internally and does not check whether instance is locked
+     * or not.
+     *
+     * @param fingerprintReadingsQualityScores quality scores to be set.
+     * @throws IllegalArgumentException if provided quality scores length is
+     *                                  smaller than 3 samples for 2D or 4 samples for 3D.
+     */
+    private void internalSetFingerprintReadingsQualityScores(final double[] fingerprintReadingsQualityScores) {
+<span class="fc" id="L1601">        PositionEstimatorHelper.checkQualityScores(fingerprintReadingsQualityScores, getMinRequiredSources());</span>
+
+<span class="fc" id="L1603">        this.fingerprintReadingsQualityScores = fingerprintReadingsQualityScores;</span>
+<span class="fc" id="L1604">    }</span>
+
+    /**
+     * Notifies the listener, if any, of a change in the progress of the estimation.
+     *
+     * @param progress progress of the whole estimation.
+     */
+    private void notifyProgressChange(final float progress) {
+<span class="pc bpc" id="L1612" title="1 of 2 branches missed.">        if (listener != null) {</span>
+<span class="fc" id="L1613">            listener.onEstimateProgressChange(this, progress);</span>
+        }
+<span class="fc" id="L1615">    }</span>
+
+    /**
+     * Base builder of {@link SequentialRobustRangingAndRssiPositionEstimator} instances. It only stores the provided
+     * values; {@link #build()} creates the estimator with its default values and then calls the setters of the provided
+     * values in a fixed order, so that the order of the calls to the builder does not change the result.
+     *
+     * @param &lt;P&gt; a {@link Point} type.
+     * @param &lt;E&gt; type of estimator being built.
+     * @param &lt;B&gt; type of builder.
+     */
+    public abstract static class Builder&lt;P extends Point&lt;?&gt;,
+            E extends SequentialRobustRangingAndRssiPositionEstimator&lt;P&gt;,
+            B extends Builder&lt;P, E, B&gt;&gt; {
+
+        /**
+         * Calls to setters of the provided values, iterated in the order in which they must be made.
+         */
+<span class="fc" id="L1633">        private final Map&lt;Setting, BuilderSetting&lt;E&gt;&gt; settings = new EnumMap&lt;&gt;(Setting.class);</span>
+
+        /**
+         * Constructor.
+         */
+<span class="fc" id="L1638">        Builder() {</span>
+<span class="fc" id="L1639">        }</span>
+
+        /**
+         * Sets robust method used for position estimation on ranging data.
+         *
+         * @param rangingRobustMethod robust method for ranging data.
+         * @return this builder.
+         */
+        public B rangingRobustMethod(final RobustEstimatorMethod rangingRobustMethod) {
+<span class="fc" id="L1648">            return set(Setting.RANGING_ROBUST_METHOD,</span>
+<span class="fc" id="L1649">                    estimator -&gt; estimator.setRangingRobustMethod(rangingRobustMethod));</span>
+        }
+
+        /**
+         * Sets robust method used for position estimation on RSSI data.
+         *
+         * @param rssiRobustMethod robust method for RSSI data.
+         * @return this builder.
+         */
+        public B rssiRobustMethod(final RobustEstimatorMethod rssiRobustMethod) {
+<span class="fc" id="L1659">            return set(Setting.RSSI_ROBUST_METHOD, estimator -&gt; estimator.setRssiRobustMethod(rssiRobustMethod));</span>
+        }
+
+        /**
+         * Sets located radio sources used for lateration.
+         *
+         * @param sources located radio sources.
+         * @return this builder.
+         */
+        public B sources(final List&lt;? extends RadioSourceLocated&lt;P&gt;&gt; sources) {
+<span class="fc" id="L1669">            return set(Setting.SOURCES, estimator -&gt; estimator.setSources(sources));</span>
+        }
+
+        /**
+         * Sets fingerprint containing readings at an unknown location.
+         *
+         * @param fingerprint fingerprint containing readings at an unknown location.
+         * @return this builder.
+         */
+        public B fingerprint(
+                final RangingAndRssiFingerprint&lt;? extends RadioSource,
+                ? extends RangingAndRssiReading&lt;? extends RadioSource&gt;&gt; fingerprint) {
+<span class="fc" id="L1681">            return set(Setting.FINGERPRINT, estimator -&gt; estimator.setFingerprint(fingerprint));</span>
+        }
+
+        /**
+         * Sets initial position to start position estimation.
+         *
+         * @param initialPosition initial position.
+         * @return this builder.
+         */
+        public B initialPosition(final P initialPosition) {
+<span class="fc" id="L1691">            return set(Setting.INITIAL_POSITION, estimator -&gt; estimator.setInitialPosition(initialPosition));</span>
+        }
+
+        /**
+         * Sets quality scores of the radio sources.
+         *
+         * @param sourceQualityScores quality scores of the radio sources.
+         * @return this builder.
+         */
+        public B sourceQualityScores(final double[] sourceQualityScores) {
+<span class="fc" id="L1701">            return set(Setting.SOURCE_QUALITY_SCORES,</span>
+<span class="fc" id="L1702">                    estimator -&gt; estimator.setSourceQualityScores(sourceQualityScores));</span>
+        }
+
+        /**
+         * Sets quality scores of the fingerprint readings.
+         *
+         * @param fingerprintReadingsQualityScores quality scores of the fingerprint readings.
+         * @return this builder.
+         */
+        public B fingerprintReadingsQualityScores(final double[] fingerprintReadingsQualityScores) {
+<span class="fc" id="L1712">            return set(Setting.FINGERPRINT_READINGS_QUALITY_SCORES,</span>
+<span class="fc" id="L1713">                    estimator -&gt; estimator.setFingerprintReadingsQualityScores(fingerprintReadingsQualityScores));</span>
+        }
+
+        /**
+         * Sets size of preliminary subsets used on ranging data.
+         *
+         * @param rangingPreliminarySubsetSize size of preliminary subsets for ranging data.
+         * @return this builder.
+         */
+        public B rangingPreliminarySubsetSize(final int rangingPreliminarySubsetSize) {
+<span class="fc" id="L1723">            return set(Setting.RANGING_PRELIMINARY_SUBSET_SIZE,</span>
+<span class="fc" id="L1724">                    estimator -&gt; estimator.setRangingPreliminarySubsetSize(rangingPreliminarySubsetSize));</span>
+        }
+
+        /**
+         * Sets size of preliminary subsets used on RSSI data.
+         *
+         * @param rssiPreliminarySubsetSize size of preliminary subsets for RSSI data.
+         * @return this builder.
+         */
+        public B rssiPreliminarySubsetSize(final int rssiPreliminarySubsetSize) {
+<span class="fc" id="L1734">            return set(Setting.RSSI_PRELIMINARY_SUBSET_SIZE,</span>
+<span class="fc" id="L1735">                    estimator -&gt; estimator.setRssiPreliminarySubsetSize(rssiPreliminarySubsetSize));</span>
+        }
+
+        /**
+         * Specifies whether radio source position covariance is taken into account on ranging data.
+         *
+         * @param rangingRadioSourcePositionCovarianceUsed true to take it into account for ranging data.
+         * @return this builder.
+         */
+        public B rangingRadioSourcePositionCovarianceUsed(final boolean rangingRadioSourcePositionCovarianceUsed) {
+<span class="fc" id="L1745">            return set(Setting.RANGING_RADIO_SOURCE_POSITION_COVARIANCE_USED,</span>
+<span class="fc" id="L1746">                    estimator -&gt; estimator.setRangingRadioSourcePositionCovarianceUsed(</span>
+                            rangingRadioSourcePositionCovarianceUsed));
+        }
+
+        /**
+         * Specifies whether radio source position covariance is taken into account on RSSI data.
+         *
+         * @param rssiRadioSourcePositionCovarianceUsed true to take it into account for RSSI data.
+         * @return this builder.
+         */
+        public B rssiRadioSourcePositionCovarianceUsed(final boolean rssiRadioSourcePositionCovarianceUsed) {
+<span class="fc" id="L1757">            return set(Setting.RSSI_RADIO_SOURCE_POSITION_COVARIANCE_USED,</span>
+<span class="fc" id="L1758">                    estimator -&gt; estimator.setRssiRadioSourcePositionCovarianceUsed(</span>
+                            rssiRadioSourcePositionCovarianceUsed));
+        }
+
+        /**
+         * Specifies whether ranging readings are evenly distributed among radio sources.
+         *
+         * @param rangingReadingsEvenlyDistributed true to distribute ranging readings evenly.
+         * @return this builder.
+         */
+        public B rangingReadingsEvenlyDistributed(final boolean rangingReadingsEvenlyDistributed) {
+<span class="fc" id="L1769">            return set(Setting.RANGING_READINGS_EVENLY_DISTRIBUTED,</span>
+<span class="fc" id="L1770">                    estimator -&gt; estimator.setRangingReadingsEvenlyDistributed(rangingReadingsEvenlyDistributed));</span>
+        }
+
+        /**
+         * Specifies whether RSSI readings are evenly distributed among radio sources.
+         *
+         * @param rssiReadingsEvenlyDistributed true to distribute RSSI readings evenly.
+         * @return this builder.
+         */
+        public B rssiReadingsEvenlyDistributed(final boolean rssiReadingsEvenlyDistributed) {
+<span class="fc" id="L1780">            return set(Setting.RSSI_READINGS_EVENLY_DISTRIBUTED,</span>
+<span class="fc" id="L1781">                    estimator -&gt; estimator.setRssiReadingsEvenlyDistributed(rssiReadingsEvenlyDistributed));</span>
+        }
+
+        /**
+         * Sets distance standard deviation used on ranging data when none can be determined.
+         *
+         * @param rangingFallbackDistanceStandardDeviation fallback distance standard deviation for ranging data.
+         * @return this builder.
+         */
+        public B rangingFallbackDistanceStandardDeviation(final double rangingFallbackDistanceStandardDeviation) {
+<span class="fc" id="L1791">            return set(Setting.RANGING_FALLBACK_DISTANCE_STANDARD_DEVIATION,</span>
+<span class="fc" id="L1792">                    estimator -&gt; estimator.setRangingFallbackDistanceStandardDeviation(</span>
+                            rangingFallbackDistanceStandardDeviation));
+        }
+
+        /**
+         * Sets distance standard deviation used on RSSI data when none can be determined.
+         *
+         * @param rssiFallbackDistanceStandardDeviation fallback distance standard deviation for RSSI data.
+         * @return this builder.
+         */
+        public B rssiFallbackDistanceStandardDeviation(final double rssiFallbackDistanceStandardDeviation) {
+<span class="fc" id="L1803">            return set(Setting.RSSI_FALLBACK_DISTANCE_STANDARD_DEVIATION,</span>
+<span class="fc" id="L1804">                    estimator -&gt; estimator.setRssiFallbackDistanceStandardDeviation(</span>
+                            rssiFallbackDistanceStandardDeviation));
+        }
+
+        /**
+         * Sets amount of progress variation before notifying a progress change.
+         *
+         * @param progressDelta amount of progress variation.
+         * @return this builder.
+         */
+        public B progressDelta(final float progressDelta) {
+<span class="fc" id="L1815">            return set(Setting.PROGRESS_DELTA, estimator -&gt; estimator.setProgressDelta(progressDelta));</span>
+        }
+
+        /**
+         * Sets required confidence of the estimation on ranging data.
+         *
+         * @param rangingConfidence confidence for ranging data, between 0.0 and 1.0.
+         * @return this builder.
+         */
+        public B rangingConfidence(final double rangingConfidence) {
+<span class="fc" id="L1825">            return set(Setting.RANGING_CONFIDENCE, estimator -&gt; estimator.setRangingConfidence(rangingConfidence));</span>
+        }
+
+        /**
+         * Sets required confidence of the estimation on RSSI data.
+         *
+         * @param rssiConfidence confidence for RSSI data, between 0.0 and 1.0.
+         * @return this builder.
+         */
+        public B rssiConfidence(final double rssiConfidence) {
+<span class="fc" id="L1835">            return set(Setting.RSSI_CONFIDENCE, estimator -&gt; estimator.setRssiConfidence(rssiConfidence));</span>
+        }
+
+        /**
+         * Sets maximum allowed number of iterations on ranging data.
+         *
+         * @param rangingMaxIterations maximum number of iterations for ranging data.
+         * @return this builder.
+         */
+        public B rangingMaxIterations(final int rangingMaxIterations) {
+<span class="fc" id="L1845">            return set(Setting.RANGING_MAX_ITERATIONS,</span>
+<span class="fc" id="L1846">                    estimator -&gt; estimator.setRangingMaxIterations(rangingMaxIterations));</span>
+        }
+
+        /**
+         * Sets maximum allowed number of iterations on RSSI data.
+         *
+         * @param rssiMaxIterations maximum number of iterations for RSSI data.
+         * @return this builder.
+         */
+        public B rssiMaxIterations(final int rssiMaxIterations) {
+<span class="fc" id="L1856">            return set(Setting.RSSI_MAX_ITERATIONS, estimator -&gt; estimator.setRssiMaxIterations(rssiMaxIterations));</span>
+        }
+
+        /**
+         * Specifies whether the result is refined.
+         *
+         * @param resultRefined true to refine the result.
+         * @return this builder.
+         */
+        public B resultRefined(final boolean resultRefined) {
+<span class="fc" id="L1866">            return set(Setting.RESULT_REFINED, estimator -&gt; estimator.setResultRefined(resultRefined));</span>
+        }
+
+        /**
+         * Specifies whether covariance is kept after refining the result.
+         *
+         * @param covarianceKept true to keep covariance.
+         * @return this builder.
+         */
+        public B covarianceKept(final boolean covarianceKept) {
+<span class="fc" id="L1876">            return set(Setting.COVARIANCE_KEPT, estimator -&gt; estimator.setCovarianceKept(covarianceKept));</span>
+        }
+
+        /**
+         * Specifies whether a linear solver is used for preliminary solutions on ranging data.
+         *
+         * @param rangingLinearSolverUsed true to use a linear solver for ranging data.
+         * @return this builder.
+         */
+        public B rangingLinearSolverUsed(final boolean rangingLinearSolverUsed) {
+<span class="fc" id="L1886">            return set(Setting.RANGING_LINEAR_SOLVER_USED,</span>
+<span class="fc" id="L1887">                    estimator -&gt; estimator.setRangingLinearSolverUsed(rangingLinearSolverUsed));</span>
+        }
+
+        /**
+         * Specifies whether a linear solver is used for preliminary solutions on RSSI data.
+         *
+         * @param rssiLinearSolverUsed true to use a linear solver for RSSI data.
+         * @return this builder.
+         */
+        public B rssiLinearSolverUsed(final boolean rssiLinearSolverUsed) {
+<span class="fc" id="L1897">            return set(Setting.RSSI_LINEAR_SOLVER_USED,</span>
+<span class="fc" id="L1898">                    estimator -&gt; estimator.setRssiLinearSolverUsed(rssiLinearSolverUsed));</span>
+        }
+
+        /**
+         * Specifies whether the linear solver used on ranging data is homogeneous.
+         *
+         * @param rangingHomogeneousLinearSolverUsed true to use an homogeneous linear solver for ranging data.
+         * @return this builder.
+         */
+        public B rangingHomogeneousLinearSolverUsed(final boolean rangingHomogeneousLinearSolverUsed) {
+<span class="fc" id="L1908">            return set(Setting.RANGING_HOMOGENEOUS_LINEAR_SOLVER_USED,</span>
+<span class="fc" id="L1909">                    estimator -&gt; estimator.setRangingHomogeneousLinearSolverUsed(rangingHomogeneousLinearSolverUsed));</span>
+        }
+
+        /**
+         * Specifies whether the linear solver used on RSSI data is homogeneous.
+         *
+         * @param rssiHomogeneousLinearSolverUsed true to use an homogeneous linear solver for RSSI data.
+         * @return this builder.
+         */
+        public B rssiHomogeneousLinearSolverUsed(final boolean rssiHomogeneousLinearSolverUsed) {
+<span class="fc" id="L1919">            return set(Setting.RSSI_HOMOGENEOUS_LINEAR_SOLVER_USED,</span>
+<span class="fc" id="L1920">                    estimator -&gt; estimator.setRssiHomogeneousLinearSolverUsed(rssiHomogeneousLinearSolverUsed));</span>
+        }
+
+        /**
+         * Specifies whether preliminary solutions are refined on ranging data.
+         *
+         * @param rangingPreliminarySolutionRefined true to refine preliminary solutions for ranging data.
+         * @return this builder.
+         */
+        public B rangingPreliminarySolutionRefined(final boolean rangingPreliminarySolutionRefined) {
+<span class="fc" id="L1930">            return set(Setting.RANGING_PRELIMINARY_SOLUTION_REFINED,</span>
+<span class="fc" id="L1931">                    estimator -&gt; estimator.setRangingPreliminarySolutionRefined(rangingPreliminarySolutionRefined));</span>
+        }
+
+        /**
+         * Specifies whether preliminary solutions are refined on RSSI data.
+         *
+         * @param rssiPreliminarySolutionRefined true to refine preliminary solutions for RSSI data.
+         * @return this builder.
+         */
+        public B rssiPreliminarySolutionRefined(final boolean rssiPreliminarySolutionRefined) {
+<span class="fc" id="L1941">            return set(Setting.RSSI_PRELIMINARY_SOLUTION_REFINED,</span>
+<span class="fc" id="L1942">                    estimator -&gt; estimator.setRssiPreliminarySolutionRefined(rssiPreliminarySolutionRefined));</span>
+        }
+
+        /**
+         * Sets threshold to determine whether ranging samples are inliers.
+         *
+         * @param rangingThreshold threshold for ranging data, or null to use the default one.
+         * @return this builder.
+         */
+        public B rangingThreshold(final Double rangingThreshold) {
+<span class="fc" id="L1952">            return set(Setting.RANGING_THRESHOLD, estimator -&gt; estimator.setRangingThreshold(rangingThreshold));</span>
+        }
+
+        /**
+         * Sets threshold to determine whether RSSI samples are inliers.
+         *
+         * @param rssiThreshold threshold for RSSI data, or null to use the default one.
+         * @return this builder.
+         */
+        public B rssiThreshold(final Double rssiThreshold) {
+<span class="fc" id="L1962">            return set(Setting.RSSI_THRESHOLD, estimator -&gt; estimator.setRssiThreshold(rssiThreshold));</span>
+        }
+
+        /**
+         * Sets listener to be notified of events raised by the built estimator.
+         *
+         * @param listener listener to be notified of events.
+         * @return this builder.
+         */
+        public B listener(final SequentialRobustRangingAndRssiPositionEstimatorListener&lt;P&gt; listener) {
+<span class="fc" id="L1972">            return set(Setting.LISTENER, estimator -&gt; estimator.setListener(listener));</span>
+        }
+
+        /**
+         * Builds a new estimator with the values provided to this builder. Values which have not been provided
+         * keep their defaults. It can be called more than once, returning a new instance each time.
+         *
+         * @return a new estimator.
+         * @throws IllegalArgumentException if any of the provided values is rejected by the estimator: located
+         *                                  radio sources which are null or fewer than required, a null
+         *                                  fingerprint, preliminary subset sizes smaller than the required number
+         *                                  of sources, or a progress delta, confidences, maximum numbers of
+         *                                  iterations or quality scores out of range.
+         */
+        public E build() {
+<span class="fc" id="L1987">            final var estimator = create();</span>
+            try {
+<span class="fc bfc" id="L1989" title="All 2 branches covered.">                for (final var setting : settings.values()) {</span>
+<span class="fc" id="L1990">                    setting.applyTo(estimator);</span>
+<span class="fc" id="L1991">                }</span>
+<span class="nc" id="L1992">            } catch (final LockedException ignored) {</span>
+                // never happens
+<span class="fc" id="L1994">            }</span>
+<span class="fc" id="L1995">            return estimator;</span>
+        }
+
+        /**
+         * Gets this builder.
+         *
+         * @return this builder.
+         */
+        abstract B self();
+
+        /**
+         * Creates an estimator with default values.
+         *
+         * @return a new estimator.
+         */
+        abstract E create();
+
+        /**
+         * Stores the call to a setter, replacing any previous one for the same setting.
+         *
+         * @param setting setting being provided.
+         * @param call    call to the setter.
+         * @return this builder.
+         */
+        private B set(final Setting setting, final BuilderSetting&lt;E&gt; call) {
+<span class="fc" id="L2020">            settings.put(setting, call);</span>
+<span class="fc" id="L2021">            return self();</span>
+        }
+
+        /**
+         * Settings of the estimator, declared in the order in which their setters must be called.
+         */
+<span class="fc" id="L2027">        private enum Setting {</span>
+            /**
+             * Setting of rangingRobustMethod.
+             */
+<span class="fc" id="L2031">            RANGING_ROBUST_METHOD,</span>
+            /**
+             * Setting of rssiRobustMethod.
+             */
+<span class="fc" id="L2035">            RSSI_ROBUST_METHOD,</span>
+            /**
+             * Setting of sources.
+             */
+<span class="fc" id="L2039">            SOURCES,</span>
+            /**
+             * Setting of fingerprint.
+             */
+<span class="fc" id="L2043">            FINGERPRINT,</span>
+            /**
+             * Setting of initialPosition.
+             */
+<span class="fc" id="L2047">            INITIAL_POSITION,</span>
+            /**
+             * Setting of sourceQualityScores.
+             */
+<span class="fc" id="L2051">            SOURCE_QUALITY_SCORES,</span>
+            /**
+             * Setting of fingerprintReadingsQualityScores.
+             */
+<span class="fc" id="L2055">            FINGERPRINT_READINGS_QUALITY_SCORES,</span>
+            /**
+             * Setting of rangingPreliminarySubsetSize.
+             */
+<span class="fc" id="L2059">            RANGING_PRELIMINARY_SUBSET_SIZE,</span>
+            /**
+             * Setting of rssiPreliminarySubsetSize.
+             */
+<span class="fc" id="L2063">            RSSI_PRELIMINARY_SUBSET_SIZE,</span>
+            /**
+             * Setting of rangingRadioSourcePositionCovarianceUsed.
+             */
+<span class="fc" id="L2067">            RANGING_RADIO_SOURCE_POSITION_COVARIANCE_USED,</span>
+            /**
+             * Setting of rssiRadioSourcePositionCovarianceUsed.
+             */
+<span class="fc" id="L2071">            RSSI_RADIO_SOURCE_POSITION_COVARIANCE_USED,</span>
+            /**
+             * Setting of rangingReadingsEvenlyDistributed.
+             */
+<span class="fc" id="L2075">            RANGING_READINGS_EVENLY_DISTRIBUTED,</span>
+            /**
+             * Setting of rssiReadingsEvenlyDistributed.
+             */
+<span class="fc" id="L2079">            RSSI_READINGS_EVENLY_DISTRIBUTED,</span>
+            /**
+             * Setting of rangingFallbackDistanceStandardDeviation.
+             */
+<span class="fc" id="L2083">            RANGING_FALLBACK_DISTANCE_STANDARD_DEVIATION,</span>
+            /**
+             * Setting of rssiFallbackDistanceStandardDeviation.
+             */
+<span class="fc" id="L2087">            RSSI_FALLBACK_DISTANCE_STANDARD_DEVIATION,</span>
+            /**
+             * Setting of progressDelta.
+             */
+<span class="fc" id="L2091">            PROGRESS_DELTA,</span>
+            /**
+             * Setting of rangingConfidence.
+             */
+<span class="fc" id="L2095">            RANGING_CONFIDENCE,</span>
+            /**
+             * Setting of rssiConfidence.
+             */
+<span class="fc" id="L2099">            RSSI_CONFIDENCE,</span>
+            /**
+             * Setting of rangingMaxIterations.
+             */
+<span class="fc" id="L2103">            RANGING_MAX_ITERATIONS,</span>
+            /**
+             * Setting of rssiMaxIterations.
+             */
+<span class="fc" id="L2107">            RSSI_MAX_ITERATIONS,</span>
+            /**
+             * Setting of resultRefined.
+             */
+<span class="fc" id="L2111">            RESULT_REFINED,</span>
+            /**
+             * Setting of covarianceKept.
+             */
+<span class="fc" id="L2115">            COVARIANCE_KEPT,</span>
+            /**
+             * Setting of rangingLinearSolverUsed.
+             */
+<span class="fc" id="L2119">            RANGING_LINEAR_SOLVER_USED,</span>
+            /**
+             * Setting of rssiLinearSolverUsed.
+             */
+<span class="fc" id="L2123">            RSSI_LINEAR_SOLVER_USED,</span>
+            /**
+             * Setting of rangingHomogeneousLinearSolverUsed.
+             */
+<span class="fc" id="L2127">            RANGING_HOMOGENEOUS_LINEAR_SOLVER_USED,</span>
+            /**
+             * Setting of rssiHomogeneousLinearSolverUsed.
+             */
+<span class="fc" id="L2131">            RSSI_HOMOGENEOUS_LINEAR_SOLVER_USED,</span>
+            /**
+             * Setting of rangingPreliminarySolutionRefined.
+             */
+<span class="fc" id="L2135">            RANGING_PRELIMINARY_SOLUTION_REFINED,</span>
+            /**
+             * Setting of rssiPreliminarySolutionRefined.
+             */
+<span class="fc" id="L2139">            RSSI_PRELIMINARY_SOLUTION_REFINED,</span>
+            /**
+             * Setting of rangingThreshold.
+             */
+<span class="fc" id="L2143">            RANGING_THRESHOLD,</span>
+            /**
+             * Setting of rssiThreshold.
+             */
+<span class="fc" id="L2147">            RSSI_THRESHOLD,</span>
+            /**
+             * Setting of listener.
+             */
+<span class="fc" id="L2151">            LISTENER</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

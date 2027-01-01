@@ -1,0 +1,305 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SequentialRobustRangingAndRssiRadioSourceEstimator2D.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">com.irurueta:irurueta-navigation-indoor</a> &gt; <a href="index.source.html" class="el_package">com.irurueta.navigation.indoor.radiosource</a> &gt; <span class="el_source">SequentialRobustRangingAndRssiRadioSourceEstimator2D.java</span></div><h1>SequentialRobustRangingAndRssiRadioSourceEstimator2D.java</h1><pre class="source lang-java linenums">/*
+ * Copyright (C) 2018 Alberto Irurueta Carro (alberto@irurueta.com)
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *         http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.irurueta.navigation.indoor.radiosource;
+
+import com.irurueta.geometry.Point2D;
+import com.irurueta.navigation.LockedException;
+import com.irurueta.navigation.indoor.RadioSource;
+import com.irurueta.navigation.indoor.RadioSourceWithPowerAndLocated;
+import com.irurueta.navigation.indoor.RangingAndRssiReadingLocated;
+
+import java.util.List;
+
+/**
+ * Robustly estimates 2D position, transmitted power and path-loss exponent of a radio
+ * source (e.g. Wi-Fi access point or bluetooth beacon), by discarding
+ * outliers and assuming that the ranging data is available to obtain position with
+ * greater accuracy and that the radio source emits isotropically following the
+ * expression below:
+ * Pr = Pt*Gt*Gr*lambda^2 / (4*pi*d)^2,
+ * where Pr is the received power (expressed in mW),
+ * Gt is the Gain of the transmission antenna
+ * Gr is the Gain of the receiver antenna
+ * d is the distance between emitter and receiver
+ * and lambda is the wavelength and is equal to: lambda = c / f,
+ * where c is the speed of light
+ * and f is the carrier frequency of the radio signal.
+ * &lt;p&gt;
+ * Implementations of this class sequentially estimate position and then remaining
+ * parameters. First ranging data is used to robustly estimate position and then
+ * remaining parameters are robustly estimated using former estimated position as
+ * an initial guess.
+ * &lt;p&gt;
+ * Because usually information about the antenna of the radio source cannot be
+ * retrieved (because many measurements are made on unknown devices where
+ * physical access is not possible), this implementation will estimate the
+ * equivalent transmitted power as: Pte = Pt * Gt * Gr.
+ * If Readings contain RSSI standard deviations, those values will be used,
+ * otherwise it will be assumed an RSSI standard deviation of 1 dB.
+ * &lt;p&gt;
+ * Implementations of this class might produce more stable positions of estimated
+ * radio sources than implementations of RobustRangingAndRssiRadioSourceEstimator2D.
+ *
+ * @param &lt;S&gt; a {@link RadioSource} type.
+ */
+public class SequentialRobustRangingAndRssiRadioSourceEstimator2D&lt;S extends RadioSource&gt; extends
+        SequentialRobustRangingAndRssiRadioSourceEstimator&lt;S, Point2D&gt; {
+
+    /**
+     * Constructor.
+     */
+<span class="fc" id="L64">    public SequentialRobustRangingAndRssiRadioSourceEstimator2D() {</span>
+<span class="fc" id="L65">        rangingPreliminarySubsetSize = rssiPreliminarySubsetSize = getMinReadings();</span>
+<span class="fc" id="L66">    }</span>
+
+    /**
+     * Constructor.
+     *
+     * @param listener listener in charge of attending events raised by this instance.
+     */
+    public SequentialRobustRangingAndRssiRadioSourceEstimator2D(
+            final SequentialRobustRangingAndRssiRadioSourceEstimatorListener&lt;S, Point2D&gt; listener) {
+<span class="fc" id="L75">        super(listener);</span>
+<span class="fc" id="L76">        rangingPreliminarySubsetSize = rssiPreliminarySubsetSize = getMinReadings();</span>
+<span class="fc" id="L77">    }</span>
+
+    /**
+     * Constructor.
+     * Sets signal readings belonging to the same radio source.
+     *
+     * @param qualityScores quality scores corresponding to each provided sample.
+     *                      The larger the score value the better the quality of
+     *                      the sample.
+     * @param readings      signal readings belonging to the same radio source.
+     * @throws IllegalArgumentException if readings are not valid, quality scores is
+     *                                  null, or length of quality scores is less than required minimum.
+     */
+    public SequentialRobustRangingAndRssiRadioSourceEstimator2D(
+            final double[] qualityScores, final List&lt;? extends RangingAndRssiReadingLocated&lt;S, Point2D&gt;&gt; readings) {
+<span class="fc" id="L92">        super(qualityScores, readings);</span>
+<span class="fc" id="L93">        rangingPreliminarySubsetSize = rssiPreliminarySubsetSize = getMinReadings();</span>
+<span class="fc" id="L94">    }</span>
+
+    /**
+     * Constructor.
+     * Sets signal readings belonging to the same radio source.
+     *
+     * @param qualityScores quality scores corresponding to each provided sample.
+     *                      The larger the score value the better the quality of
+     *                      the sample.
+     * @param readings      signal readings belonging to the same radio source.
+     * @param listener      listener in charge of attending events raised by this instance.
+     * @throws IllegalArgumentException if readings are not valid, quality scores is
+     *                                  null, or length of quality scores is less than required minimum.
+     */
+    public SequentialRobustRangingAndRssiRadioSourceEstimator2D(
+            final double[] qualityScores, final List&lt;? extends RangingAndRssiReadingLocated&lt;S, Point2D&gt;&gt; readings,
+            final SequentialRobustRangingAndRssiRadioSourceEstimatorListener&lt;S, Point2D&gt; listener) {
+<span class="fc" id="L111">        super(qualityScores, readings, listener);</span>
+<span class="fc" id="L112">        rangingPreliminarySubsetSize = rssiPreliminarySubsetSize = getMinReadings();</span>
+<span class="fc" id="L113">    }</span>
+
+    /**
+     * Gets minimum required number of readings to estimate
+     * power, position and path-loss exponent.
+     * This value depends on the number of parameters to
+     * be estimated, but for position only, this is 3
+     * readings.
+     *
+     * @return minimum required number of readings.
+     */
+    @Override
+    public int getMinReadings() {
+<span class="fc" id="L126">        var minReadings = Point2D.POINT2D_INHOMOGENEOUS_COORDINATES_LENGTH;</span>
+<span class="fc bfc" id="L127" title="All 2 branches covered.">        if (isTransmittedPowerEstimationEnabled()) {</span>
+<span class="fc" id="L128">            minReadings++;</span>
+        }
+<span class="fc bfc" id="L130" title="All 2 branches covered.">        if (isPathLossEstimationEnabled()) {</span>
+<span class="fc" id="L131">            minReadings++;</span>
+        }
+<span class="fc" id="L133">        return ++minReadings;</span>
+    }
+
+    /**
+     * Gets number of dimensions of position points.
+     *
+     * @return always returns 2 dimensions.
+     */
+    @Override
+    public int getNumberOfDimensions() {
+<span class="fc" id="L143">        return Point2D.POINT2D_INHOMOGENEOUS_COORDINATES_LENGTH;</span>
+    }
+
+    /**
+     * Gets estimated located radio source with estimated transmitted power.
+     *
+     * @return estimated located radio source with estimated transmitted power or null.
+     */
+    @Override
+    @SuppressWarnings({&quot;unchecked&quot;, &quot;DuplicatedCode&quot;})
+    public RadioSourceWithPowerAndLocated&lt;Point2D&gt; getEstimatedRadioSource() {
+<span class="fc" id="L154">        final var readings = getReadings();</span>
+<span class="pc bpc" id="L155" title="2 of 4 branches missed.">        if (readings == null || readings.isEmpty()) {</span>
+<span class="nc" id="L156">            return null;</span>
+        }
+<span class="fc" id="L158">        final var source = readings.getFirst().getSource();</span>
+
+<span class="fc" id="L160">        final var estimatedPosition = getEstimatedPosition();</span>
+<span class="pc bpc" id="L161" title="1 of 2 branches missed.">        if (estimatedPosition == null) {</span>
+<span class="nc" id="L162">            return null;</span>
+        }
+
+<span class="fc" id="L165">        return LocatedRadioSources.withPower2D(source, estimatedPosition, getEstimatedPositionCovariance(),</span>
+<span class="fc" id="L166">                new PowerEstimation(getEstimatedTransmittedPowerdBm(), getEstimatedTransmittedPowerVariance(),</span>
+<span class="fc" id="L167">                        getEstimatedPathLossExponent(), getEstimatedPathLossExponentVariance()),</span>
+                false);
+    }
+
+    /**
+     * Creates a builder of {@link SequentialRobustRangingAndRssiRadioSourceEstimator2D} instances.
+     *
+     * @param &lt;S&gt; a {@link RadioSource} type.
+     * @return a new builder.
+     */
+    public static &lt;S extends RadioSource&gt; Builder&lt;S&gt; builder() {
+<span class="fc" id="L178">        return new Builder&lt;&gt;();</span>
+    }
+
+    /**
+     * Builds ranging estimator.
+     */
+    @Override
+    protected void buildRangingEstimatorIfNeeded() {
+<span class="pc bpc" id="L186" title="1 of 4 branches missed.">        if (rangingEstimator == null || rangingEstimator.getMethod() != rangingRobustMethod) {</span>
+<span class="fc" id="L187">            rangingEstimator = RobustRangingRadioSourceEstimator2D.create(rangingRobustMethod);</span>
+        }
+<span class="fc" id="L189">    }</span>
+
+    /**
+     * build RSSI estimator.
+     *
+     * @throws LockedException if estimator is locked.
+     */
+    @Override
+    protected void buildRssiEstimatorIfNeeded() throws LockedException {
+<span class="pc bpc" id="L198" title="1 of 4 branches missed.">        if (rssiEstimator == null || rssiEstimator.getMethod() != rssiRobustMethod) {</span>
+<span class="fc" id="L199">            rssiEstimator = RobustRssiRadioSourceEstimator2D.create(rssiRobustMethod);</span>
+
+            //rssi estimator will never need position estimator, but to
+            //ensure it is ready we need to provide an initial position
+<span class="fc" id="L203">            rssiEstimator.setPositionEstimationEnabled(false);</span>
+<span class="fc" id="L204">            rssiEstimator.setInitialPosition(Point2D.create());</span>
+        }
+<span class="fc" id="L206">    }</span>
+
+    /**
+     * Setups ranging estimator.
+     *
+     * @throws LockedException if estimator is locked.
+     */
+    @Override
+    protected void setupRangingEstimator() throws LockedException {
+<span class="fc" id="L215">        super.setupRangingEstimator();</span>
+
+<span class="pc bpc" id="L217" title="1 of 6 branches missed.">        switch (rangingRobustMethod) {</span>
+            case RANSAC -&gt;
+<span class="fc" id="L219">                ((RANSACRobustRangingRadioSourceEstimator2D&lt;S&gt;) rangingEstimator).setThreshold(</span>
+<span class="fc bfc" id="L220" title="All 2 branches covered.">                        rangingThreshold != null ? rangingThreshold</span>
+<span class="fc" id="L221">                                : RANSACRobustRangingRadioSourceEstimator2D.DEFAULT_THRESHOLD);</span>
+            case LMEDS -&gt;
+<span class="fc" id="L223">                ((LMedSRobustRangingRadioSourceEstimator2D&lt;S&gt;) rangingEstimator).setStopThreshold(</span>
+<span class="pc bpc" id="L224" title="1 of 2 branches missed.">                        rangingThreshold != null ? rangingThreshold</span>
+<span class="fc" id="L225">                                : LMedSRobustRangingRadioSourceEstimator2D.DEFAULT_STOP_THRESHOLD);</span>
+            case MSAC -&gt;
+<span class="fc" id="L227">                ((MSACRobustRangingRadioSourceEstimator2D&lt;S&gt;) rangingEstimator).setThreshold(</span>
+<span class="pc bpc" id="L228" title="1 of 2 branches missed.">                        rangingThreshold != null ? rangingThreshold</span>
+<span class="fc" id="L229">                                : MSACRobustRangingRadioSourceEstimator2D.DEFAULT_THRESHOLD);</span>
+            case PROSAC -&gt;
+<span class="fc" id="L231">                ((PROSACRobustRangingRadioSourceEstimator2D&lt;S&gt;) rangingEstimator).setThreshold(</span>
+<span class="pc bpc" id="L232" title="1 of 2 branches missed.">                        rangingThreshold != null ? rangingThreshold</span>
+<span class="fc" id="L233">                                : PROSACRobustRangingRadioSourceEstimator2D.DEFAULT_THRESHOLD);</span>
+            case PROMEDS -&gt;
+<span class="fc" id="L235">                ((PROMedSRobustRangingRadioSourceEstimator2D&lt;S&gt;) rangingEstimator).setStopThreshold(</span>
+<span class="pc bpc" id="L236" title="1 of 2 branches missed.">                        rangingThreshold != null ? rangingThreshold</span>
+<span class="fc" id="L237">                                : PROMedSRobustRangingRadioSourceEstimator2D.DEFAULT_STOP_THRESHOLD);</span>
+            default -&gt; {
+                // nothing to be set up
+            }
+        }
+<span class="fc" id="L242">    }</span>
+
+    /**
+     * Setups RSSI estimator.
+     *
+     * @throws LockedException if estimator is locked.
+     */
+    @Override
+    protected void setupRssiEstimator() throws LockedException {
+<span class="fc" id="L251">        super.setupRssiEstimator();</span>
+
+<span class="pc bpc" id="L253" title="1 of 6 branches missed.">        switch (rssiRobustMethod) {</span>
+            case RANSAC -&gt;
+<span class="fc" id="L255">                ((RANSACRobustRssiRadioSourceEstimator2D&lt;S&gt;) rssiEstimator).setThreshold(</span>
+<span class="pc bpc" id="L256" title="1 of 2 branches missed.">                        rssiThreshold != null ? rssiThreshold</span>
+<span class="fc" id="L257">                                : RANSACRobustRssiRadioSourceEstimator2D.DEFAULT_THRESHOLD);</span>
+            case LMEDS -&gt;
+<span class="fc" id="L259">                ((LMedSRobustRssiRadioSourceEstimator2D&lt;S&gt;) rssiEstimator).setStopThreshold(</span>
+<span class="pc bpc" id="L260" title="1 of 2 branches missed.">                        rssiThreshold != null ? rssiThreshold</span>
+<span class="fc" id="L261">                                : LMedSRobustRssiRadioSourceEstimator2D.DEFAULT_STOP_THRESHOLD);</span>
+            case MSAC -&gt;
+<span class="fc" id="L263">                ((MSACRobustRssiRadioSourceEstimator2D&lt;S&gt;) rssiEstimator).setThreshold(</span>
+<span class="fc bfc" id="L264" title="All 2 branches covered.">                        rssiThreshold != null ? rssiThreshold : MSACRobustRssiRadioSourceEstimator2D.DEFAULT_THRESHOLD);</span>
+            case PROSAC -&gt;
+<span class="fc" id="L266">                ((PROSACRobustRssiRadioSourceEstimator2D&lt;S&gt;) rssiEstimator).setThreshold(</span>
+<span class="pc bpc" id="L267" title="1 of 2 branches missed.">                        rssiThreshold != null ? rssiThreshold</span>
+<span class="fc" id="L268">                                : PROSACRobustRssiRadioSourceEstimator2D.DEFAULT_THRESHOLD);</span>
+            case PROMEDS -&gt;
+<span class="fc" id="L270">                ((PROMedSRobustRssiRadioSourceEstimator2D&lt;S&gt;) rssiEstimator).setStopThreshold(</span>
+<span class="pc bpc" id="L271" title="1 of 2 branches missed.">                        rssiThreshold != null ? rssiThreshold</span>
+<span class="fc" id="L272">                                : PROMedSRobustRssiRadioSourceEstimator2D.DEFAULT_STOP_THRESHOLD);</span>
+            default -&gt; {
+                // nothing to be set up
+            }
+        }
+<span class="fc" id="L277">    }</span>
+
+    /**
+     * Builder of {@link SequentialRobustRangingAndRssiRadioSourceEstimator2D} instances.
+     *
+     * @param &lt;S&gt; a {@link RadioSource} type.
+     */
+    public static final class Builder&lt;S extends RadioSource&gt;
+            extends SequentialRobustRangingAndRssiRadioSourceEstimator.Builder&lt;S, Point2D,
+            SequentialRobustRangingAndRssiRadioSourceEstimator2D&lt;S&gt;, Builder&lt;S&gt;&gt; {
+
+        /**
+         * Constructor.
+         */
+        private Builder() {
+        }
+
+        @Override
+        Builder&lt;S&gt; self() {
+<span class="fc" id="L296">            return this;</span>
+        }
+
+        @Override
+        SequentialRobustRangingAndRssiRadioSourceEstimator2D&lt;S&gt; create() {
+<span class="fc" id="L301">            return new SequentialRobustRangingAndRssiRadioSourceEstimator2D&lt;&gt;();</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

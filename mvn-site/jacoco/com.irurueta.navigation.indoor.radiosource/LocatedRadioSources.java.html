@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LocatedRadioSources.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">com.irurueta:irurueta-navigation-indoor</a> &gt; <a href="index.source.html" class="el_package">com.irurueta.navigation.indoor.radiosource</a> &gt; <span class="el_source">LocatedRadioSources.java</span></div><h1>LocatedRadioSources.java</h1><pre class="source lang-java linenums">/*
+ * Copyright (C) 2026 Alberto Irurueta Carro (alberto@irurueta.com)
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *         http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.irurueta.navigation.indoor.radiosource;
+
+import com.irurueta.algebra.Matrix;
+import com.irurueta.geometry.Point2D;
+import com.irurueta.geometry.Point3D;
+import com.irurueta.navigation.indoor.Beacon;
+import com.irurueta.navigation.indoor.BeaconLocated2D;
+import com.irurueta.navigation.indoor.BeaconLocated3D;
+import com.irurueta.navigation.indoor.BeaconWithPowerAndLocated2D;
+import com.irurueta.navigation.indoor.BeaconWithPowerAndLocated3D;
+import com.irurueta.navigation.indoor.RadioSource;
+import com.irurueta.navigation.indoor.RadioSourceLocated;
+import com.irurueta.navigation.indoor.RadioSourceWithPowerAndLocated;
+import com.irurueta.navigation.indoor.WifiAccessPoint;
+import com.irurueta.navigation.indoor.WifiAccessPointLocated2D;
+import com.irurueta.navigation.indoor.WifiAccessPointLocated3D;
+import com.irurueta.navigation.indoor.WifiAccessPointWithPowerAndLocated2D;
+import com.irurueta.navigation.indoor.WifiAccessPointWithPowerAndLocated3D;
+
+/**
+ * Builds the located radio sources returned by the radio source estimators.
+ */
+final class LocatedRadioSources {
+
+    /**
+     * Constructor.
+     */
+    private LocatedRadioSources() {
+    }
+
+    /**
+     * Builds a located 2D radio source.
+     *
+     * @param source             radio source being located.
+     * @param position           estimated position.
+     * @param positionCovariance covariance of the estimated position, can be null.
+     * @return the located radio source, or null if the type of source is not supported.
+     */
+    static RadioSourceLocated&lt;Point2D&gt; located2D(
+            final RadioSource source, final Point2D position, final Matrix positionCovariance) {
+<span class="fc bfc" id="L56" title="All 2 branches covered.">        if (source instanceof WifiAccessPoint accessPoint) {</span>
+<span class="fc" id="L57">            return WifiAccessPointLocated2D.builder(accessPoint.getBssid(), accessPoint.getFrequency(), position)</span>
+<span class="fc" id="L58">                    .ssid(accessPoint.getSsid())</span>
+<span class="fc" id="L59">                    .positionCovariance(positionCovariance)</span>
+<span class="fc" id="L60">                    .build();</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">        } else if (source instanceof Beacon beacon) {</span>
+<span class="fc" id="L62">            return BeaconLocated2D.builder(beacon.getIdentifiers(), beacon.getTransmittedPower(), position)</span>
+<span class="fc" id="L63">                    .frequency(beacon.getFrequency())</span>
+<span class="fc" id="L64">                    .bluetoothAddress(beacon.getBluetoothAddress())</span>
+<span class="fc" id="L65">                    .beaconTypeCode(beacon.getBeaconTypeCode())</span>
+<span class="fc" id="L66">                    .manufacturer(beacon.getManufacturer())</span>
+<span class="fc" id="L67">                    .serviceUuid(beacon.getServiceUuid())</span>
+<span class="fc" id="L68">                    .bluetoothName(beacon.getBluetoothName())</span>
+<span class="fc" id="L69">                    .positionCovariance(positionCovariance)</span>
+<span class="fc" id="L70">                    .build();</span>
+        } else {
+<span class="fc" id="L72">            return null;</span>
+        }
+    }
+
+    /**
+     * Builds a located 2D radio source with transmitted power.
+     *
+     * @param source             radio source being located.
+     * @param position           estimated position.
+     * @param positionCovariance covariance of the estimated position, can be null.
+     * @param power              estimated power, whose transmitted power must be known.
+     * @param beaconPowerKept    true to keep the transmitted power broadcast by a beacon instead of
+     *                           the estimated one.
+     * @return the located radio source, or null if the type of source is not supported.
+     */
+    static RadioSourceWithPowerAndLocated&lt;Point2D&gt; withPower2D(
+            final RadioSource source, final Point2D position, final Matrix positionCovariance,
+            final PowerEstimation power, final boolean beaconPowerKept) {
+<span class="fc bfc" id="L90" title="All 2 branches covered.">        if (source instanceof WifiAccessPoint accessPoint) {</span>
+<span class="fc" id="L91">            return WifiAccessPointWithPowerAndLocated2D.builder(accessPoint.getBssid(), accessPoint.getFrequency(),</span>
+<span class="fc" id="L92">                            power.transmittedPowerdBm(), position)</span>
+<span class="fc" id="L93">                    .ssid(accessPoint.getSsid())</span>
+<span class="fc" id="L94">                    .transmittedPowerStandardDeviation(power.transmittedPowerStandardDeviation())</span>
+<span class="fc" id="L95">                    .pathLossExponent(power.pathLossExponent())</span>
+<span class="fc" id="L96">                    .pathLossExponentStandardDeviation(power.pathLossExponentStandardDeviation())</span>
+<span class="fc" id="L97">                    .positionCovariance(positionCovariance)</span>
+<span class="fc" id="L98">                    .build();</span>
+<span class="fc bfc" id="L99" title="All 2 branches covered.">        } else if (source instanceof Beacon beacon) {</span>
+            final double transmittedPowerdBm =
+<span class="fc bfc" id="L101" title="All 2 branches covered.">                    beaconPowerKept ? beacon.getTransmittedPower() : power.transmittedPowerdBm();</span>
+<span class="fc" id="L102">            return BeaconWithPowerAndLocated2D.builder(beacon.getIdentifiers(), transmittedPowerdBm, position)</span>
+<span class="fc" id="L103">                    .frequency(beacon.getFrequency())</span>
+<span class="fc" id="L104">                    .bluetoothAddress(beacon.getBluetoothAddress())</span>
+<span class="fc" id="L105">                    .beaconTypeCode(beacon.getBeaconTypeCode())</span>
+<span class="fc" id="L106">                    .manufacturer(beacon.getManufacturer())</span>
+<span class="fc" id="L107">                    .serviceUuid(beacon.getServiceUuid())</span>
+<span class="fc" id="L108">                    .bluetoothName(beacon.getBluetoothName())</span>
+<span class="fc" id="L109">                    .pathLossExponent(power.pathLossExponent())</span>
+<span class="fc" id="L110">                    .transmittedPowerStandardDeviation(power.transmittedPowerStandardDeviation())</span>
+<span class="fc" id="L111">                    .pathLossExponentStandardDeviation(power.pathLossExponentStandardDeviation())</span>
+<span class="fc" id="L112">                    .positionCovariance(positionCovariance)</span>
+<span class="fc" id="L113">                    .build();</span>
+        } else {
+<span class="fc" id="L115">            return null;</span>
+        }
+    }
+
+    /**
+     * Builds the located 2D radio source estimated from mixed readings. When the transmitted power of
+     * an access point is unknown, it is located without power. Beacons keep the transmitted power they
+     * broadcast.
+     *
+     * @param source             radio source being located.
+     * @param position           estimated position.
+     * @param positionCovariance covariance of the estimated position, can be null.
+     * @param power              estimated power.
+     * @return the located radio source, or null if the type of source is not supported.
+     */
+    static RadioSourceLocated&lt;Point2D&gt; mixed2D(
+            final RadioSource source, final Point2D position, final Matrix positionCovariance,
+            final PowerEstimation power) {
+<span class="pc bpc" id="L133" title="1 of 4 branches missed.">        if (power.transmittedPowerdBm() == null &amp;&amp; source instanceof WifiAccessPoint) {</span>
+<span class="fc" id="L134">            return located2D(source, position, positionCovariance);</span>
+        }
+<span class="fc" id="L136">        return withPower2D(source, position, positionCovariance, power, true);</span>
+    }
+
+    /**
+     * Builds a located 3D radio source.
+     *
+     * @param source             radio source being located.
+     * @param position           estimated position.
+     * @param positionCovariance covariance of the estimated position, can be null.
+     * @return the located radio source, or null if the type of source is not supported.
+     */
+    static RadioSourceLocated&lt;Point3D&gt; located3D(
+            final RadioSource source, final Point3D position, final Matrix positionCovariance) {
+<span class="fc bfc" id="L149" title="All 2 branches covered.">        if (source instanceof WifiAccessPoint accessPoint) {</span>
+<span class="fc" id="L150">            return WifiAccessPointLocated3D.builder(accessPoint.getBssid(), accessPoint.getFrequency(), position)</span>
+<span class="fc" id="L151">                    .ssid(accessPoint.getSsid())</span>
+<span class="fc" id="L152">                    .positionCovariance(positionCovariance)</span>
+<span class="fc" id="L153">                    .build();</span>
+<span class="fc bfc" id="L154" title="All 2 branches covered.">        } else if (source instanceof Beacon beacon) {</span>
+<span class="fc" id="L155">            return BeaconLocated3D.builder(beacon.getIdentifiers(), beacon.getTransmittedPower(), position)</span>
+<span class="fc" id="L156">                    .frequency(beacon.getFrequency())</span>
+<span class="fc" id="L157">                    .bluetoothAddress(beacon.getBluetoothAddress())</span>
+<span class="fc" id="L158">                    .beaconTypeCode(beacon.getBeaconTypeCode())</span>
+<span class="fc" id="L159">                    .manufacturer(beacon.getManufacturer())</span>
+<span class="fc" id="L160">                    .serviceUuid(beacon.getServiceUuid())</span>
+<span class="fc" id="L161">                    .bluetoothName(beacon.getBluetoothName())</span>
+<span class="fc" id="L162">                    .positionCovariance(positionCovariance)</span>
+<span class="fc" id="L163">                    .build();</span>
+        } else {
+<span class="fc" id="L165">            return null;</span>
+        }
+    }
+
+    /**
+     * Builds a located 3D radio source with transmitted power.
+     *
+     * @param source             radio source being located.
+     * @param position           estimated position.
+     * @param positionCovariance covariance of the estimated position, can be null.
+     * @param power              estimated power, whose transmitted power must be known.
+     * @param beaconPowerKept    true to keep the transmitted power broadcast by a beacon instead of
+     *                           the estimated one.
+     * @return the located radio source, or null if the type of source is not supported.
+     */
+    static RadioSourceWithPowerAndLocated&lt;Point3D&gt; withPower3D(
+            final RadioSource source, final Point3D position, final Matrix positionCovariance,
+            final PowerEstimation power, final boolean beaconPowerKept) {
+<span class="fc bfc" id="L183" title="All 2 branches covered.">        if (source instanceof WifiAccessPoint accessPoint) {</span>
+<span class="fc" id="L184">            return WifiAccessPointWithPowerAndLocated3D.builder(accessPoint.getBssid(), accessPoint.getFrequency(),</span>
+<span class="fc" id="L185">                            power.transmittedPowerdBm(), position)</span>
+<span class="fc" id="L186">                    .ssid(accessPoint.getSsid())</span>
+<span class="fc" id="L187">                    .transmittedPowerStandardDeviation(power.transmittedPowerStandardDeviation())</span>
+<span class="fc" id="L188">                    .pathLossExponent(power.pathLossExponent())</span>
+<span class="fc" id="L189">                    .pathLossExponentStandardDeviation(power.pathLossExponentStandardDeviation())</span>
+<span class="fc" id="L190">                    .positionCovariance(positionCovariance)</span>
+<span class="fc" id="L191">                    .build();</span>
+<span class="fc bfc" id="L192" title="All 2 branches covered.">        } else if (source instanceof Beacon beacon) {</span>
+            final double transmittedPowerdBm =
+<span class="fc bfc" id="L194" title="All 2 branches covered.">                    beaconPowerKept ? beacon.getTransmittedPower() : power.transmittedPowerdBm();</span>
+<span class="fc" id="L195">            return BeaconWithPowerAndLocated3D.builder(beacon.getIdentifiers(), transmittedPowerdBm, position)</span>
+<span class="fc" id="L196">                    .frequency(beacon.getFrequency())</span>
+<span class="fc" id="L197">                    .bluetoothAddress(beacon.getBluetoothAddress())</span>
+<span class="fc" id="L198">                    .beaconTypeCode(beacon.getBeaconTypeCode())</span>
+<span class="fc" id="L199">                    .manufacturer(beacon.getManufacturer())</span>
+<span class="fc" id="L200">                    .serviceUuid(beacon.getServiceUuid())</span>
+<span class="fc" id="L201">                    .bluetoothName(beacon.getBluetoothName())</span>
+<span class="fc" id="L202">                    .pathLossExponent(power.pathLossExponent())</span>
+<span class="fc" id="L203">                    .transmittedPowerStandardDeviation(power.transmittedPowerStandardDeviation())</span>
+<span class="fc" id="L204">                    .pathLossExponentStandardDeviation(power.pathLossExponentStandardDeviation())</span>
+<span class="fc" id="L205">                    .positionCovariance(positionCovariance)</span>
+<span class="fc" id="L206">                    .build();</span>
+        } else {
+<span class="fc" id="L208">            return null;</span>
+        }
+    }
+
+    /**
+     * Builds the located 3D radio source estimated from mixed readings. When the transmitted power of
+     * an access point is unknown, it is located without power. Beacons keep the transmitted power they
+     * broadcast.
+     *
+     * @param source             radio source being located.
+     * @param position           estimated position.
+     * @param positionCovariance covariance of the estimated position, can be null.
+     * @param power              estimated power.
+     * @return the located radio source, or null if the type of source is not supported.
+     */
+    static RadioSourceLocated&lt;Point3D&gt; mixed3D(
+            final RadioSource source, final Point3D position, final Matrix positionCovariance,
+            final PowerEstimation power) {
+<span class="pc bpc" id="L226" title="1 of 4 branches missed.">        if (power.transmittedPowerdBm() == null &amp;&amp; source instanceof WifiAccessPoint) {</span>
+<span class="fc" id="L227">            return located3D(source, position, positionCovariance);</span>
+        }
+<span class="fc" id="L229">        return withPower3D(source, position, positionCovariance, power, true);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

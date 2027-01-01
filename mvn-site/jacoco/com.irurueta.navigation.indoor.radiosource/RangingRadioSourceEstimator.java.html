@@ -1,0 +1,533 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RangingRadioSourceEstimator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">com.irurueta:irurueta-navigation-indoor</a> &gt; <a href="index.source.html" class="el_package">com.irurueta.navigation.indoor.radiosource</a> &gt; <span class="el_source">RangingRadioSourceEstimator.java</span></div><h1>RangingRadioSourceEstimator.java</h1><pre class="source lang-java linenums">/*
+ * Copyright (C) 2018 Alberto Irurueta Carro (alberto@irurueta.com)
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *         http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.irurueta.navigation.indoor.radiosource;
+
+import com.irurueta.algebra.NonSymmetricPositiveDefiniteMatrixException;
+import com.irurueta.geometry.Accuracy;
+import com.irurueta.geometry.Point;
+import com.irurueta.navigation.LockedException;
+import com.irurueta.navigation.NotReadyException;
+import com.irurueta.navigation.indoor.RadioSource;
+import com.irurueta.navigation.indoor.RangingReadingLocated;
+import com.irurueta.navigation.lateration.HomogeneousLinearLeastSquaresLaterationSolver;
+import com.irurueta.navigation.lateration.InhomogeneousLinearLeastSquaresLaterationSolver;
+import com.irurueta.navigation.lateration.LaterationException;
+import com.irurueta.navigation.lateration.NonLinearLeastSquaresLaterationSolver;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Estimates position of a radio source (e.g. Wi-Fi access point or bluetooth beacon)
+ * by using ranging measurements.
+ * Ranging measurements can be obtained by protocols such as ieee 802.11mc (Wi-Fi RTT) which
+ * measures travel time of signal and converts the result into distances by taking into
+ * account the speed of light as the propagation speed.
+ *
+ * @param &lt;S&gt; a {@link RadioSource} type.
+ * @param &lt;P&gt; a {@link Point} type.
+ */
+public abstract class RangingRadioSourceEstimator&lt;S extends RadioSource, P extends Point&lt;P&gt;&gt;
+        extends RadioSourceEstimator&lt;P, RangingReadingLocated&lt;S, P&gt;, RangingRadioSourceEstimatorListener&lt;S, P&gt;&gt; {
+
+    /**
+     * Indicates that by default position covariances of readings must be taken into account to increase
+     * the amount of standard deviation of each ranging measure by the amount of position standard deviation
+     * assuming that both measures are statistically independent.
+     */
+    public static final boolean DEFAULT_USE_READING_POSITION_COVARIANCES = true;
+
+    /**
+     * Indicates that by default an homogeneous linear solver is used to estimate an
+     * initial position.
+     */
+    public static final boolean DEFAULT_USE_HOMOGENEOUS_LINEAR_SOLVER = true;
+
+    /**
+     * Internal homogeneous linear solver to find radio source position when no initial
+     * position is provided.
+     */
+    protected HomogeneousLinearLeastSquaresLaterationSolver&lt;P&gt; homogeneousLinearSolver;
+
+    /**
+     * Internal inhomogeneous linear solver to find radio source position when no initial
+     * position is provided.
+     */
+    protected InhomogeneousLinearLeastSquaresLaterationSolver&lt;P&gt; inhomogeneousLinearSolver;
+
+    /**
+     * Internal non-linear solver to estimate radio source position and covariance
+     * for an initial provided or estimated position.
+     */
+    protected NonLinearLeastSquaresLaterationSolver&lt;P&gt; nonLinearSolver;
+
+    /**
+     * Contains accuracy of a reading position.
+     * This is used internally to compute additional distance standard deviation due to position
+     * accuracy.
+     */
+    protected Accuracy accuracy;
+
+    /**
+     * Initial position to start the estimation of radio source position.
+     */
+    protected P initialPosition;
+
+    /**
+     * Indicates whether non-linear solver is enabled.
+     * If disabled a linear solver is always used, initial position ignored and
+     * covariance is not computed.
+     */
+<span class="fc" id="L94">    protected boolean nonLinearSolverEnabled = true;</span>
+
+    /**
+     * Indicates whether an homogeneous linear solver is used to estimate an initial
+     * position.
+     */
+<span class="fc" id="L100">    protected boolean useHomogeneousLinearSolver = DEFAULT_USE_HOMOGENEOUS_LINEAR_SOLVER;</span>
+
+    /**
+     * Indicates whether position covariances of readings must be taken into account to increase
+     * the amount of standard deviation of each ranging measure by the amount of position standard deviation
+     * assuming that both measures are statistically independent.
+     */
+<span class="fc" id="L107">    protected boolean useReadingPositionCovariances = DEFAULT_USE_READING_POSITION_COVARIANCES;</span>
+
+    /**
+     * Constructor.
+     */
+    protected RangingRadioSourceEstimator() {
+<span class="fc" id="L113">        super();</span>
+<span class="fc" id="L114">    }</span>
+
+    /**
+     * Constructor.
+     * Sets radio signal ranging readings belonging to the same radio source.
+     *
+     * @param readings radio signal ranging readings belonging to the same
+     *                 radio source.
+     * @throws IllegalArgumentException if readings are not valid.
+     */
+    protected RangingRadioSourceEstimator(final List&lt;? extends RangingReadingLocated&lt;S, P&gt;&gt; readings) {
+<span class="fc" id="L125">        super(readings);</span>
+<span class="fc" id="L126">    }</span>
+
+    /**
+     * Constructor.
+     *
+     * @param listener listener in charge of attending events raised by this instance.
+     */
+    protected RangingRadioSourceEstimator(final RangingRadioSourceEstimatorListener&lt;S, P&gt; listener) {
+<span class="fc" id="L134">        super(listener);</span>
+<span class="fc" id="L135">    }</span>
+
+    /**
+     * Constructor.
+     * Sets radio signal readings belonging to the same radio source.
+     *
+     * @param readings radio signal readings belonging to the same radio source.
+     * @param listener listener in charge of attending events raised by this instance.
+     * @throws IllegalArgumentException if readings are not valid.
+     */
+    protected RangingRadioSourceEstimator(
+            final List&lt;? extends RangingReadingLocated&lt;S, P&gt;&gt; readings,
+            final RangingRadioSourceEstimatorListener&lt;S, P&gt; listener) {
+<span class="fc" id="L148">        super(readings, listener);</span>
+<span class="fc" id="L149">    }</span>
+
+    /**
+     * Gets initial position to start the non-linear estimation of radio source position.
+     * If not defined, a linear solution is found instead.
+     *
+     * @return initial position.
+     */
+    public P getInitialPosition() {
+<span class="fc" id="L158">        return initialPosition;</span>
+    }
+
+    /**
+     * Sets initial position to start the non-linear estimation of radio source position.
+     * If not defined, a linear solution is found instead.
+     *
+     * @param initialPosition initial position to start the estimation of radio source
+     *                        position or null.
+     * @throws LockedException if estimator is locked.
+     */
+    public void setInitialPosition(final P initialPosition) throws LockedException {
+<span class="fc bfc" id="L170" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L171">            throw new LockedException();</span>
+        }
+<span class="fc" id="L173">        this.initialPosition = initialPosition;</span>
+<span class="fc" id="L174">    }</span>
+
+    /**
+     * Indicates whether non-linear solver is enabled.
+     * If disabled a linear solver is always used, initial position ignored and
+     * covariance is not computed.
+     *
+     * @return true if non-linear solver is enabled, false otherwise.
+     */
+    public boolean isNonLinearSolverEnabled() {
+<span class="fc" id="L184">        return nonLinearSolverEnabled;</span>
+    }
+
+    /**
+     * Specifies whether non-linear solver is enabled.
+     * If disabled a linear solver is always used, initial position ignored and
+     * covariance is not computed.
+     *
+     * @param nonLinearSolverEnabled true if non-linear solver is enabled,
+     *                               false otherwise.
+     * @throws LockedException if estimator is locked.
+     */
+    public void setNonLinearSolverEnabled(final boolean nonLinearSolverEnabled) throws LockedException {
+<span class="fc bfc" id="L197" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L198">            throw new LockedException();</span>
+        }
+<span class="fc" id="L200">        this.nonLinearSolverEnabled = nonLinearSolverEnabled;</span>
+<span class="fc" id="L201">    }</span>
+
+    /**
+     * Indicates whether an homogeneous linear solver is used to estimate an initial
+     * position.
+     *
+     * @return true if homogeneous linear solver is used, false if an inhomogeneous linear
+     * one is used instead.
+     */
+    public boolean isHomogeneousLinearSolverUsed() {
+<span class="fc" id="L211">        return useHomogeneousLinearSolver;</span>
+    }
+
+    /**
+     * Specifies whether an homogeneous linear solver is used to estimate an initial
+     * position.
+     *
+     * @param useHomogeneousLinearSolver true if homogeneous linear solver is used, false
+     *                                   if an inhomogeneous linear one is used instead.
+     * @throws LockedException if estimator is locked.
+     */
+    public void setHomogeneousLinearSolverUsed(final boolean useHomogeneousLinearSolver) throws LockedException {
+<span class="fc bfc" id="L223" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L224">            throw new LockedException();</span>
+        }
+
+<span class="fc" id="L227">        this.useHomogeneousLinearSolver = useHomogeneousLinearSolver;</span>
+<span class="fc" id="L228">    }</span>
+
+
+    /**
+     * Indicates whether position covariances of readings must be taken into account to increase
+     * the amount of standard deviation of each ranging measure by the amount of position standard
+     * deviation assuming that both measures are statistically independent.
+     *
+     * @return true to take into account reading position covariances, false otherwise.
+     */
+    public boolean getUseReadingPositionCovariance() {
+<span class="fc" id="L239">        return useReadingPositionCovariances;</span>
+    }
+
+    /**
+     * Specifies whether position covariances of readings must be taken into account to increase
+     * the amount of standard deviation of each ranging measure by the amount of position standard
+     * deviation assuming that both measures are statistically independent.
+     *
+     * @param useReadingPositionCovariances true to take into account reading position covariances, false
+     *                                      otherwise.
+     * @throws LockedException if estimator is locked.
+     */
+    public void setUseReadingPositionCovariances(final boolean useReadingPositionCovariances) throws LockedException {
+<span class="fc bfc" id="L252" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L253">            throw new LockedException();</span>
+        }
+<span class="fc" id="L255">        this.useReadingPositionCovariances = useReadingPositionCovariances;</span>
+<span class="fc" id="L256">    }</span>
+
+    /**
+     * Indicates whether this instance is ready to start the estimation.
+     *
+     * @return true if this instance is ready, false otherwise.
+     */
+    @Override
+    public boolean isReady() {
+        // readings must be valid
+<span class="fc" id="L266">        return areValidReadings(readings);</span>
+    }
+
+    /**
+     * Estimate position of radio source.
+     *
+     * @throws RadioSourceEstimationException if estimation fails.
+     * @throws NotReadyException              if estimator is not ready.
+     * @throws LockedException                if estimator is locked.
+     */
+    @Override
+    public void estimate() throws RadioSourceEstimationException, NotReadyException, LockedException {
+<span class="fc bfc" id="L278" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L279">            throw new LockedException();</span>
+        }
+<span class="fc bfc" id="L281" title="All 2 branches covered.">        if (!isReady()) {</span>
+<span class="fc" id="L282">            throw new NotReadyException();</span>
+        }
+
+        try {
+<span class="fc" id="L286">            locked = true;</span>
+
+<span class="fc bfc" id="L288" title="All 2 branches covered.">            if (listener != null) {</span>
+<span class="fc" id="L289">                listener.onEstimateStart(this);</span>
+            }
+
+<span class="fc" id="L292">            buildSolversIfNeeded();</span>
+<span class="fc" id="L293">            buildPositionsDistancesAndDistanceStandardDeviations();</span>
+
+<span class="pc bpc" id="L295" title="1 of 12 branches missed.">            if (((useHomogeneousLinearSolver &amp;&amp; homogeneousLinearSolver != null)</span>
+                    || (!useHomogeneousLinearSolver &amp;&amp; inhomogeneousLinearSolver != null))
+                    &amp;&amp; (initialPosition == null || !nonLinearSolverEnabled)) {
+                // if no initial position is provided, use linear solver to estimate one
+<span class="fc bfc" id="L299" title="All 2 branches covered.">                if (useHomogeneousLinearSolver) {</span>
+<span class="fc" id="L300">                    homogeneousLinearSolver.solve();</span>
+<span class="fc" id="L301">                    initialPosition = homogeneousLinearSolver.getEstimatedPosition();</span>
+                } else {
+<span class="fc" id="L303">                    inhomogeneousLinearSolver.solve();</span>
+<span class="fc" id="L304">                    initialPosition = inhomogeneousLinearSolver.getEstimatedPosition();</span>
+                }
+            }
+
+<span class="fc bfc" id="L308" title="All 4 branches covered.">            if (nonLinearSolver != null &amp;&amp; nonLinearSolverEnabled) {</span>
+<span class="fc" id="L309">                nonLinearSolver.setInitialPosition(initialPosition);</span>
+<span class="fc" id="L310">                nonLinearSolver.solve();</span>
+
+                // get position and covariance
+<span class="fc" id="L313">                estimatedPositionCoordinates = nonLinearSolver.getEstimatedPositionCoordinates();</span>
+<span class="fc" id="L314">                estimatedPositionCovariance = estimatedCovariance = nonLinearSolver.getCovariance();</span>
+            } else {
+                // non-linear solver disabled
+<span class="fc bfc" id="L317" title="All 2 branches covered.">                if (useHomogeneousLinearSolver) {</span>
+<span class="pc bpc" id="L318" title="1 of 2 branches missed.">                    estimatedPositionCoordinates = homogeneousLinearSolver != null</span>
+<span class="pc" id="L319">                            ? homogeneousLinearSolver.getEstimatedPositionCoordinates() : null;</span>
+                } else {
+<span class="pc bpc" id="L321" title="1 of 2 branches missed.">                    estimatedPositionCoordinates = inhomogeneousLinearSolver != null</span>
+<span class="pc" id="L322">                            ? inhomogeneousLinearSolver.getEstimatedPositionCoordinates() : null;</span>
+                }
+<span class="fc" id="L324">                estimatedPositionCovariance = estimatedCovariance = null;</span>
+            }
+
+<span class="fc bfc" id="L327" title="All 2 branches covered.">            if (listener != null) {</span>
+<span class="fc" id="L328">                listener.onEstimateEnd(this);</span>
+            }
+
+<span class="fc" id="L331">        } catch (final LaterationException e) {</span>
+<span class="fc" id="L332">            throw new RadioSourceEstimationException(e);</span>
+        } finally {
+<span class="fc" id="L334">            locked = false;</span>
+        }
+<span class="fc" id="L336">    }</span>
+
+    /**
+     * Builds an instance of a linear lateration solver if needed.
+     */
+    protected abstract void buildLinearSolverIfNeeded();
+
+    /**
+     * Builds an instance of a non-linear lateration solver if needed.
+     */
+    protected abstract void buildNonLinearSolverIfNeeded();
+
+    /**
+     * Build an instance of accuracy if needed.
+     */
+    protected abstract void buildAccuracyIfNeeded();
+
+    /**
+     * Sets positions, distances and standard deviations of distances on internal
+     * lateration solver.
+     *
+     * @param positions                  positions to be set.
+     * @param distances                  distances to be set.
+     * @param distanceStandardDeviations standard deviations of distances to be set or
+     *                                   null.
+     * @throws LockedException if solvers are locked.
+     */
+    protected abstract void setPositionsDistancesAndDistanceStandardDeviations(
+            List&lt;P&gt; positions, List&lt;Double&gt; distances, List&lt;Double&gt; distanceStandardDeviations)
+            throws LockedException;
+
+    /**
+     * Sets positions, distances and standard deviations of distances into the lateration solvers that need them.
+     *
+     * @param positions                  positions to be set.
+     * @param distances                  distances to be set.
+     * @param distanceStandardDeviations standard deviations of distances to be set.
+     * @throws LockedException if solvers are locked.
+     */
+    final void setSolversData(
+            final P[] positions, final List&lt;Double&gt; distances, final List&lt;Double&gt; distanceStandardDeviations)
+            throws LockedException {
+<span class="fc" id="L378">        final var size = positions.length;</span>
+<span class="fc" id="L379">        final var distancesArray = new double[size];</span>
+<span class="fc" id="L380">        final var distanceStandardDeviationsArray = new double[size];</span>
+<span class="fc bfc" id="L381" title="All 2 branches covered.">        for (var i = 0; i &lt; size; i++) {</span>
+<span class="fc" id="L382">            distancesArray[i] = distances.get(i);</span>
+<span class="fc" id="L383">            distanceStandardDeviationsArray[i] = distanceStandardDeviations.get(i);</span>
+        }
+
+<span class="fc bfc" id="L386" title="All 4 branches covered.">        if (initialPosition == null || !nonLinearSolverEnabled) {</span>
+<span class="fc bfc" id="L387" title="All 2 branches covered.">            if (homogeneousLinearSolver != null) {</span>
+<span class="fc" id="L388">                homogeneousLinearSolver.setPositionsAndDistances(positions, distancesArray);</span>
+            }
+<span class="fc bfc" id="L390" title="All 2 branches covered.">            if (inhomogeneousLinearSolver != null) {</span>
+<span class="fc" id="L391">                inhomogeneousLinearSolver.setPositionsAndDistances(positions, distancesArray);</span>
+            }
+        }
+
+<span class="fc bfc" id="L395" title="All 4 branches covered.">        if (nonLinearSolver != null &amp;&amp; nonLinearSolverEnabled) {</span>
+<span class="fc" id="L396">            nonLinearSolver.setPositionsDistancesAndStandardDeviations(positions, distancesArray,</span>
+                    distanceStandardDeviationsArray);
+        }
+<span class="fc" id="L399">    }</span>
+
+    /**
+     * Build instances of lateration solvers if needed.
+     */
+    private void buildSolversIfNeeded() {
+<span class="fc" id="L405">        buildLinearSolverIfNeeded();</span>
+<span class="fc" id="L406">        buildNonLinearSolverIfNeeded();</span>
+<span class="fc" id="L407">        buildAccuracyIfNeeded();</span>
+<span class="fc" id="L408">    }</span>
+
+    /**
+     * Builds positions, distances and standard deviations of distances for the
+     * internal lateration solver.
+     *
+     * @throws LockedException if solvers are locked.
+     */
+    private void buildPositionsDistancesAndDistanceStandardDeviations() throws LockedException {
+<span class="fc" id="L417">        final var min = getMinReadings();</span>
+<span class="pc bpc" id="L418" title="2 of 4 branches missed.">        if (readings == null || readings.size() &lt; min) {</span>
+<span class="nc" id="L419">            return;</span>
+        }
+
+<span class="fc" id="L422">        final var positions = new ArrayList&lt;P&gt;();</span>
+<span class="fc" id="L423">        final var distances = new ArrayList&lt;Double&gt;();</span>
+<span class="fc" id="L424">        final var distanceStandardDeviations = new ArrayList&lt;Double&gt;();</span>
+
+<span class="fc bfc" id="L426" title="All 2 branches covered.">        for (final var reading : readings) {</span>
+<span class="fc" id="L427">            final var position = reading.getPosition();</span>
+<span class="pc bpc" id="L428" title="1 of 2 branches missed.">            if (position == null) {</span>
+<span class="nc" id="L429">                return;</span>
+            }
+
+<span class="fc" id="L432">            var positionDistanceStandardDeviation = 0.0;</span>
+<span class="pc bpc" id="L433" title="1 of 6 branches missed.">            if (useReadingPositionCovariances &amp;&amp; accuracy != null &amp;&amp; reading.getPositionCovariance() != null) {</span>
+                try {
+<span class="fc" id="L435">                    accuracy.setCovarianceMatrix(reading.getPositionCovariance());</span>
+<span class="fc" id="L436">                    positionDistanceStandardDeviation = accuracy.getAverageAccuracy();</span>
+<span class="nc" id="L437">                } catch (final NonSymmetricPositiveDefiniteMatrixException e) {</span>
+<span class="nc" id="L438">                    positionDistanceStandardDeviation = 0.0;</span>
+<span class="fc" id="L439">                }</span>
+            }
+
+<span class="fc" id="L442">            final var distance = reading.getDistance();</span>
+<span class="fc" id="L443">            var distanceStandardDeviation = reading.getDistanceStandardDeviation();</span>
+<span class="fc bfc" id="L444" title="All 2 branches covered.">            if (distanceStandardDeviation == null) {</span>
+<span class="fc" id="L445">                distanceStandardDeviation = NonLinearLeastSquaresLaterationSolver.DEFAULT_DISTANCE_STANDARD_DEVIATION;</span>
+            }
+
+<span class="fc bfc" id="L448" title="All 2 branches covered.">            if (useReadingPositionCovariances) {</span>
+                // assuming that ranging measure and position measure are statistically independent, the
+                // resulting variance would be the sum of their variances, when the resulting standard
+                // deviation is the square root of the resulting variance (which is the sum of the square of
+                // the standard deviations)
+<span class="fc" id="L453">                distanceStandardDeviation = Math.sqrt(Math.pow(distanceStandardDeviation, 2.0)</span>
+<span class="fc" id="L454">                        + Math.pow(positionDistanceStandardDeviation, 2.0));</span>
+            }
+
+<span class="fc" id="L457">            positions.add(position);</span>
+<span class="fc" id="L458">            distances.add(distance);</span>
+<span class="fc" id="L459">            distanceStandardDeviations.add(distanceStandardDeviation);</span>
+<span class="fc" id="L460">        }</span>
+
+<span class="fc" id="L462">        setPositionsDistancesAndDistanceStandardDeviations(positions, distances, distanceStandardDeviations);</span>
+<span class="fc" id="L463">    }</span>
+
+    /**
+     * Base builder of {@link RangingRadioSourceEstimator} instances. It only stores the provided values; {@link
+     * #build()} creates the estimator with its default values and then calls the setters of the provided values in
+     * a fixed order, so that the order of the calls to the builder does not change the result: estimation flags
+     * first, then readings and initial values, and finally the remaining settings and the listener.
+     *
+     * @param &lt;S&gt; a {@link RadioSource} type.
+     * @param &lt;P&gt; a {@link Point} type.
+     * @param &lt;E&gt; type of estimator being built.
+     * @param &lt;B&gt; type of builder.
+     */
+    public abstract static class Builder&lt;S extends RadioSource,
+            P extends Point&lt;P&gt;,
+            E extends RangingRadioSourceEstimator&lt;S, P&gt;,
+            B extends Builder&lt;S, P, E, B&gt;&gt;
+            extends RadioSourceEstimator.Builder&lt;P, RangingReadingLocated&lt;S, P&gt;,
+                RangingRadioSourceEstimatorListener&lt;S, P&gt;, E, B&gt; {
+
+        /**
+         * Constructor.
+         */
+<span class="fc" id="L486">        Builder() {</span>
+<span class="fc" id="L487">        }</span>
+
+        /**
+         * Sets initial position of the radio source.
+         *
+         * @param initialPosition initial position.
+         * @return this builder.
+         */
+        public B initialPosition(final P initialPosition) {
+<span class="fc" id="L496">            return set(Setting.INITIAL_POSITION, estimator -&gt; estimator.setInitialPosition(initialPosition));</span>
+        }
+
+        /**
+         * Specifies whether a non-linear solver is used to refine the linear solution.
+         *
+         * @param nonLinearSolverEnabled true to use a non-linear solver.
+         * @return this builder.
+         */
+        public B nonLinearSolverEnabled(final boolean nonLinearSolverEnabled) {
+<span class="fc" id="L506">            return set(Setting.NON_LINEAR_SOLVER_ENABLED,</span>
+<span class="fc" id="L507">                    estimator -&gt; estimator.setNonLinearSolverEnabled(nonLinearSolverEnabled));</span>
+        }
+
+        /**
+         * Specifies whether a homogeneous linear solver is used.
+         *
+         * @param homogeneousLinearSolverUsed true to use a homogeneous linear solver.
+         * @return this builder.
+         */
+        public B homogeneousLinearSolverUsed(final boolean homogeneousLinearSolverUsed) {
+<span class="fc" id="L517">            return set(Setting.HOMOGENEOUS_LINEAR_SOLVER_USED,</span>
+<span class="fc" id="L518">                    estimator -&gt; estimator.setHomogeneousLinearSolverUsed(homogeneousLinearSolverUsed));</span>
+        }
+
+        /**
+         * Specifies whether covariances of the reading positions are taken into account.
+         *
+         * @param useReadingPositionCovariances true to use reading position covariances.
+         * @return this builder.
+         */
+        public B useReadingPositionCovariances(final boolean useReadingPositionCovariances) {
+<span class="fc" id="L528">            return set(Setting.USE_READING_POSITION_COVARIANCES,</span>
+<span class="fc" id="L529">                    estimator -&gt; estimator.setUseReadingPositionCovariances(useReadingPositionCovariances));</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

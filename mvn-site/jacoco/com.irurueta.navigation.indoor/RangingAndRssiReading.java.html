@@ -1,0 +1,485 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RangingAndRssiReading.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">com.irurueta:irurueta-navigation-indoor</a> &gt; <a href="index.source.html" class="el_package">com.irurueta.navigation.indoor</a> &gt; <span class="el_source">RangingAndRssiReading.java</span></div><h1>RangingAndRssiReading.java</h1><pre class="source lang-java linenums">/*
+ * Copyright (C) 2018 Alberto Irurueta Carro (alberto@irurueta.com)
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *         http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.irurueta.navigation.indoor;
+
+/**
+ * Contains a reading associated to a given radio source (e.e. Wi-Fi access point or
+ * bluetooth beacon) containing signal strength and distance to associated access
+ * point.
+ *
+ * @param &lt;S&gt; a {@link RadioSource} type.
+ */
+public class RangingAndRssiReading&lt;S extends RadioSource&gt; extends Reading&lt;S&gt; {
+
+    /**
+     * Default number of measurements.
+     */
+    public static final int DEFAULT_NUM_MEASUREMENTS = 1;
+
+    /**
+     * Version of the serialized form of this class.
+     */
+    private static final long serialVersionUID = -3855136959175619516L;
+
+    /**
+     * Distance in meters to the radio source.
+     */
+    private double distance;
+
+    /**
+     * Standard deviation of distance, if available.
+     */
+    private Double distanceStandardDeviation;
+
+    /**
+     * Number of attempted measurements using in the RTT exchange.
+     */
+<span class="fc" id="L50">    private int numAttemptedMeasurements = DEFAULT_NUM_MEASUREMENTS;</span>
+
+    /**
+     * Number of successful measurements used to calculate the distance and standard
+     * deviation.
+     */
+<span class="fc" id="L56">    private int numSuccessfulMeasurements = DEFAULT_NUM_MEASUREMENTS;</span>
+
+    /**
+     * Received signal strength indicator (of this 802.11 network for a Wi-Fi access point or
+     * of this bluetooth beacon), in dBm.
+     */
+    private double rssi;
+
+    /**
+     * Standard deviation of RSSI, if available.
+     */
+    private Double rssiStandardDeviation;
+
+    /**
+     * Constructor.
+     *
+     * @param source   radio source associated to this reading.
+     * @param distance distance in meters to the radio source.
+     * @param rssi     received signal strength indicator in dBm.
+     * @throws IllegalArgumentException if radio source data is null or distance is negative.
+     */
+    public RangingAndRssiReading(final S source, final double distance, final double rssi) {
+<span class="fc" id="L78">        super(source);</span>
+
+<span class="fc bfc" id="L80" title="All 2 branches covered.">        if (distance &lt; 0.0) {</span>
+<span class="fc" id="L81">            throw new IllegalArgumentException();</span>
+        }
+
+<span class="fc" id="L84">        this.distance = distance;</span>
+<span class="fc" id="L85">        this.rssi = rssi;</span>
+<span class="fc" id="L86">    }</span>
+
+    /**
+     * Constructor.
+     *
+     * @param source                    radio source associated to this reading.
+     * @param distance                  distance in meters to the radio source.
+     * @param rssi                      received signal strength indicator in dBm.
+     * @param numAttemptedMeasurements  number of attempted measurements used in the RTT exchange.
+     * @param numSuccessfulMeasurements number of successful measurements used to calculate the
+     *                                  distance and standard deviation.
+     * @throws IllegalArgumentException if radio source data is null, distance is negative,
+     *                                  number of attempted measures is less than 1 or number of successful measures is
+     *                                  negative.
+     */
+    public RangingAndRssiReading(
+            final S source, final double distance, final double rssi, final int numAttemptedMeasurements,
+            final int numSuccessfulMeasurements) {
+<span class="fc" id="L104">        this(source, distance, rssi, null, null, numAttemptedMeasurements,</span>
+                numSuccessfulMeasurements);
+<span class="fc" id="L106">    }</span>
+
+    /**
+     * Constructor.
+     *
+     * @param source                    radio source associated to this reading.
+     * @param distance                  distance in meters to the radio source.
+     * @param rssi                      received signal strength indicator in dBm.
+     * @param distanceStandardDeviation standard deviation of distance, if available.
+     * @param rssiStandardDeviation     standard deviation of RSSI, if available.
+     * @throws IllegalArgumentException if radio source data is null, distance is negative
+     *                                  or any of the standard deviations is zero or negative.
+     */
+    public RangingAndRssiReading(
+            final S source, final double distance, final double rssi, final Double distanceStandardDeviation,
+            final Double rssiStandardDeviation) {
+<span class="fc" id="L122">        this(source, distance, rssi);</span>
+
+<span class="fc bfc" id="L124" title="All 4 branches covered.">        if (distanceStandardDeviation != null &amp;&amp; distanceStandardDeviation &lt;= 0.0) {</span>
+<span class="fc" id="L125">            throw new IllegalArgumentException();</span>
+        }
+<span class="fc bfc" id="L127" title="All 4 branches covered.">        if (rssiStandardDeviation != null &amp;&amp; rssiStandardDeviation &lt;= 0.0) {</span>
+<span class="fc" id="L128">            throw new IllegalArgumentException();</span>
+        }
+
+<span class="fc" id="L131">        this.distanceStandardDeviation = distanceStandardDeviation;</span>
+<span class="fc" id="L132">        this.rssiStandardDeviation = rssiStandardDeviation;</span>
+<span class="fc" id="L133">    }</span>
+
+    /**
+     * Constructor.
+     *
+     * @param source                    radio source associated to this reading.
+     * @param distance                  distance in meters to the radio source.
+     * @param rssi                      received signal strength indicator in dBm.
+     * @param distanceStandardDeviation standard deviation of distance, if available.
+     * @param rssiStandardDeviation     standard deviation of RSSI, if available.
+     * @param numAttemptedMeasurements  number of attempted measurements used in the RTT exchange.
+     * @param numSuccessfulMeasurements number of successful measurements used to calculate the
+     *                                  distance and standard deviation.
+     * @throws IllegalArgumentException if radio source data is null, distance is negative,
+     *                                  any of the standard deviations is zero or negative, number of attempted
+     *                                  measures is less than 1 or number of successful measures is negative.
+     */
+    public RangingAndRssiReading(
+            final S source, final double distance, final double rssi, final Double distanceStandardDeviation,
+            final Double rssiStandardDeviation, final int numAttemptedMeasurements,
+            final int numSuccessfulMeasurements) {
+<span class="fc" id="L154">        this(source, distance, rssi, distanceStandardDeviation, rssiStandardDeviation);</span>
+
+<span class="fc bfc" id="L156" title="All 4 branches covered.">        if (numAttemptedMeasurements &lt; DEFAULT_NUM_MEASUREMENTS || numSuccessfulMeasurements &lt; 0) {</span>
+<span class="fc" id="L157">            throw new IllegalArgumentException();</span>
+        }
+
+<span class="fc" id="L160">        this.numAttemptedMeasurements = numAttemptedMeasurements;</span>
+<span class="fc" id="L161">        this.numSuccessfulMeasurements = numSuccessfulMeasurements;</span>
+<span class="fc" id="L162">    }</span>
+
+    /**
+     * Empty constructor.
+     */
+    protected RangingAndRssiReading() {
+<span class="fc" id="L168">        super();</span>
+<span class="fc" id="L169">    }</span>
+
+    /**
+     * Creates a builder of {@link RangingAndRssiReading} instances.
+     * &lt;p&gt;
+     * Code that runs once per measurement should use the shortest constructor instead, which does not require
+     * allocating a builder.
+     *
+     * @param &lt;S&gt;      a {@link RadioSource} type.
+     * @param source   radio source associated to the reading.
+     * @param distance distance in meters to the radio source.
+     * @param rssi     received signal strength indicator in dBm.
+     * @return a new builder.
+     */
+    public static &lt;S extends RadioSource&gt; Builder&lt;S&gt; builder(
+            final S source, final double distance, final double rssi) {
+<span class="fc" id="L185">        return new Builder&lt;&gt;(source, distance, rssi);</span>
+    }
+
+    /**
+     * Contains radio source reading type.
+     *
+     * @return reading type.
+     */
+    @Override
+    public ReadingType getType() {
+<span class="fc" id="L195">        return ReadingType.RANGING_AND_RSSI_READING;</span>
+    }
+
+    /**
+     * Gets distance in meters to the radio source.
+     *
+     * @return distance in meters to the radio source.
+     */
+    public double getDistance() {
+<span class="fc" id="L204">        return distance;</span>
+    }
+
+    /**
+     * Gets standard deviation of distance, if available.
+     *
+     * @return standard deviation of distance or null.
+     */
+    public Double getDistanceStandardDeviation() {
+<span class="fc" id="L213">        return distanceStandardDeviation;</span>
+    }
+
+    /**
+     * Gets number of attempted measurements used in the RTT exchange.
+     *
+     * @return number of attempted measurements used in the RTT exchange.
+     */
+    public int getNumAttemptedMeasurements() {
+<span class="fc" id="L222">        return numAttemptedMeasurements;</span>
+    }
+
+    /**
+     * Gets number of successful measurements used to calculate the distance and
+     * standard deviation.
+     *
+     * @return number of successful measurements used to calculate the distance and
+     * standard deviation.
+     */
+    public int getNumSuccessfulMeasurements() {
+<span class="fc" id="L233">        return numSuccessfulMeasurements;</span>
+    }
+
+    /**
+     * Gets received signal strength indicator of (of this 802.11 network for a Wi-Fi access point or
+     * of this bluetooth beacon), in dBm.
+     *
+     * @return received signal strength indicator.
+     */
+    public double getRssi() {
+<span class="fc" id="L243">        return rssi;</span>
+    }
+
+    /**
+     * Gets standard deviation of RSSI, if available.
+     *
+     * @return standard deviation of RSSI, if available.
+     */
+    public Double getRssiStandardDeviation() {
+<span class="fc" id="L252">        return rssiStandardDeviation;</span>
+    }
+
+    /**
+     * Builder of {@link RangingAndRssiReading} instances.
+     * &lt;p&gt;
+     * Code that runs once per measurement should use the shortest constructor instead, which does not require
+     * allocating a builder.
+     *
+     * @param &lt;S&gt; a {@link RadioSource} type.
+     */
+    public static final class Builder&lt;S extends RadioSource&gt;
+            extends AbstractBuilder&lt;S, RangingAndRssiReading&lt;S&gt;, Builder&lt;S&gt;&gt; {
+
+        /**
+         * Constructor.
+         *
+         * @param source   radio source associated to the reading.
+         * @param distance distance in meters to the radio source.
+         * @param rssi     received signal strength indicator in dBm.
+         */
+        private Builder(final S source, final double distance, final double rssi) {
+<span class="fc" id="L274">            super(source, distance, rssi);</span>
+<span class="fc" id="L275">        }</span>
+
+        /**
+         * Creates a new {@link RangingAndRssiReading} using the values held by this builder.
+         *
+         * @return a new reading.
+         * @throws IllegalArgumentException if any of the values is invalid.
+         */
+        @Override
+        public RangingAndRssiReading&lt;S&gt; build() {
+<span class="fc" id="L285">            return new RangingAndRssiReading&lt;&gt;(getSource(), getDistance(), getRssi(), getDistanceStandardDeviation(),</span>
+<span class="fc" id="L286">                    getRssiStandardDeviation(), getNumAttemptedMeasurements(), getNumSuccessfulMeasurements());</span>
+        }
+
+        /**
+         * Returns this builder.
+         *
+         * @return this builder.
+         */
+        @Override
+        Builder&lt;S&gt; self() {
+<span class="fc" id="L296">            return this;</span>
+        }
+    }
+
+    /**
+     * Base class of the builders of {@link RangingAndRssiReading} and its subclasses.
+     * &lt;p&gt;
+     * Code that runs once per measurement should use the shortest constructor instead, which does not require
+     * allocating a builder.
+     *
+     * @param &lt;S&gt; a {@link RadioSource} type.
+     * @param &lt;T&gt; type of reading being built.
+     * @param &lt;B&gt; the actual builder type.
+     */
+    public abstract static class AbstractBuilder&lt;S extends RadioSource, T extends RangingAndRssiReading&lt;S&gt;,
+            B extends AbstractBuilder&lt;S, T, B&gt;&gt; {
+
+        /**
+         * Radio source associated to the reading.
+         */
+        private final S source;
+
+        /**
+         * Distance in meters to the radio source.
+         */
+        private final double distance;
+
+        /**
+         * Received signal strength indicator in dBm.
+         */
+        private final double rssi;
+
+        /**
+         * Standard deviation of distance, or null if not available.
+         */
+        private Double distanceStandardDeviation;
+
+        /**
+         * Standard deviation of RSSI, or null if not available.
+         */
+        private Double rssiStandardDeviation;
+
+        /**
+         * Number of attempted measurements used in the RTT exchange.
+         */
+<span class="fc" id="L341">        private int numAttemptedMeasurements = DEFAULT_NUM_MEASUREMENTS;</span>
+
+        /**
+         * Number of successful measurements used to calculate the distance and standard deviation.
+         */
+<span class="fc" id="L346">        private int numSuccessfulMeasurements = DEFAULT_NUM_MEASUREMENTS;</span>
+
+        /**
+         * Constructor.
+         *
+         * @param source   radio source associated to the reading.
+         * @param distance distance in meters to the radio source.
+         * @param rssi     received signal strength indicator in dBm.
+         */
+<span class="fc" id="L355">        AbstractBuilder(final S source, final double distance, final double rssi) {</span>
+<span class="fc" id="L356">            this.source = source;</span>
+<span class="fc" id="L357">            this.distance = distance;</span>
+<span class="fc" id="L358">            this.rssi = rssi;</span>
+<span class="fc" id="L359">        }</span>
+
+        /**
+         * Sets standard deviation of distance.
+         *
+         * @param distanceStandardDeviation standard deviation of distance, or null if not available.
+         * @return this builder.
+         */
+        public B distanceStandardDeviation(final Double distanceStandardDeviation) {
+<span class="fc" id="L368">            this.distanceStandardDeviation = distanceStandardDeviation;</span>
+<span class="fc" id="L369">            return self();</span>
+        }
+
+        /**
+         * Sets standard deviation of RSSI.
+         *
+         * @param rssiStandardDeviation standard deviation of RSSI, or null if not available.
+         * @return this builder.
+         */
+        public B rssiStandardDeviation(final Double rssiStandardDeviation) {
+<span class="fc" id="L379">            this.rssiStandardDeviation = rssiStandardDeviation;</span>
+<span class="fc" id="L380">            return self();</span>
+        }
+
+        /**
+         * Sets number of attempted measurements used in the RTT exchange.
+         *
+         * @param numAttemptedMeasurements number of attempted measurements used in the RTT exchange.
+         * @return this builder.
+         */
+        public B numAttemptedMeasurements(final int numAttemptedMeasurements) {
+<span class="fc" id="L390">            this.numAttemptedMeasurements = numAttemptedMeasurements;</span>
+<span class="fc" id="L391">            return self();</span>
+        }
+
+        /**
+         * Sets number of successful measurements used to calculate the distance and standard deviation.
+         *
+         * @param numSuccessfulMeasurements number of successful measurements used to calculate the distance and
+         *                                  standard deviation.
+         * @return this builder.
+         */
+        public B numSuccessfulMeasurements(final int numSuccessfulMeasurements) {
+<span class="fc" id="L402">            this.numSuccessfulMeasurements = numSuccessfulMeasurements;</span>
+<span class="fc" id="L403">            return self();</span>
+        }
+
+        /**
+         * Creates a new reading using the values held by this builder.
+         *
+         * @return a new reading.
+         * @throws IllegalArgumentException if any of the values is invalid.
+         */
+        public abstract T build();
+
+        /**
+         * Returns this builder typed as its actual class, so that calls can be chained.
+         *
+         * @return this builder.
+         */
+        abstract B self();
+
+        /**
+         * Gets radio source associated to the reading.
+         *
+         * @return radio source associated to the reading.
+         */
+        S getSource() {
+<span class="fc" id="L427">            return source;</span>
+        }
+
+        /**
+         * Gets distance in meters to the radio source.
+         *
+         * @return distance in meters to the radio source.
+         */
+        double getDistance() {
+<span class="fc" id="L436">            return distance;</span>
+        }
+
+        /**
+         * Gets received signal strength indicator in dBm.
+         *
+         * @return received signal strength indicator in dBm.
+         */
+        double getRssi() {
+<span class="fc" id="L445">            return rssi;</span>
+        }
+
+        /**
+         * Gets standard deviation of distance, or null if not available.
+         *
+         * @return standard deviation of distance, or null if not available.
+         */
+        Double getDistanceStandardDeviation() {
+<span class="fc" id="L454">            return distanceStandardDeviation;</span>
+        }
+
+        /**
+         * Gets standard deviation of RSSI, or null if not available.
+         *
+         * @return standard deviation of RSSI, or null if not available.
+         */
+        Double getRssiStandardDeviation() {
+<span class="fc" id="L463">            return rssiStandardDeviation;</span>
+        }
+
+        /**
+         * Gets number of attempted measurements used in the RTT exchange.
+         *
+         * @return number of attempted measurements used in the RTT exchange.
+         */
+        int getNumAttemptedMeasurements() {
+<span class="fc" id="L472">            return numAttemptedMeasurements;</span>
+        }
+
+        /**
+         * Gets number of successful measurements used to calculate the distance and standard deviation.
+         *
+         * @return number of successful measurements used to calculate the distance and standard deviation.
+         */
+        int getNumSuccessfulMeasurements() {
+<span class="fc" id="L481">            return numSuccessfulMeasurements;</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

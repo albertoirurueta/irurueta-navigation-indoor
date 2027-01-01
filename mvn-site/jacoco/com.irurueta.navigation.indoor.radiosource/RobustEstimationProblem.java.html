@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RobustEstimationProblem.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">com.irurueta:irurueta-navigation-indoor</a> &gt; <a href="index.source.html" class="el_package">com.irurueta.navigation.indoor.radiosource</a> &gt; <span class="el_source">RobustEstimationProblem.java</span></div><h1>RobustEstimationProblem.java</h1><pre class="source lang-java linenums">/*
+ * Copyright (C) 2026 Alberto Irurueta Carro (alberto@irurueta.com)
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *         http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.irurueta.navigation.indoor.radiosource;
+
+import java.util.List;
+import java.util.function.BiConsumer;
+import java.util.function.IntConsumer;
+
+/**
+ * Problem being solved by a robust radio source estimator, as seen by the listeners of the internal
+ * robust estimators of any robust method.
+ *
+ * @param &lt;T&gt; type of the solutions of the problem.
+ */
+final class RobustEstimationProblem&lt;T&gt; {
+
+    /**
+     * Estimator solving the problem.
+     */
+    private final RobustRadioSourceEstimator&lt;?, ?, ?&gt; estimator;
+
+    /**
+     * Computes preliminary solutions for a subset of samples.
+     */
+    private final BiConsumer&lt;int[], List&lt;T&gt;&gt; solver;
+
+    /**
+     * Computes the residual of a solution for a sample.
+     */
+    private final Residual&lt;T&gt; residual;
+
+    /**
+     * Notifies the start of the estimation.
+     */
+    private final Runnable start;
+
+    /**
+     * Notifies the end of the estimation.
+     */
+    private final Runnable end;
+
+    /**
+     * Notifies that a new iteration has started.
+     */
+    private final IntConsumer nextIteration;
+
+    /**
+     * Notifies a change in the estimation progress.
+     */
+    private final ProgressNotifier progressChange;
+
+    /**
+     * Constructor.
+     *
+     * @param &lt;E&gt;       type of the estimator.
+     * @param estimator estimator solving the problem.
+     * @param listener  listener of the estimator, can be null.
+     * @param solver    computes preliminary solutions for a subset of samples.
+     * @param residual  computes the residual of a solution for a sample.
+     */
+    &lt;E extends RobustRadioSourceEstimator&lt;?, ?, ?&gt;&gt; RobustEstimationProblem(
+            final E estimator, final RobustRadioSourceEstimatorListener&lt;E&gt; listener,
+<span class="fc" id="L76">            final BiConsumer&lt;int[], List&lt;T&gt;&gt; solver, final Residual&lt;T&gt; residual) {</span>
+<span class="fc" id="L77">        this.estimator = estimator;</span>
+<span class="fc" id="L78">        this.solver = solver;</span>
+<span class="fc" id="L79">        this.residual = residual;</span>
+<span class="fc" id="L80">        start = () -&gt; {</span>
+<span class="fc bfc" id="L81" title="All 2 branches covered.">            if (listener != null) {</span>
+<span class="fc" id="L82">                listener.onEstimateStart(estimator);</span>
+            }
+<span class="fc" id="L84">        };</span>
+<span class="fc" id="L85">        end = () -&gt; {</span>
+<span class="fc bfc" id="L86" title="All 2 branches covered.">            if (listener != null) {</span>
+<span class="fc" id="L87">                listener.onEstimateEnd(estimator);</span>
+            }
+<span class="fc" id="L89">        };</span>
+<span class="fc" id="L90">        nextIteration = iteration -&gt; {</span>
+<span class="fc bfc" id="L91" title="All 2 branches covered.">            if (listener != null) {</span>
+<span class="fc" id="L92">                listener.onEstimateNextIteration(estimator, iteration);</span>
+            }
+<span class="fc" id="L94">        };</span>
+<span class="fc" id="L95">        progressChange = progress -&gt; {</span>
+<span class="fc bfc" id="L96" title="All 2 branches covered.">            if (listener != null) {</span>
+<span class="fc" id="L97">                listener.onEstimateProgressChange(estimator, progress);</span>
+            }
+<span class="fc" id="L99">        };</span>
+<span class="fc" id="L100">    }</span>
+
+    /**
+     * Gets the number of samples.
+     *
+     * @return number of samples.
+     */
+    int getTotalSamples() {
+<span class="fc" id="L108">        return estimator.readings.size();</span>
+    }
+
+    /**
+     * Gets the size of the subsets used to compute preliminary solutions.
+     *
+     * @return subset size.
+     */
+    int getSubsetSize() {
+<span class="fc" id="L117">        return Math.max(estimator.preliminarySubsetSize, estimator.getMinReadings());</span>
+    }
+
+    /**
+     * Computes preliminary solutions for a subset of samples.
+     *
+     * @param samplesIndices indices of subset samples.
+     * @param solutions      list where solutions are added.
+     */
+    void solve(final int[] samplesIndices, final List&lt;T&gt; solutions) {
+<span class="fc" id="L127">        solver.accept(samplesIndices, solutions);</span>
+<span class="fc" id="L128">    }</span>
+
+    /**
+     * Computes the residual of a solution for a sample.
+     *
+     * @param solution solution being evaluated.
+     * @param i        position of the sample.
+     * @return the residual.
+     */
+    double residual(final T solution, final int i) {
+<span class="fc" id="L138">        return residual.compute(solution, i);</span>
+    }
+
+    /**
+     * Indicates whether the estimator is ready.
+     *
+     * @return true if ready, false otherwise.
+     */
+    boolean isReady() {
+<span class="fc" id="L147">        return estimator.isReady();</span>
+    }
+
+    /**
+     * Notifies the start of the estimation to the listener of the estimator.
+     */
+    void notifyStart() {
+<span class="fc" id="L154">        start.run();</span>
+<span class="fc" id="L155">    }</span>
+
+    /**
+     * Notifies the end of the estimation to the listener of the estimator.
+     */
+    void notifyEnd() {
+<span class="fc" id="L161">        end.run();</span>
+<span class="fc" id="L162">    }</span>
+
+    /**
+     * Notifies a new iteration to the listener of the estimator.
+     *
+     * @param iteration number of the iteration.
+     */
+    void notifyNextIteration(final int iteration) {
+<span class="fc" id="L170">        nextIteration.accept(iteration);</span>
+<span class="fc" id="L171">    }</span>
+
+    /**
+     * Notifies a progress change to the listener of the estimator.
+     *
+     * @param progress progress of the estimation.
+     */
+    void notifyProgressChange(final float progress) {
+<span class="fc" id="L179">        progressChange.notify(progress);</span>
+<span class="fc" id="L180">    }</span>
+
+    /**
+     * Computes the residual of a solution for a sample.
+     *
+     * @param &lt;T&gt; type of the solutions.
+     */
+    @FunctionalInterface
+    interface Residual&lt;T&gt; {
+
+        /**
+         * Computes the residual of a solution for a sample.
+         *
+         * @param solution solution being evaluated.
+         * @param i        position of the sample.
+         * @return the residual.
+         */
+        double compute(T solution, int i);
+    }
+
+    /**
+     * Notifies a change in the estimation progress.
+     */
+    @FunctionalInterface
+    private interface ProgressNotifier {
+
+        /**
+         * Notifies a change in the estimation progress.
+         *
+         * @param progress progress of the estimation.
+         */
+        void notify(float progress);
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

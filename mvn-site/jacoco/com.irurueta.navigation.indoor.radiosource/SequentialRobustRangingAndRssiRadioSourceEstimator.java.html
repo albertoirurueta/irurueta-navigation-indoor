@@ -1,0 +1,1932 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SequentialRobustRangingAndRssiRadioSourceEstimator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">com.irurueta:irurueta-navigation-indoor</a> &gt; <a href="index.source.html" class="el_package">com.irurueta.navigation.indoor.radiosource</a> &gt; <span class="el_source">SequentialRobustRangingAndRssiRadioSourceEstimator.java</span></div><h1>SequentialRobustRangingAndRssiRadioSourceEstimator.java</h1><pre class="source lang-java linenums">/*
+ * Copyright (C) 2018 Alberto Irurueta Carro (alberto@irurueta.com)
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *         http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.irurueta.navigation.indoor.radiosource;
+
+import com.irurueta.algebra.AlgebraException;
+import com.irurueta.algebra.Matrix;
+import com.irurueta.geometry.Point;
+import com.irurueta.navigation.LockedException;
+import com.irurueta.navigation.NotReadyException;
+import com.irurueta.navigation.indoor.RadioSource;
+import com.irurueta.navigation.indoor.RadioSourceLocated;
+import com.irurueta.navigation.indoor.RangingAndRssiReadingLocated;
+import com.irurueta.navigation.indoor.RangingReadingLocated;
+import com.irurueta.navigation.indoor.RssiReadingLocated;
+import com.irurueta.navigation.indoor.Utils;
+import com.irurueta.numerical.robust.InliersData;
+import com.irurueta.numerical.robust.RobustEstimatorException;
+import com.irurueta.numerical.robust.RobustEstimatorMethod;
+
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * This is an abstract class to robustly estimate position, transmitted power and path-loss
+ * exponent of a radio source (e.g. Wi-Fi access point or bluetooth beacon), by discarding
+ * outliers and assuming that the ranging data is available to obtain position with
+ * greater accuracy and that the radio source emits isotropically following the
+ * expression below:
+ * Pr = Pt*Gt*Gr*lambda^2 / (4*pi*d)^2,
+ * where Pr is the received power (expressed in mW),
+ * Gt is the Gain of the transmission antenna
+ * Gr is the Gain of the receiver antenna
+ * d is the distance between emitter and receiver
+ * and lambda is the wavelength and is equal to: lambda = c / f,
+ * where c is the speed of light
+ * and f is the carrier frequency of the radio signal.
+ * &lt;p&gt;
+ * Implementations of this class sequentially estimate position and then remaining
+ * parameters. First ranging data is used to robustly estimate position and then
+ * remaining parameters are robustly estimated using former estimated position as
+ * an initial guess.
+ * &lt;p&gt;
+ * Because usually information about the antenna of the radio source cannot be
+ * retrieved (because many measurements are made on unknown devices where
+ * physical access is not possible), this implementation will estimate the
+ * equivalent transmitted power as: Pte = Pt * Gt * Gr.
+ * If Readings contain RSSI standard deviations, those values will be used,
+ * otherwise it will be assumed an RSSI standard deviation of 1 dB.
+ * &lt;p&gt;
+ * Implementations of this class might produce more stable positions of estimated
+ * radio sources than implementations of RobustRangingAndRssiRadioSourceEstimator.
+ *
+ * @param &lt;S&gt; a {@link RadioSource} type.
+ * @param &lt;P&gt; a {@link Point} type.
+ */
+@SuppressWarnings(&quot;DuplicatedCode&quot;)
+public abstract class SequentialRobustRangingAndRssiRadioSourceEstimator&lt;S extends RadioSource, P extends Point&lt;P&gt;&gt; {
+
+    /**
+     * Default robust estimator method for robust position estimation using ranging
+     * data when no robust method is provided.
+     */
+<span class="fc" id="L78">    public static final RobustEstimatorMethod DEFAULT_PANGING_ROBUST_METHOD = RobustEstimatorMethod.PROMEDS;</span>
+
+    /**
+     * Default robust estimator method for path-loss exponent and transmitted power
+     * estimation using RSSI data when no robust method is provided.
+     */
+<span class="fc" id="L84">    public static final RobustEstimatorMethod DEFAULT_RSSI_ROBUST_METHOD = RobustEstimatorMethod.PROMEDS;</span>
+
+    /**
+     * Indicates that result is refined by default using all found inliers.
+     */
+    public static final boolean DEFAULT_REFINE_RESULT = true;
+
+    /**
+     * Indicates that covariance is kept by default after refining result.
+     */
+    public static final boolean DEFAULT_KEEP_COVARIANCE = true;
+
+    /**
+     * Default amount of progress variation before notifying a change in estimation progress.
+     * By default, this is set to 5%.
+     */
+    public static final float DEFAULT_PROGRESS_DELTA = 0.05f;
+
+    /**
+     * Minimum allowed value for progress delta.
+     */
+    public static final float MIN_PROGRESS_DELTA = 0.0f;
+
+    /**
+     * Maximum allowed value for progress delta.
+     */
+    public static final float MAX_PROGRESS_DELTA = 1.0f;
+
+    /**
+     * Constant defining default confidence of the estimated result, which is
+     * 99%. This means that with a probability of 99% estimation will be
+     * accurate because chosen sub-samples will be inliers.
+     */
+    public static final double DEFAULT_CONFIDENCE = 0.99;
+
+    /**
+     * Default maximum allowed number of iterations.
+     */
+    public static final int DEFAULT_MAX_ITERATIONS = 5000;
+
+    /**
+     * Minimum allowed confidence value.
+     */
+    public static final double MIN_CONFIDENCE = 0.0;
+
+    /**
+     * Maximum allowed confidence value.
+     */
+    public static final double MAX_CONFIDENCE = 1.0;
+
+    /**
+     * Minimum allowed number of iterations.
+     */
+    public static final int MIN_ITERATIONS = 1;
+
+    /**
+     * Indicates that by default position covariances of readings must be taken into account to increase
+     * the amount of standard deviation of each ranging measure by the amount of position standard deviation
+     * assuming that both measures are statistically independent.
+     */
+    public static final boolean DEFAULT_USE_READING_POSITION_COVARIANCES = true;
+
+    /**
+     * Internal robust estimator for position estimation.
+     */
+    protected RobustRangingRadioSourceEstimator&lt;S, P&gt; rangingEstimator;
+
+    /**
+     * Internal robust estimator for path-loss exponent and transmitted power
+     * estimation.
+     */
+    protected RobustRssiRadioSourceEstimator&lt;S, P&gt; rssiEstimator;
+
+    /**
+     * Robust method used for robust position estimation using ranging data.
+     */
+<span class="fc" id="L160">    protected RobustEstimatorMethod rangingRobustMethod = DEFAULT_PANGING_ROBUST_METHOD;</span>
+
+    /**
+     * Robust method used for path-loss exponent and transmitted power estimation
+     * using RSSI data.
+     */
+<span class="fc" id="L166">    protected RobustEstimatorMethod rssiRobustMethod = DEFAULT_RSSI_ROBUST_METHOD;</span>
+
+    /**
+     * Size of subsets to be checked during ranging robust estimation.
+     */
+    protected int rangingPreliminarySubsetSize;
+
+    /**
+     * Size of subsets to be checked during RSSI robust estimation.
+     */
+    protected int rssiPreliminarySubsetSize;
+
+    /**
+     * Threshold to determine when samples are inliers or not used during robust
+     * position estimation.
+     * If not defined, default threshold will be used.
+     */
+    protected Double rangingThreshold;
+
+    /**
+     * Threshold to determine when samples are inliers or not used during robust
+     * path-loss exponent and transmitted power estimation.
+     */
+    protected Double rssiThreshold;
+
+    /**
+     * Signal readings belonging to the same radio source to be estimated.
+     */
+    private List&lt;? extends RangingAndRssiReadingLocated&lt;S, P&gt;&gt; readings;
+
+    /**
+     * Quality scores corresponding to each provided sample.
+     * The larger the score value the better the quality of the sample.
+     */
+    private double[] qualityScores;
+
+    /**
+     * Listener to be notified of events such as when estimation starts, ends or its
+     * progress significantly changes.
+     */
+    private SequentialRobustRangingAndRssiRadioSourceEstimatorListener&lt;S, P&gt; listener;
+
+    /**
+     * Estimated position.
+     */
+    private P estimatedPosition;
+
+    /**
+     * Indicates if this instance is locked because estimation is being executed.
+     */
+    private boolean locked;
+
+    /**
+     * Amount of progress variation before notifying a progress change during estimation.
+     */
+<span class="fc" id="L221">    private float progressDelta = DEFAULT_PROGRESS_DELTA;</span>
+
+    /**
+     * Amount of confidence expressed as a value between 0.0 and 1.0 (which is equivalent
+     * to 100%) for robust position estimation. The amount of confidence indicates the
+     * probability that the estimated result is correct. Usually this value will be
+     * close to 1.0, but not exactly 1.0.
+     */
+<span class="fc" id="L229">    private double rangingConfidence = DEFAULT_CONFIDENCE;</span>
+
+    /**
+     * Amount of confidence expressed as a value between 0.0 and 1.0 (which is equivalent
+     * to 100%) for robust path-loss exponent and transmitted power estimation. The amount
+     * of confidence indicates the probability that the estimated result is correct.
+     * Usually this value will be close to 1.0, but not exactly 1.0.
+     */
+<span class="fc" id="L237">    private double rssiConfidence = DEFAULT_CONFIDENCE;</span>
+
+    /**
+     * Maximum allowed number of iterations for robust position estimation. When the
+     * maximum number of iterations is exceeded, an approximate result might be
+     * available for retrieval.
+     */
+<span class="fc" id="L244">    private int rangingMaxIterations = DEFAULT_MAX_ITERATIONS;</span>
+
+    /**
+     * Maximum allowed number of iterations for robust path-loss exponent and transmitted
+     * power estimation. When the maximum number of iterations is exceeded, an
+     * approximate result might be available for retrieval.
+     */
+<span class="fc" id="L251">    private int rssiMaxIterations = DEFAULT_MAX_ITERATIONS;</span>
+
+    /**
+     * Indicates whether result must be refined using found inliers.
+     * If true, inliers will be computed and kept in any implementation regardless of the
+     * settings.
+     */
+<span class="fc" id="L258">    private boolean refineResult = DEFAULT_REFINE_RESULT;</span>
+
+    /**
+     * Indicates whether covariance must be kept after refining result.
+     * This setting is only taken into account if result is refined.
+     */
+<span class="fc" id="L264">    private boolean keepCovariance = DEFAULT_KEEP_COVARIANCE;</span>
+
+    /**
+     * Covariance of estimated position, power and/or path-loss exponent.
+     * This is only available when result has been refined and covariance is kept.
+     */
+    private Matrix covariance;
+
+    /**
+     * Covariance of estimated position.
+     * Size of this matrix will depend on the number of dimensions
+     * of estimated position (either 2 or 3).
+     * This value will only be available when position estimation is enabled.
+     */
+    private Matrix estimatedPositionCovariance;
+
+    /**
+     * Initially transmitted power to start the estimation of radio source
+     * transmitted power.
+     * If not defined, average value of received power readings will be used.
+     */
+    private Double initialTransmittedPowerdBm;
+
+    /**
+     * Initial position to start the estimation of radio source position.
+     * If not defined, centroid of provided located readings will be used.
+     */
+    private P initialPosition;
+
+    /**
+     * Initial exponent typically used on free space for path loss propagation in
+     * terms of distance.
+     * On different environments path loss exponent might have different values:
+     * - Free space: 2.0
+     * - Urban Area: 2.7 to 3.5
+     * - Suburban Area: 3 to 5
+     * - Indoor (line-of-sight): 1.6 to 1.8
+     * &lt;p&gt;
+     * If path loss exponent estimation is enabled, estimation will start at this
+     * value and will converge to the most appropriate value.
+     * If path loss exponent estimation is disabled, this value will be assumed
+     * to be exact and the estimated path loss exponent will be equal to this
+     * value.
+     */
+<span class="fc" id="L308">    private double initialPathLossExponent = RangingAndRssiRadioSourceEstimator.DEFAULT_PATH_LOSS_EXPONENT;</span>
+
+    /**
+     * Indicates whether transmitted power estimation is enabled or not.
+     */
+<span class="fc" id="L313">    private boolean transmittedPowerEstimationEnabled =</span>
+            RangingAndRssiRadioSourceEstimator.DEFAULT_TRANSMITTED_POWER_ESTIMATION_ENABLED;
+
+    /**
+     * Indicates whether path loss estimation is enabled or not.
+     */
+<span class="fc" id="L319">    private boolean pathLossEstimationEnabled =</span>
+            RangingAndRssiRadioSourceEstimator.DEFAULT_PATHLOSS_ESTIMATION_ENABLED;
+
+    /**
+     * Estimated transmitted power expressed in dBm's.
+     */
+    private double estimatedTransmittedPowerdBm;
+
+    /**
+     * Estimated exponent typically used on free space for path loss propagation in
+     * terms of distance.
+     * On different environments path loss exponent might have different values:
+     * - Free space: 2.0
+     * - Urban Area: 2.7 to 3.5
+     * - Suburban Area: 3 to 5
+     * - Indoor (line-of-sight): 1.6 to 1.8
+     * If path loss exponent estimation is not enabled, this value will always be equal to
+     * {@link RssiRadioSourceEstimator#DEFAULT_PATH_LOSS_EXPONENT}
+     */
+<span class="fc" id="L338">    private double estimatedPathLossExponent = RangingAndRssiRadioSourceEstimator.DEFAULT_PATH_LOSS_EXPONENT;</span>
+
+    /**
+     * Variance of estimated transmitted power.
+     * This value will only be available when transmitted power
+     * estimation is enabled.
+     */
+    private Double estimatedTransmittedPowerVariance;
+
+    /**
+     * Variance of estimated path loss exponent.
+     * This value will only be available when path-loss
+     * exponent estimation is enabled.
+     */
+    private Double estimatedPathLossExponentVariance;
+
+    /**
+     * Data related to inliers found after estimation.
+     */
+    private InliersData inliersData;
+
+    /**
+     * Indicates whether position covariances of readings must be taken into account to increase
+     * the amount of standard deviation of each ranging measure by the amount of position standard deviation
+     * assuming that both measures are statistically independent.
+     */
+<span class="fc" id="L364">    private boolean useReadingPositionCovariances = DEFAULT_USE_READING_POSITION_COVARIANCES;</span>
+
+    /**
+     * Indicates whether an homogeneous ranging linear solver is used to estimate preliminary positions.
+     */
+<span class="fc" id="L369">    private boolean useHomogeneousRangingLinearSolver =</span>
+            RangingRadioSourceEstimator.DEFAULT_USE_HOMOGENEOUS_LINEAR_SOLVER;
+
+    /**
+     * Constructor.
+     */
+<span class="fc" id="L375">    protected SequentialRobustRangingAndRssiRadioSourceEstimator() {</span>
+<span class="fc" id="L376">    }</span>
+
+    /**
+     * Constructor.
+     *
+     * @param listener listener in charge of attending events raised by this instance.
+     */
+    protected SequentialRobustRangingAndRssiRadioSourceEstimator(
+<span class="fc" id="L384">            final SequentialRobustRangingAndRssiRadioSourceEstimatorListener&lt;S, P&gt; listener) {</span>
+<span class="fc" id="L385">        this.listener = listener;</span>
+<span class="fc" id="L386">    }</span>
+
+    /**
+     * Constructor.
+     * Sets signal readings belonging to the same radio source.
+     *
+     * @param qualityScores quality scores corresponding to each provided sample.
+     *                      The larger the score value the better the quality of
+     *                      the sample.
+     * @param readings      signal readings belonging to the same radio source.
+     * @throws IllegalArgumentException if readings are not valid, quality scores is
+     *                                  null, or length of quality scores is less than required minimum.
+     */
+    protected SequentialRobustRangingAndRssiRadioSourceEstimator(
+<span class="fc" id="L400">            final double[] qualityScores, final List&lt;? extends RangingAndRssiReadingLocated&lt;S, P&gt;&gt; readings) {</span>
+<span class="fc" id="L401">        internalSetReadings(readings);</span>
+<span class="fc" id="L402">        internalSetQualityScores(qualityScores);</span>
+<span class="fc" id="L403">    }</span>
+
+    /**
+     * Constructor.
+     * Sets signal readings belonging to the same radio source.
+     *
+     * @param qualityScores quality scores corresponding to each provided sample.
+     *                      The larger the score value the better the quality of
+     *                      the sample.
+     * @param readings      signal readings belonging to the same radio source.
+     * @param listener      listener in charge of attending events raised by this instance.
+     * @throws IllegalArgumentException if readings are not valid, quality scores is
+     *                                  null, or length of quality scores is less than required minimum.
+     */
+    protected SequentialRobustRangingAndRssiRadioSourceEstimator(
+            final double[] qualityScores, final List&lt;? extends RangingAndRssiReadingLocated&lt;S, P&gt;&gt; readings,
+<span class="fc" id="L419">            final SequentialRobustRangingAndRssiRadioSourceEstimatorListener&lt;S, P&gt; listener) {</span>
+<span class="fc" id="L420">        internalSetReadings(readings);</span>
+<span class="fc" id="L421">        this.listener = listener;</span>
+<span class="fc" id="L422">        internalSetQualityScores(qualityScores);</span>
+<span class="fc" id="L423">    }</span>
+
+    /**
+     * Indicates whether estimator is locked during estimation.
+     *
+     * @return true if estimator is locked, false otherwise.
+     */
+    public boolean isLocked() {
+<span class="fc" id="L431">        return locked;</span>
+    }
+
+    /**
+     * Returns amount of progress variation before notifying a progress change during
+     * estimation.
+     *
+     * @return amount of progress variation before notifying a progress change during
+     * estimation.
+     */
+    public float getProgressDelta() {
+<span class="fc" id="L442">        return progressDelta;</span>
+    }
+
+    /**
+     * Sets amount of progress variation before notifying a progress change during
+     * estimation.
+     *
+     * @param progressDelta amount of progress variation before notifying a progress
+     *                      change during estimation.
+     * @throws IllegalArgumentException if progress delta is less than zero or greater than 1.
+     * @throws LockedException          if this estimator is locked.
+     */
+    public void setProgressDelta(final float progressDelta) throws LockedException {
+<span class="fc bfc" id="L455" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L456">            throw new LockedException();</span>
+        }
+<span class="fc bfc" id="L458" title="All 4 branches covered.">        if (progressDelta &lt; MIN_PROGRESS_DELTA || progressDelta &gt; MAX_PROGRESS_DELTA) {</span>
+<span class="fc" id="L459">            throw new IllegalArgumentException();</span>
+        }
+<span class="fc" id="L461">        this.progressDelta = progressDelta;</span>
+<span class="fc" id="L462">    }</span>
+
+    /**
+     * Gets robust method used for robust position estimation using ranging data.
+     *
+     * @return robust method used for robust position estimation.
+     */
+    public RobustEstimatorMethod getRangingRobustMethod() {
+<span class="fc" id="L470">        return rangingRobustMethod;</span>
+    }
+
+    /**
+     * Sets robust method used for robust position estimation using ranging data.
+     *
+     * @param rangingRobustMethod robust method used for robust position estimation.
+     * @throws LockedException if estimator is locked.
+     */
+    public void setRangingRobustMethod(final RobustEstimatorMethod rangingRobustMethod) throws LockedException {
+<span class="fc bfc" id="L480" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L481">            throw new LockedException();</span>
+        }
+<span class="fc" id="L483">        this.rangingRobustMethod = rangingRobustMethod;</span>
+<span class="fc" id="L484">    }</span>
+
+    /**
+     * Gets robust method used for path-loss exponent and transmitted power estimation
+     * using RSSI data.
+     *
+     * @return robust method used for path-loss exponent and transmitted power
+     * estimation.
+     */
+    public RobustEstimatorMethod getRssiRobustMethod() {
+<span class="fc" id="L494">        return rssiRobustMethod;</span>
+    }
+
+    /**
+     * Sets robust method used for path-loss exponent and transmitted power estimation
+     * using RSSI data.
+     *
+     * @param rssiRobustMethod robust method used for path-loss exponent and transmitted
+     *                         power estimation.
+     * @throws LockedException if estimator is locked.
+     */
+    public void setRssiRobustMethod(final RobustEstimatorMethod rssiRobustMethod) throws LockedException {
+<span class="fc bfc" id="L506" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L507">            throw new LockedException();</span>
+        }
+<span class="fc" id="L509">        this.rssiRobustMethod = rssiRobustMethod;</span>
+<span class="fc" id="L510">    }</span>
+
+    /**
+     * Gets size of subsets to be checked during ranging robust estimation.
+     *
+     * @return size of subsets to be checked during ranging robust estimation.
+     */
+    public int getRangingPreliminarySubsetSize() {
+<span class="fc" id="L518">        return rangingPreliminarySubsetSize;</span>
+    }
+
+    /**
+     * Sets size of subsets to be checked during ranging robust estimation.
+     *
+     * @param rangingPreliminarySubsetSize size of subsets to be checked during
+     *                                     ranging robust estimation.
+     * @throws LockedException          if estimator is locked.
+     * @throws IllegalArgumentException if provided value is less than {@link #getMinReadings()}.
+     */
+    public void setRangingPreliminarySubsetSize(final int rangingPreliminarySubsetSize) throws LockedException {
+<span class="fc bfc" id="L530" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L531">            throw new LockedException();</span>
+        }
+<span class="fc bfc" id="L533" title="All 2 branches covered.">        if (rangingPreliminarySubsetSize &lt; getMinReadings()) {</span>
+<span class="fc" id="L534">            throw new IllegalArgumentException();</span>
+        }
+
+<span class="fc" id="L537">        this.rangingPreliminarySubsetSize = rangingPreliminarySubsetSize;</span>
+<span class="fc" id="L538">    }</span>
+
+    /**
+     * Gets size of subsets to be checked during RSSI robust estimation.
+     *
+     * @return size of subsets to be checked during RSSI robust estimation.
+     */
+    public int getRssiPreliminarySubsetSize() {
+<span class="fc" id="L546">        return rssiPreliminarySubsetSize;</span>
+    }
+
+    /**
+     * Sets size of subsets to be checked during RSSI robust estimation.
+     *
+     * @param rssiPreliminarySubsetSize size of subsets to be checked during
+     *                                  RSSI robust estimation.
+     * @throws LockedException          if estimator is locked.
+     * @throws IllegalArgumentException if provided value is less than {@link #getMinReadings()}.
+     */
+    public void setRssiPreliminarySubsetSize(final int rssiPreliminarySubsetSize) throws LockedException {
+<span class="fc bfc" id="L558" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L559">            throw new LockedException();</span>
+        }
+<span class="fc bfc" id="L561" title="All 2 branches covered.">        if (rssiPreliminarySubsetSize &lt; getMinReadings()) {</span>
+<span class="fc" id="L562">            throw new IllegalArgumentException();</span>
+        }
+
+<span class="fc" id="L565">        this.rssiPreliminarySubsetSize = rssiPreliminarySubsetSize;</span>
+<span class="fc" id="L566">    }</span>
+
+    /**
+     * Gets threshold to determine when samples are inliers or not, used during robust
+     * position estimation.
+     * If not defined, default threshold will be used.
+     *
+     * @return threshold for ranging estimation or null.
+     */
+    public Double getRangingThreshold() {
+<span class="fc" id="L576">        return rangingThreshold;</span>
+    }
+
+    /**
+     * Sets threshold to determine when samples are inliers or not, used during robust
+     * position estimation.
+     * If not defined, default threshold will be used.
+     *
+     * @param rangingThreshold threshold for ranging estimation or null.
+     * @throws LockedException if estimator is locked.
+     */
+    public void setRangingThreshold(final Double rangingThreshold) throws LockedException {
+<span class="fc bfc" id="L588" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L589">            throw new LockedException();</span>
+        }
+<span class="fc" id="L591">        this.rangingThreshold = rangingThreshold;</span>
+<span class="fc" id="L592">    }</span>
+
+    /**
+     * Gets threshold to determine when samples are inliers or not, used during robust
+     * path-loss exponent and transmitted power estimation.
+     * If not defined, default threshold will be used.
+     *
+     * @return threshold for RSSI estimation or null.
+     */
+    public Double getRssiThreshold() {
+<span class="fc" id="L602">        return rssiThreshold;</span>
+    }
+
+    /**
+     * Sets threshold to determine when samples are inliers or not, used during robust
+     * path-loss exponent and transmitted power estimation.
+     * If not defined, default threshold will be used.
+     *
+     * @param rssiThreshold threshold for RSSI estimation or null.
+     * @throws LockedException if estimator is locked.
+     */
+    public void setRssiThreshold(final Double rssiThreshold) throws LockedException {
+<span class="fc bfc" id="L614" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L615">            throw new LockedException();</span>
+        }
+<span class="fc" id="L617">        this.rssiThreshold = rssiThreshold;</span>
+<span class="fc" id="L618">    }</span>
+
+    /**
+     * Returns amount of confidence expressed as a value between 0.0 and 1.0
+     * (which is equivalent to 100%) for robust position estimation. The amount of
+     * confidence indicates the probability that the estimated result is correct.
+     * Usually this value will be close to 1.0, but not exactly 1.0.
+     *
+     * @return amount of confidence for robust position estimation as a value
+     * between 0.0 and 1.0.
+     */
+    public double getRangingConfidence() {
+<span class="fc" id="L630">        return rangingConfidence;</span>
+    }
+
+    /**
+     * Sets amount of confidence expressed as a value between 0.0 and 1.0 (which is
+     * equivalent to 100%) for robust position estimation. The amount of confidence
+     * indicates the probability that the estimated result is correct. Usually this
+     * value will be close to 1.0, but not exactly 1.0.
+     *
+     * @param rangingConfidence confidence to be set for robust position estimation
+     *                          as a value between 0.0 and 1.0.
+     * @throws IllegalArgumentException if provided value is not between 0.0 and 1.0.
+     * @throws LockedException          if estimator is locked.
+     */
+    public void setRangingConfidence(final double rangingConfidence) throws LockedException {
+<span class="fc bfc" id="L645" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L646">            throw new LockedException();</span>
+        }
+<span class="fc bfc" id="L648" title="All 4 branches covered.">        if (rangingConfidence &lt; MIN_CONFIDENCE || rangingConfidence &gt; MAX_CONFIDENCE) {</span>
+<span class="fc" id="L649">            throw new IllegalArgumentException();</span>
+        }
+<span class="fc" id="L651">        this.rangingConfidence = rangingConfidence;</span>
+<span class="fc" id="L652">    }</span>
+
+    /**
+     * Returns amount of confidence expressed as a value between 0.0 and 1.0
+     * (which is equivalent to 100%) for path-loss exponent and transmitted power
+     * estimation. The amount of confidence indicates the probability that the
+     * estimated result is correct.
+     * Usually this value will be close to 1.0, but not exactly 1.0.
+     *
+     * @return amount of confidence for robust path-loss exponent and transmitted power
+     * estimation as a value between 0.0 and 1.0.
+     */
+    public double getRssiConfidence() {
+<span class="fc" id="L665">        return rssiConfidence;</span>
+    }
+
+    /**
+     * Sets amount of confidence expressed as a value between 0.0 and 1.0
+     * (which is equivalent to 100%) for path-loss exponent and transmitted power
+     * estimation. The amount of confidence indicates the probability that the
+     * estimated result is correct. Usually this value will be close to 10.0, but
+     * not exactly 1.0.
+     *
+     * @param rssiConfidence confidence to be set for robust path-loss exponent and
+     *                       transmitted power estimation as a value between 0.0 and
+     *                       1.0.
+     * @throws IllegalArgumentException if provided value is not between 0.0 and 1.0.
+     * @throws LockedException          if estimator is locked.
+     */
+    public void setRssiConfidence(final double rssiConfidence) throws LockedException {
+<span class="fc bfc" id="L682" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L683">            throw new LockedException();</span>
+        }
+<span class="fc bfc" id="L685" title="All 4 branches covered.">        if (rssiConfidence &lt; MIN_CONFIDENCE || rssiConfidence &gt; MAX_CONFIDENCE) {</span>
+<span class="fc" id="L686">            throw new IllegalArgumentException();</span>
+        }
+<span class="fc" id="L688">        this.rssiConfidence = rssiConfidence;</span>
+<span class="fc" id="L689">    }</span>
+
+    /**
+     * Returns maximum allowed number of iterations for robust position estimation. If
+     * maximum allowed number of iterations is achieved without converging to a result
+     * when calling estimate(), a RobustEstimatorException will be raised.
+     *
+     * @return maximum allowed number of iterations for position estimation.
+     */
+    public int getRangingMaxIterations() {
+<span class="fc" id="L699">        return rangingMaxIterations;</span>
+    }
+
+    /**
+     * Sets maximum allowed number of iterations for robust position estimation. When
+     * the maximum number of iterations is exceeded, an approximate result might be
+     * available for retrieval.
+     *
+     * @param rangingMaxIterations maximum allowed number of iterations to be set
+     *                             for position estimation.
+     * @throws IllegalArgumentException if provided value is less than 1.
+     * @throws LockedException          if this estimator is locked.
+     */
+    public void setRangingMaxIterations(final int rangingMaxIterations) throws LockedException {
+<span class="fc bfc" id="L713" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L714">            throw new LockedException();</span>
+        }
+<span class="fc bfc" id="L716" title="All 2 branches covered.">        if (rangingMaxIterations &lt; MIN_ITERATIONS) {</span>
+<span class="fc" id="L717">            throw new IllegalArgumentException();</span>
+        }
+<span class="fc" id="L719">        this.rangingMaxIterations = rangingMaxIterations;</span>
+<span class="fc" id="L720">    }</span>
+
+    /**
+     * Returns maximum allowed number of iterations for robust path-loss exponent and
+     * transmitted power estimation. If maximum allowed number of iterations is achieved
+     * without converging to a result when calling estimate(), a RobustEstimatorException
+     * will be raised.
+     *
+     * @return maximum allowed number of iterations for path-loss exponent and transmitted
+     * power estimation.
+     */
+    public int getRssiMaxIterations() {
+<span class="fc" id="L732">        return rssiMaxIterations;</span>
+    }
+
+    /**
+     * Sets maximum allowed number of iterations for robust path-loss exponent and
+     * transmitted power estimation. When the maximum number of iterations is exceeded,
+     * an approximate result might be available for retrieval.
+     *
+     * @param rssiMaxIterations maximum allowed number of iterations to be set for
+     *                          path-loss exponent and transmitted power estimation.
+     * @throws IllegalArgumentException if provided value is less than 1.
+     * @throws LockedException          if this estimator is locked.
+     */
+    public void setRssiMaxIterations(final int rssiMaxIterations) throws LockedException {
+<span class="fc bfc" id="L746" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L747">            throw new LockedException();</span>
+        }
+<span class="fc bfc" id="L749" title="All 2 branches covered.">        if (rssiMaxIterations &lt; MIN_ITERATIONS) {</span>
+<span class="fc" id="L750">            throw new IllegalArgumentException();</span>
+        }
+<span class="fc" id="L752">        this.rssiMaxIterations = rssiMaxIterations;</span>
+<span class="fc" id="L753">    }</span>
+
+    /**
+     * Indicates whether result must be refined using a non-linear solver over found inliers.
+     *
+     * @return true to refine result, false to simply use result found by robust estimator
+     * without further refining.
+     */
+    public boolean isResultRefined() {
+<span class="fc" id="L762">        return refineResult;</span>
+    }
+
+    /**
+     * Specifies whether result must be refined using a non-linear solver over found inliers.
+     *
+     * @param refineResult true to refine result, false to simply use result found by robust
+     *                     estimator without further refining.
+     * @throws LockedException if estimator is locked.
+     */
+    public void setResultRefined(final boolean refineResult) throws LockedException {
+<span class="fc bfc" id="L773" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L774">            throw new LockedException();</span>
+        }
+<span class="fc" id="L776">        this.refineResult = refineResult;</span>
+<span class="fc" id="L777">    }</span>
+
+    /**
+     * Indicates whether covariance must be kept after refining result.
+     * This setting is only taken into account if result is refined.
+     *
+     * @return true if covariance must be kept after refining result, false otherwise.
+     */
+    public boolean isCovarianceKept() {
+<span class="fc" id="L786">        return keepCovariance;</span>
+    }
+
+    /**
+     * Specifies whether covariance must be kept after refining result.
+     * This setting is only taken into account if result is refined.
+     *
+     * @param keepCovariance true if covariance must be kept after refining result,
+     *                       false otherwise.
+     * @throws LockedException if estimator is locked.
+     */
+    public void setCovarianceKept(final boolean keepCovariance) throws LockedException {
+<span class="fc bfc" id="L798" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L799">            throw new LockedException();</span>
+        }
+<span class="fc" id="L801">        this.keepCovariance = keepCovariance;</span>
+<span class="fc" id="L802">    }</span>
+
+    /**
+     * Gets signal readings belonging to the same radio source.
+     *
+     * @return signal readings belonging to the same radio source.
+     */
+    public List&lt;RangingAndRssiReadingLocated&lt;S, P&gt;&gt; getReadings() {
+        //noinspection unchecked
+<span class="fc" id="L811">        return (List&lt;RangingAndRssiReadingLocated&lt;S,P&gt;&gt;) readings;</span>
+    }
+
+    /**
+     * Sets signal readings belonging to the same radio source.
+     *
+     * @param readings signal readings belonging to the same
+     *                 radio source.
+     * @throws LockedException          if estimator is locked.
+     * @throws IllegalArgumentException if readings are not valid.
+     */
+    public void setReadings(final List&lt;? extends RangingAndRssiReadingLocated&lt;S, P&gt;&gt; readings) throws LockedException {
+<span class="fc bfc" id="L823" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L824">            throw new LockedException();</span>
+        }
+
+<span class="fc" id="L827">        internalSetReadings(readings);</span>
+<span class="fc" id="L828">    }</span>
+
+    /**
+     * Gets listener in charge of attending events raised by this instance.
+     *
+     * @return listener in charge of attending events raised by this instance.
+     */
+    public SequentialRobustRangingAndRssiRadioSourceEstimatorListener&lt;S, P&gt; getListener() {
+<span class="fc" id="L836">        return listener;</span>
+    }
+
+    /**
+     * Sets listener in charge of attending events raised by this instance.
+     *
+     * @param listener listener in charge of attending events raised by this
+     *                 instance.
+     * @throws LockedException if estimator is locked.
+     */
+    public void setListener(final SequentialRobustRangingAndRssiRadioSourceEstimatorListener&lt;S, P&gt; listener)
+            throws LockedException {
+<span class="fc bfc" id="L848" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L849">            throw new LockedException();</span>
+        }
+
+<span class="fc" id="L852">        this.listener = listener;</span>
+<span class="fc" id="L853">    }</span>
+
+    /**
+     * Returns quality scores corresponding to each pair of
+     * positions and distances (i.e. sample).
+     * The larger the score value the better the quality of the sample.
+     * This implementation always returns null.
+     * Subclasses using quality scores must implement proper behavior.
+     *
+     * @return quality scores corresponding to each sample.
+     */
+    public double[] getQualityScores() {
+<span class="fc" id="L865">        return qualityScores;</span>
+    }
+
+    /**
+     * Sets quality scores corresponding to each pair of positions and
+     * distances (i.e. sample).
+     * The larger the score value the better the quality of the sample.
+     * This implementation makes no action.
+     * Subclasses using quality scores must implement proper behaviour.
+     *
+     * @param qualityScores quality scores corresponding to each pair of
+     *                      matched points.
+     * @throws IllegalArgumentException if provided quality scores length
+     *                                  is smaller than minimum required samples.
+     * @throws LockedException          if robust solver is locked because an
+     *                                  estimation is already in progress.
+     */
+    public void setQualityScores(final double[] qualityScores) throws LockedException {
+<span class="fc bfc" id="L883" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L884">            throw new LockedException();</span>
+        }
+<span class="fc" id="L886">        internalSetQualityScores(qualityScores);</span>
+<span class="fc" id="L887">    }</span>
+
+    /**
+     * Gets initial transmitted power to start the estimation of radio source
+     * transmitted power (expressed in dBm's).
+     * If not defined, average value of received power readings will be used.
+     *
+     * @return initial transmitted power to start the estimation of radio source
+     * transmitted power.
+     */
+    public Double getInitialTransmittedPowerdBm() {
+<span class="fc" id="L898">        return initialTransmittedPowerdBm;</span>
+    }
+
+    /**
+     * Sets initial transmitted power to start the estimation of radio source
+     * transmitted power (expressed in dBm's).
+     * If not defined, average value of received power readings will be used.
+     *
+     * @param initialTransmittedPowerdBm initial transmitted power to start the
+     *                                   estimation of radio source transmitted
+     *                                   power.
+     * @throws LockedException if estimator is locked.
+     */
+    public void setInitialTransmittedPowerdBm(final Double initialTransmittedPowerdBm) throws LockedException {
+<span class="fc bfc" id="L912" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L913">            throw new LockedException();</span>
+        }
+<span class="fc" id="L915">        this.initialTransmittedPowerdBm = initialTransmittedPowerdBm;</span>
+<span class="fc" id="L916">    }</span>
+
+    /**
+     * Gets initial transmitted power to start the estimation of radio source
+     * transmitted power (expressed in mW).
+     * If not defined, average value of received power readings will be used.
+     *
+     * @return initial transmitted power to start the estimation of radio source
+     * transmitted power.
+     */
+    public Double getInitialTransmittedPower() {
+<span class="fc bfc" id="L927" title="All 2 branches covered.">        return initialTransmittedPowerdBm != null ? Utils.dBmToPower(initialTransmittedPowerdBm) : null;</span>
+    }
+
+    /**
+     * Sets initial transmitted power to start the estimation of radio source
+     * transmitted power (expressed in mW).
+     * If not defined, average value of received power readings will be used.
+     *
+     * @param initialTransmittedPower initial transmitted power to start the
+     *                                estimation of radio source transmitted power.
+     * @throws LockedException          if estimator is locked.
+     * @throws IllegalArgumentException if provided value is negative.
+     */
+    public void setInitialTransmittedPower(final Double initialTransmittedPower) throws LockedException {
+<span class="fc bfc" id="L941" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L942">            throw new LockedException();</span>
+        }
+<span class="pc bpc" id="L944" title="1 of 2 branches missed.">        if (initialTransmittedPower != null) {</span>
+<span class="fc bfc" id="L945" title="All 2 branches covered.">            if (initialTransmittedPower &lt; 0.0) {</span>
+<span class="fc" id="L946">                throw new IllegalArgumentException();</span>
+            }
+<span class="fc" id="L948">            initialTransmittedPowerdBm = Utils.powerTodBm(initialTransmittedPower);</span>
+        } else {
+<span class="nc" id="L950">            initialTransmittedPowerdBm = null;</span>
+        }
+<span class="fc" id="L952">    }</span>
+
+    /**
+     * Gets initial position to start the estimation of radio source position.
+     * If not defined, centroid of provided fingerprints will be used.
+     *
+     * @return initial position to start the estimation of radio source position.
+     */
+    public P getInitialPosition() {
+<span class="fc" id="L961">        return initialPosition;</span>
+    }
+
+    /**
+     * Sets initial position to start the estimation of radio source position.
+     * If not defined, centroid of provided fingerprints will be used.
+     *
+     * @param initialPosition initial position to start the estimation of radio
+     *                        source position.
+     * @throws LockedException if estimator is locked.
+     */
+    public void setInitialPosition(final P initialPosition) throws LockedException {
+<span class="fc bfc" id="L973" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L974">            throw new LockedException();</span>
+        }
+<span class="fc" id="L976">        this.initialPosition = initialPosition;</span>
+<span class="fc" id="L977">    }</span>
+
+    /**
+     * Gets initial exponent typically used on free space for path loss propagation
+     * in terms of distance.
+     * On different environments path loss exponent might have different value:
+     * - Free space: 2.0
+     * - Urban Area: 2.7 to 3.5
+     * - Suburban Area: 3 to 5
+     * - Indoor (line-of-sight): 1.6 to 1.8
+     * &lt;p&gt;
+     * If path loss exponent estimation is enabled, estimation will start at this
+     * value and will converge to the most appropriate value.
+     * If path loss exponent estimation is disabled, this value will be assumed
+     * to be exact and the estimated path loss exponent will be equal to this
+     * value.
+     *
+     * @return initial path loss exponent.
+     */
+    public double getInitialPathLossExponent() {
+<span class="fc" id="L997">        return initialPathLossExponent;</span>
+    }
+
+    /**
+     * Sets initial exponent typically used on free space for path loss propagation
+     * in terms of distance.
+     * On different environments path loss exponent might have different value:
+     * - Free space: 2.0
+     * - Urban Area: 2.7 to 3.5
+     * - Suburban Area: 3 to 5
+     * - Indoor (line-of-sight): 1.6 to 1.8
+     * &lt;p&gt;
+     * If path loss exponent estimation is enabled, estimation will start at this
+     * value and will converge to the most appropriate value.
+     * If path loss exponent estimation is disabled, this value will be assumed
+     * to be exact and the estimated path loss exponent will be equal to this
+     * value.
+     *
+     * @param initialPathLossExponent initial path loss exponent.
+     * @throws LockedException if estimator is locked.
+     */
+    public void setInitialPathLossExponent(final double initialPathLossExponent) throws LockedException {
+<span class="fc bfc" id="L1019" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L1020">            throw new LockedException();</span>
+        }
+<span class="fc" id="L1022">        this.initialPathLossExponent = initialPathLossExponent;</span>
+<span class="fc" id="L1023">    }</span>
+
+    /**
+     * Indicates whether transmitted power estimation is enabled or not.
+     *
+     * @return true if transmitted power estimation is enabled, false otherwise.
+     */
+    public boolean isTransmittedPowerEstimationEnabled() {
+<span class="fc" id="L1031">        return transmittedPowerEstimationEnabled;</span>
+    }
+
+    /**
+     * Specifies whether transmitted power estimation is enabled or not.
+     *
+     * @param transmittedPowerEstimationEnabled true if transmitted power estimation is enabled,
+     *                                          false otherwise.
+     * @throws LockedException if estimator is locked.
+     */
+    public void setTransmittedPowerEstimationEnabled(final boolean transmittedPowerEstimationEnabled)
+            throws LockedException {
+<span class="fc bfc" id="L1043" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L1044">            throw new LockedException();</span>
+        }
+<span class="fc" id="L1046">        this.transmittedPowerEstimationEnabled = transmittedPowerEstimationEnabled;</span>
+<span class="fc" id="L1047">    }</span>
+
+    /**
+     * Indicates whether path loss estimation is enabled or not.
+     *
+     * @return true if path loss estimation is enabled, false otherwise.
+     */
+    public boolean isPathLossEstimationEnabled() {
+<span class="fc" id="L1055">        return pathLossEstimationEnabled;</span>
+    }
+
+    /**
+     * Specifies whether path loss estimation is enabled or not.
+     *
+     * @param pathLossEstimationEnabled true if path loss estimation is enabled,
+     *                                  false otherwise.
+     * @throws LockedException if estimator is locked.
+     */
+    public void setPathLossEstimationEnabled(final boolean pathLossEstimationEnabled) throws LockedException {
+<span class="fc bfc" id="L1066" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L1067">            throw new LockedException();</span>
+        }
+<span class="fc" id="L1069">        this.pathLossEstimationEnabled = pathLossEstimationEnabled;</span>
+<span class="fc" id="L1070">    }</span>
+
+    /**
+     * Indicates whether position covariances of readings must be taken into account to increase
+     * the amount of standard deviation of each ranging measure by the amount of position standard
+     * deviation assuming that both measures are statistically independent.
+     *
+     * @return true to take into account reading position covariances, false otherwise.
+     */
+    public boolean getUseReadingPositionCovariance() {
+<span class="fc" id="L1080">        return useReadingPositionCovariances;</span>
+    }
+
+    /**
+     * Specifies whether position covariances of readings must be taken into account to increase
+     * the amount of standard deviation of each ranging measure by the amount of position standard
+     * deviation assuming that both measures are statistically independent.
+     *
+     * @param useReadingPositionCovariances true to take into account reading position covariances, false
+     *                                      otherwise.
+     * @throws LockedException if estimator is locked.
+     */
+    public void setUseReadingPositionCovariances(final boolean useReadingPositionCovariances) throws LockedException {
+<span class="fc bfc" id="L1093" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L1094">            throw new LockedException();</span>
+        }
+<span class="fc" id="L1096">        this.useReadingPositionCovariances = useReadingPositionCovariances;</span>
+<span class="fc" id="L1097">    }</span>
+
+    /**
+     * Indicates whether an homogeneous ranging linear solver is used to estimate preliminary
+     * positions.
+     *
+     * @return true if homogeneous ranging linear solver is used, false if an inhomogeneous ranging linear
+     * one is used instead.
+     */
+    public boolean isHomogeneousRangingLinearSolverUsed() {
+<span class="fc" id="L1107">        return useHomogeneousRangingLinearSolver;</span>
+    }
+
+    /**
+     * Specifies whether an homogeneous ranging linear solver is used to estimate preliminary
+     * positions.
+     *
+     * @param useHomogeneousRangingLinearSolver true if homogeneous ranging linear solver is used, false
+     *                                          if an inhomogeneous ranging linear one is used instead.
+     * @throws LockedException if estimator is locked.
+     */
+    public void setHomogeneousRangingLinearSolverUsed(final boolean useHomogeneousRangingLinearSolver)
+            throws LockedException {
+<span class="fc bfc" id="L1120" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L1121">            throw new LockedException();</span>
+        }
+
+<span class="fc" id="L1124">        this.useHomogeneousRangingLinearSolver = useHomogeneousRangingLinearSolver;</span>
+<span class="fc" id="L1125">    }</span>
+
+    /**
+     * Gets covariance for estimated position and power.
+     * Matrix contains information in the following order:
+     * Top-left sub-matrix contains covariance of position,
+     * then follows transmitted power variance, and finally
+     * the last element contains path-loss exponent variance.
+     * This is only available when result has been refined and covariance is kept.
+     *
+     * @return covariance for estimated position and power.
+     */
+    public Matrix getCovariance() {
+<span class="fc" id="L1138">        return covariance;</span>
+    }
+
+    /**
+     * Gets estimated position covariance.
+     * Size of this matrix will depend on the number of dimensions
+     * of estimated position (either 2 or 3).
+     * This is only available when result has been refined and covariance is kept.
+     *
+     * @return estimated position covariance.
+     */
+    public Matrix getEstimatedPositionCovariance() {
+<span class="fc" id="L1150">        return estimatedPositionCovariance;</span>
+    }
+
+    /**
+     * Gets estimated position.
+     *
+     * @return estimated position.
+     */
+    public P getEstimatedPosition() {
+<span class="fc" id="L1159">        return estimatedPosition;</span>
+    }
+
+    /**
+     * Indicates whether readings are valid or not.
+     * Readings are considered valid when there are enough readings.
+     *
+     * @param readings readings to be validated.
+     * @return true if readings are valid, false otherwise.
+     */
+    public boolean areValidReadings(final List&lt;? extends RangingAndRssiReadingLocated&lt;S, P&gt;&gt; readings) {
+<span class="fc bfc" id="L1170" title="All 4 branches covered.">        return readings != null &amp;&amp; readings.size() &gt;= getMinReadings();</span>
+    }
+
+    /**
+     * Indicates whether this instance is ready to start the estimation.
+     *
+     * @return true if this instance is ready, false otherwise.
+     * @throws LockedException if estimator is locked
+     */
+    public boolean isReady() throws LockedException {
+<span class="fc" id="L1180">        buildRangingEstimatorIfNeeded();</span>
+<span class="fc" id="L1181">        setupRangingEstimator();</span>
+
+<span class="fc bfc" id="L1183" title="All 4 branches covered.">        if (transmittedPowerEstimationEnabled || pathLossEstimationEnabled) {</span>
+<span class="fc" id="L1184">            buildRssiEstimatorIfNeeded();</span>
+<span class="fc" id="L1185">            setupRssiEstimator();</span>
+        }
+
+<span class="fc bfc" id="L1188" title="All 6 branches covered.">        return rangingEstimator.isReady() &amp;&amp; ((!transmittedPowerEstimationEnabled &amp;&amp; !pathLossEstimationEnabled)</span>
+<span class="pc bpc" id="L1189" title="1 of 2 branches missed.">                || rssiEstimator.isReady());</span>
+    }
+
+    /**
+     * Gets estimated transmitted power variance.
+     * This is only available when result has been refined and covariance is kept.
+     *
+     * @return estimated transmitted power variance.
+     */
+    public Double getEstimatedTransmittedPowerVariance() {
+<span class="fc" id="L1199">        return estimatedTransmittedPowerVariance;</span>
+    }
+
+    /**
+     * Gets estimated path loss exponent variance.
+     * This is only available when result has been refined and covariance is kept.
+     *
+     * @return estimated path loss exponent variance.
+     */
+    public Double getEstimatedPathLossExponentVariance() {
+<span class="fc" id="L1209">        return estimatedPathLossExponentVariance;</span>
+    }
+
+    /**
+     * Gets estimated transmitted power expressed in milli watts (mW).
+     *
+     * @return estimated transmitted power expressed in milli watts.
+     */
+    public double getEstimatedTransmittedPower() {
+<span class="fc" id="L1218">        return Utils.dBmToPower(estimatedTransmittedPowerdBm);</span>
+    }
+
+    /**
+     * Gets estimated transmitted power expressed in dBm's.
+     *
+     * @return estimated transmitted power expressed in dBm's.
+     */
+    public double getEstimatedTransmittedPowerdBm() {
+<span class="fc" id="L1227">        return estimatedTransmittedPowerdBm;</span>
+    }
+
+    /**
+     * Gets estimated exponent typically used on free space for path loss propagation in
+     * terms of distance.
+     * On different environments path loss exponent might have different values:
+     * - Free space: 2.0
+     * - Urban Area: 2.7 to 3.5
+     * - Suburban Area: 3 to 5
+     * - Indoor (line-of-sight): 1.6 to 1.8
+     * If path loss exponent estimation is not enabled, this value will always be equal to
+     * {@link RssiRadioSourceEstimator#DEFAULT_PATH_LOSS_EXPONENT}
+     *
+     * @return estimated path loss exponent.
+     */
+    public double getEstimatedPathLossExponent() {
+<span class="fc" id="L1244">        return estimatedPathLossExponent;</span>
+    }
+
+    /**
+     * Robustly estimates position, transmitted power and path-loss exponent for a
+     * radio source.
+     *
+     * @throws LockedException          if instance is busy during estimation.
+     * @throws NotReadyException        if estimator is not ready.
+     * @throws RobustEstimatorException if estimation fails for any reason
+     *                                  (i.e. numerical instability, no solution available, etc).
+     */
+    public void estimate() throws LockedException, NotReadyException, RobustEstimatorException {
+<span class="fc bfc" id="L1257" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L1258">            throw new LockedException();</span>
+        }
+        try {
+<span class="fc" id="L1261">            locked = true;</span>
+
+            // when checking for readiness, inner estimators are created and setup
+<span class="fc bfc" id="L1264" title="All 2 branches covered.">            if (!isReady()) {</span>
+<span class="fc" id="L1265">                throw new NotReadyException();</span>
+            }
+
+
+<span class="fc bfc" id="L1269" title="All 2 branches covered.">            if (listener != null) {</span>
+<span class="fc" id="L1270">                listener.onEstimateStart(this);</span>
+            }
+
+            // estimate position
+<span class="fc" id="L1274">            rangingEstimator.setPreliminarySubsetSize(rangingPreliminarySubsetSize);</span>
+
+<span class="fc" id="L1276">            rangingEstimator.estimate();</span>
+
+<span class="fc" id="L1278">            estimatedPosition = rangingEstimator.getEstimatedPosition();</span>
+<span class="fc" id="L1279">            estimatedPositionCovariance = rangingEstimator.getEstimatedPositionCovariance();</span>
+<span class="fc" id="L1280">            inliersData = rangingEstimator.getInliersData();</span>
+
+            // estimate transmitted power and/or path-loss if enabled
+<span class="fc bfc" id="L1283" title="All 4 branches covered.">            if (transmittedPowerEstimationEnabled || pathLossEstimationEnabled) {</span>
+<span class="fc" id="L1284">                rssiEstimator.setPositionEstimationEnabled(false);</span>
+<span class="fc" id="L1285">                rssiEstimator.setInitialPosition(estimatedPosition);</span>
+<span class="fc" id="L1286">                rssiEstimator.setPreliminarySubsetSize(rssiPreliminarySubsetSize);</span>
+
+<span class="fc" id="L1288">                rssiEstimator.estimate();</span>
+
+<span class="fc bfc" id="L1290" title="All 2 branches covered.">                if (transmittedPowerEstimationEnabled) {</span>
+                    // transmitted power estimation enabled
+<span class="fc" id="L1292">                    estimatedTransmittedPowerdBm = rssiEstimator.getEstimatedTransmittedPowerdBm();</span>
+<span class="fc" id="L1293">                    estimatedTransmittedPowerVariance = rssiEstimator.getEstimatedTransmittedPowerVariance();</span>
+                } else {
+                    // transmitted power estimation disabled
+<span class="pc bpc" id="L1296" title="1 of 2 branches missed.">                    if (initialTransmittedPowerdBm != null) {</span>
+<span class="fc" id="L1297">                        estimatedTransmittedPowerdBm = initialTransmittedPowerdBm;</span>
+                    }
+<span class="fc" id="L1299">                    estimatedTransmittedPowerVariance = null;</span>
+                }
+
+<span class="fc bfc" id="L1302" title="All 2 branches covered.">                if (pathLossEstimationEnabled) {</span>
+                    // path-loss exponent estimation enabled
+<span class="fc" id="L1304">                    estimatedPathLossExponent = rssiEstimator.getEstimatedPathLossExponent();</span>
+<span class="fc" id="L1305">                    estimatedPathLossExponentVariance = rssiEstimator.getEstimatedPathLossExponentVariance();</span>
+                } else {
+                    // path-loss exponent estimation disabled
+<span class="fc" id="L1308">                    estimatedPathLossExponent = initialPathLossExponent;</span>
+<span class="fc" id="L1309">                    estimatedPathLossExponentVariance = null;</span>
+                }
+
+                // build covariance matrix
+<span class="fc" id="L1313">                final var rssiCov = rssiEstimator.getCovariance();</span>
+<span class="fc" id="L1314">                covariance = EstimationHelper.combineCovariances(estimatedPositionCovariance, rssiCov,</span>
+<span class="fc" id="L1315">                        getNumberOfDimensions(), transmittedPowerEstimationEnabled, pathLossEstimationEnabled);</span>
+<span class="fc" id="L1316">            } else {</span>
+<span class="fc" id="L1317">                covariance = estimatedPositionCovariance;</span>
+<span class="pc bpc" id="L1318" title="1 of 2 branches missed.">                if (initialTransmittedPowerdBm != null) {</span>
+<span class="fc" id="L1319">                    estimatedTransmittedPowerdBm = initialTransmittedPowerdBm;</span>
+                }
+<span class="fc" id="L1321">                estimatedTransmittedPowerVariance = null;</span>
+
+<span class="fc" id="L1323">                estimatedPathLossExponent = initialPathLossExponent;</span>
+<span class="fc" id="L1324">                estimatedPathLossExponentVariance = null;</span>
+            }
+
+<span class="fc bfc" id="L1327" title="All 2 branches covered.">            if (listener != null) {</span>
+<span class="fc" id="L1328">                listener.onEstimateEnd(this);</span>
+            }
+<span class="nc" id="L1330">        } catch (final AlgebraException e) {</span>
+<span class="nc" id="L1331">            throw new RobustEstimatorException(e);</span>
+        } finally {
+<span class="fc" id="L1333">            locked = false;</span>
+        }
+<span class="fc" id="L1335">    }</span>
+
+    /**
+     * Gets data related to inliers found after estimation.
+     *
+     * @return data related to inliers found after estimation.
+     */
+    public InliersData getInliersData() {
+<span class="fc" id="L1343">        return inliersData;</span>
+    }
+
+    /**
+     * Gets minimum required number of readings to estimate
+     * power, position and path-loss exponent.
+     * This value depends on the number of parameters to
+     * be estimated, but for position only, this is 3
+     * readings for 2D, and 4 readings for 3D.
+     *
+     * @return minimum required number of readings.
+     */
+    public abstract int getMinReadings();
+
+    /**
+     * Gets number of dimensions of position points.
+     *
+     * @return number of dimensions of position points.
+     */
+    public abstract int getNumberOfDimensions();
+
+    /**
+     * Gets estimated located radio source.
+     *
+     * @param &lt;S2&gt; type of located radio source.
+     * @return estimated located radio source.
+     */
+    public abstract &lt;S2 extends RadioSourceLocated&lt;P&gt;&gt; S2 getEstimatedRadioSource();
+
+    /**
+     * Builds ranging estimator.
+     */
+    protected abstract void buildRangingEstimatorIfNeeded();
+
+    /**
+     * Build RSSI estimator.
+     *
+     * @throws LockedException if estimator is locked.
+     */
+    protected abstract void buildRssiEstimatorIfNeeded() throws LockedException;
+
+    /**
+     * Setups ranging estimator.
+     *
+     * @throws LockedException if estimator is locked.
+     */
+    protected void setupRangingEstimator() throws LockedException {
+<span class="fc bfc" id="L1390" title="All 2 branches covered.">        if (readings != null) {</span>
+            //build ranging readings
+<span class="fc" id="L1392">            final var rangingReadings = new ArrayList&lt;RangingReadingLocated&lt;S, P&gt;&gt;();</span>
+<span class="fc bfc" id="L1393" title="All 2 branches covered.">            for (final var reading : readings) {</span>
+<span class="fc" id="L1394">                rangingReadings.add(EstimationHelper.rangingReadingOf(reading));</span>
+<span class="fc" id="L1395">            }</span>
+<span class="fc" id="L1396">            rangingEstimator.setReadings(rangingReadings);</span>
+        }
+
+<span class="fc bfc" id="L1399" title="All 2 branches covered.">        if (qualityScores != null) {</span>
+<span class="fc" id="L1400">            rangingEstimator.setQualityScores(qualityScores);</span>
+        }
+
+<span class="fc" id="L1403">        rangingEstimator.setProgressDelta(2.0f * progressDelta);</span>
+<span class="fc" id="L1404">        rangingEstimator.setConfidence(rangingConfidence);</span>
+<span class="fc" id="L1405">        rangingEstimator.setMaxIterations(rangingMaxIterations);</span>
+<span class="fc" id="L1406">        rangingEstimator.setResultRefined(refineResult);</span>
+<span class="fc" id="L1407">        rangingEstimator.setCovarianceKept(keepCovariance);</span>
+<span class="fc" id="L1408">        rangingEstimator.setUseReadingPositionCovariances(useReadingPositionCovariances);</span>
+<span class="fc" id="L1409">        rangingEstimator.setHomogeneousLinearSolverUsed(useHomogeneousRangingLinearSolver);</span>
+
+<span class="fc" id="L1411">        rangingEstimator.setInitialPosition(initialPosition);</span>
+
+<span class="fc" id="L1413">        rangingEstimator.setListener(ProgressListeners.ofRanging(progress -&gt; {</span>
+<span class="fc bfc" id="L1414" title="All 2 branches covered.">            if (listener != null) {</span>
+<span class="fc" id="L1415">                listener.onEstimateProgressChange(this, 0.5f * progress);</span>
+            }
+<span class="fc" id="L1417">        }));</span>
+<span class="fc" id="L1418">    }</span>
+
+    /**
+     * Setups RSSI estimator.
+     *
+     * @throws LockedException if estimator is locked.
+     */
+    protected void setupRssiEstimator() throws LockedException {
+<span class="fc bfc" id="L1426" title="All 2 branches covered.">        if (readings != null) {</span>
+            // build RSSI readings
+<span class="fc" id="L1428">            final var rssiReadings = new ArrayList&lt;RssiReadingLocated&lt;S, P&gt;&gt;();</span>
+<span class="fc bfc" id="L1429" title="All 2 branches covered.">            for (final var reading : readings) {</span>
+<span class="fc" id="L1430">                rssiReadings.add(EstimationHelper.rssiReadingOf(reading));</span>
+<span class="fc" id="L1431">            }</span>
+<span class="fc" id="L1432">            rssiEstimator.setReadings(rssiReadings);</span>
+        }
+
+<span class="fc bfc" id="L1435" title="All 2 branches covered.">        if (qualityScores != null) {</span>
+<span class="fc" id="L1436">            rssiEstimator.setQualityScores(qualityScores);</span>
+        }
+
+<span class="fc" id="L1439">        rssiEstimator.setProgressDelta(2.0f * progressDelta);</span>
+<span class="fc" id="L1440">        rssiEstimator.setConfidence(rssiConfidence);</span>
+<span class="fc" id="L1441">        rssiEstimator.setMaxIterations(rssiMaxIterations);</span>
+<span class="fc" id="L1442">        rssiEstimator.setResultRefined(refineResult);</span>
+<span class="fc" id="L1443">        rssiEstimator.setCovarianceKept(keepCovariance);</span>
+
+        // initial position is not set because position estimated from ranging measures
+        // will be later used
+<span class="fc" id="L1447">        rssiEstimator.setInitialTransmittedPowerdBm(initialTransmittedPowerdBm);</span>
+<span class="fc" id="L1448">        rssiEstimator.setInitialPathLossExponent(initialPathLossExponent);</span>
+
+<span class="fc" id="L1450">        rssiEstimator.setTransmittedPowerEstimationEnabled(</span>
+                transmittedPowerEstimationEnabled);
+<span class="fc" id="L1452">        rssiEstimator.setPathLossEstimationEnabled(pathLossEstimationEnabled);</span>
+
+<span class="fc" id="L1454">        rssiEstimator.setListener(ProgressListeners.ofRssi(progress -&gt; {</span>
+<span class="pc bpc" id="L1455" title="1 of 2 branches missed.">            if (listener != null) {</span>
+<span class="nc" id="L1456">                listener.onEstimateProgressChange(this, 0.5f + 0.5f * progress);</span>
+            }
+<span class="fc" id="L1458">        }));</span>
+<span class="fc" id="L1459">    }</span>
+
+    /**
+     * Internally sets signal readings belonging to the same radio source.
+     *
+     * @param readings signal readings belonging to the same radio source.
+     * @throws IllegalArgumentException if readings are null, not enough readings
+     *                                  are available, or readings do not belong to the same access point.
+     */
+    private void internalSetReadings(final List&lt;? extends RangingAndRssiReadingLocated&lt;S, P&gt;&gt; readings) {
+<span class="fc bfc" id="L1469" title="All 2 branches covered.">        if (!areValidReadings(readings)) {</span>
+<span class="fc" id="L1470">            throw new IllegalArgumentException();</span>
+        }
+
+<span class="fc" id="L1473">        this.readings = readings;</span>
+<span class="fc" id="L1474">    }</span>
+
+    /**
+     * Sets quality scores corresponding to each provided sample.
+     * This method is used internally and does not check whether instance is
+     * locked or not.
+     *
+     * @param qualityScores quality scores to be set.
+     * @throws IllegalArgumentException if provided quality scores length
+     *                                  is smaller than required minimum.
+     */
+    private void internalSetQualityScores(final double[] qualityScores) {
+<span class="fc bfc" id="L1486" title="All 4 branches covered.">        if (qualityScores == null || qualityScores.length &lt; getMinReadings()) {</span>
+<span class="fc" id="L1487">            throw new IllegalArgumentException();</span>
+        }
+
+<span class="fc" id="L1490">        this.qualityScores = qualityScores;</span>
+<span class="fc" id="L1491">    }</span>
+
+    /**
+     * Base builder of {@link SequentialRobustRangingAndRssiRadioSourceEstimator} instances. It only stores the
+     * provided values; {@link #build()} creates the estimator with its default values and then calls the setters
+     * of the provided values in a fixed order, so that the order of the calls to the builder does not change the
+     * result: estimation flags and robust methods, readings and initial values, quality scores, preliminary subset
+     * sizes, remaining settings and listener.
+     *
+     * @param &lt;S&gt; a {@link RadioSource} type.
+     * @param &lt;P&gt; a {@link Point} type.
+     * @param &lt;E&gt; type of estimator being built.
+     * @param &lt;B&gt; type of builder.
+     */
+    public abstract static class Builder&lt;S extends RadioSource,
+            P extends Point&lt;P&gt;,
+            E extends SequentialRobustRangingAndRssiRadioSourceEstimator&lt;S, P&gt;,
+            B extends Builder&lt;S, P, E, B&gt;&gt; {
+
+        /**
+         * Calls to setters of the provided values, iterated in the order in which they must be made.
+         */
+<span class="fc" id="L1513">        private final Map&lt;Setting, BuilderSetting&lt;E&gt;&gt; settings = new EnumMap&lt;&gt;(Setting.class);</span>
+
+        /**
+         * Constructor.
+         */
+<span class="fc" id="L1518">        Builder() {</span>
+<span class="fc" id="L1519">        }</span>
+
+        /**
+         * Specifies whether transmitted power is estimated.
+         *
+         * @param transmittedPowerEstimationEnabled true to estimate transmitted power.
+         * @return this builder.
+         */
+        public B transmittedPowerEstimationEnabled(final boolean transmittedPowerEstimationEnabled) {
+<span class="fc" id="L1528">            return set(Setting.TRANSMITTED_POWER_ESTIMATION_ENABLED,</span>
+<span class="fc" id="L1529">                    estimator -&gt; estimator.setTransmittedPowerEstimationEnabled(transmittedPowerEstimationEnabled));</span>
+        }
+
+        /**
+         * Specifies whether path loss exponent is estimated.
+         *
+         * @param pathLossEstimationEnabled true to estimate path loss exponent.
+         * @return this builder.
+         */
+        public B pathLossEstimationEnabled(final boolean pathLossEstimationEnabled) {
+<span class="fc" id="L1539">            return set(Setting.PATH_LOSS_ESTIMATION_ENABLED,</span>
+<span class="fc" id="L1540">                    estimator -&gt; estimator.setPathLossEstimationEnabled(pathLossEstimationEnabled));</span>
+        }
+
+        /**
+         * Sets robust method used for ranging estimation.
+         *
+         * @param rangingRobustMethod robust method.
+         * @return this builder.
+         */
+        public B rangingRobustMethod(final RobustEstimatorMethod rangingRobustMethod) {
+<span class="fc" id="L1550">            return set(Setting.RANGING_ROBUST_METHOD,</span>
+<span class="fc" id="L1551">                    estimator -&gt; estimator.setRangingRobustMethod(rangingRobustMethod));</span>
+        }
+
+        /**
+         * Sets robust method used for RSSI estimation.
+         *
+         * @param rssiRobustMethod robust method.
+         * @return this builder.
+         */
+        public B rssiRobustMethod(final RobustEstimatorMethod rssiRobustMethod) {
+<span class="fc" id="L1561">            return set(Setting.RSSI_ROBUST_METHOD, estimator -&gt; estimator.setRssiRobustMethod(rssiRobustMethod));</span>
+        }
+
+        /**
+         * Sets located readings belonging to the radio source to be estimated.
+         *
+         * @param readings located readings.
+         * @return this builder.
+         */
+        public B readings(final List&lt;? extends RangingAndRssiReadingLocated&lt;S, P&gt;&gt; readings) {
+<span class="fc" id="L1571">            return set(Setting.READINGS, estimator -&gt; estimator.setReadings(readings));</span>
+        }
+
+        /**
+         * Sets initial position of the radio source.
+         *
+         * @param initialPosition initial position.
+         * @return this builder.
+         */
+        public B initialPosition(final P initialPosition) {
+<span class="fc" id="L1581">            return set(Setting.INITIAL_POSITION, estimator -&gt; estimator.setInitialPosition(initialPosition));</span>
+        }
+
+        /**
+         * Sets initial transmitted power expressed in dBm. It replaces any value given to {@link
+         * #initialTransmittedPower(Double)}, as the last call wins.
+         *
+         * @param initialTransmittedPowerdBm initial transmitted power expressed in dBm, or null.
+         * @return this builder.
+         */
+        public B initialTransmittedPowerdBm(final Double initialTransmittedPowerdBm) {
+<span class="fc" id="L1592">            return set(Setting.INITIAL_TRANSMITTED_POWER,</span>
+<span class="fc" id="L1593">                    estimator -&gt; estimator.setInitialTransmittedPowerdBm(initialTransmittedPowerdBm));</span>
+        }
+
+        /**
+         * Sets initial transmitted power expressed in mW. It replaces any value given to {@link
+         * #initialTransmittedPowerdBm(Double)}, as the last call wins.
+         *
+         * @param initialTransmittedPower initial transmitted power expressed in mW, or null.
+         * @return this builder.
+         */
+        public B initialTransmittedPower(final Double initialTransmittedPower) {
+<span class="fc" id="L1604">            return set(Setting.INITIAL_TRANSMITTED_POWER,</span>
+<span class="fc" id="L1605">                    estimator -&gt; estimator.setInitialTransmittedPower(initialTransmittedPower));</span>
+        }
+
+        /**
+         * Sets initial path loss exponent.
+         *
+         * @param initialPathLossExponent initial path loss exponent.
+         * @return this builder.
+         */
+        public B initialPathLossExponent(final double initialPathLossExponent) {
+<span class="fc" id="L1615">            return set(Setting.INITIAL_PATH_LOSS_EXPONENT,</span>
+<span class="fc" id="L1616">                    estimator -&gt; estimator.setInitialPathLossExponent(initialPathLossExponent));</span>
+        }
+
+        /**
+         * Sets quality scores of the readings. The larger the score, the better the reading. They are only used by
+         * PROSAC and PROMedS robust methods. The array is not copied.
+         *
+         * @param qualityScores quality scores, one per reading.
+         * @return this builder.
+         */
+        public B qualityScores(final double[] qualityScores) {
+<span class="fc" id="L1627">            return set(Setting.QUALITY_SCORES, estimator -&gt; estimator.setQualityScores(qualityScores));</span>
+        }
+
+        /**
+         * Sets size of the subsets of readings used during ranging robust estimation. When it is not provided, the
+         * minimum number of readings required by the estimation flags is used.
+         *
+         * @param rangingPreliminarySubsetSize preliminary subset size.
+         * @return this builder.
+         */
+        public B rangingPreliminarySubsetSize(final int rangingPreliminarySubsetSize) {
+<span class="fc" id="L1638">            return set(Setting.RANGING_PRELIMINARY_SUBSET_SIZE,</span>
+<span class="fc" id="L1639">                    estimator -&gt; estimator.setRangingPreliminarySubsetSize(rangingPreliminarySubsetSize));</span>
+        }
+
+        /**
+         * Sets size of the subsets of readings used during RSSI robust estimation. When it is not provided, the
+         * minimum number of readings required by the estimation flags is used.
+         *
+         * @param rssiPreliminarySubsetSize preliminary subset size.
+         * @return this builder.
+         */
+        public B rssiPreliminarySubsetSize(final int rssiPreliminarySubsetSize) {
+<span class="fc" id="L1650">            return set(Setting.RSSI_PRELIMINARY_SUBSET_SIZE,</span>
+<span class="fc" id="L1651">                    estimator -&gt; estimator.setRssiPreliminarySubsetSize(rssiPreliminarySubsetSize));</span>
+        }
+
+        /**
+         * Sets threshold used during ranging robust estimation. Its meaning depends on the ranging robust method.
+         *
+         * @param rangingThreshold threshold, or null to use the default one.
+         * @return this builder.
+         */
+        public B rangingThreshold(final Double rangingThreshold) {
+<span class="fc" id="L1661">            return set(Setting.RANGING_THRESHOLD, estimator -&gt; estimator.setRangingThreshold(rangingThreshold));</span>
+        }
+
+        /**
+         * Sets threshold used during RSSI robust estimation. Its meaning depends on the RSSI robust method.
+         *
+         * @param rssiThreshold threshold, or null to use the default one.
+         * @return this builder.
+         */
+        public B rssiThreshold(final Double rssiThreshold) {
+<span class="fc" id="L1671">            return set(Setting.RSSI_THRESHOLD, estimator -&gt; estimator.setRssiThreshold(rssiThreshold));</span>
+        }
+
+        /**
+         * Sets confidence of the ranging robust estimation.
+         *
+         * @param rangingConfidence confidence, between 0.0 and 1.0.
+         * @return this builder.
+         */
+        public B rangingConfidence(final double rangingConfidence) {
+<span class="fc" id="L1681">            return set(Setting.RANGING_CONFIDENCE, estimator -&gt; estimator.setRangingConfidence(rangingConfidence));</span>
+        }
+
+        /**
+         * Sets confidence of the RSSI robust estimation.
+         *
+         * @param rssiConfidence confidence, between 0.0 and 1.0.
+         * @return this builder.
+         */
+        public B rssiConfidence(final double rssiConfidence) {
+<span class="fc" id="L1691">            return set(Setting.RSSI_CONFIDENCE, estimator -&gt; estimator.setRssiConfidence(rssiConfidence));</span>
+        }
+
+        /**
+         * Sets maximum number of iterations of the ranging robust estimation.
+         *
+         * @param rangingMaxIterations maximum number of iterations.
+         * @return this builder.
+         */
+        public B rangingMaxIterations(final int rangingMaxIterations) {
+<span class="fc" id="L1701">            return set(Setting.RANGING_MAX_ITERATIONS,</span>
+<span class="fc" id="L1702">                    estimator -&gt; estimator.setRangingMaxIterations(rangingMaxIterations));</span>
+        }
+
+        /**
+         * Sets maximum number of iterations of the RSSI robust estimation.
+         *
+         * @param rssiMaxIterations maximum number of iterations.
+         * @return this builder.
+         */
+        public B rssiMaxIterations(final int rssiMaxIterations) {
+<span class="fc" id="L1712">            return set(Setting.RSSI_MAX_ITERATIONS, estimator -&gt; estimator.setRssiMaxIterations(rssiMaxIterations));</span>
+        }
+
+        /**
+         * Sets amount of progress variation before the listener is notified.
+         *
+         * @param progressDelta progress delta.
+         * @return this builder.
+         */
+        public B progressDelta(final float progressDelta) {
+<span class="fc" id="L1722">            return set(Setting.PROGRESS_DELTA, estimator -&gt; estimator.setProgressDelta(progressDelta));</span>
+        }
+
+        /**
+         * Specifies whether the result is refined using the found inliers.
+         *
+         * @param resultRefined true to refine the result.
+         * @return this builder.
+         */
+        public B resultRefined(final boolean resultRefined) {
+<span class="fc" id="L1732">            return set(Setting.RESULT_REFINED, estimator -&gt; estimator.setResultRefined(resultRefined));</span>
+        }
+
+        /**
+         * Specifies whether covariance of the refined result is kept.
+         *
+         * @param covarianceKept true to keep covariance.
+         * @return this builder.
+         */
+        public B covarianceKept(final boolean covarianceKept) {
+<span class="fc" id="L1742">            return set(Setting.COVARIANCE_KEPT, estimator -&gt; estimator.setCovarianceKept(covarianceKept));</span>
+        }
+
+        /**
+         * Specifies whether covariances of the reading positions are taken into account.
+         *
+         * @param useReadingPositionCovariances true to use reading position covariances.
+         * @return this builder.
+         */
+        public B useReadingPositionCovariances(final boolean useReadingPositionCovariances) {
+<span class="fc" id="L1752">            return set(Setting.USE_READING_POSITION_COVARIANCES,</span>
+<span class="fc" id="L1753">                    estimator -&gt; estimator.setUseReadingPositionCovariances(useReadingPositionCovariances));</span>
+        }
+
+        /**
+         * Specifies whether a homogeneous linear solver is used with ranging readings.
+         *
+         * @param homogeneousRangingLinearSolverUsed true to use a homogeneous linear solver.
+         * @return this builder.
+         */
+        public B homogeneousRangingLinearSolverUsed(final boolean homogeneousRangingLinearSolverUsed) {
+<span class="fc" id="L1763">            return set(Setting.HOMOGENEOUS_RANGING_LINEAR_SOLVER_USED,</span>
+<span class="fc" id="L1764">                    estimator -&gt; estimator.setHomogeneousRangingLinearSolverUsed(homogeneousRangingLinearSolverUsed));</span>
+        }
+
+        /**
+         * Sets listener in charge of attending events raised by the estimator.
+         *
+         * @param listener listener.
+         * @return this builder.
+         */
+        public B listener(final SequentialRobustRangingAndRssiRadioSourceEstimatorListener&lt;S, P&gt; listener) {
+<span class="fc" id="L1774">            return set(Setting.LISTENER, estimator -&gt; estimator.setListener(listener));</span>
+        }
+
+        /**
+         * Builds a new estimator with the values provided to this builder. Values which have not been provided
+         * keep their defaults, except the preliminary subset sizes, which are the minimum number of readings
+         * required by the estimation flags. It can be called more than once, returning a new instance each time.
+         *
+         * @return a new estimator.
+         * @throws IllegalArgumentException if any of the provided values is rejected by the estimator: readings or
+         *                                  quality scores which are null or not enough for the values to be
+         *                                  estimated, a preliminary subset size smaller than required, a negative
+         *                                  initial transmitted power, or a progress delta, confidence or maximum
+         *                                  number of iterations out of range.
+         */
+        public E build() {
+<span class="fc" id="L1790">            final var estimator = create();</span>
+<span class="fc" id="L1791">            final var calls = new EnumMap&lt;&gt;(settings);</span>
+            // the defaults depend on the estimation flags, which are applied before them
+<span class="fc" id="L1793">            calls.putIfAbsent(Setting.RANGING_PRELIMINARY_SUBSET_SIZE,</span>
+<span class="fc" id="L1794">                    e -&gt; e.setRangingPreliminarySubsetSize(e.getMinReadings()));</span>
+<span class="fc" id="L1795">            calls.putIfAbsent(Setting.RSSI_PRELIMINARY_SUBSET_SIZE,</span>
+<span class="fc" id="L1796">                    e -&gt; e.setRssiPreliminarySubsetSize(e.getMinReadings()));</span>
+            try {
+<span class="fc bfc" id="L1798" title="All 2 branches covered.">                for (final var call : calls.values()) {</span>
+<span class="fc" id="L1799">                    call.applyTo(estimator);</span>
+<span class="fc" id="L1800">                }</span>
+<span class="nc" id="L1801">            } catch (final LockedException ignored) {</span>
+                // never happens
+<span class="fc" id="L1803">            }</span>
+<span class="fc" id="L1804">            return estimator;</span>
+        }
+
+        /**
+         * Gets this builder.
+         *
+         * @return this builder.
+         */
+        abstract B self();
+
+        /**
+         * Creates an estimator with default values.
+         *
+         * @return a new estimator.
+         */
+        abstract E create();
+
+        /**
+         * Stores a call to a setter, replacing any previous call for the same value.
+         *
+         * @param setting value being set.
+         * @param call call to the setter.
+         * @return this builder.
+         */
+        private B set(final Setting setting, final BuilderSetting&lt;E&gt; call) {
+<span class="fc" id="L1829">            settings.put(setting, call);</span>
+<span class="fc" id="L1830">            return self();</span>
+        }
+
+        /**
+         * Values that can be provided to the builder, declared in the order in which their setters must be called.
+         */
+<span class="fc" id="L1836">        private enum Setting {</span>
+            /**
+             * Transmitted power estimation enabled.
+             */
+<span class="fc" id="L1840">            TRANSMITTED_POWER_ESTIMATION_ENABLED,</span>
+            /**
+             * Path loss estimation enabled.
+             */
+<span class="fc" id="L1844">            PATH_LOSS_ESTIMATION_ENABLED,</span>
+            /**
+             * Ranging robust method.
+             */
+<span class="fc" id="L1848">            RANGING_ROBUST_METHOD,</span>
+            /**
+             * Rssi robust method.
+             */
+<span class="fc" id="L1852">            RSSI_ROBUST_METHOD,</span>
+            /**
+             * Readings.
+             */
+<span class="fc" id="L1856">            READINGS,</span>
+            /**
+             * Initial position.
+             */
+<span class="fc" id="L1860">            INITIAL_POSITION,</span>
+            /**
+             * Initial transmitted power.
+             */
+<span class="fc" id="L1864">            INITIAL_TRANSMITTED_POWER,</span>
+            /**
+             * Initial path loss exponent.
+             */
+<span class="fc" id="L1868">            INITIAL_PATH_LOSS_EXPONENT,</span>
+            /**
+             * Quality scores.
+             */
+<span class="fc" id="L1872">            QUALITY_SCORES,</span>
+            /**
+             * Ranging preliminary subset size.
+             */
+<span class="fc" id="L1876">            RANGING_PRELIMINARY_SUBSET_SIZE,</span>
+            /**
+             * Rssi preliminary subset size.
+             */
+<span class="fc" id="L1880">            RSSI_PRELIMINARY_SUBSET_SIZE,</span>
+            /**
+             * Ranging threshold.
+             */
+<span class="fc" id="L1884">            RANGING_THRESHOLD,</span>
+            /**
+             * Rssi threshold.
+             */
+<span class="fc" id="L1888">            RSSI_THRESHOLD,</span>
+            /**
+             * Ranging confidence.
+             */
+<span class="fc" id="L1892">            RANGING_CONFIDENCE,</span>
+            /**
+             * Rssi confidence.
+             */
+<span class="fc" id="L1896">            RSSI_CONFIDENCE,</span>
+            /**
+             * Ranging max iterations.
+             */
+<span class="fc" id="L1900">            RANGING_MAX_ITERATIONS,</span>
+            /**
+             * Rssi max iterations.
+             */
+<span class="fc" id="L1904">            RSSI_MAX_ITERATIONS,</span>
+            /**
+             * Progress delta.
+             */
+<span class="fc" id="L1908">            PROGRESS_DELTA,</span>
+            /**
+             * Result refined.
+             */
+<span class="fc" id="L1912">            RESULT_REFINED,</span>
+            /**
+             * Covariance kept.
+             */
+<span class="fc" id="L1916">            COVARIANCE_KEPT,</span>
+            /**
+             * Use reading position covariances.
+             */
+<span class="fc" id="L1920">            USE_READING_POSITION_COVARIANCES,</span>
+            /**
+             * Homogeneous ranging linear solver used.
+             */
+<span class="fc" id="L1924">            HOMOGENEOUS_RANGING_LINEAR_SOLVER_USED,</span>
+            /**
+             * Listener.
+             */
+<span class="fc" id="L1928">            LISTENER</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

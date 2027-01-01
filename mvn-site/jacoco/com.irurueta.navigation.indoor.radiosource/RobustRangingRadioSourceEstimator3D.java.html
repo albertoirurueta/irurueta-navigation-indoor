@@ -1,0 +1,266 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RobustRangingRadioSourceEstimator3D.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">com.irurueta:irurueta-navigation-indoor</a> &gt; <a href="index.source.html" class="el_package">com.irurueta.navigation.indoor.radiosource</a> &gt; <span class="el_source">RobustRangingRadioSourceEstimator3D.java</span></div><h1>RobustRangingRadioSourceEstimator3D.java</h1><pre class="source lang-java linenums">/*
+ * Copyright (C) 2018 Alberto Irurueta Carro (alberto@irurueta.com)
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *         http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.irurueta.navigation.indoor.radiosource;
+
+import com.irurueta.geometry.Point3D;
+import com.irurueta.navigation.LockedException;
+import com.irurueta.navigation.indoor.RadioSource;
+import com.irurueta.navigation.indoor.RadioSourceLocated;
+import com.irurueta.navigation.indoor.RangingReadingLocated;
+import com.irurueta.numerical.robust.RobustEstimatorMethod;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * This is an abstract class to robustly estimate 3D position of a radio source (e.g. Wi-Fi
+ * access point or bluetooth beacon), by discarding outliers.
+ *
+ * @param &lt;S&gt; a {@link RadioSource} type.
+ */
+@SuppressWarnings(&quot;DuplicatedCode&quot;)
+public abstract class RobustRangingRadioSourceEstimator3D&lt;S extends RadioSource&gt; extends
+        RobustRangingRadioSourceEstimator&lt;S, Point3D&gt; {
+
+    /**
+     * Radio source estimator used internally.
+     */
+<span class="fc" id="L41">    protected final RangingRadioSourceEstimator3D&lt;S&gt; innerEstimator = new RangingRadioSourceEstimator3D&lt;&gt;();</span>
+
+    /**
+     * Subset of readings used by inner estimator.
+     */
+<span class="fc" id="L46">    private final List&lt;RangingReadingLocated&lt;S, Point3D&gt;&gt; innerReadings = new ArrayList&lt;&gt;();</span>
+
+    /**
+     * Constructor.
+     */
+    protected RobustRangingRadioSourceEstimator3D() {
+<span class="fc" id="L52">        super();</span>
+<span class="fc" id="L53">        preliminarySubsetSize = getMinReadings();</span>
+<span class="fc" id="L54">    }</span>
+
+    /**
+     * Constructor.
+     * Sets radio signal ranging readings belonging to the same radio source.
+     *
+     * @param readings radio signal ranging readings belonging to the same
+     *                 radio source.
+     * @throws IllegalArgumentException if readings are not valid.
+     */
+    protected RobustRangingRadioSourceEstimator3D(final List&lt;? extends RangingReadingLocated&lt;S, Point3D&gt;&gt; readings) {
+<span class="fc" id="L65">        super(readings);</span>
+<span class="fc" id="L66">        preliminarySubsetSize = getMinReadings();</span>
+<span class="fc" id="L67">    }</span>
+
+    /**
+     * Constructor.
+     *
+     * @param listener listener in charge of attending events raised by this instance.
+     */
+    protected RobustRangingRadioSourceEstimator3D(
+            final RobustRangingRadioSourceEstimatorListener&lt;S, Point3D&gt; listener) {
+<span class="fc" id="L76">        super(listener);</span>
+<span class="fc" id="L77">        preliminarySubsetSize = getMinReadings();</span>
+<span class="fc" id="L78">    }</span>
+
+    /**
+     * Constructor.
+     * Sets radio signal readings belonging to the same radio source.
+     *
+     * @param readings radio signal readings belonging to the same radio source.
+     * @param listener listener in charge of attending events raised by this instance.
+     * @throws IllegalArgumentException if readings are not valid.
+     */
+    protected RobustRangingRadioSourceEstimator3D(
+            final List&lt;? extends RangingReadingLocated&lt;S, Point3D&gt;&gt; readings,
+            final RobustRangingRadioSourceEstimatorListener&lt;S, Point3D&gt; listener) {
+<span class="fc" id="L91">        super(readings, listener);</span>
+<span class="fc" id="L92">        preliminarySubsetSize = getMinReadings();</span>
+<span class="fc" id="L93">    }</span>
+
+    /**
+     * Creates a robust 3D position radio source estimator.
+     *
+     * @param method robust estimator method.
+     * @param &lt;S&gt;    a {@link RadioSource} type.
+     * @return a new robust 3D position radio source estimator.
+     */
+    public static &lt;S extends RadioSource&gt; RobustRangingRadioSourceEstimator3D&lt;S&gt; create(
+            final RobustEstimatorMethod method) {
+<span class="fc bfc" id="L104" title="All 5 branches covered.">        return switch (method) {</span>
+<span class="fc" id="L105">            case RANSAC -&gt; new RANSACRobustRangingRadioSourceEstimator3D&lt;&gt;();</span>
+<span class="fc" id="L106">            case LMEDS -&gt; new LMedSRobustRangingRadioSourceEstimator3D&lt;&gt;();</span>
+<span class="fc" id="L107">            case MSAC -&gt; new MSACRobustRangingRadioSourceEstimator3D&lt;&gt;();</span>
+<span class="fc" id="L108">            case PROSAC -&gt; new PROSACRobustRangingRadioSourceEstimator3D&lt;&gt;();</span>
+<span class="fc" id="L109">            default -&gt; new PROMedSRobustRangingRadioSourceEstimator3D&lt;&gt;();</span>
+        };
+    }
+
+    /**
+     * Gets minimum required number of readings to estimate position of radio source,
+     * which is 4 readings.
+     *
+     * @return minimum required number of readings.
+     */
+    @Override
+    public int getMinReadings() {
+<span class="fc" id="L121">        return Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH + 1;</span>
+    }
+
+    /**
+     * Gets number of dimensions of position points.
+     * This is always 3.
+     *
+     * @return number of dimensions of position points.
+     */
+    @Override
+    public int getNumberOfDimensions() {
+<span class="fc" id="L132">        return Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH;</span>
+    }
+
+    /**
+     * Gets estimated located radio source.
+     *
+     * @return estimated located radio source or null.
+     */
+    @Override
+    public RadioSourceLocated&lt;Point3D&gt; getEstimatedRadioSource() {
+<span class="fc" id="L142">        final var readings = getReadings();</span>
+<span class="pc bpc" id="L143" title="1 of 4 branches missed.">        if (readings == null || readings.isEmpty()) {</span>
+<span class="fc" id="L144">            return null;</span>
+        }
+<span class="fc" id="L146">        final var source = readings.getFirst().getSource();</span>
+
+<span class="fc" id="L148">        final var estimatedPosition = getEstimatedPosition();</span>
+<span class="fc bfc" id="L149" title="All 2 branches covered.">        if (estimatedPosition == null) {</span>
+<span class="fc" id="L150">            return null;</span>
+        }
+
+<span class="fc" id="L153">        return LocatedRadioSources.located3D(source, estimatedPosition, getEstimatedPositionCovariance());</span>
+    }
+
+    /**
+     * Indicates whether an homogeneous linear solver is used to estimate an initial
+     * position.
+     *
+     * @return true if homogeneous linear solver is used, false if an inhomogeneous linear
+     * one is used instead.
+     */
+    @Override
+    public boolean isHomogeneousLinearSolverUsed() {
+<span class="fc" id="L165">        return innerEstimator.isHomogeneousLinearSolverUsed();</span>
+    }
+
+    /**
+     * Specifies whether an homogeneous linear solver is used to estimate an initial
+     * position.
+     *
+     * @param useHomogeneousLinearSolver true if homogeneous linear solver is used, false
+     *                                   if an inhomogeneous linear one is used instead.
+     * @throws LockedException if estimator is locked.
+     */
+    @Override
+    public void setHomogeneousLinearSolverUsed(final boolean useHomogeneousLinearSolver) throws LockedException {
+<span class="fc bfc" id="L178" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L179">            throw new LockedException();</span>
+        }
+<span class="fc" id="L181">        innerEstimator.setHomogeneousLinearSolverUsed(useHomogeneousLinearSolver);</span>
+<span class="fc" id="L182">    }</span>
+
+    /**
+     * Creates a builder of {@link RobustRangingRadioSourceEstimator3D} instances using provided robust method.
+     *
+     * @param &lt;S&gt; a {@link RadioSource} type.
+     * @param method robust estimator method.
+     * @return a new builder.
+     */
+    public static &lt;S extends RadioSource&gt; Builder&lt;S&gt; builder(final RobustEstimatorMethod method) {
+<span class="fc" id="L192">        return new Builder&lt;&gt;(method);</span>
+    }
+
+    /**
+     * Solves preliminary solution for a subset of samples.
+     *
+     * @param samplesIndices indices of subset samples.
+     * @param solutions      instance where solution will be stored.
+     */
+    @Override
+    protected void solvePreliminarySolutions(final int[] samplesIndices, final List&lt;Solution&lt;Point3D&gt;&gt; solutions) {
+<span class="fc" id="L203">        solveWith(innerEstimator, innerReadings, samplesIndices, solutions);</span>
+<span class="fc" id="L204">    }</span>
+
+    /**
+     * Attempts to refine estimated position and transmitted power contained in
+     * provided solution if refinement is requested.
+     * This method sets a refined result and transmitted power or provided input
+     * result if refinement is not requested or has failed.
+     * If refinement is enabled, and it is requested to keep covariance, this method
+     * will also keep covariance of refined result.
+     * solution if not requested or refinement failed.
+     *
+     * @param result result to be refined.
+     */
+    protected void attemptRefine(final Solution&lt;Point3D&gt; result) {
+<span class="fc" id="L218">        refineWith(innerEstimator, innerReadings, result);</span>
+<span class="fc" id="L219">    }</span>
+
+    /**
+     * Builder of {@link RobustRangingRadioSourceEstimator3D} instances.
+     *
+     * @param &lt;S&gt; a {@link RadioSource} type.
+     */
+    public static final class Builder&lt;S extends RadioSource&gt;
+            extends RobustRangingRadioSourceEstimator.Builder&lt;S, Point3D,
+            RobustRangingRadioSourceEstimator3D&lt;S&gt;, Builder&lt;S&gt;&gt; {
+
+        /**
+         * Robust method of the estimators to be built.
+         */
+        private final RobustEstimatorMethod method;
+
+        /**
+         * Constructor.
+         *
+         * @param method robust estimator method.
+         */
+<span class="fc" id="L240">        private Builder(final RobustEstimatorMethod method) {</span>
+<span class="fc" id="L241">            this.method = method;</span>
+<span class="fc" id="L242">        }</span>
+
+        /**
+         * Specifies whether a homogeneous linear solver is used.
+         *
+         * @param homogeneousLinearSolverUsed true to use a homogeneous linear solver.
+         * @return this builder.
+         */
+        public Builder&lt;S&gt; homogeneousLinearSolverUsed(final boolean homogeneousLinearSolverUsed) {
+<span class="fc" id="L251">            return set(Setting.HOMOGENEOUS_LINEAR_SOLVER_USED,</span>
+<span class="fc" id="L252">                    estimator -&gt; estimator.setHomogeneousLinearSolverUsed(homogeneousLinearSolverUsed));</span>
+        }
+
+        @Override
+        Builder&lt;S&gt; self() {
+<span class="fc" id="L257">            return this;</span>
+        }
+
+        @Override
+        RobustRangingRadioSourceEstimator3D&lt;S&gt; create() {
+<span class="fc" id="L262">            return RobustRangingRadioSourceEstimator3D.create(method);</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

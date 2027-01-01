@@ -1,0 +1,447 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RadioSourceEstimator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">com.irurueta:irurueta-navigation-indoor</a> &gt; <a href="index.source.html" class="el_package">com.irurueta.navigation.indoor.radiosource</a> &gt; <span class="el_source">RadioSourceEstimator.java</span></div><h1>RadioSourceEstimator.java</h1><pre class="source lang-java linenums">/*
+ * Copyright (C) 2018 Alberto Irurueta Carro (alberto@irurueta.com)
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *         http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.irurueta.navigation.indoor.radiosource;
+
+import com.irurueta.algebra.Matrix;
+import com.irurueta.geometry.Point;
+import com.irurueta.navigation.LockedException;
+import com.irurueta.navigation.NotReadyException;
+import com.irurueta.navigation.indoor.RadioSourceLocated;
+import com.irurueta.navigation.indoor.ReadingLocated;
+
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Estimates a radio source. Usually this implies at least the estimation of
+ * the radio source location, however, implementations of this class might
+ * estimate additional parameters.
+ *
+ * @param &lt;P&gt; a {@link Point} type.
+ * @param &lt;R&gt; a {@link ReadingLocated} type.
+ * @param &lt;L&gt; a {@link RadioSourceEstimatorListener} type.
+ */
+public abstract class RadioSourceEstimator&lt;P extends Point&lt;?&gt;, R extends ReadingLocated&lt;P&gt;,
+        L extends RadioSourceEstimatorListener&lt;? extends RadioSourceEstimator&lt;?, ?, ?&gt;&gt;&gt; {
+
+    /**
+     * Estimated position.
+     */
+    protected double[] estimatedPositionCoordinates;
+
+    /**
+     * Covariance of estimated parameters (position, transmitted power and path-loss exponent).
+     * Size of this matrix will depend on which parameters estimation is enabled.
+     */
+    protected Matrix estimatedCovariance;
+
+    /**
+     * Covariance of estimated position.
+     * Size of this matrix will depend on the number of dimensions
+     * of estimated position (either 2 or 3).
+     * This value will only be available when position estimation is enabled.
+     */
+    protected Matrix estimatedPositionCovariance;
+
+
+    /**
+     * Located signal readings belonging to the same radio source to be estimated.
+     */
+    protected List&lt;? extends R&gt; readings;
+
+    /**
+     * Indicates whether estimator is locked during estimation.
+     */
+    protected boolean locked;
+
+    /**
+     * Listener in charge of attending events raised by this instance.
+     */
+    protected L listener;
+
+    /**
+     * Constructor.
+     */
+<span class="fc" id="L79">    protected RadioSourceEstimator() {</span>
+<span class="fc" id="L80">    }</span>
+
+    /**
+     * Constructor.
+     * Sets located radio signal readings belonging to the same radio source.
+     *
+     * @param readings radio signal readings belonging to the same
+     *                 radio source.
+     * @throws IllegalArgumentException if readings are not valid.
+     */
+<span class="fc" id="L90">    protected RadioSourceEstimator(final List&lt;? extends R&gt; readings) {</span>
+<span class="fc" id="L91">        internalSetReadings(readings);</span>
+<span class="fc" id="L92">    }</span>
+
+    /**
+     * Constructor.
+     *
+     * @param listener listener in charge of attending events raised by this instance.
+     */
+<span class="fc" id="L99">    protected RadioSourceEstimator(final L listener) {</span>
+<span class="fc" id="L100">        this.listener = listener;</span>
+<span class="fc" id="L101">    }</span>
+
+    /**
+     * Constructor.
+     * Sets radio signal readings belonging to the same radio source.
+     *
+     * @param readings radio signal readings belonging to the same radio source.
+     * @param listener listener in charge of attending events raised by this instance.
+     * @throws IllegalArgumentException if fingerprints are not valid.
+     */
+    protected RadioSourceEstimator(final List&lt;? extends R&gt; readings, final L listener) {
+<span class="fc" id="L112">        this(readings);</span>
+<span class="fc" id="L113">        this.listener = listener;</span>
+<span class="fc" id="L114">    }</span>
+
+    /**
+     * Indicates whether estimator is locked during estimation.
+     *
+     * @return true if estimator is locked, false otherwise.
+     */
+    public boolean isLocked() {
+<span class="fc" id="L122">        return locked;</span>
+    }
+
+    /**
+     * Gets radio signal readings belonging to the same radio source to be estimated.
+     *
+     * @return radio signal readings belonging to the same radio source.
+     */
+    public List&lt;R&gt; getReadings() {
+        //noinspection unchecked
+<span class="fc" id="L132">        return (List&lt;R&gt;) readings;</span>
+    }
+
+    /**
+     * Sets radio signal readings belonging to the same radio source.
+     *
+     * @param readings Wi-Fi signal readings belonging to the same radio source.
+     * @throws LockedException          if estimator is locked.
+     * @throws IllegalArgumentException if readings are not valid.
+     */
+    public void setReadings(final List&lt;? extends R&gt; readings) throws LockedException {
+<span class="fc bfc" id="L143" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L144">            throw new LockedException();</span>
+        }
+
+<span class="fc" id="L147">        internalSetReadings(readings);</span>
+<span class="fc" id="L148">    }</span>
+
+    /**
+     * Gets listener in charge of attending events raised by this instance.
+     *
+     * @return listener in charge of attending events raised by this instance.
+     */
+    public L getListener() {
+<span class="fc" id="L156">        return listener;</span>
+    }
+
+    /**
+     * Sets listener in charge of attending events raised by this instance.
+     *
+     * @param listener listener in charge of attending events raised by this
+     *                 instance.
+     * @throws LockedException if estimator is locked.
+     */
+    public void setListener(final L listener) throws LockedException {
+<span class="fc bfc" id="L167" title="All 2 branches covered.">        if (isLocked()) {</span>
+<span class="fc" id="L168">            throw new LockedException();</span>
+        }
+
+<span class="fc" id="L171">        this.listener = listener;</span>
+<span class="fc" id="L172">    }</span>
+
+    /**
+     * Indicates whether readings are valid or not.
+     * Readings are considered valid when there are enough readings.
+     *
+     * @param readings readings to be validated.
+     * @return true if readings are valid, false otherwise.
+     */
+    public boolean areValidReadings(final List&lt;? extends R&gt; readings) {
+<span class="fc bfc" id="L182" title="All 4 branches covered.">        return readings != null &amp;&amp; readings.size() &gt;= getMinReadings();</span>
+    }
+
+    /**
+     * Gets estimated inhomogeneous position coordinates.
+     *
+     * @return estimated inhomogeneous position coordinates.
+     */
+    public double[] getEstimatedPositionCoordinates() {
+<span class="fc" id="L191">        return estimatedPositionCoordinates;</span>
+    }
+
+    /**
+     * Gets estimated position and stores result into provided instance.
+     *
+     * @param estimatedPosition instance where estimated position will be stored.
+     */
+    public void getEstimatedPosition(final P estimatedPosition) {
+<span class="pc bpc" id="L200" title="1 of 2 branches missed.">        if (estimatedPositionCoordinates != null) {</span>
+<span class="fc bfc" id="L201" title="All 2 branches covered.">            for (var i = 0; i &lt; estimatedPositionCoordinates.length; i++) {</span>
+<span class="fc" id="L202">                estimatedPosition.setInhomogeneousCoordinate(i, estimatedPositionCoordinates[i]);</span>
+            }
+        }
+<span class="fc" id="L205">    }</span>
+
+    /**
+     * Gets estimated radio source position.
+     *
+     * @return estimated radio source position.
+     */
+    public abstract P getEstimatedPosition();
+
+    /**
+     * Gets covariance for estimated position and power.
+     * Matrix contains information in the following order:
+     * Top-left sub-matrix contains covariance of position,
+     * then follows transmitted power variance, and finally
+     * the last element contains path-loss exponent variance.
+     *
+     * @return covariance for estimated parameters.
+     */
+    public Matrix getEstimatedCovariance() {
+<span class="fc" id="L224">        return estimatedCovariance;</span>
+    }
+
+    /**
+     * Gets estimated position covariance.
+     * Size of this matrix will depend on the number of dimensions
+     * of estimated position (either 2 or 3).
+     * This value will only be available when position estimation is enabled.
+     *
+     * @return estimated position covariance or null.
+     */
+    public Matrix getEstimatedPositionCovariance() {
+<span class="fc" id="L236">        return estimatedPositionCovariance;</span>
+    }
+
+    /**
+     * Indicates whether this instance is ready to start the estimation.
+     *
+     * @return true if this instance is ready, false otherwise.
+     */
+    public abstract boolean isReady();
+
+    /**
+     * Gets minimum required number of readings to estimate
+     * power, position and path-loss exponent.
+     * This value depends on the number of parameters to
+     * be estimated, but for position only, this is 3
+     * readings for 2D, and 4 readings for 3D.
+     *
+     * @return minimum required number of readings.
+     */
+    public abstract int getMinReadings();
+
+    /**
+     * Gets number of dimensions of position points.
+     *
+     * @return number of dimensions of position points.
+     */
+    public abstract int getNumberOfDimensions();
+
+    /**
+     * Gets estimated located radio source.
+     *
+     * @param &lt;S&gt; type of located radio source.
+     * @return estimated located radio source.
+     */
+    public abstract &lt;S extends RadioSourceLocated&lt;P&gt;&gt; S getEstimatedRadioSource();
+
+    /**
+     * Estimate radio source.
+     *
+     * @throws RadioSourceEstimationException if estimation fails.
+     * @throws NotReadyException              if estimator is not ready.
+     * @throws LockedException                if estimator is locked.
+     */
+    public abstract void estimate() throws RadioSourceEstimationException, NotReadyException, LockedException;
+
+    /**
+     * Internally sets radio signal readings belonging to the same radio source.
+     *
+     * @param readings radio signal readings belonging to the same radio source.
+     * @throws IllegalArgumentException if readings are null or not enough readings
+     *                                  are available.
+     */
+    protected void internalSetReadings(final List&lt;? extends R&gt; readings) {
+<span class="fc bfc" id="L289" title="All 2 branches covered.">        if (!areValidReadings(readings)) {</span>
+<span class="fc" id="L290">            throw new IllegalArgumentException();</span>
+        }
+
+<span class="fc" id="L293">        this.readings = readings;</span>
+<span class="fc" id="L294">    }</span>
+
+    /**
+     * Base builder of radio source estimators. It only stores the provided values; {@link #build()} creates the
+     * estimator with its default values and then calls the setters of the provided values in a fixed order, so
+     * that the order of the calls to the builder does not change the result: estimation flags first, then readings
+     * and initial values, and finally the remaining settings and the listener.
+     *
+     * @param &lt;P&gt; a {@link Point} type.
+     * @param &lt;R&gt; a {@link ReadingLocated} type.
+     * @param &lt;L&gt; a listener type.
+     * @param &lt;E&gt; type of estimator being built.
+     * @param &lt;B&gt; type of builder.
+     */
+    public abstract static class Builder&lt;P extends Point&lt;?&gt;,
+            R extends ReadingLocated&lt;P&gt;,
+            L extends RadioSourceEstimatorListener&lt;? extends RadioSourceEstimator&lt;?, ?, ?&gt;&gt;,
+            E extends RadioSourceEstimator&lt;P, R, L&gt;,
+            B extends Builder&lt;P, R, L, E, B&gt;&gt; {
+
+        /**
+         * Calls to setters of the provided values, iterated in the order in which they must be made.
+         */
+<span class="fc" id="L317">        private final Map&lt;Setting, BuilderSetting&lt;E&gt;&gt; settings = new EnumMap&lt;&gt;(Setting.class);</span>
+
+        /**
+         * Constructor.
+         */
+<span class="fc" id="L322">        Builder() {</span>
+<span class="fc" id="L323">        }</span>
+
+        /**
+         * Sets located readings belonging to the radio source to be estimated.
+         *
+         * @param readings located readings.
+         * @return this builder.
+         */
+        public B readings(final List&lt;? extends R&gt; readings) {
+<span class="fc" id="L332">            return set(Setting.READINGS, estimator -&gt; estimator.setReadings(readings));</span>
+        }
+
+        /**
+         * Sets listener in charge of attending events raised by the estimator.
+         *
+         * @param listener listener.
+         * @return this builder.
+         */
+        public B listener(final L listener) {
+<span class="fc" id="L342">            return set(Setting.LISTENER, estimator -&gt; estimator.setListener(listener));</span>
+        }
+
+        /**
+         * Builds a new estimator with the values provided to this builder. Values which have not been provided
+         * keep their defaults. It can be called more than once, returning a new instance each time.
+         *
+         * @return a new estimator.
+         * @throws IllegalArgumentException if any of the provided values is rejected by the estimator: readings
+         *                                  which are null or not enough for the values to be estimated, or a
+         *                                  negative initial transmitted power.
+         */
+        public E build() {
+<span class="fc" id="L355">            final var estimator = create();</span>
+            try {
+<span class="fc bfc" id="L357" title="All 2 branches covered.">                for (final var setting : settings.values()) {</span>
+<span class="fc" id="L358">                    setting.applyTo(estimator);</span>
+<span class="fc" id="L359">                }</span>
+<span class="nc" id="L360">            } catch (final LockedException ignored) {</span>
+                // never happens
+<span class="fc" id="L362">            }</span>
+<span class="fc" id="L363">            return estimator;</span>
+        }
+
+        /**
+         * Gets this builder.
+         *
+         * @return this builder.
+         */
+        abstract B self();
+
+        /**
+         * Creates an estimator with default values.
+         *
+         * @return a new estimator.
+         */
+        abstract E create();
+
+        /**
+         * Stores a call to a setter, replacing any previous call for the same value.
+         *
+         * @param setting value being set.
+         * @param call call to the setter.
+         * @return this builder.
+         */
+        final B set(final Setting setting, final BuilderSetting&lt;E&gt; call) {
+<span class="fc" id="L388">            settings.put(setting, call);</span>
+<span class="fc" id="L389">            return self();</span>
+        }
+
+        /**
+         * Values that can be provided to the builder, declared in the order in which their setters must be called.
+         */
+<span class="fc" id="L395">        enum Setting {</span>
+            /**
+             * Transmitted power estimation enabled.
+             */
+<span class="fc" id="L399">            TRANSMITTED_POWER_ESTIMATION_ENABLED,</span>
+            /**
+             * Position estimation enabled.
+             */
+<span class="fc" id="L403">            POSITION_ESTIMATION_ENABLED,</span>
+            /**
+             * Path loss estimation enabled.
+             */
+<span class="fc" id="L407">            PATH_LOSS_ESTIMATION_ENABLED,</span>
+            /**
+             * Readings.
+             */
+<span class="fc" id="L411">            READINGS,</span>
+            /**
+             * Initial position.
+             */
+<span class="fc" id="L415">            INITIAL_POSITION,</span>
+            /**
+             * Initial transmitted power.
+             */
+<span class="fc" id="L419">            INITIAL_TRANSMITTED_POWER,</span>
+            /**
+             * Initial path loss exponent.
+             */
+<span class="fc" id="L423">            INITIAL_PATH_LOSS_EXPONENT,</span>
+            /**
+             * Non linear solver enabled.
+             */
+<span class="fc" id="L427">            NON_LINEAR_SOLVER_ENABLED,</span>
+            /**
+             * Homogeneous linear solver used.
+             */
+<span class="fc" id="L431">            HOMOGENEOUS_LINEAR_SOLVER_USED,</span>
+            /**
+             * Homogeneous ranging linear solver used.
+             */
+<span class="fc" id="L435">            HOMOGENEOUS_RANGING_LINEAR_SOLVER_USED,</span>
+            /**
+             * Use reading position covariances.
+             */
+<span class="fc" id="L439">            USE_READING_POSITION_COVARIANCES,</span>
+            /**
+             * Listener.
+             */
+<span class="fc" id="L443">            LISTENER</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>
