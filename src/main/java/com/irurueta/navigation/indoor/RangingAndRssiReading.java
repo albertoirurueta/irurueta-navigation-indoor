@@ -164,6 +164,23 @@ public class RangingAndRssiReading<S extends RadioSource> extends Reading<S> {
     }
 
     /**
+     * Creates a builder of {@link RangingAndRssiReading} instances.
+     * <p>
+     * Code that runs once per measurement should use the shortest constructor instead, which does not require
+     * allocating a builder.
+     *
+     * @param <S>      a {@link RadioSource} type.
+     * @param source   radio source associated to the reading.
+     * @param distance distance in meters to the radio source.
+     * @param rssi     received signal strength indicator in dBm.
+     * @return a new builder.
+     */
+    public static <S extends RadioSource> Builder<S> builder(
+            final S source, final double distance, final double rssi) {
+        return new Builder<>(source, distance, rssi);
+    }
+
+    /**
      * Contains radio source reading type.
      *
      * @return reading type.
@@ -228,5 +245,235 @@ public class RangingAndRssiReading<S extends RadioSource> extends Reading<S> {
      */
     public Double getRssiStandardDeviation() {
         return rssiStandardDeviation;
+    }
+
+    /**
+     * Builder of {@link RangingAndRssiReading} instances.
+     * <p>
+     * Code that runs once per measurement should use the shortest constructor instead, which does not require
+     * allocating a builder.
+     *
+     * @param <S> a {@link RadioSource} type.
+     */
+    public static final class Builder<S extends RadioSource>
+            extends AbstractBuilder<S, RangingAndRssiReading<S>, Builder<S>> {
+
+        /**
+         * Constructor.
+         *
+         * @param source   radio source associated to the reading.
+         * @param distance distance in meters to the radio source.
+         * @param rssi     received signal strength indicator in dBm.
+         */
+        private Builder(final S source, final double distance, final double rssi) {
+            super(source, distance, rssi);
+        }
+
+        /**
+         * Creates a new {@link RangingAndRssiReading} using the values held by this builder.
+         *
+         * @return a new reading.
+         * @throws IllegalArgumentException if any of the values is invalid.
+         */
+        @Override
+        public RangingAndRssiReading<S> build() {
+            return new RangingAndRssiReading<>(getSource(), getDistance(), getRssi(), getDistanceStandardDeviation(),
+                    getRssiStandardDeviation(), getNumAttemptedMeasurements(), getNumSuccessfulMeasurements());
+        }
+
+        /**
+         * Returns this builder.
+         *
+         * @return this builder.
+         */
+        @Override
+        Builder<S> self() {
+            return this;
+        }
+    }
+
+    /**
+     * Base class of the builders of {@link RangingAndRssiReading} and its subclasses.
+     * <p>
+     * Code that runs once per measurement should use the shortest constructor instead, which does not require
+     * allocating a builder.
+     *
+     * @param <S> a {@link RadioSource} type.
+     * @param <T> type of reading being built.
+     * @param <B> the actual builder type.
+     */
+    public abstract static class AbstractBuilder<S extends RadioSource, T extends RangingAndRssiReading<S>,
+            B extends AbstractBuilder<S, T, B>> {
+
+        /**
+         * Radio source associated to the reading.
+         */
+        private final S source;
+
+        /**
+         * Distance in meters to the radio source.
+         */
+        private final double distance;
+
+        /**
+         * Received signal strength indicator in dBm.
+         */
+        private final double rssi;
+
+        /**
+         * Standard deviation of distance, or null if not available.
+         */
+        private Double distanceStandardDeviation;
+
+        /**
+         * Standard deviation of RSSI, or null if not available.
+         */
+        private Double rssiStandardDeviation;
+
+        /**
+         * Number of attempted measurements used in the RTT exchange.
+         */
+        private int numAttemptedMeasurements = DEFAULT_NUM_MEASUREMENTS;
+
+        /**
+         * Number of successful measurements used to calculate the distance and standard deviation.
+         */
+        private int numSuccessfulMeasurements = DEFAULT_NUM_MEASUREMENTS;
+
+        /**
+         * Constructor.
+         *
+         * @param source   radio source associated to the reading.
+         * @param distance distance in meters to the radio source.
+         * @param rssi     received signal strength indicator in dBm.
+         */
+        AbstractBuilder(final S source, final double distance, final double rssi) {
+            this.source = source;
+            this.distance = distance;
+            this.rssi = rssi;
+        }
+
+        /**
+         * Sets standard deviation of distance.
+         *
+         * @param distanceStandardDeviation standard deviation of distance, or null if not available.
+         * @return this builder.
+         */
+        public B distanceStandardDeviation(final Double distanceStandardDeviation) {
+            this.distanceStandardDeviation = distanceStandardDeviation;
+            return self();
+        }
+
+        /**
+         * Sets standard deviation of RSSI.
+         *
+         * @param rssiStandardDeviation standard deviation of RSSI, or null if not available.
+         * @return this builder.
+         */
+        public B rssiStandardDeviation(final Double rssiStandardDeviation) {
+            this.rssiStandardDeviation = rssiStandardDeviation;
+            return self();
+        }
+
+        /**
+         * Sets number of attempted measurements used in the RTT exchange.
+         *
+         * @param numAttemptedMeasurements number of attempted measurements used in the RTT exchange.
+         * @return this builder.
+         */
+        public B numAttemptedMeasurements(final int numAttemptedMeasurements) {
+            this.numAttemptedMeasurements = numAttemptedMeasurements;
+            return self();
+        }
+
+        /**
+         * Sets number of successful measurements used to calculate the distance and standard deviation.
+         *
+         * @param numSuccessfulMeasurements number of successful measurements used to calculate the distance and
+         *                                  standard deviation.
+         * @return this builder.
+         */
+        public B numSuccessfulMeasurements(final int numSuccessfulMeasurements) {
+            this.numSuccessfulMeasurements = numSuccessfulMeasurements;
+            return self();
+        }
+
+        /**
+         * Creates a new reading using the values held by this builder.
+         *
+         * @return a new reading.
+         * @throws IllegalArgumentException if any of the values is invalid.
+         */
+        public abstract T build();
+
+        /**
+         * Returns this builder typed as its actual class, so that calls can be chained.
+         *
+         * @return this builder.
+         */
+        abstract B self();
+
+        /**
+         * Gets radio source associated to the reading.
+         *
+         * @return radio source associated to the reading.
+         */
+        S getSource() {
+            return source;
+        }
+
+        /**
+         * Gets distance in meters to the radio source.
+         *
+         * @return distance in meters to the radio source.
+         */
+        double getDistance() {
+            return distance;
+        }
+
+        /**
+         * Gets received signal strength indicator in dBm.
+         *
+         * @return received signal strength indicator in dBm.
+         */
+        double getRssi() {
+            return rssi;
+        }
+
+        /**
+         * Gets standard deviation of distance, or null if not available.
+         *
+         * @return standard deviation of distance, or null if not available.
+         */
+        Double getDistanceStandardDeviation() {
+            return distanceStandardDeviation;
+        }
+
+        /**
+         * Gets standard deviation of RSSI, or null if not available.
+         *
+         * @return standard deviation of RSSI, or null if not available.
+         */
+        Double getRssiStandardDeviation() {
+            return rssiStandardDeviation;
+        }
+
+        /**
+         * Gets number of attempted measurements used in the RTT exchange.
+         *
+         * @return number of attempted measurements used in the RTT exchange.
+         */
+        int getNumAttemptedMeasurements() {
+            return numAttemptedMeasurements;
+        }
+
+        /**
+         * Gets number of successful measurements used to calculate the distance and standard deviation.
+         *
+         * @return number of successful measurements used to calculate the distance and standard deviation.
+         */
+        int getNumSuccessfulMeasurements() {
+            return numSuccessfulMeasurements;
+        }
     }
 }

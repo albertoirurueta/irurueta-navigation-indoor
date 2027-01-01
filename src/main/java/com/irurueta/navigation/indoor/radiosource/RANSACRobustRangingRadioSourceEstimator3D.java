@@ -122,58 +122,6 @@ public class RANSACRobustRangingRadioSourceEstimator3D<S extends RadioSource> ex
     }
 
     /**
-     * Constructor.
-     *
-     * @param initialPosition initial position to start the estimation or radio
-     *                        source position.
-     */
-    public RANSACRobustRangingRadioSourceEstimator3D(final Point3D initialPosition) {
-        super(initialPosition);
-    }
-
-    /**
-     * Constructor.
-     * Sets radio signal readings belonging to the same radio source.
-     *
-     * @param readings        radio signal readings belonging to the same radio source.
-     * @param initialPosition initial position to start the estimation of radio
-     *                        source position.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    public RANSACRobustRangingRadioSourceEstimator3D(
-            final List<? extends RangingReadingLocated<S, Point3D>> readings, final Point3D initialPosition) {
-        super(readings, initialPosition);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialPosition initial position to start the estimation of radio
-     *                        source position.
-     * @param listener        listener in charge of attending events raised by this instance.
-     */
-    public RANSACRobustRangingRadioSourceEstimator3D(
-            final Point3D initialPosition, final RobustRangingRadioSourceEstimatorListener<S, Point3D> listener) {
-        super(initialPosition, listener);
-    }
-
-    /**
-     * Constructor.
-     * Sets radio signal ranging readings belonging to the same radio source.
-     *
-     * @param readings        radio signal ranging readings belonging to the same radio source.
-     * @param initialPosition initial position to start the estimation of radio source
-     *                        position.
-     * @param listener        listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    public RANSACRobustRangingRadioSourceEstimator3D(
-            final List<? extends RangingReadingLocated<S, Point3D>> readings, final Point3D initialPosition,
-            final RobustRangingRadioSourceEstimatorListener<S, Point3D> listener) {
-        super(readings, initialPosition, listener);
-    }
-
-    /**
      * Gets threshold to determine whether samples are inliers or not when testing possible solutions.
      * The threshold refers to the amount of error on ranging distances.
      *
@@ -191,6 +139,7 @@ public class RANSACRobustRangingRadioSourceEstimator3D<S extends RadioSource> ex
      * @throws IllegalArgumentException if provided value is equal or less than zero.
      * @throws LockedException          if this estimator is locked.
      */
+    @Override
     public void setThreshold(final double threshold) throws LockedException {
         if (isLocked()) {
             throw new LockedException();
@@ -219,6 +168,7 @@ public class RANSACRobustRangingRadioSourceEstimator3D<S extends RadioSource> ex
      *                              false if inliers only need to be computed but not kept.
      * @throws LockedException if this solver is locked.
      */
+    @Override
     public void setComputeAndKeepInliersEnabled(final boolean computeAndKeepInliers) throws LockedException {
         if (isLocked()) {
             throw new LockedException();
@@ -243,6 +193,7 @@ public class RANSACRobustRangingRadioSourceEstimator3D<S extends RadioSource> ex
      *                                false if residuals only need to be computed but not kept.
      * @throws LockedException if this solver is locked.
      */
+    @Override
     public void setComputeAndKeepResidualsEnabled(final boolean computeAndKeepResiduals) throws LockedException {
         if (isLocked()) {
             throw new LockedException();

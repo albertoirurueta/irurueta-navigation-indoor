@@ -58,53 +58,6 @@ public class PROMedSRobustRangingPositionEstimator2D extends RobustRangingPositi
     /**
      * Constructor.
      *
-     * @param sources located radio sources used for lateration.
-     * @throws IllegalArgumentException if provided sources is null or the number of
-     *                                  provided sources is less than the required minimum.
-     */
-    public PROMedSRobustRangingPositionEstimator2D(final List<? extends RadioSourceLocated<Point2D>> sources) {
-        super();
-        init();
-        internalSetSources(sources);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param fingerprint fingerprint containing ranging readings at an unknown location
-     *                    for provided located radio sources.
-     * @throws IllegalArgumentException if provided fingerprint is null.
-     */
-    public PROMedSRobustRangingPositionEstimator2D(
-            final RangingFingerprint<? extends RadioSource, ? extends RangingReading<?
-                    extends RadioSource>> fingerprint) {
-        super();
-        init();
-        internalSetFingerprint(fingerprint);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param sources     located radio sources used for lateration.
-     * @param fingerprint fingerprint containing ranging readings at an unknown location
-     *                    for provided located radio sources.
-     * @throws IllegalArgumentException if either provided sources or fingerprint is null
-     *                                  or the number of provided sources is less than the required minimum.
-     */
-    public PROMedSRobustRangingPositionEstimator2D(
-            final List<? extends RadioSourceLocated<Point2D>> sources,
-            final RangingFingerprint<? extends RadioSource, ? extends RangingReading<?
-                    extends RadioSource>> fingerprint) {
-        super();
-        init();
-        internalSetSources(sources);
-        internalSetFingerprint(fingerprint);
-    }
-
-    /**
-     * Constructor.
-     *
      * @param listener listener in charge of handling events.
      */
     public PROMedSRobustRangingPositionEstimator2D(final RobustRangingPositionEstimatorListener<Point2D> listener) {
@@ -115,128 +68,6 @@ public class PROMedSRobustRangingPositionEstimator2D extends RobustRangingPositi
     /**
      * Constructor.
      *
-     * @param sources  located radio sources used for lateration.
-     * @param listener listener in charge of handling events.
-     * @throws IllegalArgumentException if provided sources is null or the number of
-     *                                  provided sources is less than the required minimum.
-     */
-    public PROMedSRobustRangingPositionEstimator2D(
-            final List<? extends RadioSourceLocated<Point2D>> sources,
-            final RobustRangingPositionEstimatorListener<Point2D> listener) {
-        super(listener);
-        init();
-        internalSetSources(sources);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param fingerprint fingerprint containing ranging readings at an unknown location
-     *                    for provided location radio sources.
-     * @param listener    listener in charge of handling events.
-     * @throws IllegalArgumentException if provided fingerprint is null.
-     */
-    public PROMedSRobustRangingPositionEstimator2D(
-            final RangingFingerprint<? extends RadioSource, ? extends RangingReading<?
-                    extends RadioSource>> fingerprint,
-            final RobustRangingPositionEstimatorListener<Point2D> listener) {
-        super(listener);
-        init();
-        internalSetFingerprint(fingerprint);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param sources     located radio sources used for lateration.
-     * @param fingerprint fingerprint containing ranging readings at an unknown location
-     *                    for provided located radio sources.
-     * @param listener    listener in charge of handling events.
-     * @throws IllegalArgumentException if either provided sources or fingerprint is
-     *                                  null or the number of provided sources is less than the required minimum.
-     */
-    public PROMedSRobustRangingPositionEstimator2D(
-            final List<? extends RadioSourceLocated<Point2D>> sources,
-            final RangingFingerprint<? extends RadioSource, ? extends RangingReading<?
-                    extends RadioSource>> fingerprint,
-            final RobustRangingPositionEstimatorListener<Point2D> listener) {
-        super(listener);
-        init();
-        internalSetSources(sources);
-        internalSetFingerprint(fingerprint);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param sourceQualityScores              quality scores corresponding to
-     *                                         each provided located radio source.
-     *                                         The larger the score value the better
-     *                                         the quality of the radio source.
-     * @param fingerprintReadingsQualityScores quality scores corresponding to readings
-     *                                         within provided fingerprint. The larger
-     *                                         the score the better the quality of the
-     *                                         reading.
-     */
-    public PROMedSRobustRangingPositionEstimator2D(
-            final double[] sourceQualityScores, final double[] fingerprintReadingsQualityScores) {
-        this();
-        internalSetSourceQualityScores(sourceQualityScores);
-        internalSetFingerprintReadingsQualityScores(fingerprintReadingsQualityScores);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param sourceQualityScores              quality scores corresponding to
-     *                                         each provided located radio source.
-     *                                         The larger the score value the better
-     *                                         the quality of the radio source.
-     * @param fingerprintReadingsQualityScores quality scores corresponding to readings
-     *                                         within provided fingerprint. The larger
-     *                                         the score the better the quality of the
-     *                                         reading.
-     * @param sources                          located radio sources used for
-     *                                         lateration.
-     * @throws IllegalArgumentException if provided sources is null or the number of
-     *                                  provided sources is less than the required minimum.
-     */
-    public PROMedSRobustRangingPositionEstimator2D(
-            final double[] sourceQualityScores, final double[] fingerprintReadingsQualityScores,
-            final List<? extends RadioSourceLocated<Point2D>> sources) {
-        this(sources);
-        internalSetSourceQualityScores(sourceQualityScores);
-        internalSetFingerprintReadingsQualityScores(fingerprintReadingsQualityScores);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param sourceQualityScores              quality scores corresponding to
-     *                                         each provided located radio source.
-     *                                         The larger the score value the better
-     *                                         the quality of the radio source.
-     * @param fingerprintReadingsQualityScores quality scores corresponding to readings
-     *                                         within provided fingerprint. The larger
-     *                                         the score the better the quality of the
-     *                                         reading.
-     * @param fingerprint                      fingerprint containing ranging readings at
-     *                                         an unknown location for provided located
-     *                                         radio sources.
-     * @throws IllegalArgumentException if provided fingerprint is null.
-     */
-    public PROMedSRobustRangingPositionEstimator2D(
-            final double[] sourceQualityScores, final double[] fingerprintReadingsQualityScores,
-            final RangingFingerprint<? extends RadioSource, ? extends RangingReading<?
-                    extends RadioSource>> fingerprint) {
-        this(fingerprint);
-        internalSetSourceQualityScores(sourceQualityScores);
-        internalSetFingerprintReadingsQualityScores(fingerprintReadingsQualityScores);
-    }
-
-    /**
-     * Constructor.
-     *
      * @param sourceQualityScores              quality scores corresponding to
      *                                         each provided located radio source.
      *                                         The larger the score value the better
@@ -258,81 +89,10 @@ public class PROMedSRobustRangingPositionEstimator2D extends RobustRangingPositi
             final List<? extends RadioSourceLocated<Point2D>> sources,
             final RangingFingerprint<? extends RadioSource, ? extends RangingReading<?
                     extends RadioSource>> fingerprint) {
-        this(sources, fingerprint);
-        internalSetSourceQualityScores(sourceQualityScores);
-        internalSetFingerprintReadingsQualityScores(fingerprintReadingsQualityScores);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param sourceQualityScores              quality scores corresponding to
-     *                                         each provided located radio source.
-     *                                         The larger the score value the better
-     *                                         the quality of the radio source.
-     * @param fingerprintReadingsQualityScores quality scores corresponding to readings
-     *                                         within provided fingerprint. The larger
-     *                                         the score the better the quality of the
-     *                                         reading.
-     * @param listener                         listener in charge of handling events.
-     */
-    public PROMedSRobustRangingPositionEstimator2D(
-            final double[] sourceQualityScores, final double[] fingerprintReadingsQualityScores,
-            final RobustRangingPositionEstimatorListener<Point2D> listener) {
-        this(listener);
-        internalSetSourceQualityScores(sourceQualityScores);
-        internalSetFingerprintReadingsQualityScores(fingerprintReadingsQualityScores);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param sourceQualityScores              quality scores corresponding to
-     *                                         each provided located radio source.
-     *                                         The larger the score value the better
-     *                                         the quality of the radio source.
-     * @param fingerprintReadingsQualityScores quality scores corresponding to readings
-     *                                         within provided fingerprint. The larger
-     *                                         the score the better the quality of the
-     *                                         reading.
-     * @param sources                          located radio sources used for
-     *                                         lateration.
-     * @param listener                         listener in charge of handling events.
-     * @throws IllegalArgumentException if provided sources is null or the number of
-     *                                  provided sources is less than the required minimum.
-     */
-    public PROMedSRobustRangingPositionEstimator2D(
-            final double[] sourceQualityScores, final double[] fingerprintReadingsQualityScores,
-            final List<? extends RadioSourceLocated<Point2D>> sources,
-            final RobustRangingPositionEstimatorListener<Point2D> listener) {
-        this(sources, listener);
-        internalSetSourceQualityScores(sourceQualityScores);
-        internalSetFingerprintReadingsQualityScores(fingerprintReadingsQualityScores);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param sourceQualityScores              quality scores corresponding to
-     *                                         each provided located radio source.
-     *                                         The larger the score value the better
-     *                                         the quality of the radio source.
-     * @param fingerprintReadingsQualityScores quality scores corresponding to readings
-     *                                         within provided fingerprint. The larger
-     *                                         the score the better the quality of the
-     *                                         reading.
-     * @param fingerprint                      fingerprint containing ranging readings
-     *                                         at an unknown location for provided
-     *                                         location radio sources.
-     * @param listener                         listener in charge of handling events.
-     * @throws IllegalArgumentException if provided fingerprint is null.
-     */
-    public PROMedSRobustRangingPositionEstimator2D(
-            final double[] sourceQualityScores, final double[] fingerprintReadingsQualityScores,
-            final RangingFingerprint<? extends RadioSource, ? extends RangingReading<?
-                    extends RadioSource>> fingerprint,
-            final RobustRangingPositionEstimatorListener<Point2D> listener) {
-        this(fingerprint, listener);
+        super();
+        init();
+        internalSetSources(sources);
+        internalSetFingerprint(fingerprint);
         internalSetSourceQualityScores(sourceQualityScores);
         internalSetFingerprintReadingsQualityScores(fingerprintReadingsQualityScores);
     }
@@ -363,7 +123,10 @@ public class PROMedSRobustRangingPositionEstimator2D extends RobustRangingPositi
             final RangingFingerprint<? extends RadioSource, ? extends RangingReading<?
                     extends RadioSource>> fingerprint,
             final RobustRangingPositionEstimatorListener<Point2D> listener) {
-        this(sources, fingerprint, listener);
+        super(listener);
+        init();
+        internalSetSources(sources);
+        internalSetFingerprint(fingerprint);
         internalSetSourceQualityScores(sourceQualityScores);
         internalSetFingerprintReadingsQualityScores(fingerprintReadingsQualityScores);
     }
@@ -475,6 +238,7 @@ public class PROMedSRobustRangingPositionEstimator2D extends RobustRangingPositi
      * @throws IllegalArgumentException if provided value is zero or negative.
      * @throws LockedException          if this solver is locked.
      */
+    @Override
     public void setStopThreshold(final double stopThreshold) throws LockedException {
         ((PROMedSRobustLateration2DSolver) laterationSolver).setStopThreshold(stopThreshold);
     }

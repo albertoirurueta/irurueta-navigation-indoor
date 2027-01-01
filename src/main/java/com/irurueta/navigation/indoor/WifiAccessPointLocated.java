@@ -154,4 +154,67 @@ public abstract class WifiAccessPointLocated<P extends Point<?>> extends WifiAcc
     public Matrix getPositionCovariance() {
         return positionCovariance;
     }
+
+    /**
+     * Builder of WifiAccessPointLocated instances. Holds the values to build them, starting from their default
+     * values.
+     *
+     * @param <T> type of the instances being built.
+     * @param <P> type of the position.
+     * @param <B> concrete type of the builder, returned by every method to chain calls.
+     */
+    public abstract static class Builder<T extends WifiAccessPointLocated<P>, P extends Point<?>,
+            B extends Builder<T, P, B>> extends WifiAccessPoint.Builder<T, B> {
+
+        /**
+         * Position where the access point is located.
+         */
+        private final P position;
+
+        /**
+         * Position covariance or null if unknown.
+         */
+        private Matrix positionCovariance;
+
+        /**
+         * Constructor.
+         *
+         * @param bssid     Basic Service Set Identifier of the access point.
+         * @param frequency frequency used by the access point expressed in Hz.
+         * @param position  position where the access point is located.
+         */
+        protected Builder(final String bssid, final double frequency, final P position) {
+            super(bssid, frequency);
+            this.position = position;
+        }
+
+        /**
+         * Sets position covariance or null if unknown.
+         *
+         * @param positionCovariance position covariance or null if unknown.
+         * @return                   this builder.
+         */
+        public B positionCovariance(final Matrix positionCovariance) {
+            this.positionCovariance = positionCovariance;
+            return self();
+        }
+
+        /**
+         * Gets position where the access point is located.
+         *
+         * @return position where the access point is located.
+         */
+        P getPosition() {
+            return position;
+        }
+
+        /**
+         * Gets position covariance or null if unknown.
+         *
+         * @return position covariance or null if unknown.
+         */
+        Matrix getPositionCovariance() {
+            return positionCovariance;
+        }
+    }
 }

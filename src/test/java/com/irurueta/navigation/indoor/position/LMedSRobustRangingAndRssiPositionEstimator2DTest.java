@@ -42,7 +42,6 @@ import com.irurueta.statistics.UniformRandomizer;
 import java.text.MessageFormat;
 import java.text.NumberFormat;
 import java.util.ArrayList;
-import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -133,94 +132,16 @@ class LMedSRobustRangingAndRssiPositionEstimator2DTest implements
         assertEquals(RobustEstimatorMethod.LMEDS, estimator.getMethod());
         assertTrue(estimator.getEvenlyDistributeReadings());
 
-        // constructor with sources
+        // sources
         final var sources = new ArrayList<WifiAccessPointLocated2D>();
         for (var i = 0; i < 3; i++) {
             sources.add(new WifiAccessPointLocated2D("id1", FREQUENCY, new InhomogeneousPoint2D()));
         }
-        estimator = new LMedSRobustRangingAndRssiPositionEstimator2D(sources);
-
-        // check default values
-        assertEquals(LMedSRobustLateration2DSolver.DEFAULT_STOP_THRESHOLD, estimator.getStopThreshold(), 0.0);
-        assertEquals(3, estimator.getMinRequiredSources());
-        assertEquals(3, estimator.getPreliminarySubsetSize());
-        assertSame(sources, estimator.getSources());
-        assertNull(estimator.getFingerprint());
-        assertNull(estimator.getListener());
-        assertTrue(estimator.isRadioSourcePositionCovarianceUsed());
-        assertEquals(RobustPositionEstimator.FALLBACK_DISTANCE_STANDARD_DEVIATION,
-                estimator.getFallbackDistanceStandardDeviation(), 0.0);
-        assertFalse(estimator.isLocked());
-        assertEquals(RobustLaterationSolver.DEFAULT_PROGRESS_DELTA, estimator.getProgressDelta(), 0.0);
-        assertEquals(RobustLaterationSolver.DEFAULT_CONFIDENCE, estimator.getConfidence(), 0.0);
-        assertEquals(RobustLaterationSolver.DEFAULT_MAX_ITERATIONS, estimator.getMaxIterations());
-        assertEquals(RobustLaterationSolver.DEFAULT_REFINE_RESULT, estimator.isResultRefined());
-        assertEquals(RobustLaterationSolver.DEFAULT_KEEP_COVARIANCE, estimator.isCovarianceKept());
-        assertNull(estimator.getInitialPosition());
-        assertTrue(estimator.isLinearSolverUsed());
-        assertFalse(estimator.isHomogeneousLinearSolverUsed());
-        assertTrue(estimator.isPreliminarySolutionRefined());
-        assertNull(estimator.getInliersData());
-        assertNull(estimator.getPositions());
-        assertNull(estimator.getDistances());
-        assertNull(estimator.getDistanceStandardDeviations());
-        assertFalse(estimator.isReady());
-        assertNull(estimator.getSourceQualityScores());
-        assertNull(estimator.getFingerprintReadingsQualityScores());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getCovariance());
-        assertEquals(2, estimator.getNumberOfDimensions());
-        assertEquals(RobustEstimatorMethod.LMEDS, estimator.getMethod());
-        assertTrue(estimator.getEvenlyDistributeReadings());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new LMedSRobustRangingAndRssiPositionEstimator2D(
-                (List<WifiAccessPointLocated2D>) null));
         final var wrongSources = new ArrayList<WifiAccessPointLocated2D>();
-        assertThrows(IllegalArgumentException.class, () -> new LMedSRobustRangingAndRssiPositionEstimator2D(
-                wrongSources));
 
-        // constructor with fingerprints
+        // fingerprint
         final var fingerprint =
                 new RangingAndRssiFingerprint<WifiAccessPoint, RangingAndRssiReading<WifiAccessPoint>>();
-        estimator = new LMedSRobustRangingAndRssiPositionEstimator2D(fingerprint);
-
-        // check default values
-        assertEquals(LMedSRobustLateration2DSolver.DEFAULT_STOP_THRESHOLD, estimator.getStopThreshold(), 0.0);
-        assertEquals(3, estimator.getMinRequiredSources());
-        assertEquals(3, estimator.getPreliminarySubsetSize());
-        assertNull(estimator.getSources());
-        assertSame(fingerprint, estimator.getFingerprint());
-        assertNull(estimator.getListener());
-        assertTrue(estimator.isRadioSourcePositionCovarianceUsed());
-        assertEquals(RobustPositionEstimator.FALLBACK_DISTANCE_STANDARD_DEVIATION,
-                estimator.getFallbackDistanceStandardDeviation(), 0.0);
-        assertFalse(estimator.isLocked());
-        assertEquals(RobustLaterationSolver.DEFAULT_PROGRESS_DELTA, estimator.getProgressDelta(), 0.0);
-        assertEquals(RobustLaterationSolver.DEFAULT_CONFIDENCE, estimator.getConfidence(), 0.0);
-        assertEquals(RobustLaterationSolver.DEFAULT_MAX_ITERATIONS, estimator.getMaxIterations());
-        assertEquals(RobustLaterationSolver.DEFAULT_REFINE_RESULT, estimator.isResultRefined());
-        assertEquals(RobustLaterationSolver.DEFAULT_KEEP_COVARIANCE, estimator.isCovarianceKept());
-        assertNull(estimator.getInitialPosition());
-        assertTrue(estimator.isLinearSolverUsed());
-        assertFalse(estimator.isHomogeneousLinearSolverUsed());
-        assertTrue(estimator.isPreliminarySolutionRefined());
-        assertNull(estimator.getInliersData());
-        assertNull(estimator.getPositions());
-        assertNull(estimator.getDistances());
-        assertNull(estimator.getDistanceStandardDeviations());
-        assertFalse(estimator.isReady());
-        assertNull(estimator.getSourceQualityScores());
-        assertNull(estimator.getFingerprintReadingsQualityScores());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getCovariance());
-        assertEquals(2, estimator.getNumberOfDimensions());
-        assertEquals(RobustEstimatorMethod.LMEDS, estimator.getMethod());
-        assertTrue(estimator.getEvenlyDistributeReadings());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new LMedSRobustRangingAndRssiPositionEstimator2D(
-                (RangingAndRssiFingerprint<WifiAccessPoint, RangingAndRssiReading<WifiAccessPoint>>) null));
 
         // constructor with sources and fingerprint
         estimator = new LMedSRobustRangingAndRssiPositionEstimator2D(sources, fingerprint);
@@ -301,89 +222,6 @@ class LMedSRobustRangingAndRssiPositionEstimator2DTest implements
         assertEquals(2, estimator.getNumberOfDimensions());
         assertEquals(RobustEstimatorMethod.LMEDS, estimator.getMethod());
         assertTrue(estimator.getEvenlyDistributeReadings());
-
-        // constructor with sources and listener
-        estimator = new LMedSRobustRangingAndRssiPositionEstimator2D(sources, this);
-
-        // check default values
-        assertEquals(LMedSRobustLateration2DSolver.DEFAULT_STOP_THRESHOLD, estimator.getStopThreshold(), 0.0);
-        assertEquals(3, estimator.getMinRequiredSources());
-        assertEquals(3, estimator.getPreliminarySubsetSize());
-        assertSame(sources, estimator.getSources());
-        assertNull(estimator.getFingerprint());
-        assertSame(this, estimator.getListener());
-        assertTrue(estimator.isRadioSourcePositionCovarianceUsed());
-        assertEquals(RobustPositionEstimator.FALLBACK_DISTANCE_STANDARD_DEVIATION,
-                estimator.getFallbackDistanceStandardDeviation(), 0.0);
-        assertFalse(estimator.isLocked());
-        assertEquals(RobustLaterationSolver.DEFAULT_PROGRESS_DELTA, estimator.getProgressDelta(), 0.0);
-        assertEquals(RobustLaterationSolver.DEFAULT_CONFIDENCE, estimator.getConfidence(), 0.0);
-        assertEquals(RobustLaterationSolver.DEFAULT_MAX_ITERATIONS, estimator.getMaxIterations());
-        assertEquals(RobustLaterationSolver.DEFAULT_REFINE_RESULT, estimator.isResultRefined());
-        assertEquals(RobustLaterationSolver.DEFAULT_KEEP_COVARIANCE, estimator.isCovarianceKept());
-        assertNull(estimator.getInitialPosition());
-        assertTrue(estimator.isLinearSolverUsed());
-        assertFalse(estimator.isHomogeneousLinearSolverUsed());
-        assertTrue(estimator.isPreliminarySolutionRefined());
-        assertNull(estimator.getInliersData());
-        assertNull(estimator.getPositions());
-        assertNull(estimator.getDistances());
-        assertNull(estimator.getDistanceStandardDeviations());
-        assertFalse(estimator.isReady());
-        assertNull(estimator.getSourceQualityScores());
-        assertNull(estimator.getFingerprintReadingsQualityScores());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getCovariance());
-        assertEquals(2, estimator.getNumberOfDimensions());
-        assertEquals(RobustEstimatorMethod.LMEDS, estimator.getMethod());
-        assertTrue(estimator.getEvenlyDistributeReadings());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new LMedSRobustRangingAndRssiPositionEstimator2D(
-                (List<WifiAccessPointLocated2D>) null, this));
-        assertThrows(IllegalArgumentException.class, () -> new LMedSRobustRangingAndRssiPositionEstimator2D(
-                wrongSources, this));
-
-        // constructor with fingerprint and listener
-        estimator = new LMedSRobustRangingAndRssiPositionEstimator2D(fingerprint, this);
-
-        // check default values
-        assertEquals(LMedSRobustLateration2DSolver.DEFAULT_STOP_THRESHOLD, estimator.getStopThreshold(), 0.0);
-        assertEquals(3, estimator.getMinRequiredSources());
-        assertEquals(3, estimator.getPreliminarySubsetSize());
-        assertNull(estimator.getSources());
-        assertSame(fingerprint, estimator.getFingerprint());
-        assertSame(this, estimator.getListener());
-        assertTrue(estimator.isRadioSourcePositionCovarianceUsed());
-        assertEquals(RobustPositionEstimator.FALLBACK_DISTANCE_STANDARD_DEVIATION,
-                estimator.getFallbackDistanceStandardDeviation(), 0.0);
-        assertFalse(estimator.isLocked());
-        assertEquals(RobustLaterationSolver.DEFAULT_PROGRESS_DELTA, estimator.getProgressDelta(), 0.0);
-        assertEquals(RobustLaterationSolver.DEFAULT_CONFIDENCE, estimator.getConfidence(), 0.0);
-        assertEquals(RobustLaterationSolver.DEFAULT_MAX_ITERATIONS, estimator.getMaxIterations());
-        assertEquals(RobustLaterationSolver.DEFAULT_REFINE_RESULT, estimator.isResultRefined());
-        assertEquals(RobustLaterationSolver.DEFAULT_KEEP_COVARIANCE, estimator.isCovarianceKept());
-        assertNull(estimator.getInitialPosition());
-        assertTrue(estimator.isLinearSolverUsed());
-        assertFalse(estimator.isHomogeneousLinearSolverUsed());
-        assertTrue(estimator.isPreliminarySolutionRefined());
-        assertNull(estimator.getInliersData());
-        assertNull(estimator.getPositions());
-        assertNull(estimator.getDistances());
-        assertNull(estimator.getDistanceStandardDeviations());
-        assertFalse(estimator.isReady());
-        assertNull(estimator.getSourceQualityScores());
-        assertNull(estimator.getFingerprintReadingsQualityScores());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getCovariance());
-        assertEquals(2, estimator.getNumberOfDimensions());
-        assertEquals(RobustEstimatorMethod.LMEDS, estimator.getMethod());
-        assertTrue(estimator.getEvenlyDistributeReadings());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new LMedSRobustRangingAndRssiPositionEstimator2D(
-                (RangingAndRssiFingerprint<WifiAccessPoint, RangingAndRssiReading<WifiAccessPoint>>) null,
-                this));
 
         // constructor with sources, fingerprint and listener
         estimator = new LMedSRobustRangingAndRssiPositionEstimator2D(sources, fingerprint, this);
@@ -762,9 +600,12 @@ class LMedSRobustRangingAndRssiPositionEstimator2DTest implements
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated2D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated2D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -886,9 +727,12 @@ class LMedSRobustRangingAndRssiPositionEstimator2DTest implements
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated2D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated2D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -1014,9 +858,12 @@ class LMedSRobustRangingAndRssiPositionEstimator2DTest implements
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated2D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated2D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -1136,9 +983,12 @@ class LMedSRobustRangingAndRssiPositionEstimator2DTest implements
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated2D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated2D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -1258,9 +1108,12 @@ class LMedSRobustRangingAndRssiPositionEstimator2DTest implements
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated2D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated2D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -1379,9 +1232,12 @@ class LMedSRobustRangingAndRssiPositionEstimator2DTest implements
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated2D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated2D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -1500,9 +1356,12 @@ class LMedSRobustRangingAndRssiPositionEstimator2DTest implements
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated2D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated2D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -1621,9 +1480,12 @@ class LMedSRobustRangingAndRssiPositionEstimator2DTest implements
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated2D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated2D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -1743,9 +1605,12 @@ class LMedSRobustRangingAndRssiPositionEstimator2DTest implements
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated2D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated2D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);

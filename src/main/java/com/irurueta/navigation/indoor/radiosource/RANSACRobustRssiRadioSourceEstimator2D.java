@@ -147,256 +147,6 @@ public class RANSACRobustRssiRadioSourceEstimator2D<S extends RadioSource> exten
     }
 
     /**
-     * Constructor.
-     * Sets signal readings belonging to the same radio source.
-     *
-     * @param readings        signal readings belonging to the same radio source.
-     * @param initialPosition initial position to start the estimation of radio
-     *                        source position.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    public RANSACRobustRssiRadioSourceEstimator2D(
-            final List<? extends RssiReadingLocated<S, Point2D>> readings, final Point2D initialPosition) {
-        super(readings, initialPosition);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialPosition initial position to start the estimation of radio
-     *                        source position.
-     */
-    public RANSACRobustRssiRadioSourceEstimator2D(final Point2D initialPosition) {
-        super(initialPosition);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialPosition initial position to start the estimation of radio
-     *                        source position.
-     * @param listener        listener in charge of attending events raised by this instance.
-     */
-    public RANSACRobustRssiRadioSourceEstimator2D(
-            final Point2D initialPosition, final RobustRssiRadioSourceEstimatorListener<S, Point2D> listener) {
-        super(initialPosition, listener);
-    }
-
-    /**
-     * Constructor.
-     * Sets signal readings belonging to the same radio source.
-     *
-     * @param readings        signal readings belonging to the same radio source.
-     * @param initialPosition initial position to start the estimation of radio
-     *                        source position.
-     * @param listener        listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    public RANSACRobustRssiRadioSourceEstimator2D(
-            final List<? extends RssiReadingLocated<S, Point2D>> readings, final Point2D initialPosition,
-            final RobustRssiRadioSourceEstimatorListener<S, Point2D> listener) {
-        super(readings, initialPosition, listener);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's)
-     */
-    public RANSACRobustRssiRadioSourceEstimator2D(final Double initialTransmittedPowerdBm) {
-        super(initialTransmittedPowerdBm);
-    }
-
-    /**
-     * Constructor.
-     * Sets signal readings belonging to the same radio source.
-     *
-     * @param readings                   signal readings belonging to the same radio source.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's)
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    public RANSACRobustRssiRadioSourceEstimator2D(
-            final List<? extends RssiReadingLocated<S, Point2D>> readings, final Double initialTransmittedPowerdBm) {
-        super(readings, initialTransmittedPowerdBm);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's)
-     * @param listener                   listener in charge of attending events raised by this instance.
-     */
-    public RANSACRobustRssiRadioSourceEstimator2D(
-            final Double initialTransmittedPowerdBm,
-            final RobustRssiRadioSourceEstimatorListener<S, Point2D> listener) {
-        super(initialTransmittedPowerdBm, listener);
-    }
-
-    /**
-     * Constructor.
-     * Sets signal readings belonging to the same radio source.
-     *
-     * @param readings                   signal readings belonging to the same radio source.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's)
-     * @param listener                   listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    public RANSACRobustRssiRadioSourceEstimator2D(
-            final List<? extends RssiReadingLocated<S, Point2D>> readings, final Double initialTransmittedPowerdBm,
-            final RobustRssiRadioSourceEstimatorListener<S, Point2D> listener) {
-        super(readings, initialTransmittedPowerdBm, listener);
-    }
-
-    /**
-     * Constructor.
-     * Sets signal readings belonging to the same radio source.
-     *
-     * @param readings                   signal readings belonging to the same radio source.
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    public RANSACRobustRssiRadioSourceEstimator2D(
-            final List<? extends RssiReadingLocated<S, Point2D>> readings, final Point2D initialPosition,
-            final Double initialTransmittedPowerdBm) {
-        super(readings, initialPosition, initialTransmittedPowerdBm);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     */
-    public RANSACRobustRssiRadioSourceEstimator2D(
-            final Point2D initialPosition, final Double initialTransmittedPowerdBm) {
-        super(initialPosition, initialTransmittedPowerdBm);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @param listener                   in charge of attending events raised by this instance.
-     */
-    public RANSACRobustRssiRadioSourceEstimator2D(
-            final Point2D initialPosition, final Double initialTransmittedPowerdBm,
-            final RobustRssiRadioSourceEstimatorListener<S, Point2D> listener) {
-        super(initialPosition, initialTransmittedPowerdBm, listener);
-    }
-
-    /**
-     * Constructor.
-     * Sets signal readings belonging to the same radio source.
-     *
-     * @param readings                   signal readings belonging to the same radio source.
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @param listener                   listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    public RANSACRobustRssiRadioSourceEstimator2D(
-            final List<? extends RssiReadingLocated<S, Point2D>> readings, final Point2D initialPosition,
-            final Double initialTransmittedPowerdBm,
-            final RobustRssiRadioSourceEstimatorListener<S, Point2D> listener) {
-        super(readings, initialPosition, initialTransmittedPowerdBm, listener);
-    }
-
-    /**
-     * Constructor.
-     * Sets signal readings belonging to the same radio source.
-     *
-     * @param readings                   signal readings belonging to the same radio source.
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @param initialPathLossExponent    initial path loss exponent. A typical value is 2.0.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    public RANSACRobustRssiRadioSourceEstimator2D(
-            final List<? extends RssiReadingLocated<S, Point2D>> readings, final Point2D initialPosition,
-            final Double initialTransmittedPowerdBm, final double initialPathLossExponent) {
-        super(readings, initialPosition, initialTransmittedPowerdBm, initialPathLossExponent);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @param initialPathLossExponent    initial path loss exponent. A typical value is 2.0.
-     */
-    public RANSACRobustRssiRadioSourceEstimator2D(
-            final Point2D initialPosition, final Double initialTransmittedPowerdBm,
-            final double initialPathLossExponent) {
-        super(initialPosition, initialTransmittedPowerdBm, initialPathLossExponent);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @param initialPathLossExponent    initial path loss exponent. A typical value is 2.0.
-     * @param listener                   listener in charge of attending events raised by this instance.
-     */
-    public RANSACRobustRssiRadioSourceEstimator2D(
-            final Point2D initialPosition, final Double initialTransmittedPowerdBm,
-            final double initialPathLossExponent, final RobustRssiRadioSourceEstimatorListener<S, Point2D> listener) {
-        super(initialPosition, initialTransmittedPowerdBm, initialPathLossExponent, listener);
-    }
-
-    /**
-     * Constructor.
-     * Sets signal readings belonging to the same radio source.
-     *
-     * @param readings                   signal readings belonging to the same radio source.
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @param initialPathLossExponent    initial path loss exponent. A typical value is 2.0.
-     * @param listener                   listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    public RANSACRobustRssiRadioSourceEstimator2D(
-            final List<? extends RssiReadingLocated<S, Point2D>> readings, final Point2D initialPosition,
-            final Double initialTransmittedPowerdBm, final double initialPathLossExponent,
-            final RobustRssiRadioSourceEstimatorListener<S, Point2D> listener) {
-        super(readings, initialPosition, initialTransmittedPowerdBm, initialPathLossExponent, listener);
-    }
-
-    /**
      * Gets threshold to determine whether samples are inliers or not when testing possible solutions.
      * The threshold refers to the amount of error on received power (RSSI) expressed
      * in dBm's between received value that should have been received on estimated
@@ -418,6 +168,7 @@ public class RANSACRobustRssiRadioSourceEstimator2D<S extends RadioSource> exten
      * @throws IllegalArgumentException if provided value is equal or less than zero.
      * @throws LockedException          if this estimator is locked.
      */
+    @Override
     public void setThreshold(final double threshold) throws LockedException {
         if (isLocked()) {
             throw new LockedException();
@@ -446,6 +197,7 @@ public class RANSACRobustRssiRadioSourceEstimator2D<S extends RadioSource> exten
      *                              false if inliers only need to be computed but not kept.
      * @throws LockedException if this solver is locked.
      */
+    @Override
     public void setComputeAndKeepInliersEnabled(final boolean computeAndKeepInliers) throws LockedException {
         if (isLocked()) {
             throw new LockedException();
@@ -470,6 +222,7 @@ public class RANSACRobustRssiRadioSourceEstimator2D<S extends RadioSource> exten
      *                                false if residuals only need to be computed but not kept.
      * @throws LockedException if this solver is locked.
      */
+    @Override
     public void setComputeAndKeepResidualsEnabled(final boolean computeAndKeepResiduals) throws LockedException {
         if (isLocked()) {
             throw new LockedException();

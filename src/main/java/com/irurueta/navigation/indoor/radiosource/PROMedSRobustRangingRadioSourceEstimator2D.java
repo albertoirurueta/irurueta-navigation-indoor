@@ -95,105 +95,12 @@ public class PROMedSRobustRangingRadioSourceEstimator2D<S extends RadioSource> e
 
     /**
      * Constructor.
-     * Sets radio signal ranging readings belonging to the same radio source.
-     *
-     * @param readings radio signal ranging readings belonging to the same
-     *                 radio source.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    public PROMedSRobustRangingRadioSourceEstimator2D(
-            final List<? extends RangingReadingLocated<S, Point2D>> readings) {
-        super(readings);
-    }
-
-    /**
-     * Constructor.
      *
      * @param listener listener in charge of attending events raised by this instance.
      */
     public PROMedSRobustRangingRadioSourceEstimator2D(
             final RobustRangingRadioSourceEstimatorListener<S, Point2D> listener) {
         super(listener);
-    }
-
-    /**
-     * Constructor.
-     * Sets radio signal readings belonging to the same radio source.
-     *
-     * @param readings radio signal readings belonging to the same radio source.
-     * @param listener listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    public PROMedSRobustRangingRadioSourceEstimator2D(
-            final List<? extends RangingReadingLocated<S, Point2D>> readings,
-            final RobustRangingRadioSourceEstimatorListener<S, Point2D> listener) {
-        super(readings, listener);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialPosition initial position to start the estimation or radio
-     *                        source position.
-     */
-    public PROMedSRobustRangingRadioSourceEstimator2D(final Point2D initialPosition) {
-        super(initialPosition);
-    }
-
-    /**
-     * Constructor.
-     * Sets radio signal readings belonging to the same radio source.
-     *
-     * @param readings        radio signal readings belonging to the same radio source.
-     * @param initialPosition initial position to start the estimation of radio
-     *                        source position.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    public PROMedSRobustRangingRadioSourceEstimator2D(
-            final List<? extends RangingReadingLocated<S, Point2D>> readings, final Point2D initialPosition) {
-        super(readings, initialPosition);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialPosition initial position to start the estimation of radio
-     *                        source position.
-     * @param listener        listener in charge of attending events raised by this instance.
-     */
-    public PROMedSRobustRangingRadioSourceEstimator2D(
-            final Point2D initialPosition, final RobustRangingRadioSourceEstimatorListener<S, Point2D> listener) {
-        super(initialPosition, listener);
-    }
-
-    /**
-     * Constructor.
-     * Sets radio signal ranging readings belonging to the same radio source.
-     *
-     * @param readings        radio signal ranging readings belonging to the same radio source.
-     * @param initialPosition initial position to start the estimation of radio source
-     *                        position.
-     * @param listener        listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    public PROMedSRobustRangingRadioSourceEstimator2D(
-            final List<? extends RangingReadingLocated<S, Point2D>> readings, final Point2D initialPosition,
-            final RobustRangingRadioSourceEstimatorListener<S, Point2D> listener) {
-        super(readings, initialPosition, listener);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param qualityScores quality scores corresponding to each provided
-     *                      sample. The larger the score value the better
-     *                      the quality of the sample.
-     * @throws IllegalArgumentException if quality scores is null, or length
-     *                                  of quality scores is less than required minimum.
-     */
-    public PROMedSRobustRangingRadioSourceEstimator2D(final double[] qualityScores) {
-        super();
-        internalSetQualityScores(qualityScores);
     }
 
     /**
@@ -216,22 +123,6 @@ public class PROMedSRobustRangingRadioSourceEstimator2D<S extends RadioSource> e
 
     /**
      * Constructor.
-     *
-     * @param qualityScores quality scores corresponding to each provided
-     *                      sample. The larger the score value the better
-     *                      the quality of the sample.
-     * @param listener      listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if quality scores is null, or length
-     *                                  of quality scores is less than required minimum.
-     */
-    public PROMedSRobustRangingRadioSourceEstimator2D(
-            final double[] qualityScores, final RobustRangingRadioSourceEstimatorListener<S, Point2D> listener) {
-        super(listener);
-        internalSetQualityScores(qualityScores);
-    }
-
-    /**
-     * Constructor.
      * Sets radio signal readings belonging to the same radio source.
      *
      * @param qualityScores quality scores corresponding to each provided
@@ -246,82 +137,6 @@ public class PROMedSRobustRangingRadioSourceEstimator2D<S extends RadioSource> e
             final double[] qualityScores, final List<? extends RangingReadingLocated<S, Point2D>> readings,
             final RobustRangingRadioSourceEstimatorListener<S, Point2D> listener) {
         super(readings, listener);
-        internalSetQualityScores(qualityScores);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param qualityScores   quality scores corresponding to each provided
-     *                        sample. The larger the score value the better
-     *                        the quality of the sample.
-     * @param initialPosition initial position to start the estimation or radio
-     *                        source position.
-     * @throws IllegalArgumentException if quality scores is null, or length
-     *                                  of quality scores is less than required minimum.
-     */
-    public PROMedSRobustRangingRadioSourceEstimator2D(final double[] qualityScores, final Point2D initialPosition) {
-        super(initialPosition);
-        internalSetQualityScores(qualityScores);
-    }
-
-    /**
-     * Constructor.
-     * Sets radio signal readings belonging to the same radio source.
-     *
-     * @param qualityScores   quality scores corresponding to each provided
-     *                        sample. The larger the score value the better
-     *                        the quality of the sample.
-     * @param readings        radio signal readings belonging to the same radio source.
-     * @param initialPosition initial position to start the estimation of radio
-     *                        source position.
-     * @throws IllegalArgumentException if readings are not valid, quality scores
-     *                                  is null, or length of quality scores is less than required minimum.
-     */
-    public PROMedSRobustRangingRadioSourceEstimator2D(
-            final double[] qualityScores, final List<? extends RangingReadingLocated<S, Point2D>> readings,
-            final Point2D initialPosition) {
-        super(readings, initialPosition);
-        internalSetQualityScores(qualityScores);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param qualityScores   quality scores corresponding to each provided
-     *                        sample. The larger the score value the better
-     *                        the quality of the sample.
-     * @param initialPosition initial position to start the estimation of radio
-     *                        source position.
-     * @param listener        listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if readings are not valid, quality scores
-     *                                  is null, or length of quality scores is less than required minimum.
-     */
-    public PROMedSRobustRangingRadioSourceEstimator2D(
-            final double[] qualityScores, final Point2D initialPosition,
-            final RobustRangingRadioSourceEstimatorListener<S, Point2D> listener) {
-        super(initialPosition, listener);
-        internalSetQualityScores(qualityScores);
-    }
-
-    /**
-     * Constructor.
-     * Sets radio signal ranging readings belonging to the same radio source.
-     *
-     * @param qualityScores   quality scores corresponding to each provided
-     *                        sample. The larger the score value the better
-     *                        the quality of the sample.
-     * @param readings        radio signal ranging readings belonging to the same radio source.
-     * @param initialPosition initial position to start the estimation of radio source
-     *                        position.
-     * @param listener        listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if readings are not valid, quality scores
-     *                                  is null, or length of quality scores is less than required minimum.
-     */
-    public PROMedSRobustRangingRadioSourceEstimator2D(
-            final double[] qualityScores, final List<? extends RangingReadingLocated<S, Point2D>> readings,
-            final Point2D initialPosition, final RobustRangingRadioSourceEstimatorListener<S, Point2D> listener) {
-        super(readings, initialPosition, listener);
         internalSetQualityScores(qualityScores);
     }
 
@@ -369,6 +184,7 @@ public class PROMedSRobustRangingRadioSourceEstimator2D<S extends RadioSource> e
      * @throws IllegalArgumentException if provided value is zero or negative.
      * @throws LockedException          if this solver is locked.
      */
+    @Override
     public void setStopThreshold(final double stopThreshold) throws LockedException {
         if (isLocked()) {
             throw new LockedException();

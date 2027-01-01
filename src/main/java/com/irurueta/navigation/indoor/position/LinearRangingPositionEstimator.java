@@ -273,4 +273,49 @@ public abstract class LinearRangingPositionEstimator<P extends Point<P>> extends
 
         setPositionsAndDistances(positions, distances);
     }
+
+    /**
+     * Base builder of {@link LinearRangingPositionEstimator} instances.
+     *
+     * @param <P> a {@link Point} type.
+     * @param <E> type of estimator being built.
+     * @param <B> type of builder.
+     */
+    public abstract static class Builder<P extends Point<P>,
+            E extends LinearRangingPositionEstimator<P>,
+            B extends Builder<P, E, B>>
+            extends PositionEstimator.Builder<P, RangingReading<? extends RadioSource>,
+            RangingPositionEstimatorListener<P>, E, B> {
+
+        /**
+         * Sets homogeneousLinearSolverUsed, or null if not provided.
+         */
+        private BuilderSetting<E> homogeneousLinearSolverUsed;
+
+        /**
+         * Constructor.
+         */
+        Builder() {
+        }
+
+        /**
+         * Specifies whether an homogeneous linear solver is used to estimate position.
+         *
+         * @param homogeneousLinearSolverUsed
+         *        true to use an homogeneous linear solver, false to use an inhomogeneous one.
+         * @return this builder.
+         */
+        public B homogeneousLinearSolverUsed(final boolean homogeneousLinearSolverUsed) {
+            this.homogeneousLinearSolverUsed =
+                    estimator -> estimator.setHomogeneousLinearSolverUsed(homogeneousLinearSolverUsed);
+            return self();
+        }
+
+        @Override
+        final void applySettingsBeforeInputs(final E estimator) throws LockedException {
+            if (homogeneousLinearSolverUsed != null) {
+                homogeneousLinearSolverUsed.applyTo(estimator);
+            }
+        }
+    }
 }

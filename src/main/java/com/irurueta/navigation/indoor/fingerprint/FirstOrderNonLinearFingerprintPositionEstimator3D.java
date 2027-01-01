@@ -24,7 +24,6 @@ import com.irurueta.navigation.indoor.RssiFingerprint;
 import com.irurueta.navigation.indoor.RssiFingerprintLocated;
 import com.irurueta.navigation.indoor.RssiReading;
 import com.irurueta.navigation.indoor.Utils;
-import com.irurueta.statistics.MultivariateNormalDist;
 
 import java.util.List;
 
@@ -99,55 +98,6 @@ public class FirstOrderNonLinearFingerprintPositionEstimator3D extends NonLinear
             final List<? extends RadioSourceLocated<Point3D>> sources,
             final FingerprintPositionEstimatorListener<Point3D> listener) {
         super(locatedFingerprints, fingerprint, sources, listener);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param locatedFingerprints located fingerprints containing RSSI readings.
-     * @param fingerprint         fingerprint containing readings at an unknown location
-     *                            for provided located fingerprints.
-     * @param sources             located radio sources.
-     * @param initialPosition     initial position to start the solving algorithm or null.
-     * @throws IllegalArgumentException if provided non located fingerprint is null,
-     *                                  located fingerprints value is null or there are not enough fingerprints or
-     *                                  readings within provided fingerprints (for 3D position estimation 3 located
-     *                                  total readings are required among all fingerprints).
-     */
-    public FirstOrderNonLinearFingerprintPositionEstimator3D(
-            final List<? extends RssiFingerprintLocated<? extends RadioSource,
-                    ? extends RssiReading<? extends RadioSource>, Point3D>> locatedFingerprints,
-            final RssiFingerprint<? extends RadioSource,
-                    ? extends RssiReading<? extends RadioSource>> fingerprint,
-            final List<? extends RadioSourceLocated<Point3D>> sources, Point3D initialPosition) {
-        super(locatedFingerprints, fingerprint, sources, initialPosition);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param locatedFingerprints located fingerprints containing RSSI readings.
-     * @param fingerprint         fingerprint containing readings at an unknown location
-     *                            for provided located fingerprints.
-     * @param sources             located radio sources.
-     * @param initialPosition     initial position to start the solving algorithm or null.
-     * @param listener            listener in charge of handling events.
-     * @throws IllegalArgumentException if provided non located fingerprint is null,
-     *                                  located fingerprints value is null or there are not enough fingerprints or
-     *                                  readings within provided fingerprints (for 2D position estimation at least 2
-     *                                  located total readings are required among all fingerprints, for example 2
-     *                                  readings are required in a single fingerprint, or at least 2 fingerprints at
-     *                                  different locations containing a single reading are required. For 3D position
-     *                                  estimation 3 located total readings are required among all fingerprints).
-     */
-    public FirstOrderNonLinearFingerprintPositionEstimator3D(
-            final List<? extends RssiFingerprintLocated<? extends RadioSource,
-                    ? extends RssiReading<? extends RadioSource>, Point3D>> locatedFingerprints,
-            final RssiFingerprint<? extends RadioSource,
-                    ? extends RssiReading<? extends RadioSource>> fingerprint,
-            final List<? extends RadioSourceLocated<Point3D>> sources, Point3D initialPosition,
-            final FingerprintPositionEstimatorListener<Point3D> listener) {
-        super(locatedFingerprints, fingerprint, sources, initialPosition, listener);
     }
 
     /**

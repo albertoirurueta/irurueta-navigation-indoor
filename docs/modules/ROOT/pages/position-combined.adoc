@@ -183,8 +183,36 @@ can be tuned independently even though both eventually contribute to one positio
   `evenlyDistributeRangingReadings`/`evenlyDistributeRssiReadings`; shared `initialPosition`, `refineResult`,
   `keepCovariance`, `progressDelta`.
 
-Static `create(...)` factories on `RobustRangingAndRssiPositionEstimator2D/3D` and
-`RobustMixedPositionEstimator2D/3D` build any plain robust variant from a `RobustEstimatorMethod` enum.
+== Creating estimators
+
+All these estimators keep the `()` and `(listener)` constructors and one taking `sources` and `fingerprint`, with or
+without listener. In PROSAC, PROMedS and `SequentialRobust...` estimators the latter two take `sourceQualityScores`
+and `fingerprintReadingsQualityScores` first. Other combinations are given to a builder, whose methods are named after
+the setters without `set`:
+
+* `builder()` on the linear, non-linear and `SequentialRobust...` classes.
+* `builder(RobustEstimatorMethod)` on `RobustRangingAndRssiPositionEstimator2D`/`3D` and
+  `RobustMixedPositionEstimator2D`/`3D`.
+
+[source,java]
+----
+final var estimator = SequentialRobustRangingAndRssiPositionEstimator2D.builder()
+        .rangingRobustMethod(RobustEstimatorMethod.RANSAC)
+        .rssiRobustMethod(RobustEstimatorMethod.LMEDS)
+        .sources(sources)
+        .fingerprint(fingerprint)
+        .rangingThreshold(0.5)
+        .rssiConfidence(0.95)
+        .build();
+estimator.estimate();
+final var position = estimator.getEstimatedPosition();
+----
+
+A plain robust builder ignores the settings that the chosen method does not support: `threshold` is only used by
+RANSAC, MSAC and PROSAC, `stopThreshold` by LMedS and PROMedS, `computeAndKeepInliers` and `computeAndKeepResiduals`
+by RANSAC and PROSAC, and the quality scores by PROSAC and PROMedS. The static `create()` and
+`create(RobustEstimatorMethod)` factories return a plain robust estimator with default values, to be configured with
+setters; `create()` uses PROMedS.
 
 == API reference
 

@@ -46,33 +46,6 @@ public class LMedSRobustMixedPositionEstimator3D extends RobustMixedPositionEsti
     /**
      * Constructor.
      *
-     * @param sources located radio sources used for lateration.
-     * @throws IllegalArgumentException if provided sources is null or the number of
-     *                                  provided sources is less than the required minimum.
-     */
-    public LMedSRobustMixedPositionEstimator3D(final List<? extends RadioSourceLocated<Point3D>> sources) {
-        super();
-        init();
-        internalSetSources(sources);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param fingerprint fingerprint containing readings at an unknown
-     *                    location for provided located radio sources.
-     * @throws IllegalArgumentException if provided fingerprint is null.
-     */
-    public LMedSRobustMixedPositionEstimator3D(
-            final Fingerprint<? extends RadioSource, ? extends Reading<? extends RadioSource>> fingerprint) {
-        super();
-        init();
-        internalSetFingerprint(fingerprint);
-    }
-
-    /**
-     * Constructor.
-     *
      * @param sources     located radio sources used for lateration.
      * @param fingerprint fingerprint containing readings at an unknown
      *                    location for provided located radio sources.
@@ -96,38 +69,6 @@ public class LMedSRobustMixedPositionEstimator3D extends RobustMixedPositionEsti
     public LMedSRobustMixedPositionEstimator3D(final RobustMixedPositionEstimatorListener<Point3D> listener) {
         super(listener);
         init();
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param sources  located radio sources used for lateration.
-     * @param listener listener in charge of handling events.
-     * @throws IllegalArgumentException if provided sources is null or the number of
-     *                                  provided sources is less than the required minimum.
-     */
-    public LMedSRobustMixedPositionEstimator3D(
-            final List<? extends RadioSourceLocated<Point3D>> sources,
-            final RobustMixedPositionEstimatorListener<Point3D> listener) {
-        super(listener);
-        init();
-        internalSetSources(sources);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param fingerprint fingerprint containing readings at an unknown
-     *                    location for provided location radio sources.
-     * @param listener    listener in charge of handling events.
-     * @throws IllegalArgumentException if provided fingerprint is null.
-     */
-    public LMedSRobustMixedPositionEstimator3D(
-            final Fingerprint<? extends RadioSource, ? extends Reading<? extends RadioSource>> fingerprint,
-            final RobustMixedPositionEstimatorListener<Point3D> listener) {
-        super(listener);
-        init();
-        internalSetFingerprint(fingerprint);
     }
 
     /**
@@ -194,6 +135,7 @@ public class LMedSRobustMixedPositionEstimator3D extends RobustMixedPositionEsti
      * @throws IllegalArgumentException if provided value is zero or negative.
      * @throws LockedException          if this solver is locked.
      */
+    @Override
     public void setStopThreshold(final double stopThreshold) throws LockedException {
         ((LMedSRobustLateration3DSolver) laterationSolver).setStopThreshold(stopThreshold);
     }

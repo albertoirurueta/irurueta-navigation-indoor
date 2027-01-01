@@ -42,7 +42,6 @@ import com.irurueta.statistics.UniformRandomizer;
 import java.text.MessageFormat;
 import java.text.NumberFormat;
 import java.util.ArrayList;
-import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -135,137 +134,15 @@ class PROMedSRobustRangingAndRssiPositionEstimator3DTest implements
         assertEquals(RobustEstimatorMethod.PROMEDS, estimator.getMethod());
         assertTrue(estimator.getEvenlyDistributeReadings());
 
-        // constructor with sources
+        // sources
         final var sources = new ArrayList<WifiAccessPointLocated3D>();
         for (var i = 0; i < 4; i++) {
             sources.add(new WifiAccessPointLocated3D("id1", FREQUENCY, new InhomogeneousPoint3D()));
         }
-        estimator = new PROMedSRobustRangingAndRssiPositionEstimator3D(sources);
-
-        // check default values
-        assertEquals(PROMedSRobustLateration3DSolver.DEFAULT_STOP_THRESHOLD, estimator.getStopThreshold(), 0.0);
-        assertEquals(4, estimator.getMinRequiredSources());
-        assertEquals(4, estimator.getPreliminarySubsetSize());
-        assertSame(sources, estimator.getSources());
-        assertNull(estimator.getFingerprint());
-        assertNull(estimator.getListener());
-        assertTrue(estimator.isRadioSourcePositionCovarianceUsed());
-        assertEquals(RobustPositionEstimator.FALLBACK_DISTANCE_STANDARD_DEVIATION,
-                estimator.getFallbackDistanceStandardDeviation(), 0.0);
-        assertFalse(estimator.isLocked());
-        assertEquals(RobustLaterationSolver.DEFAULT_PROGRESS_DELTA, estimator.getProgressDelta(), 0.0);
-        assertEquals(RobustLaterationSolver.DEFAULT_CONFIDENCE, estimator.getConfidence(), 0.0);
-        assertEquals(RobustLaterationSolver.DEFAULT_MAX_ITERATIONS, estimator.getMaxIterations());
-        assertEquals(RobustLaterationSolver.DEFAULT_REFINE_RESULT, estimator.isResultRefined());
-        assertEquals(RobustLaterationSolver.DEFAULT_KEEP_COVARIANCE, estimator.isCovarianceKept());
-        assertNull(estimator.getInitialPosition());
-        assertTrue(estimator.isLinearSolverUsed());
-        assertFalse(estimator.isHomogeneousLinearSolverUsed());
-        assertTrue(estimator.isPreliminarySolutionRefined());
-        assertNull(estimator.getInliersData());
-        assertNull(estimator.getPositions());
-        assertNull(estimator.getDistances());
-        assertNull(estimator.getDistanceStandardDeviations());
-        assertFalse(estimator.isReady());
-        assertNull(estimator.getSourceQualityScores());
-        assertNull(estimator.getFingerprintReadingsQualityScores());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getCovariance());
-        assertEquals(3, estimator.getNumberOfDimensions());
-        assertEquals(RobustEstimatorMethod.PROMEDS, estimator.getMethod());
-        assertTrue(estimator.getEvenlyDistributeReadings());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingAndRssiPositionEstimator3D(
-                (List<WifiAccessPointLocated3D>) null));
         final var wrongSources = new ArrayList<WifiAccessPointLocated3D>();
-        assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingAndRssiPositionEstimator3D(
-                wrongSources));
 
-        // constructor with fingerprints
+        // fingerprint
         final var fingerprint = new RangingAndRssiFingerprint<>();
-        estimator = new PROMedSRobustRangingAndRssiPositionEstimator3D(fingerprint);
-
-        // check default values
-        assertEquals(PROMedSRobustLateration3DSolver.DEFAULT_STOP_THRESHOLD, estimator.getStopThreshold(), 0.0);
-        assertEquals(4, estimator.getMinRequiredSources());
-        assertEquals(4, estimator.getPreliminarySubsetSize());
-        assertNull(estimator.getSources());
-        assertSame(fingerprint, estimator.getFingerprint());
-        assertNull(estimator.getListener());
-        assertTrue(estimator.isRadioSourcePositionCovarianceUsed());
-        assertEquals(RobustPositionEstimator.FALLBACK_DISTANCE_STANDARD_DEVIATION,
-                estimator.getFallbackDistanceStandardDeviation(), 0.0);
-        assertFalse(estimator.isLocked());
-        assertEquals(RobustLaterationSolver.DEFAULT_PROGRESS_DELTA, estimator.getProgressDelta(), 0.0);
-        assertEquals(RobustLaterationSolver.DEFAULT_CONFIDENCE, estimator.getConfidence(), 0.0);
-        assertEquals(RobustLaterationSolver.DEFAULT_MAX_ITERATIONS, estimator.getMaxIterations());
-        assertEquals(RobustLaterationSolver.DEFAULT_REFINE_RESULT, estimator.isResultRefined());
-        assertEquals(RobustLaterationSolver.DEFAULT_KEEP_COVARIANCE, estimator.isCovarianceKept());
-        assertNull(estimator.getInitialPosition());
-        assertTrue(estimator.isLinearSolverUsed());
-        assertFalse(estimator.isHomogeneousLinearSolverUsed());
-        assertTrue(estimator.isPreliminarySolutionRefined());
-        assertNull(estimator.getInliersData());
-        assertNull(estimator.getPositions());
-        assertNull(estimator.getDistances());
-        assertNull(estimator.getDistanceStandardDeviations());
-        assertFalse(estimator.isReady());
-        assertNull(estimator.getSourceQualityScores());
-        assertNull(estimator.getFingerprintReadingsQualityScores());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getCovariance());
-        assertEquals(3, estimator.getNumberOfDimensions());
-        assertEquals(RobustEstimatorMethod.PROMEDS, estimator.getMethod());
-        assertTrue(estimator.getEvenlyDistributeReadings());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingAndRssiPositionEstimator3D(
-                (RangingAndRssiFingerprint<WifiAccessPoint, RangingAndRssiReading<WifiAccessPoint>>) null));
-
-        // constructor with sources and fingerprint
-        estimator = new PROMedSRobustRangingAndRssiPositionEstimator3D(sources, fingerprint);
-
-        // check default values
-        assertEquals(PROMedSRobustLateration3DSolver.DEFAULT_STOP_THRESHOLD, estimator.getStopThreshold(), 0.0);
-        assertEquals(4, estimator.getMinRequiredSources());
-        assertEquals(4, estimator.getPreliminarySubsetSize());
-        assertSame(sources, estimator.getSources());
-        assertSame(fingerprint, estimator.getFingerprint());
-        assertNull(estimator.getListener());
-        assertTrue(estimator.isRadioSourcePositionCovarianceUsed());
-        assertEquals(RobustPositionEstimator.FALLBACK_DISTANCE_STANDARD_DEVIATION,
-                estimator.getFallbackDistanceStandardDeviation(), 0.0);
-        assertFalse(estimator.isLocked());
-        assertEquals(RobustLaterationSolver.DEFAULT_PROGRESS_DELTA, estimator.getProgressDelta(), 0.0);
-        assertEquals(RobustLaterationSolver.DEFAULT_CONFIDENCE, estimator.getConfidence(), 0.0);
-        assertEquals(RobustLaterationSolver.DEFAULT_MAX_ITERATIONS, estimator.getMaxIterations());
-        assertEquals(RobustLaterationSolver.DEFAULT_REFINE_RESULT, estimator.isResultRefined());
-        assertEquals(RobustLaterationSolver.DEFAULT_KEEP_COVARIANCE, estimator.isCovarianceKept());
-        assertNull(estimator.getInitialPosition());
-        assertTrue(estimator.isLinearSolverUsed());
-        assertFalse(estimator.isHomogeneousLinearSolverUsed());
-        assertTrue(estimator.isPreliminarySolutionRefined());
-        assertNull(estimator.getInliersData());
-        assertNull(estimator.getPositions());
-        assertNull(estimator.getDistances());
-        assertNull(estimator.getDistanceStandardDeviations());
-        assertFalse(estimator.isReady());
-        assertNull(estimator.getSourceQualityScores());
-        assertNull(estimator.getFingerprintReadingsQualityScores());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getCovariance());
-        assertEquals(3, estimator.getNumberOfDimensions());
-        assertEquals(RobustEstimatorMethod.PROMEDS, estimator.getMethod());
-        assertTrue(estimator.getEvenlyDistributeReadings());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingAndRssiPositionEstimator3D(
-                null, fingerprint));
-        assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingAndRssiPositionEstimator3D(
-                wrongSources, fingerprint));
-        assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingAndRssiPositionEstimator3D(sources,
-                (RangingAndRssiFingerprint<WifiAccessPoint, RangingAndRssiReading<WifiAccessPoint>>) null));
 
         // constructor with listener
         estimator = new PROMedSRobustRangingAndRssiPositionEstimator3D(this);
@@ -303,282 +180,9 @@ class PROMedSRobustRangingAndRssiPositionEstimator3DTest implements
         assertEquals(RobustEstimatorMethod.PROMEDS, estimator.getMethod());
         assertTrue(estimator.getEvenlyDistributeReadings());
 
-        // constructor with sources and listener
-        estimator = new PROMedSRobustRangingAndRssiPositionEstimator3D(sources, this);
-
-        // check default values
-        assertEquals(PROMedSRobustLateration3DSolver.DEFAULT_STOP_THRESHOLD, estimator.getStopThreshold(), 0.0);
-        assertEquals(4, estimator.getMinRequiredSources());
-        assertEquals(4, estimator.getPreliminarySubsetSize());
-        assertSame(sources, estimator.getSources());
-        assertNull(estimator.getFingerprint());
-        assertSame(this, estimator.getListener());
-        assertTrue(estimator.isRadioSourcePositionCovarianceUsed());
-        assertEquals(RobustPositionEstimator.FALLBACK_DISTANCE_STANDARD_DEVIATION,
-                estimator.getFallbackDistanceStandardDeviation(), 0.0);
-        assertFalse(estimator.isLocked());
-        assertEquals(RobustLaterationSolver.DEFAULT_PROGRESS_DELTA, estimator.getProgressDelta(), 0.0);
-        assertEquals(RobustLaterationSolver.DEFAULT_CONFIDENCE, estimator.getConfidence(), 0.0);
-        assertEquals(RobustLaterationSolver.DEFAULT_MAX_ITERATIONS, estimator.getMaxIterations());
-        assertEquals(RobustLaterationSolver.DEFAULT_REFINE_RESULT, estimator.isResultRefined());
-        assertEquals(RobustLaterationSolver.DEFAULT_KEEP_COVARIANCE, estimator.isCovarianceKept());
-        assertNull(estimator.getInitialPosition());
-        assertTrue(estimator.isLinearSolverUsed());
-        assertFalse(estimator.isHomogeneousLinearSolverUsed());
-        assertTrue(estimator.isPreliminarySolutionRefined());
-        assertNull(estimator.getInliersData());
-        assertNull(estimator.getPositions());
-        assertNull(estimator.getDistances());
-        assertNull(estimator.getDistanceStandardDeviations());
-        assertFalse(estimator.isReady());
-        assertNull(estimator.getSourceQualityScores());
-        assertNull(estimator.getFingerprintReadingsQualityScores());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getCovariance());
-        assertEquals(3, estimator.getNumberOfDimensions());
-        assertEquals(RobustEstimatorMethod.PROMEDS, estimator.getMethod());
-        assertTrue(estimator.getEvenlyDistributeReadings());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingAndRssiPositionEstimator3D(
-                (List<WifiAccessPointLocated3D>) null, this));
-        assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingAndRssiPositionEstimator3D(
-                wrongSources, this));
-
-        // constructor with fingerprint and listener
-        estimator = new PROMedSRobustRangingAndRssiPositionEstimator3D(fingerprint, this);
-
-        // check default values
-        assertEquals(PROMedSRobustLateration3DSolver.DEFAULT_STOP_THRESHOLD, estimator.getStopThreshold(), 0.0);
-        assertEquals(4, estimator.getMinRequiredSources());
-        assertEquals(4, estimator.getPreliminarySubsetSize());
-        assertNull(estimator.getSources());
-        assertSame(fingerprint, estimator.getFingerprint());
-        assertSame(this, estimator.getListener());
-        assertTrue(estimator.isRadioSourcePositionCovarianceUsed());
-        assertEquals(RobustPositionEstimator.FALLBACK_DISTANCE_STANDARD_DEVIATION,
-                estimator.getFallbackDistanceStandardDeviation(), 0.0);
-        assertFalse(estimator.isLocked());
-        assertEquals(RobustLaterationSolver.DEFAULT_PROGRESS_DELTA, estimator.getProgressDelta(), 0.0);
-        assertEquals(RobustLaterationSolver.DEFAULT_CONFIDENCE, estimator.getConfidence(), 0.0);
-        assertEquals(RobustLaterationSolver.DEFAULT_MAX_ITERATIONS, estimator.getMaxIterations());
-        assertEquals(RobustLaterationSolver.DEFAULT_REFINE_RESULT, estimator.isResultRefined());
-        assertEquals(RobustLaterationSolver.DEFAULT_KEEP_COVARIANCE, estimator.isCovarianceKept());
-        assertNull(estimator.getInitialPosition());
-        assertTrue(estimator.isLinearSolverUsed());
-        assertFalse(estimator.isHomogeneousLinearSolverUsed());
-        assertTrue(estimator.isPreliminarySolutionRefined());
-        assertNull(estimator.getInliersData());
-        assertNull(estimator.getPositions());
-        assertNull(estimator.getDistances());
-        assertNull(estimator.getDistanceStandardDeviations());
-        assertFalse(estimator.isReady());
-        assertNull(estimator.getSourceQualityScores());
-        assertNull(estimator.getFingerprintReadingsQualityScores());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getCovariance());
-        assertEquals(3, estimator.getNumberOfDimensions());
-        assertEquals(RobustEstimatorMethod.PROMEDS, estimator.getMethod());
-        assertTrue(estimator.getEvenlyDistributeReadings());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingAndRssiPositionEstimator3D(
-                (RangingAndRssiFingerprint<WifiAccessPoint, RangingAndRssiReading<WifiAccessPoint>>) null,
-                this));
-
-        // constructor with sources, fingerprint and listener
-        estimator = new PROMedSRobustRangingAndRssiPositionEstimator3D(sources, fingerprint, this);
-
-        // check default values
-        assertEquals(PROMedSRobustLateration3DSolver.DEFAULT_STOP_THRESHOLD, estimator.getStopThreshold(), 0.0);
-        assertEquals(4, estimator.getMinRequiredSources());
-        assertEquals(4, estimator.getPreliminarySubsetSize());
-        assertSame(sources, estimator.getSources());
-        assertSame(fingerprint, estimator.getFingerprint());
-        assertSame(this, estimator.getListener());
-        assertTrue(estimator.isRadioSourcePositionCovarianceUsed());
-        assertEquals(RobustPositionEstimator.FALLBACK_DISTANCE_STANDARD_DEVIATION,
-                estimator.getFallbackDistanceStandardDeviation(), 0.0);
-        assertFalse(estimator.isLocked());
-        assertEquals(RobustLaterationSolver.DEFAULT_PROGRESS_DELTA, estimator.getProgressDelta(), 0.0);
-        assertEquals(RobustLaterationSolver.DEFAULT_CONFIDENCE, estimator.getConfidence(), 0.0);
-        assertEquals(RobustLaterationSolver.DEFAULT_MAX_ITERATIONS, estimator.getMaxIterations());
-        assertEquals(RobustLaterationSolver.DEFAULT_REFINE_RESULT, estimator.isResultRefined());
-        assertEquals(RobustLaterationSolver.DEFAULT_KEEP_COVARIANCE, estimator.isCovarianceKept());
-        assertNull(estimator.getInitialPosition());
-        assertTrue(estimator.isLinearSolverUsed());
-        assertFalse(estimator.isHomogeneousLinearSolverUsed());
-        assertTrue(estimator.isPreliminarySolutionRefined());
-        assertNull(estimator.getInliersData());
-        assertNull(estimator.getPositions());
-        assertNull(estimator.getDistances());
-        assertNull(estimator.getDistanceStandardDeviations());
-        assertFalse(estimator.isReady());
-        assertNull(estimator.getSourceQualityScores());
-        assertNull(estimator.getFingerprintReadingsQualityScores());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getCovariance());
-        assertEquals(3, estimator.getNumberOfDimensions());
-        assertEquals(RobustEstimatorMethod.PROMEDS, estimator.getMethod());
-        assertTrue(estimator.getEvenlyDistributeReadings());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingAndRssiPositionEstimator3D(
-                null, fingerprint, this));
-        assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingAndRssiPositionEstimator3D(
-                wrongSources, fingerprint, this));
-        assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingAndRssiPositionEstimator3D(sources,
-                null, this));
-
-        // constructor with quality scores
+        // quality scores
         final var sourceQualityScores = new double[4];
         final var fingerprintReadingsQualityScores = new double[4];
-        estimator = new PROMedSRobustRangingAndRssiPositionEstimator3D(sourceQualityScores,
-                fingerprintReadingsQualityScores);
-
-        // check default values
-        assertEquals(PROMedSRobustLateration3DSolver.DEFAULT_STOP_THRESHOLD, estimator.getStopThreshold(), 0.0);
-        assertEquals(4, estimator.getMinRequiredSources());
-        assertEquals(4, estimator.getPreliminarySubsetSize());
-        assertNull(estimator.getSources());
-        assertNull(estimator.getFingerprint());
-        assertNull(estimator.getListener());
-        assertTrue(estimator.isRadioSourcePositionCovarianceUsed());
-        assertEquals(RobustPositionEstimator.FALLBACK_DISTANCE_STANDARD_DEVIATION,
-                estimator.getFallbackDistanceStandardDeviation(), 0.0);
-        assertFalse(estimator.isLocked());
-        assertEquals(RobustLaterationSolver.DEFAULT_PROGRESS_DELTA, estimator.getProgressDelta(), 0.0);
-        assertEquals(RobustLaterationSolver.DEFAULT_CONFIDENCE, estimator.getConfidence(), 0.0);
-        assertEquals(RobustLaterationSolver.DEFAULT_MAX_ITERATIONS, estimator.getMaxIterations());
-        assertEquals(RobustLaterationSolver.DEFAULT_REFINE_RESULT, estimator.isResultRefined());
-        assertEquals(RobustLaterationSolver.DEFAULT_KEEP_COVARIANCE, estimator.isCovarianceKept());
-        assertNull(estimator.getInitialPosition());
-        assertTrue(estimator.isLinearSolverUsed());
-        assertFalse(estimator.isHomogeneousLinearSolverUsed());
-        assertTrue(estimator.isPreliminarySolutionRefined());
-        assertNull(estimator.getInliersData());
-        assertNull(estimator.getPositions());
-        assertNull(estimator.getDistances());
-        assertNull(estimator.getDistanceStandardDeviations());
-        assertFalse(estimator.isReady());
-        assertSame(sourceQualityScores, estimator.getSourceQualityScores());
-        assertSame(fingerprintReadingsQualityScores, estimator.getFingerprintReadingsQualityScores());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getCovariance());
-        assertEquals(3, estimator.getNumberOfDimensions());
-        assertEquals(RobustEstimatorMethod.PROMEDS, estimator.getMethod());
-        assertTrue(estimator.getEvenlyDistributeReadings());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingAndRssiPositionEstimator3D(
-                null, fingerprintReadingsQualityScores));
-        assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingAndRssiPositionEstimator3D(
-                sourceQualityScores, null));
-        assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingAndRssiPositionEstimator3D(
-                new double[1], fingerprintReadingsQualityScores));
-        assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingAndRssiPositionEstimator3D(
-                sourceQualityScores, new double[1]));
-
-        // constructor with quality scores and sources
-        estimator = new PROMedSRobustRangingAndRssiPositionEstimator3D(sourceQualityScores,
-                fingerprintReadingsQualityScores, sources);
-
-        // check default values
-        assertEquals(PROMedSRobustLateration3DSolver.DEFAULT_STOP_THRESHOLD, estimator.getStopThreshold(), 0.0);
-        assertEquals(4, estimator.getMinRequiredSources());
-        assertEquals(4, estimator.getPreliminarySubsetSize());
-        assertSame(sources, estimator.getSources());
-        assertNull(estimator.getFingerprint());
-        assertNull(estimator.getListener());
-        assertTrue(estimator.isRadioSourcePositionCovarianceUsed());
-        assertEquals(RobustPositionEstimator.FALLBACK_DISTANCE_STANDARD_DEVIATION,
-                estimator.getFallbackDistanceStandardDeviation(), 0.0);
-        assertFalse(estimator.isLocked());
-        assertEquals(RobustLaterationSolver.DEFAULT_PROGRESS_DELTA, estimator.getProgressDelta(), 0.0);
-        assertEquals(RobustLaterationSolver.DEFAULT_CONFIDENCE, estimator.getConfidence(), 0.0);
-        assertEquals(RobustLaterationSolver.DEFAULT_MAX_ITERATIONS, estimator.getMaxIterations());
-        assertEquals(RobustLaterationSolver.DEFAULT_REFINE_RESULT, estimator.isResultRefined());
-        assertEquals(RobustLaterationSolver.DEFAULT_KEEP_COVARIANCE, estimator.isCovarianceKept());
-        assertNull(estimator.getInitialPosition());
-        assertTrue(estimator.isLinearSolverUsed());
-        assertFalse(estimator.isHomogeneousLinearSolverUsed());
-        assertTrue(estimator.isPreliminarySolutionRefined());
-        assertNull(estimator.getInliersData());
-        assertNull(estimator.getPositions());
-        assertNull(estimator.getDistances());
-        assertNull(estimator.getDistanceStandardDeviations());
-        assertFalse(estimator.isReady());
-        assertSame(sourceQualityScores, estimator.getSourceQualityScores());
-        assertSame(fingerprintReadingsQualityScores, estimator.getFingerprintReadingsQualityScores());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getCovariance());
-        assertEquals(3, estimator.getNumberOfDimensions());
-        assertEquals(RobustEstimatorMethod.PROMEDS, estimator.getMethod());
-        assertTrue(estimator.getEvenlyDistributeReadings());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingAndRssiPositionEstimator3D(
-                null, fingerprintReadingsQualityScores, sources));
-        assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingAndRssiPositionEstimator3D(
-                sourceQualityScores, null, sources));
-        assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingAndRssiPositionEstimator3D(
-                new double[1], fingerprintReadingsQualityScores, sources));
-        assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingAndRssiPositionEstimator3D(
-                sourceQualityScores, new double[1], sources));
-        assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingAndRssiPositionEstimator3D(
-                sourceQualityScores, fingerprintReadingsQualityScores, (List<WifiAccessPointLocated3D>) null));
-        assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingAndRssiPositionEstimator3D(
-                sourceQualityScores, fingerprintReadingsQualityScores, wrongSources));
-
-        // constructor with quality scores and fingerprints
-        estimator = new PROMedSRobustRangingAndRssiPositionEstimator3D(sourceQualityScores,
-                fingerprintReadingsQualityScores, fingerprint);
-
-        // check default values
-        assertEquals(PROMedSRobustLateration3DSolver.DEFAULT_STOP_THRESHOLD, estimator.getStopThreshold(), 0.0);
-        assertEquals(4, estimator.getMinRequiredSources());
-        assertEquals(4, estimator.getPreliminarySubsetSize());
-        assertNull(estimator.getSources());
-        assertSame(fingerprint, estimator.getFingerprint());
-        assertNull(estimator.getListener());
-        assertTrue(estimator.isRadioSourcePositionCovarianceUsed());
-        assertEquals(RobustPositionEstimator.FALLBACK_DISTANCE_STANDARD_DEVIATION,
-                estimator.getFallbackDistanceStandardDeviation(), 0.0);
-        assertFalse(estimator.isLocked());
-        assertEquals(RobustLaterationSolver.DEFAULT_PROGRESS_DELTA, estimator.getProgressDelta(), 0.0);
-        assertEquals(RobustLaterationSolver.DEFAULT_CONFIDENCE, estimator.getConfidence(), 0.0);
-        assertEquals(RobustLaterationSolver.DEFAULT_MAX_ITERATIONS, estimator.getMaxIterations());
-        assertEquals(RobustLaterationSolver.DEFAULT_REFINE_RESULT, estimator.isResultRefined());
-        assertEquals(RobustLaterationSolver.DEFAULT_KEEP_COVARIANCE, estimator.isCovarianceKept());
-        assertNull(estimator.getInitialPosition());
-        assertTrue(estimator.isLinearSolverUsed());
-        assertFalse(estimator.isHomogeneousLinearSolverUsed());
-        assertTrue(estimator.isPreliminarySolutionRefined());
-        assertNull(estimator.getInliersData());
-        assertNull(estimator.getPositions());
-        assertNull(estimator.getDistances());
-        assertNull(estimator.getDistanceStandardDeviations());
-        assertFalse(estimator.isReady());
-        assertSame(sourceQualityScores, estimator.getSourceQualityScores());
-        assertSame(fingerprintReadingsQualityScores, estimator.getFingerprintReadingsQualityScores());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getCovariance());
-        assertEquals(3, estimator.getNumberOfDimensions());
-        assertEquals(RobustEstimatorMethod.PROMEDS, estimator.getMethod());
-        assertTrue(estimator.getEvenlyDistributeReadings());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingAndRssiPositionEstimator3D(
-                null, fingerprintReadingsQualityScores, fingerprint));
-        assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingAndRssiPositionEstimator3D(
-                sourceQualityScores, null, fingerprint));
-        assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingAndRssiPositionEstimator3D(
-                new double[1], fingerprintReadingsQualityScores, fingerprint));
-        assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingAndRssiPositionEstimator3D(
-                sourceQualityScores, new double[1], fingerprint));
-        assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingAndRssiPositionEstimator3D(
-                sourceQualityScores, fingerprintReadingsQualityScores,
-                (RangingAndRssiFingerprint<WifiAccessPoint, RangingAndRssiReading<WifiAccessPoint>>) null));
 
         // constructor with quality scores, sources and fingerprint
         estimator = new PROMedSRobustRangingAndRssiPositionEstimator3D(sourceQualityScores,
@@ -633,156 +237,6 @@ class PROMedSRobustRangingAndRssiPositionEstimator3DTest implements
         assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingAndRssiPositionEstimator3D(
                 sourceQualityScores, fingerprintReadingsQualityScores, sources,
                 (RangingAndRssiFingerprint<WifiAccessPoint, RangingAndRssiReading<WifiAccessPoint>>) null));
-
-        // constructor with quality scores and listener
-        estimator = new PROMedSRobustRangingAndRssiPositionEstimator3D(sourceQualityScores,
-                fingerprintReadingsQualityScores, this);
-
-        // check default values
-        assertEquals(PROMedSRobustLateration3DSolver.DEFAULT_STOP_THRESHOLD, estimator.getStopThreshold(), 0.0);
-        assertEquals(4, estimator.getMinRequiredSources());
-        assertEquals(4, estimator.getPreliminarySubsetSize());
-        assertNull(estimator.getSources());
-        assertNull(estimator.getFingerprint());
-        assertSame(this, estimator.getListener());
-        assertTrue(estimator.isRadioSourcePositionCovarianceUsed());
-        assertEquals(RobustPositionEstimator.FALLBACK_DISTANCE_STANDARD_DEVIATION,
-                estimator.getFallbackDistanceStandardDeviation(), 0.0);
-        assertFalse(estimator.isLocked());
-        assertEquals(RobustLaterationSolver.DEFAULT_PROGRESS_DELTA, estimator.getProgressDelta(), 0.0);
-        assertEquals(RobustLaterationSolver.DEFAULT_CONFIDENCE, estimator.getConfidence(), 0.0);
-        assertEquals(RobustLaterationSolver.DEFAULT_MAX_ITERATIONS, estimator.getMaxIterations());
-        assertEquals(RobustLaterationSolver.DEFAULT_REFINE_RESULT, estimator.isResultRefined());
-        assertEquals(RobustLaterationSolver.DEFAULT_KEEP_COVARIANCE, estimator.isCovarianceKept());
-        assertNull(estimator.getInitialPosition());
-        assertTrue(estimator.isLinearSolverUsed());
-        assertFalse(estimator.isHomogeneousLinearSolverUsed());
-        assertTrue(estimator.isPreliminarySolutionRefined());
-        assertNull(estimator.getInliersData());
-        assertNull(estimator.getPositions());
-        assertNull(estimator.getDistances());
-        assertNull(estimator.getDistanceStandardDeviations());
-        assertFalse(estimator.isReady());
-        assertSame(sourceQualityScores, estimator.getSourceQualityScores());
-        assertSame(fingerprintReadingsQualityScores, estimator.getFingerprintReadingsQualityScores());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getCovariance());
-        assertEquals(3, estimator.getNumberOfDimensions());
-        assertEquals(RobustEstimatorMethod.PROMEDS, estimator.getMethod());
-        assertTrue(estimator.getEvenlyDistributeReadings());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingAndRssiPositionEstimator3D(
-                null, fingerprintReadingsQualityScores, this));
-        assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingAndRssiPositionEstimator3D(
-                sourceQualityScores, null, this));
-        assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingAndRssiPositionEstimator3D(
-                new double[1], fingerprintReadingsQualityScores, this));
-        assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingAndRssiPositionEstimator3D(
-                sourceQualityScores, new double[1], this));
-
-        // constructor with quality scores, sources and listener
-        estimator = new PROMedSRobustRangingAndRssiPositionEstimator3D(sourceQualityScores,
-                fingerprintReadingsQualityScores, sources, this);
-
-        // check default values
-        assertEquals(PROMedSRobustLateration3DSolver.DEFAULT_STOP_THRESHOLD, estimator.getStopThreshold(), 0.0);
-        assertEquals(4, estimator.getMinRequiredSources());
-        assertEquals(4, estimator.getPreliminarySubsetSize());
-        assertSame(sources, estimator.getSources());
-        assertNull(estimator.getFingerprint());
-        assertSame(this, estimator.getListener());
-        assertTrue(estimator.isRadioSourcePositionCovarianceUsed());
-        assertEquals(RobustPositionEstimator.FALLBACK_DISTANCE_STANDARD_DEVIATION,
-                estimator.getFallbackDistanceStandardDeviation(), 0.0);
-        assertFalse(estimator.isLocked());
-        assertEquals(RobustLaterationSolver.DEFAULT_PROGRESS_DELTA, estimator.getProgressDelta(), 0.0);
-        assertEquals(RobustLaterationSolver.DEFAULT_CONFIDENCE, estimator.getConfidence(), 0.0);
-        assertEquals(RobustLaterationSolver.DEFAULT_MAX_ITERATIONS, estimator.getMaxIterations());
-        assertEquals(RobustLaterationSolver.DEFAULT_REFINE_RESULT, estimator.isResultRefined());
-        assertEquals(RobustLaterationSolver.DEFAULT_KEEP_COVARIANCE, estimator.isCovarianceKept());
-        assertNull(estimator.getInitialPosition());
-        assertTrue(estimator.isLinearSolverUsed());
-        assertFalse(estimator.isHomogeneousLinearSolverUsed());
-        assertTrue(estimator.isPreliminarySolutionRefined());
-        assertNull(estimator.getInliersData());
-        assertNull(estimator.getPositions());
-        assertNull(estimator.getDistances());
-        assertNull(estimator.getDistanceStandardDeviations());
-        assertFalse(estimator.isReady());
-        assertSame(sourceQualityScores, estimator.getSourceQualityScores());
-        assertSame(fingerprintReadingsQualityScores, estimator.getFingerprintReadingsQualityScores());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getCovariance());
-        assertEquals(3, estimator.getNumberOfDimensions());
-        assertEquals(RobustEstimatorMethod.PROMEDS, estimator.getMethod());
-        assertTrue(estimator.getEvenlyDistributeReadings());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingAndRssiPositionEstimator3D(
-                null, fingerprintReadingsQualityScores, sources, this));
-        assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingAndRssiPositionEstimator3D(
-                sourceQualityScores, null, sources, this));
-        assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingAndRssiPositionEstimator3D(
-                new double[1], fingerprintReadingsQualityScores, sources, this));
-        assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingAndRssiPositionEstimator3D(
-                sourceQualityScores, new double[1], sources, this));
-        assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingAndRssiPositionEstimator3D(
-                sourceQualityScores, fingerprintReadingsQualityScores, (List<WifiAccessPointLocated3D>) null,
-                this));
-        assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingAndRssiPositionEstimator3D(
-                sourceQualityScores, fingerprintReadingsQualityScores, wrongSources, this));
-
-        // constructor with quality scores, fingerprint and listener
-        estimator = new PROMedSRobustRangingAndRssiPositionEstimator3D(sourceQualityScores,
-                fingerprintReadingsQualityScores, fingerprint, this);
-
-        // check default values
-        assertEquals(PROMedSRobustLateration3DSolver.DEFAULT_STOP_THRESHOLD, estimator.getStopThreshold(), 0.0);
-        assertEquals(4, estimator.getMinRequiredSources());
-        assertEquals(4, estimator.getPreliminarySubsetSize());
-        assertNull(estimator.getSources());
-        assertSame(fingerprint, estimator.getFingerprint());
-        assertSame(this, estimator.getListener());
-        assertTrue(estimator.isRadioSourcePositionCovarianceUsed());
-        assertEquals(RobustPositionEstimator.FALLBACK_DISTANCE_STANDARD_DEVIATION,
-                estimator.getFallbackDistanceStandardDeviation(), 0.0);
-        assertFalse(estimator.isLocked());
-        assertEquals(RobustLaterationSolver.DEFAULT_PROGRESS_DELTA, estimator.getProgressDelta(), 0.0);
-        assertEquals(RobustLaterationSolver.DEFAULT_CONFIDENCE, estimator.getConfidence(), 0.0);
-        assertEquals(RobustLaterationSolver.DEFAULT_MAX_ITERATIONS, estimator.getMaxIterations());
-        assertEquals(RobustLaterationSolver.DEFAULT_REFINE_RESULT, estimator.isResultRefined());
-        assertEquals(RobustLaterationSolver.DEFAULT_KEEP_COVARIANCE, estimator.isCovarianceKept());
-        assertNull(estimator.getInitialPosition());
-        assertTrue(estimator.isLinearSolverUsed());
-        assertFalse(estimator.isHomogeneousLinearSolverUsed());
-        assertTrue(estimator.isPreliminarySolutionRefined());
-        assertNull(estimator.getInliersData());
-        assertNull(estimator.getPositions());
-        assertNull(estimator.getDistances());
-        assertNull(estimator.getDistanceStandardDeviations());
-        assertFalse(estimator.isReady());
-        assertSame(sourceQualityScores, estimator.getSourceQualityScores());
-        assertSame(fingerprintReadingsQualityScores, estimator.getFingerprintReadingsQualityScores());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getCovariance());
-        assertEquals(3, estimator.getNumberOfDimensions());
-        assertEquals(RobustEstimatorMethod.PROMEDS, estimator.getMethod());
-        assertTrue(estimator.getEvenlyDistributeReadings());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingAndRssiPositionEstimator3D(
-                null, fingerprintReadingsQualityScores, fingerprint, this));
-        assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingAndRssiPositionEstimator3D(
-                sourceQualityScores, null, fingerprint, this));
-        assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingAndRssiPositionEstimator3D(
-                new double[1], fingerprintReadingsQualityScores, fingerprint, this));
-        assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingAndRssiPositionEstimator3D(
-                sourceQualityScores, new double[1], fingerprint, this));
-        assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingAndRssiPositionEstimator3D(
-                sourceQualityScores, fingerprintReadingsQualityScores,
-                (RangingAndRssiFingerprint<WifiAccessPoint, RangingAndRssiReading<WifiAccessPoint>>) null,
-                this));
 
         // constructor with sources, fingerprint and listener
         estimator = new PROMedSRobustRangingAndRssiPositionEstimator3D(sourceQualityScores,
@@ -1188,9 +642,12 @@ class PROMedSRobustRangingAndRssiPositionEstimator3DTest implements
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated3D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated3D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -1328,9 +785,12 @@ class PROMedSRobustRangingAndRssiPositionEstimator3DTest implements
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated3D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated3D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -1478,9 +938,12 @@ class PROMedSRobustRangingAndRssiPositionEstimator3DTest implements
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated3D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated3D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -1622,9 +1085,12 @@ class PROMedSRobustRangingAndRssiPositionEstimator3DTest implements
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated3D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated3D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -1773,9 +1239,12 @@ class PROMedSRobustRangingAndRssiPositionEstimator3DTest implements
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated3D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated3D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -1912,9 +1381,12 @@ class PROMedSRobustRangingAndRssiPositionEstimator3DTest implements
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated3D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated3D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -2051,9 +1523,12 @@ class PROMedSRobustRangingAndRssiPositionEstimator3DTest implements
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated3D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated3D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -2189,9 +1664,12 @@ class PROMedSRobustRangingAndRssiPositionEstimator3DTest implements
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated3D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated3D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -2327,9 +1805,12 @@ class PROMedSRobustRangingAndRssiPositionEstimator3DTest implements
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated3D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated3D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -2465,9 +1946,12 @@ class PROMedSRobustRangingAndRssiPositionEstimator3DTest implements
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated3D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated3D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
@@ -2604,9 +2088,12 @@ class PROMedSRobustRangingAndRssiPositionEstimator3DTest implements
                 final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
                 final var bssid = String.valueOf(i);
 
-                final var locatedAccessPoint = new WifiAccessPointWithPowerAndLocated3D(bssid, FREQUENCY,
-                        transmittedPowerdBm, Math.sqrt(TX_POWER_VARIANCE), pathLossExponent,
-                        Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE), accessPointPosition);
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated3D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .transmittedPowerStandardDeviation(Math.sqrt(TX_POWER_VARIANCE))
+                        .pathLossExponent(pathLossExponent)
+                        .pathLossExponentStandardDeviation(Math.sqrt(PATH_LOSS_EXPONENT_VARIANCE))
+                        .build();
                 sources.add(locatedAccessPoint);
 
                 final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);

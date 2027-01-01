@@ -23,6 +23,7 @@ import com.irurueta.navigation.NotReadyException;
 import com.irurueta.navigation.indoor.RadioSource;
 import com.irurueta.navigation.indoor.RadioSourceLocated;
 import com.irurueta.navigation.indoor.RangingAndRssiReadingLocated;
+import com.irurueta.navigation.indoor.RangingReading;
 import com.irurueta.navigation.indoor.RangingReadingLocated;
 import com.irurueta.navigation.indoor.ReadingLocated;
 import com.irurueta.navigation.indoor.RssiReadingLocated;
@@ -32,7 +33,9 @@ import com.irurueta.numerical.robust.RobustEstimatorException;
 import com.irurueta.numerical.robust.RobustEstimatorMethod;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * This is an abstract class to robustly estimate position, transmitted power and path-loss
@@ -392,318 +395,12 @@ public abstract class SequentialRobustMixedRadioSourceEstimator<S extends RadioS
 
     /**
      * Constructor.
-     * Sets signal readings belonging to the same radio source.
-     *
-     * @param readings signal readings belonging to the same radio source.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    protected SequentialRobustMixedRadioSourceEstimator(final List<? extends ReadingLocated<P>> readings) {
-        internalSetReadings(readings);
-    }
-
-    /**
-     * Constructor.
      *
      * @param listener listener in charge of attending events raised by this instance.
      */
     protected SequentialRobustMixedRadioSourceEstimator(
             final SequentialRobustMixedRadioSourceEstimatorListener<S, P> listener) {
         this.listener = listener;
-    }
-
-    /**
-     * Constructor.
-     * Sets signal readings belonging to the same radio source.
-     *
-     * @param readings signal readings belonging to the same radio source.
-     * @param listener listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    protected SequentialRobustMixedRadioSourceEstimator(
-            final List<? extends ReadingLocated<P>> readings,
-            final SequentialRobustMixedRadioSourceEstimatorListener<S, P> listener) {
-        this(readings);
-        this.listener = listener;
-    }
-
-    /**
-     * Constructor.
-     * Sets signal readings belonging to the same radio source.
-     *
-     * @param readings        signal readings belonging to the same radio source.
-     * @param initialPosition initial position to start the estimation of radio
-     *                        source position.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    protected SequentialRobustMixedRadioSourceEstimator(
-            final List<? extends ReadingLocated<P>> readings, final P initialPosition) {
-        this(readings);
-        this.initialPosition = initialPosition;
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialPosition initial position to start the estimation of radio
-     *                        source position.
-     */
-    protected SequentialRobustMixedRadioSourceEstimator(final P initialPosition) {
-        this.initialPosition = initialPosition;
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialPosition initial position to start the estimation of radio
-     *                        source position.
-     * @param listener        listener in charge of attending events raised by this instance.
-     */
-    protected SequentialRobustMixedRadioSourceEstimator(
-            final P initialPosition, final SequentialRobustMixedRadioSourceEstimatorListener<S, P> listener) {
-        this(listener);
-        this.initialPosition = initialPosition;
-    }
-
-    /**
-     * Constructor.
-     * Sets signal readings belonging to the same radio source.
-     *
-     * @param readings        signal readings belonging to the same radio source.
-     * @param initialPosition initial position to start the estimation of radio
-     *                        source position.
-     * @param listener        listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    protected SequentialRobustMixedRadioSourceEstimator(
-            final List<? extends ReadingLocated<P>> readings, final P initialPosition,
-            final SequentialRobustMixedRadioSourceEstimatorListener<S, P> listener) {
-        this(readings, listener);
-        this.initialPosition = initialPosition;
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     */
-    protected SequentialRobustMixedRadioSourceEstimator(final Double initialTransmittedPowerdBm) {
-        this.initialTransmittedPowerdBm = initialTransmittedPowerdBm;
-    }
-
-    /**
-     * Constructor.
-     * Sets signal readings belonging to the same radio source.
-     *
-     * @param readings                   signal readings belonging to the same radio source.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    protected SequentialRobustMixedRadioSourceEstimator(
-            final List<? extends ReadingLocated<P>> readings, final Double initialTransmittedPowerdBm) {
-        this(readings);
-        this.initialTransmittedPowerdBm = initialTransmittedPowerdBm;
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @param listener                   listener in charge of attending events raised by this instance.
-     */
-    protected SequentialRobustMixedRadioSourceEstimator(
-            final Double initialTransmittedPowerdBm,
-            final SequentialRobustMixedRadioSourceEstimatorListener<S, P> listener) {
-        this(listener);
-        this.initialTransmittedPowerdBm = initialTransmittedPowerdBm;
-    }
-
-    /**
-     * Constructor.
-     * Sets signal readings belonging to the same radio source.
-     *
-     * @param readings                   signal readings belonging to the same radio source.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @param listener                   listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    protected SequentialRobustMixedRadioSourceEstimator(
-            final List<? extends ReadingLocated<P>> readings, final Double initialTransmittedPowerdBm,
-            final SequentialRobustMixedRadioSourceEstimatorListener<S, P> listener) {
-        this(readings, listener);
-        this.initialTransmittedPowerdBm = initialTransmittedPowerdBm;
-    }
-
-    /**
-     * Constructor.
-     * Sets signal readings belonging to the same radio source.
-     *
-     * @param readings                   signal readings belonging to the same radio source.
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    protected SequentialRobustMixedRadioSourceEstimator(
-            final List<? extends ReadingLocated<P>> readings, final P initialPosition,
-            final Double initialTransmittedPowerdBm) {
-        this(readings);
-        this.initialPosition = initialPosition;
-        this.initialTransmittedPowerdBm = initialTransmittedPowerdBm;
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     */
-    protected SequentialRobustMixedRadioSourceEstimator(
-            final P initialPosition, final Double initialTransmittedPowerdBm) {
-        this.initialPosition = initialPosition;
-        this.initialTransmittedPowerdBm = initialTransmittedPowerdBm;
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @param listener                   listener in charge of attending events raised by this instance.
-     */
-    protected SequentialRobustMixedRadioSourceEstimator(
-            final P initialPosition, final Double initialTransmittedPowerdBm,
-            final SequentialRobustMixedRadioSourceEstimatorListener<S, P> listener) {
-        this(listener);
-        this.initialPosition = initialPosition;
-        this.initialTransmittedPowerdBm = initialTransmittedPowerdBm;
-    }
-
-    /**
-     * Constructor.
-     * Sets signal readings belonging to the same radio source.
-     *
-     * @param readings                   signal readings belonging to the same radio source.
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @param listener                   listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    protected SequentialRobustMixedRadioSourceEstimator(
-            final List<? extends ReadingLocated<P>> readings, final P initialPosition,
-            final Double initialTransmittedPowerdBm,
-            final SequentialRobustMixedRadioSourceEstimatorListener<S, P> listener) {
-        this(readings, listener);
-        this.initialPosition = initialPosition;
-        this.initialTransmittedPowerdBm = initialTransmittedPowerdBm;
-    }
-
-    /**
-     * Constructor.
-     * Sets signal readings belonging to the same radio source.
-     *
-     * @param readings                   signal readings belonging to the same radio source.
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @param initialPathLossExponent    initial path loss exponent. A typical value is 2.0.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    protected SequentialRobustMixedRadioSourceEstimator(
-            final List<? extends ReadingLocated<P>> readings, final P initialPosition,
-            final Double initialTransmittedPowerdBm, final double initialPathLossExponent) {
-        this(readings, initialPosition, initialTransmittedPowerdBm);
-        this.initialPathLossExponent = initialPathLossExponent;
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @param initialPathLossExponent    initial path loss exponent. A typical value is 2.0.
-     */
-    protected SequentialRobustMixedRadioSourceEstimator(
-            final P initialPosition, final Double initialTransmittedPowerdBm, final double initialPathLossExponent) {
-        this(initialPosition, initialTransmittedPowerdBm);
-        this.initialPathLossExponent = initialPathLossExponent;
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @param initialPathLossExponent    initial path loss exponent. A typical value is 2.0.
-     * @param listener                   listener in charge of attending events raised by this instance.
-     */
-    protected SequentialRobustMixedRadioSourceEstimator(
-            final P initialPosition, final Double initialTransmittedPowerdBm, final double initialPathLossExponent,
-            final SequentialRobustMixedRadioSourceEstimatorListener<S, P> listener) {
-        this(initialPosition, initialTransmittedPowerdBm, listener);
-        this.initialPathLossExponent = initialPathLossExponent;
-    }
-
-    /**
-     * Constructors.
-     * Sets signal readings belonging to the same radio source.
-     *
-     * @param readings                   signal readings belonging to the same radio source.
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @param initialPathLossExponent    initial path loss exponent. A typical value is 2.0.
-     * @param listener                   listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    protected SequentialRobustMixedRadioSourceEstimator(
-            final List<? extends ReadingLocated<P>> readings, final P initialPosition,
-            final Double initialTransmittedPowerdBm, final double initialPathLossExponent,
-            final SequentialRobustMixedRadioSourceEstimatorListener<S, P> listener) {
-        this(readings, initialPosition, initialTransmittedPowerdBm, listener);
-        this.initialPathLossExponent = initialPathLossExponent;
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param qualityScores quality scores corresponding to each provided sample.
-     *                      The larger the score value the better the quality of
-     *                      the sample.
-     * @throws IllegalArgumentException if quality scores is null, or length of
-     *                                  quality scores is less than required minimum.
-     */
-    protected SequentialRobustMixedRadioSourceEstimator(final double[] qualityScores) {
-        this();
-        internalSetQualityScores(qualityScores);
     }
 
     /**
@@ -719,23 +416,7 @@ public abstract class SequentialRobustMixedRadioSourceEstimator<S extends RadioS
      */
     protected SequentialRobustMixedRadioSourceEstimator(
             final double[] qualityScores, final List<? extends ReadingLocated<P>> readings) {
-        this(readings);
-        internalSetQualityScores(qualityScores);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param qualityScores quality scores corresponding to each provided sample.
-     *                      The larger the score value the better the quality of
-     *                      the sample.
-     * @param listener      listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if quality scores is null, or length
-     *                                  of quality scores is less than required minimum.
-     */
-    protected SequentialRobustMixedRadioSourceEstimator(
-            final double[] qualityScores, final SequentialRobustMixedRadioSourceEstimatorListener<S, P> listener) {
-        this(listener);
+        internalSetReadings(readings);
         internalSetQualityScores(qualityScores);
     }
 
@@ -754,350 +435,8 @@ public abstract class SequentialRobustMixedRadioSourceEstimator<S extends RadioS
     protected SequentialRobustMixedRadioSourceEstimator(
             final double[] qualityScores, final List<? extends ReadingLocated<P>> readings,
             final SequentialRobustMixedRadioSourceEstimatorListener<S, P> listener) {
-        this(readings, listener);
-        internalSetQualityScores(qualityScores);
-    }
-
-    /**
-     * Constructor.
-     * Sets signal readings belonging to the same radio source.
-     *
-     * @param qualityScores   quality scores corresponding to each provided sample.
-     *                        The larger the score value the better the quality of
-     *                        the sample.
-     * @param readings        signal readings belonging to the same radio source.
-     * @param initialPosition initial position to start the estimation of radio
-     *                        source position.
-     * @throws IllegalArgumentException if readings are not valid, quality scores is
-     *                                  null, or length of quality scores is less than required minimum.
-     */
-    protected SequentialRobustMixedRadioSourceEstimator(
-            final double[] qualityScores, final List<? extends ReadingLocated<P>> readings, final P initialPosition) {
-        this(readings, initialPosition);
-        internalSetQualityScores(qualityScores);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param qualityScores   quality scores corresponding to each provided sample.
-     *                        The larger the score value the better the quality of
-     *                        the sample.
-     * @param initialPosition initial position to start the estimation of radio
-     *                        source position.
-     * @throws IllegalArgumentException if quality scores is null, or length
-     *                                  of quality scores is less than required minimum.
-     */
-    protected SequentialRobustMixedRadioSourceEstimator(final double[] qualityScores, final P initialPosition) {
-        this(initialPosition);
-        internalSetQualityScores(qualityScores);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param qualityScores   quality scores corresponding to each provided sample.
-     *                        The larger the score value the better the quality of
-     *                        the sample.
-     * @param initialPosition initial position to start the estimation of radio
-     *                        source position.
-     * @param listener        listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if quality scores is null, or length
-     *                                  of quality scores is less than required minimum.
-     */
-    protected SequentialRobustMixedRadioSourceEstimator(
-            final double[] qualityScores, final P initialPosition,
-            final SequentialRobustMixedRadioSourceEstimatorListener<S, P> listener) {
-        this(initialPosition, listener);
-        internalSetQualityScores(qualityScores);
-    }
-
-    /**
-     * Constructor.
-     * Sets signal readings belonging to the same radio source.
-     *
-     * @param qualityScores   quality scores corresponding to each provided sample.
-     *                        The larger the score value the better the quality of
-     *                        the sample.
-     * @param readings        signal readings belonging to the same radio source.
-     * @param initialPosition initial position to start the estimation of radio
-     *                        source position.
-     * @param listener        listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if readings are not valid, quality scores
-     *                                  is null, or length of quality scores is less than required minimum.
-     */
-    protected SequentialRobustMixedRadioSourceEstimator(
-            final double[] qualityScores, final List<? extends ReadingLocated<P>> readings,
-            final P initialPosition, final SequentialRobustMixedRadioSourceEstimatorListener<S, P> listener) {
-        this(readings, initialPosition, listener);
-        internalSetQualityScores(qualityScores);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param qualityScores              quality scores corresponding to each provided sample.
-     *                                   The larger the score value the better the quality of
-     *                                   the sample.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @throws IllegalArgumentException if quality scores is null, or length
-     *                                  of quality scores is less than required minimum.
-     */
-    protected SequentialRobustMixedRadioSourceEstimator(
-            final double[] qualityScores, final Double initialTransmittedPowerdBm) {
-        this(initialTransmittedPowerdBm);
-        internalSetQualityScores(qualityScores);
-    }
-
-    /**
-     * Constructor.
-     * Sets signal readings belonging to the same radio source.
-     *
-     * @param qualityScores              quality scores corresponding to each provided sample.
-     *                                   The larger the score value the better the quality of
-     *                                   the sample.
-     * @param readings                   signal readings belonging to the same radio source.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @throws IllegalArgumentException if readings are not valid, quality scores
-     *                                  is null, or length of quality scores is less than required minimum.
-     */
-    protected SequentialRobustMixedRadioSourceEstimator(
-            final double[] qualityScores, final List<? extends ReadingLocated<P>> readings,
-            final Double initialTransmittedPowerdBm) {
-        this(readings, initialTransmittedPowerdBm);
-        internalSetQualityScores(qualityScores);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param qualityScores              quality scores corresponding to each provided sample.
-     *                                   The larger the score value the better the quality of
-     *                                   the sample.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @param listener                   listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if quality scores is null, or length
-     *                                  of quality scores is less than required minimum.
-     */
-    protected SequentialRobustMixedRadioSourceEstimator(
-            final double[] qualityScores, final Double initialTransmittedPowerdBm,
-            final SequentialRobustMixedRadioSourceEstimatorListener<S, P> listener) {
-        this(initialTransmittedPowerdBm, listener);
-        internalSetQualityScores(qualityScores);
-    }
-
-    /**
-     * Constructor.
-     * Sets signal readings belonging to the same radio source.
-     *
-     * @param qualityScores              quality scores corresponding to each provided
-     *                                   sample. The larger the score value the better
-     *                                   the quality of the sample.
-     * @param readings                   signal readings belonging to the same radio source.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @param listener                   listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if readings are not valid, quality scores
-     *                                  is null, or length of quality scores is less than required minimum.
-     */
-    protected SequentialRobustMixedRadioSourceEstimator(
-            final double[] qualityScores, final List<? extends ReadingLocated<P>> readings,
-            final Double initialTransmittedPowerdBm,
-            final SequentialRobustMixedRadioSourceEstimatorListener<S, P> listener) {
-        this(readings, initialTransmittedPowerdBm, listener);
-        internalSetQualityScores(qualityScores);
-    }
-
-    /**
-     * Constructor.
-     * Sets signal readings belonging to the same radio source.
-     *
-     * @param qualityScores              quality scores corresponding to each provided
-     *                                   sample. The larger the score value the better
-     *                                   the quality of the sample.
-     * @param readings                   signal readings belonging to the same radio source.
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @throws IllegalArgumentException if readings are not valid, quality scores
-     *                                  is null, or length of quality scores is less than required minimum.
-     */
-    protected SequentialRobustMixedRadioSourceEstimator(
-            final double[] qualityScores, final List<? extends ReadingLocated<P>> readings,
-            final P initialPosition, final Double initialTransmittedPowerdBm) {
-        this(readings, initialPosition, initialTransmittedPowerdBm);
-        internalSetQualityScores(qualityScores);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param qualityScores              quality scores corresponding to each provided
-     *                                   sample. The larger the score value the better
-     *                                   the quality of the sample.
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @throws IllegalArgumentException if quality scores is null, or length
-     *                                  of quality scores is less than required minimum.
-     */
-    protected SequentialRobustMixedRadioSourceEstimator(
-            final double[] qualityScores, final P initialPosition, final Double initialTransmittedPowerdBm) {
-        this(initialPosition, initialTransmittedPowerdBm);
-        internalSetQualityScores(qualityScores);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param qualityScores              quality scores corresponding to each provided
-     *                                   sample. The larger the score value the better
-     *                                   the quality of the sample.
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @param listener                   in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if quality scores is null, or length
-     *                                  of quality scores is less than required minimum.
-     */
-    protected SequentialRobustMixedRadioSourceEstimator(
-            final double[] qualityScores, final P initialPosition, final Double initialTransmittedPowerdBm,
-            final SequentialRobustMixedRadioSourceEstimatorListener<S, P> listener) {
-        this(initialPosition, initialTransmittedPowerdBm, listener);
-        internalSetQualityScores(qualityScores);
-    }
-
-    /**
-     * Constructor.
-     * Sets signal readings belonging to the same radio source.
-     *
-     * @param qualityScores              quality scores corresponding to each provided
-     *                                   sample. The larger the score value the better
-     *                                   the quality of the sample.
-     * @param readings                   signal readings belonging to the same radio source.
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @param listener                   listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if readings are not valid, quality scores
-     *                                  is null, or length of quality scores is less than required minimum.
-     */
-    protected SequentialRobustMixedRadioSourceEstimator(
-            final double[] qualityScores, final List<? extends ReadingLocated<P>> readings, final P initialPosition,
-            final Double initialTransmittedPowerdBm,
-            final SequentialRobustMixedRadioSourceEstimatorListener<S, P> listener) {
-        this(readings, initialPosition, initialTransmittedPowerdBm, listener);
-        internalSetQualityScores(qualityScores);
-    }
-
-    /**
-     * Constructor.
-     * Sets signal readings belonging to the same radio source.
-     *
-     * @param qualityScores              quality scores corresponding to each provided
-     *                                   sample. The larger the score value the better
-     *                                   the quality of the sample.
-     * @param readings                   signal readings belonging to the same radio source.
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @param initialPathLossExponent    initial path loss exponent. A typical value is 2.0.
-     * @throws IllegalArgumentException if readings are not valid, quality scores
-     *                                  is null, or length of quality scores is less than required minimum.
-     */
-    protected SequentialRobustMixedRadioSourceEstimator(
-            final double[] qualityScores, final List<? extends ReadingLocated<P>> readings, final P initialPosition,
-            final Double initialTransmittedPowerdBm, final double initialPathLossExponent) {
-        this(readings, initialPosition, initialTransmittedPowerdBm, initialPathLossExponent);
-        internalSetQualityScores(qualityScores);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param qualityScores              quality scores corresponding to each provided
-     *                                   sample. The larger the score value the better
-     *                                   the quality of the sample.
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @param initialPathLossExponent    initial path loss exponent. A typical value is 2.0.
-     * @throws IllegalArgumentException if quality scores is null, or length
-     *                                  of quality scores is less than required minimum.
-     */
-    protected SequentialRobustMixedRadioSourceEstimator(
-            final double[] qualityScores, final P initialPosition, final Double initialTransmittedPowerdBm,
-            final double initialPathLossExponent) {
-        this(initialPosition, initialTransmittedPowerdBm, initialPathLossExponent);
-        internalSetQualityScores(qualityScores);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param qualityScores              quality scores corresponding to each provided
-     *                                   sample. The larger the score value the better
-     *                                   the quality of the sample.
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @param initialPathLossExponent    initial path loss exponent. A typical value is 2.0.
-     * @param listener                   listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if quality scores is null, or length
-     *                                  of quality scores is less than required minimum.
-     */
-    protected SequentialRobustMixedRadioSourceEstimator(
-            final double[] qualityScores, final P initialPosition, final Double initialTransmittedPowerdBm,
-            final double initialPathLossExponent,
-            final SequentialRobustMixedRadioSourceEstimatorListener<S, P> listener) {
-        this(initialPosition, initialTransmittedPowerdBm, initialPathLossExponent, listener);
-        internalSetQualityScores(qualityScores);
-    }
-
-    /**
-     * Constructors.
-     * Sets signal readings belonging to the same radio source.
-     *
-     * @param qualityScores              quality scores corresponding to each provided
-     *                                   sample. The larger the score value the better
-     *                                   the quality of the sample.
-     * @param readings                   signal readings belonging to the same radio source.
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @param initialPathLossExponent    initial path loss exponent. A typical value is 2.0.
-     * @param listener                   listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if readings are not valid, quality scores
-     *                                  is null, or length of quality scores is less than required minimum.
-     */
-    protected SequentialRobustMixedRadioSourceEstimator(
-            final double[] qualityScores, final List<? extends ReadingLocated<P>> readings, final P initialPosition,
-            final Double initialTransmittedPowerdBm, final double initialPathLossExponent,
-            final SequentialRobustMixedRadioSourceEstimatorListener<S, P> listener) {
-        this(readings, initialPosition, initialTransmittedPowerdBm, initialPathLossExponent, listener);
+        internalSetReadings(readings);
+        this.listener = listener;
         internalSetQualityScores(qualityScores);
     }
 
@@ -2343,7 +1682,8 @@ public abstract class SequentialRobustMixedRadioSourceEstimator<S extends RadioS
      */
     private RangingReadingLocated<S, P> createRangingReading(final RangingAndRssiReadingLocated<S, P> reading) {
         return new RangingReadingLocated<>(reading.getSource(), reading.getDistance(), reading.getPosition(),
-                reading.getDistanceStandardDeviation(), reading.getPositionCovariance());
+                reading.getDistanceStandardDeviation(), reading.getPositionCovariance(),
+                RangingReading.DEFAULT_NUM_MEASUREMENTS, RangingReading.DEFAULT_NUM_MEASUREMENTS);
     }
 
     /**
@@ -2384,5 +1724,444 @@ public abstract class SequentialRobustMixedRadioSourceEstimator<S extends RadioS
         }
 
         rssiPositionEnabled = numRangingReadings < getMinRangingReadings();
+    }
+
+    /**
+     * Base builder of {@link SequentialRobustMixedRadioSourceEstimator} instances. It only stores the provided
+     * values; {@link #build()} creates the estimator with its default values and then calls the setters of the
+     * provided values in a fixed order, so that the order of the calls to the builder does not change the result:
+     * estimation flags and robust methods, readings and initial values, quality scores, preliminary subset sizes,
+     * remaining settings and listener.
+     *
+     * @param <S> a {@link RadioSource} type.
+     * @param <P> a {@link Point} type.
+     * @param <E> type of estimator being built.
+     * @param <B> type of builder.
+     */
+    public abstract static class Builder<S extends RadioSource,
+            P extends Point<P>,
+            E extends SequentialRobustMixedRadioSourceEstimator<S, P>,
+            B extends Builder<S, P, E, B>> {
+
+        /**
+         * Calls to setters of the provided values, iterated in the order in which they must be made.
+         */
+        private final Map<Setting, BuilderSetting<E>> settings = new EnumMap<>(Setting.class);
+
+        /**
+         * Constructor.
+         */
+        Builder() {
+        }
+
+        /**
+         * Specifies whether transmitted power is estimated.
+         *
+         * @param transmittedPowerEstimationEnabled true to estimate transmitted power.
+         * @return this builder.
+         */
+        public B transmittedPowerEstimationEnabled(final boolean transmittedPowerEstimationEnabled) {
+            return set(Setting.TRANSMITTED_POWER_ESTIMATION_ENABLED,
+                    estimator -> estimator.setTransmittedPowerEstimationEnabled(transmittedPowerEstimationEnabled));
+        }
+
+        /**
+         * Specifies whether path loss exponent is estimated.
+         *
+         * @param pathLossEstimationEnabled true to estimate path loss exponent.
+         * @return this builder.
+         */
+        public B pathLossEstimationEnabled(final boolean pathLossEstimationEnabled) {
+            return set(Setting.PATH_LOSS_ESTIMATION_ENABLED,
+                    estimator -> estimator.setPathLossEstimationEnabled(pathLossEstimationEnabled));
+        }
+
+        /**
+         * Sets robust method used for ranging estimation.
+         *
+         * @param rangingRobustMethod robust method.
+         * @return this builder.
+         */
+        public B rangingRobustMethod(final RobustEstimatorMethod rangingRobustMethod) {
+            return set(Setting.RANGING_ROBUST_METHOD,
+                    estimator -> estimator.setRangingRobustMethod(rangingRobustMethod));
+        }
+
+        /**
+         * Sets robust method used for RSSI estimation.
+         *
+         * @param rssiRobustMethod robust method.
+         * @return this builder.
+         */
+        public B rssiRobustMethod(final RobustEstimatorMethod rssiRobustMethod) {
+            return set(Setting.RSSI_ROBUST_METHOD, estimator -> estimator.setRssiRobustMethod(rssiRobustMethod));
+        }
+
+        /**
+         * Sets located readings belonging to the radio source to be estimated.
+         *
+         * @param readings located readings.
+         * @return this builder.
+         */
+        public B readings(final List<? extends ReadingLocated<P>> readings) {
+            return set(Setting.READINGS, estimator -> estimator.setReadings(readings));
+        }
+
+        /**
+         * Sets initial position of the radio source.
+         *
+         * @param initialPosition initial position.
+         * @return this builder.
+         */
+        public B initialPosition(final P initialPosition) {
+            return set(Setting.INITIAL_POSITION, estimator -> estimator.setInitialPosition(initialPosition));
+        }
+
+        /**
+         * Sets initial transmitted power expressed in dBm. It replaces any value given to {@link
+         * #initialTransmittedPower(Double)}, as the last call wins.
+         *
+         * @param initialTransmittedPowerdBm initial transmitted power expressed in dBm, or null.
+         * @return this builder.
+         */
+        public B initialTransmittedPowerdBm(final Double initialTransmittedPowerdBm) {
+            return set(Setting.INITIAL_TRANSMITTED_POWER,
+                    estimator -> estimator.setInitialTransmittedPowerdBm(initialTransmittedPowerdBm));
+        }
+
+        /**
+         * Sets initial transmitted power expressed in mW. It replaces any value given to {@link
+         * #initialTransmittedPowerdBm(Double)}, as the last call wins.
+         *
+         * @param initialTransmittedPower initial transmitted power expressed in mW, or null.
+         * @return this builder.
+         */
+        public B initialTransmittedPower(final Double initialTransmittedPower) {
+            return set(Setting.INITIAL_TRANSMITTED_POWER,
+                    estimator -> estimator.setInitialTransmittedPower(initialTransmittedPower));
+        }
+
+        /**
+         * Sets initial path loss exponent.
+         *
+         * @param initialPathLossExponent initial path loss exponent.
+         * @return this builder.
+         */
+        public B initialPathLossExponent(final double initialPathLossExponent) {
+            return set(Setting.INITIAL_PATH_LOSS_EXPONENT,
+                    estimator -> estimator.setInitialPathLossExponent(initialPathLossExponent));
+        }
+
+        /**
+         * Sets quality scores of the readings. The larger the score, the better the reading. They are only used by
+         * PROSAC and PROMedS robust methods. The array is not copied.
+         *
+         * @param qualityScores quality scores, one per reading.
+         * @return this builder.
+         */
+        public B qualityScores(final double[] qualityScores) {
+            return set(Setting.QUALITY_SCORES, estimator -> estimator.setQualityScores(qualityScores));
+        }
+
+        /**
+         * Sets size of the subsets of readings used during ranging robust estimation. When it is not provided, the
+         * minimum number of readings required by the estimation flags is used.
+         *
+         * @param rangingPreliminarySubsetSize preliminary subset size.
+         * @return this builder.
+         */
+        public B rangingPreliminarySubsetSize(final int rangingPreliminarySubsetSize) {
+            return set(Setting.RANGING_PRELIMINARY_SUBSET_SIZE,
+                    estimator -> estimator.setRangingPreliminarySubsetSize(rangingPreliminarySubsetSize));
+        }
+
+        /**
+         * Sets size of the subsets of readings used during RSSI robust estimation. When it is not provided, the
+         * minimum number of readings required by the estimation flags is used.
+         *
+         * @param rssiPreliminarySubsetSize preliminary subset size.
+         * @return this builder.
+         */
+        public B rssiPreliminarySubsetSize(final int rssiPreliminarySubsetSize) {
+            return set(Setting.RSSI_PRELIMINARY_SUBSET_SIZE,
+                    estimator -> estimator.setRssiPreliminarySubsetSize(rssiPreliminarySubsetSize));
+        }
+
+        /**
+         * Sets threshold used during ranging robust estimation. Its meaning depends on the ranging robust method.
+         *
+         * @param rangingThreshold threshold, or null to use the default one.
+         * @return this builder.
+         */
+        public B rangingThreshold(final Double rangingThreshold) {
+            return set(Setting.RANGING_THRESHOLD, estimator -> estimator.setRangingThreshold(rangingThreshold));
+        }
+
+        /**
+         * Sets threshold used during RSSI robust estimation. Its meaning depends on the RSSI robust method.
+         *
+         * @param rssiThreshold threshold, or null to use the default one.
+         * @return this builder.
+         */
+        public B rssiThreshold(final Double rssiThreshold) {
+            return set(Setting.RSSI_THRESHOLD, estimator -> estimator.setRssiThreshold(rssiThreshold));
+        }
+
+        /**
+         * Sets confidence of the ranging robust estimation.
+         *
+         * @param rangingConfidence confidence, between 0.0 and 1.0.
+         * @return this builder.
+         */
+        public B rangingConfidence(final double rangingConfidence) {
+            return set(Setting.RANGING_CONFIDENCE, estimator -> estimator.setRangingConfidence(rangingConfidence));
+        }
+
+        /**
+         * Sets confidence of the RSSI robust estimation.
+         *
+         * @param rssiConfidence confidence, between 0.0 and 1.0.
+         * @return this builder.
+         */
+        public B rssiConfidence(final double rssiConfidence) {
+            return set(Setting.RSSI_CONFIDENCE, estimator -> estimator.setRssiConfidence(rssiConfidence));
+        }
+
+        /**
+         * Sets maximum number of iterations of the ranging robust estimation.
+         *
+         * @param rangingMaxIterations maximum number of iterations.
+         * @return this builder.
+         */
+        public B rangingMaxIterations(final int rangingMaxIterations) {
+            return set(Setting.RANGING_MAX_ITERATIONS,
+                    estimator -> estimator.setRangingMaxIterations(rangingMaxIterations));
+        }
+
+        /**
+         * Sets maximum number of iterations of the RSSI robust estimation.
+         *
+         * @param rssiMaxIterations maximum number of iterations.
+         * @return this builder.
+         */
+        public B rssiMaxIterations(final int rssiMaxIterations) {
+            return set(Setting.RSSI_MAX_ITERATIONS, estimator -> estimator.setRssiMaxIterations(rssiMaxIterations));
+        }
+
+        /**
+         * Sets amount of progress variation before the listener is notified.
+         *
+         * @param progressDelta progress delta.
+         * @return this builder.
+         */
+        public B progressDelta(final float progressDelta) {
+            return set(Setting.PROGRESS_DELTA, estimator -> estimator.setProgressDelta(progressDelta));
+        }
+
+        /**
+         * Specifies whether the result is refined using the found inliers.
+         *
+         * @param resultRefined true to refine the result.
+         * @return this builder.
+         */
+        public B resultRefined(final boolean resultRefined) {
+            return set(Setting.RESULT_REFINED, estimator -> estimator.setResultRefined(resultRefined));
+        }
+
+        /**
+         * Specifies whether covariance of the refined result is kept.
+         *
+         * @param covarianceKept true to keep covariance.
+         * @return this builder.
+         */
+        public B covarianceKept(final boolean covarianceKept) {
+            return set(Setting.COVARIANCE_KEPT, estimator -> estimator.setCovarianceKept(covarianceKept));
+        }
+
+        /**
+         * Specifies whether covariances of the reading positions are taken into account.
+         *
+         * @param useReadingPositionCovariances true to use reading position covariances.
+         * @return this builder.
+         */
+        public B useReadingPositionCovariances(final boolean useReadingPositionCovariances) {
+            return set(Setting.USE_READING_POSITION_COVARIANCES,
+                    estimator -> estimator.setUseReadingPositionCovariances(useReadingPositionCovariances));
+        }
+
+        /**
+         * Specifies whether a homogeneous linear solver is used with ranging readings.
+         *
+         * @param homogeneousRangingLinearSolverUsed true to use a homogeneous linear solver.
+         * @return this builder.
+         */
+        public B homogeneousRangingLinearSolverUsed(final boolean homogeneousRangingLinearSolverUsed) {
+            return set(Setting.HOMOGENEOUS_RANGING_LINEAR_SOLVER_USED,
+                    estimator -> estimator.setHomogeneousRangingLinearSolverUsed(homogeneousRangingLinearSolverUsed));
+        }
+
+        /**
+         * Sets listener in charge of attending events raised by the estimator.
+         *
+         * @param listener listener.
+         * @return this builder.
+         */
+        public B listener(final SequentialRobustMixedRadioSourceEstimatorListener<S, P> listener) {
+            return set(Setting.LISTENER, estimator -> estimator.setListener(listener));
+        }
+
+        /**
+         * Builds a new estimator with the values provided to this builder. Values which have not been provided
+         * keep their defaults, except the preliminary subset sizes, which are the minimum number of readings
+         * required by the estimation flags. It can be called more than once, returning a new instance each time.
+         *
+         * @return a new estimator.
+         * @throws IllegalArgumentException if any of the provided values is rejected by the estimator: readings or
+         *                                  quality scores which are null or not enough for the values to be
+         *                                  estimated, a preliminary subset size smaller than required, a negative
+         *                                  initial transmitted power, or a progress delta, confidence or maximum
+         *                                  number of iterations out of range.
+         */
+        public E build() {
+            final var estimator = create();
+            final var calls = new EnumMap<>(settings);
+            // the defaults depend on the estimation flags, which are applied before them
+            calls.putIfAbsent(Setting.RANGING_PRELIMINARY_SUBSET_SIZE,
+                    e -> e.setRangingPreliminarySubsetSize(e.getMinReadings()));
+            calls.putIfAbsent(Setting.RSSI_PRELIMINARY_SUBSET_SIZE,
+                    e -> e.setRssiPreliminarySubsetSize(e.getMinReadings()));
+            try {
+                for (final var call : calls.values()) {
+                    call.applyTo(estimator);
+                }
+            } catch (final LockedException ignored) {
+                // never happens
+            }
+            return estimator;
+        }
+
+        /**
+         * Gets this builder.
+         *
+         * @return this builder.
+         */
+        abstract B self();
+
+        /**
+         * Creates an estimator with default values.
+         *
+         * @return a new estimator.
+         */
+        abstract E create();
+
+        /**
+         * Stores a call to a setter, replacing any previous call for the same value.
+         *
+         * @param setting value being set.
+         * @param call call to the setter.
+         * @return this builder.
+         */
+        private B set(final Setting setting, final BuilderSetting<E> call) {
+            settings.put(setting, call);
+            return self();
+        }
+
+        /**
+         * Values that can be provided to the builder, declared in the order in which their setters must be called.
+         */
+        private enum Setting {
+            /**
+             * Transmitted power estimation enabled.
+             */
+            TRANSMITTED_POWER_ESTIMATION_ENABLED,
+            /**
+             * Path loss estimation enabled.
+             */
+            PATH_LOSS_ESTIMATION_ENABLED,
+            /**
+             * Ranging robust method.
+             */
+            RANGING_ROBUST_METHOD,
+            /**
+             * Rssi robust method.
+             */
+            RSSI_ROBUST_METHOD,
+            /**
+             * Readings.
+             */
+            READINGS,
+            /**
+             * Initial position.
+             */
+            INITIAL_POSITION,
+            /**
+             * Initial transmitted power.
+             */
+            INITIAL_TRANSMITTED_POWER,
+            /**
+             * Initial path loss exponent.
+             */
+            INITIAL_PATH_LOSS_EXPONENT,
+            /**
+             * Quality scores.
+             */
+            QUALITY_SCORES,
+            /**
+             * Ranging preliminary subset size.
+             */
+            RANGING_PRELIMINARY_SUBSET_SIZE,
+            /**
+             * Rssi preliminary subset size.
+             */
+            RSSI_PRELIMINARY_SUBSET_SIZE,
+            /**
+             * Ranging threshold.
+             */
+            RANGING_THRESHOLD,
+            /**
+             * Rssi threshold.
+             */
+            RSSI_THRESHOLD,
+            /**
+             * Ranging confidence.
+             */
+            RANGING_CONFIDENCE,
+            /**
+             * Rssi confidence.
+             */
+            RSSI_CONFIDENCE,
+            /**
+             * Ranging max iterations.
+             */
+            RANGING_MAX_ITERATIONS,
+            /**
+             * Rssi max iterations.
+             */
+            RSSI_MAX_ITERATIONS,
+            /**
+             * Progress delta.
+             */
+            PROGRESS_DELTA,
+            /**
+             * Result refined.
+             */
+            RESULT_REFINED,
+            /**
+             * Covariance kept.
+             */
+            COVARIANCE_KEPT,
+            /**
+             * Use reading position covariances.
+             */
+            USE_READING_POSITION_COVARIANCES,
+            /**
+             * Homogeneous ranging linear solver used.
+             */
+            HOMOGENEOUS_RANGING_LINEAR_SOLVER_USED,
+            /**
+             * Listener.
+             */
+            LISTENER
+        }
     }
 }

@@ -1,0 +1,172 @@
+/*
+ * Copyright (C) 2026 Alberto Irurueta Carro (alberto@irurueta.com)
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *         http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.irurueta.navigation.indoor;
+
+import com.irurueta.algebra.AlgebraException;
+import com.irurueta.algebra.Matrix;
+import com.irurueta.geometry.InhomogeneousPoint2D;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ * Tests for the builder of {@link RssiReadingLocated2D}.
+ */
+class RssiReadingLocated2DBuilderTest {
+
+    /**
+     * Value of frequency used by tests.
+     */
+    private static final double FREQUENCY = 2.4e9;
+
+    /**
+     * Value of rssi used by tests.
+     */
+    private static final double RSSI = -50.0;
+
+    /**
+     * Value of rssi std used by tests.
+     */
+    private static final double RSSI_STD = 2.0;
+
+    /**
+     * Builds with required values only, which equals using the shortest constructor.
+     */
+    @Test
+    void testBuildWithRequiredValuesOnly() {
+        final var ap = new WifiAccessPoint("bssid", FREQUENCY);
+        final var position = new InhomogeneousPoint2D();
+
+        final var expected = new RssiReadingLocated2D<>(ap, RSSI, position);
+        final var reading = RssiReadingLocated2D.builder(ap, RSSI, position).build();
+
+        assertEquals(expected.getSource(), reading.getSource());
+        assertEquals(expected.getType(), reading.getType());
+        assertEquals(expected.getRssi(), reading.getRssi());
+        assertEquals(expected.getRssiStandardDeviation(), reading.getRssiStandardDeviation());
+        assertEquals(expected.getPosition(), reading.getPosition());
+        assertEquals(expected.getPositionCovariance(), reading.getPositionCovariance());
+    }
+
+    /**
+     * Every value given to the builder reaches its getter.
+     *
+     * @throws AlgebraException never expected.
+     */
+    @Test
+    void testBuildWithAllValues() throws AlgebraException {
+        final var ap = new WifiAccessPoint("bssid", FREQUENCY);
+        final var position = new InhomogeneousPoint2D();
+        final var covariance = Matrix.identity(2, 2);
+
+        final var reading = RssiReadingLocated2D.builder(ap, RSSI, position)
+                .rssiStandardDeviation(RSSI_STD)
+                .positionCovariance(covariance)
+                .build();
+
+        assertSame(ap, reading.getSource());
+        assertEquals(RSSI, reading.getRssi(), 0.0);
+        assertSame(position, reading.getPosition());
+        assertEquals(RSSI_STD, reading.getRssiStandardDeviation());
+        assertSame(covariance, reading.getPositionCovariance());
+    }
+
+    /**
+     * The order in which methods are called does not change the result.
+     *
+     * @throws AlgebraException never expected.
+     */
+    @Test
+    void testBuildWhenMethodsCalledInReverseOrder() throws AlgebraException {
+        final var ap = new WifiAccessPoint("bssid", FREQUENCY);
+        final var position = new InhomogeneousPoint2D();
+        final var covariance = Matrix.identity(2, 2);
+
+        final var builder = RssiReadingLocated2D.builder(ap, RSSI, position);
+        builder.positionCovariance(covariance);
+        builder.rssiStandardDeviation(RSSI_STD);
+        final var reading = builder.build();
+
+        assertSame(ap, reading.getSource());
+        assertEquals(RSSI, reading.getRssi(), 0.0);
+        assertSame(position, reading.getPosition());
+        assertEquals(RSSI_STD, reading.getRssiStandardDeviation());
+        assertSame(covariance, reading.getPositionCovariance());
+    }
+
+    /**
+     * Each call to build returns a new instance.
+     */
+    @Test
+    void testBuildTwiceReturnsDifferentInstances() {
+        final var ap = new WifiAccessPoint("bssid", FREQUENCY);
+        final var position = new InhomogeneousPoint2D();
+
+        final var builder = RssiReadingLocated2D.builder(ap, RSSI, position);
+        final var reading1 = builder.build();
+        final var reading2 = builder.build();
+
+        assertNotSame(reading1, reading2);
+    }
+
+    /**
+     * Build returns an instance of the exact class.
+     */
+    @Test
+    void testBuildReturnsExactClass() {
+        final var ap = new WifiAccessPoint("bssid", FREQUENCY);
+        final var position = new InhomogeneousPoint2D();
+
+        final var reading = RssiReadingLocated2D.builder(ap, RSSI, position).build();
+
+        assertEquals(RssiReadingLocated2D.class, reading.getClass());
+    }
+
+    /**
+     * Invalid required values are rejected when building.
+     */
+    @Test
+    void testBuildWhenInvalidRequiredValues() {
+        final var ap = new WifiAccessPoint("bssid", FREQUENCY);
+        final var position = new InhomogeneousPoint2D();
+
+        assertThrows(IllegalArgumentException.class,
+                () -> RssiReadingLocated2D.builder((WifiAccessPoint) null, RSSI, position).build());
+        assertThrows(IllegalArgumentException.class, () -> RssiReadingLocated2D.builder(ap, RSSI, null).build());
+    }
+
+    /**
+     * Invalid optional values are rejected when building.
+     *
+     * @throws AlgebraException never expected.
+     */
+    @Test
+    void testBuildWhenInvalidOptionalValues() throws AlgebraException {
+        final var ap = new WifiAccessPoint("bssid", FREQUENCY);
+        final var position = new InhomogeneousPoint2D();
+        final var wrongRows = new Matrix(3, 2);
+        final var wrongColumns = new Matrix(2, 3);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> RssiReadingLocated2D.builder(ap, RSSI, position).rssiStandardDeviation(0.0).build());
+        assertThrows(IllegalArgumentException.class,
+                () -> RssiReadingLocated2D.builder(ap, RSSI, position).rssiStandardDeviation(-1.0).build());
+        assertThrows(IllegalArgumentException.class,
+                () -> RssiReadingLocated2D.builder(ap, RSSI, position).positionCovariance(wrongRows).build());
+        assertThrows(IllegalArgumentException.class,
+                () -> RssiReadingLocated2D.builder(ap, RSSI, position).positionCovariance(wrongColumns).build());
+    }
+}

@@ -146,61 +146,6 @@ public abstract class RangingRadioSourceEstimator<S extends RadioSource, P exten
     }
 
     /**
-     * Constructor.
-     *
-     * @param initialPosition initial position to start the estimation or radio
-     *                        source position.
-     */
-    protected RangingRadioSourceEstimator(final P initialPosition) {
-        this.initialPosition = initialPosition;
-    }
-
-    /**
-     * Constructor.
-     * Sets radio signal readings belonging to the same radio source.
-     *
-     * @param readings        radio signal readings belonging to the same radio source.
-     * @param initialPosition initial position to start the estimation of radio
-     *                        source position.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    protected RangingRadioSourceEstimator(
-            final List<? extends RangingReadingLocated<S, P>> readings, final P initialPosition) {
-        super(readings);
-        this.initialPosition = initialPosition;
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialPosition initial position to start the estimation of radio
-     *                        source position.
-     * @param listener        listener in charge of attending events raised by this instance.
-     */
-    protected RangingRadioSourceEstimator(
-            final P initialPosition, final RangingRadioSourceEstimatorListener<S, P> listener) {
-        super(listener);
-        this.initialPosition = initialPosition;
-    }
-
-    /**
-     * Constructor.
-     * Sets radio signal ranging readings belonging to the same radio source.
-     *
-     * @param readings        radio signal ranging readings belonging to the same radio source.
-     * @param initialPosition initial position to start the estimation of radio source
-     *                        position.
-     * @param listener        listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    protected RangingRadioSourceEstimator(
-            final List<? extends RangingReadingLocated<S, P>> readings, final P initialPosition,
-            final RangingRadioSourceEstimatorListener<S, P> listener) {
-        super(readings, listener);
-        this.initialPosition = initialPosition;
-    }
-
-    /**
      * Gets initial position to start the non-linear estimation of radio source position.
      * If not defined, a linear solution is found instead.
      *
@@ -478,5 +423,73 @@ public abstract class RangingRadioSourceEstimator<S extends RadioSource, P exten
         }
 
         setPositionsDistancesAndDistanceStandardDeviations(positions, distances, distanceStandardDeviations);
+    }
+
+    /**
+     * Base builder of {@link RangingRadioSourceEstimator} instances. It only stores the provided values; {@link
+     * #build()} creates the estimator with its default values and then calls the setters of the provided values in
+     * a fixed order, so that the order of the calls to the builder does not change the result: estimation flags
+     * first, then readings and initial values, and finally the remaining settings and the listener.
+     *
+     * @param <S> a {@link RadioSource} type.
+     * @param <P> a {@link Point} type.
+     * @param <E> type of estimator being built.
+     * @param <B> type of builder.
+     */
+    public abstract static class Builder<S extends RadioSource,
+            P extends Point<P>,
+            E extends RangingRadioSourceEstimator<S, P>,
+            B extends Builder<S, P, E, B>>
+            extends RadioSourceEstimator.Builder<P, RangingReadingLocated<S, P>,
+                RangingRadioSourceEstimatorListener<S, P>, E, B> {
+
+        /**
+         * Constructor.
+         */
+        Builder() {
+        }
+
+        /**
+         * Sets initial position of the radio source.
+         *
+         * @param initialPosition initial position.
+         * @return this builder.
+         */
+        public B initialPosition(final P initialPosition) {
+            return set(Setting.INITIAL_POSITION, estimator -> estimator.setInitialPosition(initialPosition));
+        }
+
+        /**
+         * Specifies whether a non-linear solver is used to refine the linear solution.
+         *
+         * @param nonLinearSolverEnabled true to use a non-linear solver.
+         * @return this builder.
+         */
+        public B nonLinearSolverEnabled(final boolean nonLinearSolverEnabled) {
+            return set(Setting.NON_LINEAR_SOLVER_ENABLED,
+                    estimator -> estimator.setNonLinearSolverEnabled(nonLinearSolverEnabled));
+        }
+
+        /**
+         * Specifies whether a homogeneous linear solver is used.
+         *
+         * @param homogeneousLinearSolverUsed true to use a homogeneous linear solver.
+         * @return this builder.
+         */
+        public B homogeneousLinearSolverUsed(final boolean homogeneousLinearSolverUsed) {
+            return set(Setting.HOMOGENEOUS_LINEAR_SOLVER_USED,
+                    estimator -> estimator.setHomogeneousLinearSolverUsed(homogeneousLinearSolverUsed));
+        }
+
+        /**
+         * Specifies whether covariances of the reading positions are taken into account.
+         *
+         * @param useReadingPositionCovariances true to use reading position covariances.
+         * @return this builder.
+         */
+        public B useReadingPositionCovariances(final boolean useReadingPositionCovariances) {
+            return set(Setting.USE_READING_POSITION_COVARIANCES,
+                    estimator -> estimator.setUseReadingPositionCovariances(useReadingPositionCovariances));
+        }
     }
 }

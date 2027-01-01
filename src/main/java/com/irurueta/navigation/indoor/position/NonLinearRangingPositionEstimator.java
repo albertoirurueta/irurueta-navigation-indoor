@@ -96,28 +96,6 @@ public abstract class NonLinearRangingPositionEstimator<P extends Point<?>> exte
     }
 
     /**
-     * Constructor.
-     *
-     * @param initialPosition initial position to start position estimation.
-     */
-    protected NonLinearRangingPositionEstimator(final P initialPosition) {
-        this();
-        this.initialPosition = initialPosition;
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialPosition initial position to start position estimation.
-     * @param listener        listener in charge of handling events.
-     */
-    protected NonLinearRangingPositionEstimator(
-            final P initialPosition, final RangingPositionEstimatorListener<P> listener) {
-        this(listener);
-        this.initialPosition = initialPosition;
-    }
-
-    /**
      * Gets initial position to start position estimation.
      * If not defined, centroid of located sources position will be used to start
      * the estimation.
@@ -374,5 +352,88 @@ public abstract class NonLinearRangingPositionEstimator<P extends Point<?>> exte
                 distanceStandardDeviations);
 
         setPositionsDistancesAndDistanceStandardDeviations(positions, distances, distanceStandardDeviations);
+    }
+
+    /**
+     * Base builder of {@link NonLinearRangingPositionEstimator} instances.
+     *
+     * @param <P> a {@link Point} type.
+     * @param <E> type of estimator being built.
+     * @param <B> type of builder.
+     */
+    public abstract static class Builder<P extends Point<?>,
+            E extends NonLinearRangingPositionEstimator<P>,
+            B extends Builder<P, E, B>>
+            extends PositionEstimator.Builder<P, RangingReading<? extends RadioSource>,
+            RangingPositionEstimatorListener<P>, E, B> {
+
+        /**
+         * Sets initialPosition, or null if not provided.
+         */
+        private BuilderSetting<E> initialPosition;
+
+        /**
+         * Sets radioSourcePositionCovarianceUsed, or null if not provided.
+         */
+        private BuilderSetting<E> radioSourcePositionCovarianceUsed;
+
+        /**
+         * Sets fallbackDistanceStandardDeviation, or null if not provided.
+         */
+        private BuilderSetting<E> fallbackDistanceStandardDeviation;
+
+        /**
+         * Constructor.
+         */
+        Builder() {
+        }
+
+        /**
+         * Sets initial position to start position estimation.
+         *
+         * @param initialPosition initial position.
+         * @return this builder.
+         */
+        public B initialPosition(final P initialPosition) {
+            this.initialPosition = estimator -> estimator.setInitialPosition(initialPosition);
+            return self();
+        }
+
+        /**
+         * Specifies whether located radio source position covariance is taken into account.
+         *
+         * @param radioSourcePositionCovarianceUsed true to take radio source position covariance into account.
+         * @return this builder.
+         */
+        public B radioSourcePositionCovarianceUsed(final boolean radioSourcePositionCovarianceUsed) {
+            this.radioSourcePositionCovarianceUsed =
+                    estimator -> estimator.setRadioSourcePositionCovarianceUsed(radioSourcePositionCovarianceUsed);
+            return self();
+        }
+
+        /**
+         * Sets distance standard deviation used when none can be determined.
+         *
+         * @param fallbackDistanceStandardDeviation fallback distance standard deviation.
+         * @return this builder.
+         */
+        public B fallbackDistanceStandardDeviation(final double fallbackDistanceStandardDeviation) {
+            this.fallbackDistanceStandardDeviation =
+                    estimator -> estimator.setFallbackDistanceStandardDeviation(fallbackDistanceStandardDeviation);
+            return self();
+        }
+
+        @Override
+        final void applySettingsBeforeInputs(final E estimator) throws LockedException {
+            if (initialPosition != null) {
+                initialPosition.applyTo(estimator);
+            }
+            if (radioSourcePositionCovarianceUsed != null) {
+                radioSourcePositionCovarianceUsed.applyTo(estimator);
+            }
+            if (fallbackDistanceStandardDeviation != null) {
+                fallbackDistanceStandardDeviation.applyTo(estimator);
+            }
+        }
     }
 }

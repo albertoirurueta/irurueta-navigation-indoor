@@ -86,58 +86,6 @@ public class RangingRadioSourceEstimator2D<S extends RadioSource> extends Rangin
     }
 
     /**
-     * Constructor.
-     *
-     * @param initialPosition initial position to start the estimation or radio
-     *                        source position.
-     */
-    public RangingRadioSourceEstimator2D(final Point2D initialPosition) {
-        super(initialPosition);
-    }
-
-    /**
-     * Constructor.
-     * Sets radio signal readings belonging to the same radio source.
-     *
-     * @param readings        radio signal readings belonging to the same radio source.
-     * @param initialPosition initial position to start the estimation of radio
-     *                        source position.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    public RangingRadioSourceEstimator2D(
-            final List<? extends RangingReadingLocated<S, Point2D>> readings, final Point2D initialPosition) {
-        super(readings, initialPosition);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialPosition initial position to start the estimation of radio
-     *                        source position.
-     * @param listener        listener in charge of attending events raised by this instance.
-     */
-    public RangingRadioSourceEstimator2D(
-            final Point2D initialPosition, final RangingRadioSourceEstimatorListener<S, Point2D> listener) {
-        super(initialPosition, listener);
-    }
-
-    /**
-     * Constructor.
-     * Sets radio signal ranging readings belonging to the same radio source.
-     *
-     * @param readings        radio signal ranging readings belonging to the same radio source.
-     * @param initialPosition initial position to start the estimation of radio source
-     *                        position.
-     * @param listener        listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    public RangingRadioSourceEstimator2D(
-            final List<? extends RangingReadingLocated<S, Point2D>> readings, final Point2D initialPosition,
-            final RangingRadioSourceEstimatorListener<S, Point2D> listener) {
-        super(readings, initialPosition, listener);
-    }
-
-    /**
      * Gets minimum required number of readings to estimate position of radio source,
      * which is 3 readings.
      *
@@ -197,12 +145,21 @@ public class RangingRadioSourceEstimator2D<S extends RadioSource> extends Rangin
         final var estimatedPositionCovariance = getEstimatedPositionCovariance();
 
         if (source instanceof WifiAccessPoint accessPoint) {
-            return new WifiAccessPointLocated2D(accessPoint.getBssid(), accessPoint.getFrequency(),
-                    accessPoint.getSsid(), estimatedPosition, estimatedPositionCovariance);
+            return WifiAccessPointLocated2D.builder(accessPoint.getBssid(), accessPoint.getFrequency(),
+                            estimatedPosition)
+                    .ssid(accessPoint.getSsid())
+                    .positionCovariance(estimatedPositionCovariance)
+                    .build();
         } else if (source instanceof Beacon beacon) {
-            return new BeaconLocated2D(beacon.getIdentifiers(), beacon.getTransmittedPower(), beacon.getFrequency(),
-                    beacon.getBluetoothAddress(), beacon.getBeaconTypeCode(), beacon.getManufacturer(),
-                    beacon.getServiceUuid(), beacon.getBluetoothName(), estimatedPosition, estimatedPositionCovariance);
+            return BeaconLocated2D.builder(beacon.getIdentifiers(), beacon.getTransmittedPower(), estimatedPosition)
+                    .frequency(beacon.getFrequency())
+                    .bluetoothAddress(beacon.getBluetoothAddress())
+                    .beaconTypeCode(beacon.getBeaconTypeCode())
+                    .manufacturer(beacon.getManufacturer())
+                    .serviceUuid(beacon.getServiceUuid())
+                    .bluetoothName(beacon.getBluetoothName())
+                    .positionCovariance(estimatedPositionCovariance)
+                    .build();
         } else {
             return null;
         }
@@ -284,6 +241,42 @@ public class RangingRadioSourceEstimator2D<S extends RadioSource> extends Rangin
         if (nonLinearSolver != null && nonLinearSolverEnabled) {
             nonLinearSolver.setPositionsDistancesAndStandardDeviations(positionsArray, distancesArray,
                     distanceStandardDeviationsArray);
+        }
+    }
+
+    /**
+     * Creates a builder of {@link RangingRadioSourceEstimator2D} instances.
+     *
+     * @param <S> a {@link RadioSource} type.
+     * @return a new builder.
+     */
+    public static <S extends RadioSource> Builder<S> builder() {
+        return new Builder<>();
+    }
+
+    /**
+     * Builder of {@link RangingRadioSourceEstimator2D} instances.
+     *
+     * @param <S> a {@link RadioSource} type.
+     */
+    public static final class Builder<S extends RadioSource>
+            extends RangingRadioSourceEstimator.Builder<S, Point2D,
+            RangingRadioSourceEstimator2D<S>, Builder<S>> {
+
+        /**
+         * Constructor.
+         */
+        private Builder() {
+        }
+
+        @Override
+        Builder<S> self() {
+            return this;
+        }
+
+        @Override
+        RangingRadioSourceEstimator2D<S> create() {
+            return new RangingRadioSourceEstimator2D<>();
         }
     }
 }

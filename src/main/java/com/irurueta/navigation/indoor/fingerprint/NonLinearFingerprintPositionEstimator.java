@@ -35,7 +35,9 @@ import com.irurueta.numerical.fitting.LevenbergMarquardtMultiDimensionFunctionEv
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Base class for position estimators based on located fingerprints containing only
@@ -219,60 +221,6 @@ public abstract class NonLinearFingerprintPositionEstimator<P extends Point<?>> 
             final List<? extends RadioSourceLocated<P>> sources,
             final FingerprintPositionEstimatorListener<P> listener) {
         super(locatedFingerprints, fingerprint, sources, listener);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param locatedFingerprints located fingerprints containing RSSI readings.
-     * @param fingerprint         fingerprint containing readings at an unknown location
-     *                            for provided located fingerprints.
-     * @param sources             located radio sources.
-     * @param initialPosition     initial position to start the solving algorithm or null.
-     * @throws IllegalArgumentException if provided non located fingerprint is null,
-     *                                  located fingerprints value is null or there are not enough fingerprints or
-     *                                  readings within provided fingerprints (for 2D position estimation at least 2
-     *                                  located total readings are required among all fingerprints, for example 2
-     *                                  readings are required in a single fingerprint, or at least 2 fingerprints at
-     *                                  different locations containing a single reading are required. For 3D position
-     *                                  estimation 3 located total readings are required among all fingerprints).
-     */
-    protected NonLinearFingerprintPositionEstimator(
-            final List<? extends RssiFingerprintLocated<? extends RadioSource,
-                    ? extends RssiReading<? extends RadioSource>, P>> locatedFingerprints,
-            final RssiFingerprint<? extends RadioSource,
-                    ? extends RssiReading<? extends RadioSource>> fingerprint,
-            final List<? extends RadioSourceLocated<P>> sources, P initialPosition) {
-        super(locatedFingerprints, fingerprint, sources);
-        mInitialPosition = initialPosition;
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param locatedFingerprints located fingerprints containing RSSI readings.
-     * @param fingerprint         fingerprint containing readings at an unknown location
-     *                            for provided located fingerprints.
-     * @param sources             located radio sources.
-     * @param initialPosition     initial position to start the solving algorithm or null.
-     * @param listener            listener in charge of handling events.
-     * @throws IllegalArgumentException if provided non located fingerprint is null,
-     *                                  located fingerprints value is null or there are not enough fingerprints or
-     *                                  readings within provided fingerprints (for 2D position estimation at least 2
-     *                                  located total readings are required among all fingerprints, for example 2
-     *                                  readings are required in a single fingerprint, or at least 2 fingerprints at
-     *                                  different locations containing a single reading are required. For 3D position
-     *                                  estimation 3 located total readings are required among all fingerprints).
-     */
-    protected NonLinearFingerprintPositionEstimator(
-            final List<? extends RssiFingerprintLocated<? extends RadioSource,
-                    ? extends RssiReading<? extends RadioSource>, P>> locatedFingerprints,
-            final RssiFingerprint<? extends RadioSource,
-                    ? extends RssiReading<? extends RadioSource>> fingerprint,
-            final List<? extends RadioSourceLocated<P>> sources, P initialPosition,
-            final FingerprintPositionEstimatorListener<P> listener) {
-        super(locatedFingerprints, fingerprint, sources, listener);
-        mInitialPosition = initialPosition;
     }
 
     /**
@@ -1084,6 +1032,317 @@ public abstract class NonLinearFingerprintPositionEstimator<P extends Point<?>> 
             mFitter.setInputData(x, y, standardDeviations);
         } catch (final AlgebraException e) {
             throw new FittingException(e);
+        }
+    }
+
+    /**
+     * Builder of {@link NonLinearFingerprintPositionEstimator} instances. Methods only store values; {@link
+     * #build()} creates the estimator and calls its setters in a fixed order, so that the order in which the
+     * methods of this builder are called does not matter.
+     *
+     * @param <P> type of point.
+     * @param <E> type of estimator being built.
+     * @param <B> type of builder.
+     */
+    public abstract static class Builder<P extends Point<?>,
+            E extends NonLinearFingerprintPositionEstimator<P>,
+            B extends Builder<P, E, B>> {
+
+        /**
+         * Calls to setters of the provided values, iterated in the order in which they must be made.
+         */
+        private final Map<Setting, BuilderSetting<E>> settings = new EnumMap<>(Setting.class);
+
+        /**
+         * Constructor.
+         */
+        Builder() {
+        }
+
+        /**
+         * Sets located fingerprints used to estimate the position.
+         *
+         * @param locatedFingerprints located fingerprints.
+         * @return this builder.
+         */
+        public B locatedFingerprints(
+                final List<? extends RssiFingerprintLocated<? extends RadioSource,
+                        ? extends RssiReading<? extends RadioSource>, P>> locatedFingerprints) {
+            return set(Setting.LOCATED_FINGERPRINTS,
+                    estimator -> estimator.setLocatedFingerprints(locatedFingerprints));
+        }
+
+        /**
+         * Sets fingerprint containing the readings measured at the position to be estimated.
+         *
+         * @param fingerprint fingerprint.
+         * @return this builder.
+         */
+        public B fingerprint(
+                final RssiFingerprint<? extends RadioSource,
+                        ? extends RssiReading<? extends RadioSource>> fingerprint) {
+            return set(Setting.FINGERPRINT, estimator -> estimator.setFingerprint(fingerprint));
+        }
+
+        /**
+         * Sets located radio sources whose readings are contained in the fingerprints.
+         *
+         * @param sources located radio sources.
+         * @return this builder.
+         */
+        public B sources(final List<? extends RadioSourceLocated<P>> sources) {
+            return set(Setting.SOURCES, estimator -> estimator.setSources(sources));
+        }
+
+        /**
+         * Sets initial position used to start the estimation.
+         *
+         * @param initialPosition initial position, or null to compute it from the nearest fingerprints.
+         * @return this builder.
+         */
+        public B initialPosition(final P initialPosition) {
+            return set(Setting.INITIAL_POSITION, estimator -> estimator.setInitialPosition(initialPosition));
+        }
+
+        /**
+         * Sets minimum and maximum number of nearest fingerprints to search. Both values are validated together.
+         *
+         * @param minNearestFingerprints minimum number of nearest fingerprints.
+         * @param maxNearestFingerprints maximum number of nearest fingerprints, or a negative value for no limit.
+         * @return this builder.
+         */
+        public B minMaxNearestFingerprints(final int minNearestFingerprints, final int maxNearestFingerprints) {
+            return set(Setting.MIN_MAX_NEAREST_FINGERPRINTS, estimator -> estimator.setMinMaxNearestFingerprints(
+                    minNearestFingerprints, maxNearestFingerprints));
+        }
+
+        /**
+         * Sets path-loss exponent used for the radio sources which do not provide one.
+         *
+         * @param pathLossExponent path-loss exponent. It is typically 2.0.
+         * @return this builder.
+         */
+        public B pathLossExponent(final double pathLossExponent) {
+            return set(Setting.PATH_LOSS_EXPONENT, estimator -> estimator.setPathLossExponent(pathLossExponent));
+        }
+
+        /**
+         * Specifies whether the path-loss exponent of each radio source is used when the source provides it.
+         *
+         * @param useSourcesPathLossExponentWhenAvailable true to use the path-loss exponent of the sources.
+         * @return this builder.
+         */
+        public B useSourcesPathLossExponentWhenAvailable(final boolean useSourcesPathLossExponentWhenAvailable) {
+            return set(Setting.USE_SOURCES_PATH_LOSS_EXPONENT_WHEN_AVAILABLE,
+                    estimator -> estimator.setUseSourcesPathLossExponentWhenAvailable(
+                            useSourcesPathLossExponentWhenAvailable));
+        }
+
+        /**
+         * Specifies whether nearest fingerprints are searched after removing the mean received power of their
+         * readings.
+         *
+         * @param useNoMeanNearestFingerprintFinder true to use the finder which removes means.
+         * @return this builder.
+         */
+        public B useNoMeanNearestFingerprintFinder(final boolean useNoMeanNearestFingerprintFinder) {
+            return set(Setting.USE_NO_MEAN_NEAREST_FINGERPRINT_FINDER,
+                    estimator -> estimator.setUseNoMeanNearestFingerprintFinder(useNoMeanNearestFingerprintFinder));
+        }
+
+        /**
+         * Specifies whether the mean received power is removed from the fingerprint readings.
+         *
+         * @param meansFromFingerprintReadingsRemoved true to remove means.
+         * @return this builder.
+         */
+        public B meansFromFingerprintReadingsRemoved(final boolean meansFromFingerprintReadingsRemoved) {
+            return set(Setting.MEANS_FROM_FINGERPRINT_READINGS_REMOVED,
+                    estimator -> estimator.setMeansFromFingerprintReadingsRemoved(meansFromFingerprintReadingsRemoved));
+        }
+
+        /**
+         * Sets standard deviation of RSSI readings used when it cannot be determined otherwise.
+         *
+         * @param fallbackRssiStandardDeviation fallback RSSI standard deviation.
+         * @return this builder.
+         */
+        public B fallbackRssiStandardDeviation(final double fallbackRssiStandardDeviation) {
+            return set(Setting.FALLBACK_RSSI_STANDARD_DEVIATION,
+                    estimator -> estimator.setFallbackRssiStandardDeviation(fallbackRssiStandardDeviation));
+        }
+
+        /**
+         * Specifies whether RSSI standard deviation of fingerprint readings is propagated.
+         *
+         * @param fingerprintRssiStandardDeviationPropagated true to propagate it.
+         * @return this builder.
+         */
+        public B fingerprintRssiStandardDeviationPropagated(final boolean fingerprintRssiStandardDeviationPropagated) {
+            return set(Setting.FINGERPRINT_RSSI_STANDARD_DEVIATION_PROPAGATED,
+                    estimator -> estimator.setFingerprintRssiStandardDeviationPropagated(
+                            fingerprintRssiStandardDeviationPropagated));
+        }
+
+        /**
+         * Specifies whether path-loss exponent standard deviation of radio sources is propagated.
+         *
+         * @param pathlossExponentStandardDeviationPropagated true to propagate it.
+         * @return this builder.
+         */
+        public B pathlossExponentStandardDeviationPropagated(
+                final boolean pathlossExponentStandardDeviationPropagated) {
+            return set(Setting.PATHLOSS_EXPONENT_STANDARD_DEVIATION_PROPAGATED,
+                    estimator -> estimator.setPathlossExponentStandardDeviationPropagated(
+                            pathlossExponentStandardDeviationPropagated));
+        }
+
+        /**
+         * Specifies whether position covariance of located fingerprints is propagated.
+         *
+         * @param fingerprintPositionCovariancePropagated true to propagate it.
+         * @return this builder.
+         */
+        public B fingerprintPositionCovariancePropagated(final boolean fingerprintPositionCovariancePropagated) {
+            return set(Setting.FINGERPRINT_POSITION_COVARIANCE_PROPAGATED,
+                    estimator -> estimator.setFingerprintPositionCovariancePropagated(
+                            fingerprintPositionCovariancePropagated));
+        }
+
+        /**
+         * Specifies whether position covariance of radio sources is propagated.
+         *
+         * @param radioSourcePositionCovariancePropagated true to propagate it.
+         * @return this builder.
+         */
+        public B radioSourcePositionCovariancePropagated(final boolean radioSourcePositionCovariancePropagated) {
+            return set(Setting.RADIO_SOURCE_POSITION_COVARIANCE_PROPAGATED,
+                    estimator -> estimator.setRadioSourcePositionCovariancePropagated(
+                            radioSourcePositionCovariancePropagated));
+        }
+
+        /**
+         * Sets listener in charge of attending events raised by the estimator.
+         *
+         * @param listener listener.
+         * @return this builder.
+         */
+        public B listener(final FingerprintPositionEstimatorListener<P> listener) {
+            return set(Setting.LISTENER, estimator -> estimator.setListener(listener));
+        }
+
+        /**
+         * Builds a new estimator with the values provided to this builder. Values which have not been provided keep
+         * their defaults. It can be called more than once, returning a new instance each time.
+         *
+         * @return a new estimator.
+         * @throws IllegalArgumentException if any of the provided values is rejected by the estimator: null or not
+         *                                  enough located fingerprints, a null fingerprint, null sources, an
+         *                                  invalid minimum or maximum number of nearest fingerprints, or a too
+         *                                  small fallback RSSI standard deviation.
+         */
+        public E build() {
+            final var estimator = create();
+            try {
+                for (final var call : settings.values()) {
+                    call.applyTo(estimator);
+                }
+            } catch (final LockedException ignored) {
+                // never happens
+            }
+            return estimator;
+        }
+
+        /**
+         * Gets this builder.
+         *
+         * @return this builder.
+         */
+        abstract B self();
+
+        /**
+         * Creates an estimator with default values.
+         *
+         * @return a new estimator.
+         */
+        abstract E create();
+
+        /**
+         * Stores a call to a setter, replacing any previous call for the same value.
+         *
+         * @param setting value being set.
+         * @param call call to the setter.
+         * @return this builder.
+         */
+        private B set(final Setting setting, final BuilderSetting<E> call) {
+            settings.put(setting, call);
+            return self();
+        }
+
+        /**
+         * Values that can be provided to the builder, declared in the order in which their setters are called.
+         */
+        private enum Setting {
+            /**
+             * Located fingerprints.
+             */
+            LOCATED_FINGERPRINTS,
+            /**
+             * Fingerprint.
+             */
+            FINGERPRINT,
+            /**
+             * Sources.
+             */
+            SOURCES,
+            /**
+             * Initial position.
+             */
+            INITIAL_POSITION,
+            /**
+             * Min max nearest fingerprints.
+             */
+            MIN_MAX_NEAREST_FINGERPRINTS,
+            /**
+             * Path loss exponent.
+             */
+            PATH_LOSS_EXPONENT,
+            /**
+             * Use sources path loss exponent when available.
+             */
+            USE_SOURCES_PATH_LOSS_EXPONENT_WHEN_AVAILABLE,
+            /**
+             * Use no mean nearest fingerprint finder.
+             */
+            USE_NO_MEAN_NEAREST_FINGERPRINT_FINDER,
+            /**
+             * Means from fingerprint readings removed.
+             */
+            MEANS_FROM_FINGERPRINT_READINGS_REMOVED,
+            /**
+             * Fallback rssi standard deviation.
+             */
+            FALLBACK_RSSI_STANDARD_DEVIATION,
+            /**
+             * Fingerprint rssi standard deviation propagated.
+             */
+            FINGERPRINT_RSSI_STANDARD_DEVIATION_PROPAGATED,
+            /**
+             * Pathloss exponent standard deviation propagated.
+             */
+            PATHLOSS_EXPONENT_STANDARD_DEVIATION_PROPAGATED,
+            /**
+             * Fingerprint position covariance propagated.
+             */
+            FINGERPRINT_POSITION_COVARIANCE_PROPAGATED,
+            /**
+             * Radio source position covariance propagated.
+             */
+            RADIO_SOURCE_POSITION_COVARIANCE_PROPAGATED,
+            /**
+             * Listener.
+             */
+            LISTENER
         }
     }
 }

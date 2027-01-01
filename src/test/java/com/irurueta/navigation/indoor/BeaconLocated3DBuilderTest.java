@@ -1,0 +1,240 @@
+/*
+ * Copyright (C) 2026 Alberto Irurueta Carro (alberto@irurueta.com)
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *         http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.irurueta.navigation.indoor;
+
+import com.irurueta.algebra.Matrix;
+import com.irurueta.algebra.WrongSizeException;
+import com.irurueta.geometry.InhomogeneousPoint3D;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ * Tests of the builder of {@link BeaconLocated3D}.
+ */
+class BeaconLocated3DBuilderTest {
+
+    /**
+     * Transmitted power expressed in dBm.
+     */
+    private static final double TRANSMITTED_POWER = -50.0;
+
+    /**
+     * Frequency expressed in Hz.
+     */
+    private static final double FREQUENCY = 5.0e9;
+
+    /**
+     * Bluetooth address.
+     */
+    private static final String BLUETOOTH_ADDRESS = "address";
+
+    /**
+     * Beacon type code.
+     */
+    private static final int BEACON_TYPE_CODE = 1;
+
+    /**
+     * Manufacturer code.
+     */
+    private static final int MANUFACTURER = 2;
+
+    /**
+     * Service UUID.
+     */
+    private static final int SERVICE_UUID = 3;
+
+    /**
+     * Bluetooth name.
+     */
+    private static final String BLUETOOTH_NAME = "name";
+
+    /**
+     * Negative value rejected as a frequency or standard deviation.
+     */
+    private static final double NEGATIVE = -1.0;
+
+    /**
+     * Checks that only giving the required values is equivalent to the shortest constructor.
+     */
+    @Test
+    void testBuildWithRequiredValuesOnly() {
+        final var identifiers = createIdentifiers();
+        final var position = new InhomogeneousPoint3D(1.0, 2.0, 3.0);
+
+        final var result = BeaconLocated3D.builder(identifiers, TRANSMITTED_POWER, position)
+                .build();
+        final var expected = new BeaconLocated3D(identifiers, TRANSMITTED_POWER, position);
+
+        assertSameValues(expected, result);
+        assertEquals(expected, result);
+        assertEquals(expected.hashCode(), result.hashCode());
+    }
+
+    /**
+     * Checks that every builder method reaches its getter.
+     *
+     * @throws WrongSizeException never expected.
+     */
+    @Test
+    void testBuildWithAllValues() throws WrongSizeException {
+        final var identifiers = createIdentifiers();
+        final var position = new InhomogeneousPoint3D(1.0, 2.0, 3.0);
+        final var covariance = new Matrix(3, 3);
+
+        final var result = BeaconLocated3D.builder(identifiers, TRANSMITTED_POWER, position)
+                .frequency(FREQUENCY)
+                .bluetoothAddress(BLUETOOTH_ADDRESS)
+                .beaconTypeCode(BEACON_TYPE_CODE)
+                .manufacturer(MANUFACTURER)
+                .serviceUuid(SERVICE_UUID)
+                .bluetoothName(BLUETOOTH_NAME)
+                .positionCovariance(covariance)
+                .build();
+
+        assertEquals(identifiers, result.getIdentifiers());
+        assertEquals(TRANSMITTED_POWER, result.getTransmittedPower(), 0.0);
+        assertSame(position, result.getPosition());
+        assertEquals(FREQUENCY, result.getFrequency(), 0.0);
+        assertEquals(BLUETOOTH_ADDRESS, result.getBluetoothAddress());
+        assertEquals(BEACON_TYPE_CODE, result.getBeaconTypeCode());
+        assertEquals(MANUFACTURER, result.getManufacturer());
+        assertEquals(SERVICE_UUID, result.getServiceUuid());
+        assertEquals(BLUETOOTH_NAME, result.getBluetoothName());
+        assertSame(covariance, result.getPositionCovariance());
+    }
+
+    /**
+     * Checks that values rejected by the constructor are rejected when building.
+     *
+     * @throws WrongSizeException never expected.
+     */
+    @Test
+    void testBuildWithInvalidValues() throws WrongSizeException {
+        final var identifiers = createIdentifiers();
+        final var position = new InhomogeneousPoint3D(1.0, 2.0, 3.0);
+        final var badRows = new Matrix(4, 3);
+        final var badColumns = new Matrix(3, 4);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> BeaconLocated3D.builder(null, TRANSMITTED_POWER, position).build());
+        assertThrows(IllegalArgumentException.class,
+                () -> BeaconLocated3D.builder(identifiers, TRANSMITTED_POWER, position)
+                        .frequency(NEGATIVE).build());
+        assertThrows(IllegalArgumentException.class,
+                () -> BeaconLocated3D.builder(identifiers, TRANSMITTED_POWER, null).build());
+        assertThrows(IllegalArgumentException.class,
+                () -> BeaconLocated3D.builder(identifiers, TRANSMITTED_POWER, position)
+                        .positionCovariance(badRows).build());
+        assertThrows(IllegalArgumentException.class,
+                () -> BeaconLocated3D.builder(identifiers, TRANSMITTED_POWER, position)
+                        .positionCovariance(badColumns).build());
+    }
+
+    /**
+     * Checks that the order of the calls does not change the result.
+     *
+     * @throws WrongSizeException never expected.
+     */
+    @Test
+    void testBuildDoesNotDependOnCallOrder() throws WrongSizeException {
+        final var identifiers = createIdentifiers();
+        final var position = new InhomogeneousPoint3D(1.0, 2.0, 3.0);
+        final var covariance = new Matrix(3, 3);
+
+        final var result1 = BeaconLocated3D.builder(identifiers, TRANSMITTED_POWER, position)
+                .frequency(FREQUENCY)
+                .bluetoothAddress(BLUETOOTH_ADDRESS)
+                .beaconTypeCode(BEACON_TYPE_CODE)
+                .manufacturer(MANUFACTURER)
+                .serviceUuid(SERVICE_UUID)
+                .bluetoothName(BLUETOOTH_NAME)
+                .positionCovariance(covariance)
+                .build();
+        final var result2 = BeaconLocated3D.builder(identifiers, TRANSMITTED_POWER, position)
+                .positionCovariance(covariance)
+                .bluetoothName(BLUETOOTH_NAME)
+                .serviceUuid(SERVICE_UUID)
+                .manufacturer(MANUFACTURER)
+                .beaconTypeCode(BEACON_TYPE_CODE)
+                .bluetoothAddress(BLUETOOTH_ADDRESS)
+                .frequency(FREQUENCY)
+                .build();
+
+        assertSameValues(result1, result2);
+    }
+
+    /**
+     * Checks that every call to build creates a new instance.
+     */
+    @Test
+    void testBuildReturnsDifferentInstances() {
+        final var identifiers = createIdentifiers();
+        final var position = new InhomogeneousPoint3D(1.0, 2.0, 3.0);
+
+        final var builder = BeaconLocated3D.builder(identifiers, TRANSMITTED_POWER, position);
+
+        assertNotSame(builder.build(), builder.build());
+    }
+
+    /**
+     * Checks that the built instance has the exact expected class.
+     */
+    @Test
+    void testBuildReturnsExactClass() {
+        final var identifiers = createIdentifiers();
+        final var position = new InhomogeneousPoint3D(1.0, 2.0, 3.0);
+
+        final var result = BeaconLocated3D.builder(identifiers, TRANSMITTED_POWER, position).build();
+
+        assertEquals(BeaconLocated3D.class, result.getClass());
+    }
+
+    /**
+     * Checks that all getters of both instances return the same values.
+     *
+     * @param expected instance having the expected values.
+     * @param actual   instance to be checked.
+     */
+    private static void assertSameValues(final BeaconLocated3D expected, final BeaconLocated3D actual) {
+        assertEquals(expected.getIdentifiers(), actual.getIdentifiers());
+        assertEquals(expected.getId1(), actual.getId1());
+        assertEquals(expected.getId2(), actual.getId2());
+        assertEquals(expected.getId3(), actual.getId3());
+        assertEquals(expected.getTransmittedPower(), actual.getTransmittedPower(), 0.0);
+        assertEquals(expected.getBluetoothAddress(), actual.getBluetoothAddress());
+        assertEquals(expected.getBeaconTypeCode(), actual.getBeaconTypeCode());
+        assertEquals(expected.getManufacturer(), actual.getManufacturer());
+        assertEquals(expected.getServiceUuid(), actual.getServiceUuid());
+        assertEquals(expected.getBluetoothName(), actual.getBluetoothName());
+        assertEquals(expected.getFrequency(), actual.getFrequency(), 0.0);
+        assertEquals(expected.getPosition(), actual.getPosition());
+        assertEquals(expected.getPositionCovariance(), actual.getPositionCovariance());
+        assertEquals(expected.getType(), actual.getType());
+    }
+
+    /**
+     * Creates the identifiers of a beacon.
+     *
+     * @return a list of identifiers.
+     */
+    private static List<BeaconIdentifier> createIdentifiers() {
+        return List.of(BeaconIdentifier.fromInt(1), BeaconIdentifier.fromInt(2),
+                BeaconIdentifier.fromInt(3));
+    }
+}

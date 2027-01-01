@@ -243,163 +243,6 @@ class RANSACRobustRangingRadioSourceEstimator3DTest implements
                 (List<RangingReadingLocated3D<WifiAccessPoint>>) null, this));
         assertThrows(IllegalArgumentException.class, () -> new RANSACRobustRangingRadioSourceEstimator3D<>(
                 wrongReadings, this));
-
-        // test constructor with initial position
-        final var initialPosition = new InhomogeneousPoint3D(
-                randomizer.nextDouble(MIN_POS, MAX_POS),
-                randomizer.nextDouble(MIN_POS, MAX_POS),
-                randomizer.nextDouble(MIN_POS, MAX_POS));
-        estimator = new RANSACRobustRangingRadioSourceEstimator3D<>(initialPosition);
-
-        // check default values
-        assertEquals(RANSACRobustRangingRadioSourceEstimator3D.DEFAULT_THRESHOLD, estimator.getThreshold(), 0.0);
-        assertEquals(RANSACRobustRangingRadioSourceEstimator3D.DEFAULT_COMPUTE_AND_KEEP_INLIERS,
-                estimator.isComputeAndKeepInliersEnabled());
-        assertEquals(RANSACRobustRangingRadioSourceEstimator3D.DEFAULT_COMPUTE_AND_KEEP_RESIDUALS,
-                estimator.isComputeAndKeepResidualsEnabled());
-        assertEquals(RobustEstimatorMethod.RANSAC, estimator.getMethod());
-        assertEquals(4, estimator.getMinReadings());
-        assertEquals(4, estimator.getPreliminarySubsetSize());
-        assertEquals(3, estimator.getNumberOfDimensions());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedRadioSource());
-        assertSame(initialPosition, estimator.getInitialPosition());
-        assertFalse(estimator.isLocked());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_PROGRESS_DELTA, estimator.getProgressDelta(), 0.0);
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_CONFIDENCE, estimator.getConfidence(), 0.0);
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_MAX_ITERATIONS, estimator.getMaxIterations());
-        assertNull(estimator.getInliersData());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_REFINE_RESULT, estimator.isResultRefined());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_KEEP_COVARIANCE, estimator.isCovarianceKept());
-        assertNull(estimator.getReadings());
-        assertNull(estimator.getListener());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_USE_READING_POSITION_COVARIANCES,
-                estimator.getUseReadingPositionCovariance());
-        assertFalse(estimator.isReady());
-        assertNull(estimator.getQualityScores());
-        assertNull(estimator.getCovariance());
-        assertNull(estimator.getEstimatedPositionCovariance());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedRadioSource());
-        assertTrue(estimator.isHomogeneousLinearSolverUsed());
-
-        // test constructor with readings and initial position
-        estimator = new RANSACRobustRangingRadioSourceEstimator3D<>(readings, initialPosition);
-
-        // check default values
-        assertEquals(RANSACRobustRangingRadioSourceEstimator3D.DEFAULT_THRESHOLD, estimator.getThreshold(), 0.0);
-        assertEquals(RANSACRobustRangingRadioSourceEstimator3D.DEFAULT_COMPUTE_AND_KEEP_INLIERS,
-                estimator.isComputeAndKeepInliersEnabled());
-        assertEquals(RANSACRobustRangingRadioSourceEstimator3D.DEFAULT_COMPUTE_AND_KEEP_RESIDUALS,
-                estimator.isComputeAndKeepResidualsEnabled());
-        assertEquals(RobustEstimatorMethod.RANSAC, estimator.getMethod());
-        assertEquals(4, estimator.getMinReadings());
-        assertEquals(4, estimator.getPreliminarySubsetSize());
-        assertEquals(3, estimator.getNumberOfDimensions());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedRadioSource());
-        assertSame(initialPosition, estimator.getInitialPosition());
-        assertFalse(estimator.isLocked());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_PROGRESS_DELTA, estimator.getProgressDelta(), 0.0);
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_CONFIDENCE, estimator.getConfidence(), 0.0);
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_MAX_ITERATIONS, estimator.getMaxIterations());
-        assertNull(estimator.getInliersData());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_REFINE_RESULT, estimator.isResultRefined());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_KEEP_COVARIANCE, estimator.isCovarianceKept());
-        assertSame(readings, estimator.getReadings());
-        assertNull(estimator.getListener());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_USE_READING_POSITION_COVARIANCES,
-                estimator.getUseReadingPositionCovariance());
-        assertTrue(estimator.isReady());
-        assertNull(estimator.getQualityScores());
-        assertNull(estimator.getCovariance());
-        assertNull(estimator.getEstimatedPositionCovariance());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedRadioSource());
-        assertTrue(estimator.isHomogeneousLinearSolverUsed());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new RANSACRobustRangingRadioSourceEstimator3D<>(
-                null, initialPosition));
-        assertThrows(IllegalArgumentException.class, () -> new RANSACRobustRangingRadioSourceEstimator3D<>(
-                wrongReadings, initialPosition));
-
-        // test constructor with initial position and listener
-        estimator = new RANSACRobustRangingRadioSourceEstimator3D<>(initialPosition, this);
-
-        // check default values
-        assertEquals(RANSACRobustRangingRadioSourceEstimator3D.DEFAULT_THRESHOLD, estimator.getThreshold(), 0.0);
-        assertEquals(RANSACRobustRangingRadioSourceEstimator3D.DEFAULT_COMPUTE_AND_KEEP_INLIERS,
-                estimator.isComputeAndKeepInliersEnabled());
-        assertEquals(RANSACRobustRangingRadioSourceEstimator3D.DEFAULT_COMPUTE_AND_KEEP_RESIDUALS,
-                estimator.isComputeAndKeepResidualsEnabled());
-        assertEquals(RobustEstimatorMethod.RANSAC, estimator.getMethod());
-        assertEquals(4, estimator.getMinReadings());
-        assertEquals(4, estimator.getPreliminarySubsetSize());
-        assertEquals(3, estimator.getNumberOfDimensions());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedRadioSource());
-        assertSame(initialPosition, estimator.getInitialPosition());
-        assertFalse(estimator.isLocked());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_PROGRESS_DELTA, estimator.getProgressDelta(), 0.0);
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_CONFIDENCE, estimator.getConfidence(), 0.0);
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_MAX_ITERATIONS, estimator.getMaxIterations());
-        assertNull(estimator.getInliersData());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_REFINE_RESULT, estimator.isResultRefined());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_KEEP_COVARIANCE, estimator.isCovarianceKept());
-        assertNull(estimator.getReadings());
-        assertSame(this, estimator.getListener());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_USE_READING_POSITION_COVARIANCES,
-                estimator.getUseReadingPositionCovariance());
-        assertFalse(estimator.isReady());
-        assertNull(estimator.getQualityScores());
-        assertNull(estimator.getCovariance());
-        assertNull(estimator.getEstimatedPositionCovariance());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedRadioSource());
-        assertTrue(estimator.isHomogeneousLinearSolverUsed());
-
-        // test constructor with readings, initial position and listener
-        estimator = new RANSACRobustRangingRadioSourceEstimator3D<>(readings, initialPosition, this);
-
-        // check default values
-        assertEquals(RANSACRobustRangingRadioSourceEstimator3D.DEFAULT_THRESHOLD, estimator.getThreshold(),
-                0.0);
-        assertEquals(RANSACRobustRangingRadioSourceEstimator3D.DEFAULT_COMPUTE_AND_KEEP_INLIERS,
-                estimator.isComputeAndKeepInliersEnabled());
-        assertEquals(RANSACRobustRangingRadioSourceEstimator3D.DEFAULT_COMPUTE_AND_KEEP_RESIDUALS,
-                estimator.isComputeAndKeepResidualsEnabled());
-        assertEquals(RobustEstimatorMethod.RANSAC, estimator.getMethod());
-        assertEquals(4, estimator.getMinReadings());
-        assertEquals(4, estimator.getPreliminarySubsetSize());
-        assertEquals(3, estimator.getNumberOfDimensions());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedRadioSource());
-        assertSame(initialPosition, estimator.getInitialPosition());
-        assertFalse(estimator.isLocked());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_PROGRESS_DELTA, estimator.getProgressDelta(), 0.0);
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_CONFIDENCE, estimator.getConfidence(), 0.0);
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_MAX_ITERATIONS, estimator.getMaxIterations());
-        assertNull(estimator.getInliersData());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_REFINE_RESULT, estimator.isResultRefined());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_KEEP_COVARIANCE, estimator.isCovarianceKept());
-        assertSame(readings, estimator.getReadings());
-        assertSame(this, estimator.getListener());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_USE_READING_POSITION_COVARIANCES,
-                estimator.getUseReadingPositionCovariance());
-        assertTrue(estimator.isReady());
-        assertNull(estimator.getQualityScores());
-        assertNull(estimator.getCovariance());
-        assertNull(estimator.getEstimatedPositionCovariance());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedRadioSource());
-        assertTrue(estimator.isHomogeneousLinearSolverUsed());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new RANSACRobustRangingRadioSourceEstimator3D<>(
-                null, initialPosition, this));
-        assertThrows(IllegalArgumentException.class, () -> new RANSACRobustRangingRadioSourceEstimator3D<>(
-                wrongReadings, initialPosition, this));
     }
 
     @Test
@@ -890,7 +733,6 @@ class RANSACRobustRangingRadioSourceEstimator3DTest implements
 
         assertTrue(numValidPosition > 0);
 
-
         final var format = NumberFormat.getPercentInstance();
         var formattedConfidence = format.format(positionStdConfidence);
         LOGGER.log(Level.INFO, MessageFormat.format("Position standard deviation {0} meters ({1} confidence)",
@@ -1077,8 +919,8 @@ class RANSACRobustRangingRadioSourceEstimator3DTest implements
                         readingsPositions[i]));
             }
 
-            final var estimator = new RANSACRobustRangingRadioSourceEstimator3D<>(readings, accessPointPosition,
-                    this);
+            final var estimator = new RANSACRobustRangingRadioSourceEstimator3D<>(readings, this);
+            estimator.setInitialPosition(accessPointPosition);
 
             estimator.setResultRefined(true);
 
@@ -1313,8 +1155,10 @@ class RANSACRobustRangingRadioSourceEstimator3DTest implements
                         INLIER_ERROR_STD * INLIER_ERROR_STD,
                         INLIER_ERROR_STD * INLIER_ERROR_STD});
 
-                readings.add(new RangingReadingLocated3D<>(accessPoint, distance + error, readingsPositions[i],
-                        INLIER_ERROR_STD, positionCovariance));
+                readings.add(RangingReadingLocated3D.builder(accessPoint, distance + error, readingsPositions[i])
+                        .distanceStandardDeviation(INLIER_ERROR_STD)
+                        .positionCovariance(positionCovariance)
+                        .build());
             }
 
             final var estimator = new RANSACRobustRangingRadioSourceEstimator3D<>(readings, this);

@@ -243,8 +243,39 @@ sequential estimator are split and forwarded to whichever inner stage uses PROSA
   each), `rangingConfidence`/`rssiConfidence`, `rangingThreshold`/`rssiThreshold`,
   `rangingMaxIterations`/`rssiMaxIterations`.
 
-Static `create(...)` factories exist on the 2D/3D robust classes for each measurement type, building any variant
-from a `RobustEstimatorMethod` enum (default PROMedS).
+== Creating estimators
+
+Non-robust and RANSAC, MSAC and LMedS estimators keep the `()`, `(listener)`, `(readings)` and `(readings, listener)`
+constructors. PROSAC, PROMedS and `SequentialRobust...` estimators take `qualityScores` before `readings` in the last
+two. Other combinations are given to a builder, whose methods are named after the setters without `set`: `builder()`
+on non-robust and `SequentialRobust...` classes, and `builder(RobustEstimatorMethod)` on the
+`Robust{Rssi,Ranging,RangingAndRssi}RadioSourceEstimator2D`/`3D` classes.
+
+[source,java]
+----
+final var estimator = RobustRssiRadioSourceEstimator2D.<WifiAccessPoint>builder(RobustEstimatorMethod.PROSAC)
+        .readings(readings)
+        .qualityScores(qualityScores)
+        .initialPosition(initialPosition)
+        .pathLossEstimationEnabled(true)
+        .listener(listener)
+        .build();
+estimator.estimate();
+final var position = estimator.getEstimatedPosition();
+----
+
+The order of the builder calls does not matter: the estimation flags are applied before the readings, whose required
+number depends on them. When `preliminarySubsetSize` is not given to a robust or sequential builder, it is the minimum
+number of readings required by those flags.
+
+A robust builder ignores, without validating them, the settings that the chosen method does not support: `threshold`
+is only used by RANSAC, MSAC and PROSAC, `stopThreshold` by LMedS and PROMedS, `computeAndKeepInliers` and
+`computeAndKeepResiduals` by RANSAC and PROSAC, and `qualityScores` by PROSAC and PROMedS.
+
+The static factories return a robust estimator with default values, to be configured with setters:
+`create(RobustEstimatorMethod)` on the 2D and 3D classes of the three measurement types, and `create()`, which uses
+PROMedS, on the RSSI and combined ones. After changing the estimation flags with setters, set the preliminary subset
+size too.
 
 == API reference
 

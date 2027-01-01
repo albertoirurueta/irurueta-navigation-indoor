@@ -101,58 +101,6 @@ public class MSACRobustRangingRadioSourceEstimator2D<S extends RadioSource> exte
     }
 
     /**
-     * Constructor.
-     *
-     * @param initialPosition initial position to start the estimation or radio
-     *                        source position.
-     */
-    public MSACRobustRangingRadioSourceEstimator2D(final Point2D initialPosition) {
-        this.initialPosition = initialPosition;
-    }
-
-    /**
-     * Constructor.
-     * Sets radio signal readings belonging to the same radio source.
-     *
-     * @param readings        radio signal readings belonging to the same radio source.
-     * @param initialPosition initial position to start the estimation of radio
-     *                        source position.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    public MSACRobustRangingRadioSourceEstimator2D(
-            final List<? extends RangingReadingLocated<S, Point2D>> readings, final Point2D initialPosition) {
-        super(readings, initialPosition);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialPosition initial position to start the estimation of radio
-     *                        source position.
-     * @param listener        listener in charge of attending events raised by this instance.
-     */
-    public MSACRobustRangingRadioSourceEstimator2D(
-            final Point2D initialPosition, final RobustRangingRadioSourceEstimatorListener<S, Point2D> listener) {
-        super(initialPosition, listener);
-    }
-
-    /**
-     * Constructor.
-     * Sets radio signal ranging readings belonging to the same radio source.
-     *
-     * @param readings        radio signal ranging readings belonging to the same radio source.
-     * @param initialPosition initial position to start the estimation of radio source
-     *                        position.
-     * @param listener        listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    public MSACRobustRangingRadioSourceEstimator2D(
-            final List<? extends RangingReadingLocated<S, Point2D>> readings, final Point2D initialPosition,
-            final RobustRangingRadioSourceEstimatorListener<S, Point2D> listener) {
-        super(readings, initialPosition, listener);
-    }
-
-    /**
      * Returns threshold to determine whether samples are inliers or not.
      *
      * @return threshold to determine whether samples are inliers or not.
@@ -170,6 +118,7 @@ public class MSACRobustRangingRadioSourceEstimator2D<S extends RadioSource> exte
      * @throws LockedException          if robust estimator is locked because an
      *                                  estimation is already in progress.
      */
+    @Override
     public void setThreshold(final double threshold) throws LockedException {
         if (isLocked()) {
             throw new LockedException();

@@ -104,261 +104,6 @@ public class RssiRadioSourceEstimator2D<S extends RadioSource> extends RssiRadio
     }
 
     /**
-     * Constructor.
-     *
-     * @param initialPosition initial position to start the estimation of access
-     *                        point position.
-     */
-    public RssiRadioSourceEstimator2D(final Point2D initialPosition) {
-        super(initialPosition);
-    }
-
-    /**
-     * Constructor.
-     * Sets radio signal readings belonging to the same radio source.
-     *
-     * @param readings        radio signal readings belonging to the same
-     *                        radio source.
-     * @param initialPosition initial position to start the estimation of radio
-     *                        source position.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    public RssiRadioSourceEstimator2D(
-            final List<? extends RssiReadingLocated<S, Point2D>> readings, final Point2D initialPosition) {
-        super(readings, initialPosition);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialPosition initial position to start the estimation of radio
-     *                        source position.
-     * @param listener        listener in charge of attending events raised by this instance.
-     */
-    public RssiRadioSourceEstimator2D(
-            final Point2D initialPosition, final RssiRadioSourceEstimatorListener<S, Point2D> listener) {
-        super(initialPosition, listener);
-    }
-
-    /**
-     * Constructor.
-     * Sets radio signal readings belonging to the same radio source.
-     *
-     * @param readings        radio signal readings belonging to the same
-     *                        radio source.
-     * @param initialPosition initial position to start the estimation of radio
-     *                        source position.
-     * @param listener        listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    public RssiRadioSourceEstimator2D(
-            final List<? extends RssiReadingLocated<S, Point2D>> readings, final Point2D initialPosition,
-            final RssiRadioSourceEstimatorListener<S, Point2D> listener) {
-        super(readings, initialPosition, listener);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's)
-     */
-    public RssiRadioSourceEstimator2D(final Double initialTransmittedPowerdBm) {
-        super(initialTransmittedPowerdBm);
-    }
-
-    /**
-     * Constructor.
-     * Sets radio signal readings belonging to the same radio source.
-     *
-     * @param readings                   radio signal readings belonging to the same
-     *                                   radio source.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's)
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    public RssiRadioSourceEstimator2D(
-            final List<? extends RssiReadingLocated<S, Point2D>> readings, final Double initialTransmittedPowerdBm) {
-        super(readings, initialTransmittedPowerdBm);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of access point transmitted power
-     *                                   (expressed in dBm's)
-     * @param listener                   listener in charge of attending events raised by this instance.
-     */
-    public RssiRadioSourceEstimator2D(
-            final Double initialTransmittedPowerdBm, final RssiRadioSourceEstimatorListener<S, Point2D> listener) {
-        super(initialTransmittedPowerdBm, listener);
-    }
-
-    /**
-     * Constructor.
-     * Sets radio signal readings belonging to the same radio source.
-     *
-     * @param readings                   radio signal readings belonging to the same
-     *                                   radio source.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's)
-     * @param listener                   listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    public RssiRadioSourceEstimator2D(
-            final List<? extends RssiReadingLocated<S, Point2D>> readings, final Double initialTransmittedPowerdBm,
-            final RssiRadioSourceEstimatorListener<S, Point2D> listener) {
-        super(readings, initialTransmittedPowerdBm, listener);
-    }
-
-    /**
-     * Constructor.
-     * Sets radio signal readings belonging to the same radio source.
-     *
-     * @param readings                   radio signal readings belonging to the same
-     *                                   radio source.
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's)
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    public RssiRadioSourceEstimator2D(
-            final List<? extends RssiReadingLocated<S, Point2D>> readings, final Point2D initialPosition,
-            final Double initialTransmittedPowerdBm) {
-        super(readings, initialPosition, initialTransmittedPowerdBm);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's)
-     */
-    public RssiRadioSourceEstimator2D(final Point2D initialPosition, final Double initialTransmittedPowerdBm) {
-        super(initialPosition, initialTransmittedPowerdBm);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's)
-     * @param listener                   listener in charge of attending events raised by this instance.
-     */
-    public RssiRadioSourceEstimator2D(
-            final Point2D initialPosition, final Double initialTransmittedPowerdBm,
-            final RssiRadioSourceEstimatorListener<S, Point2D> listener) {
-        super(initialPosition, initialTransmittedPowerdBm, listener);
-    }
-
-    /**
-     * Constructor.
-     * Sets radio signal readings belonging to the same radio source.
-     *
-     * @param readings                   radio signal readings belonging to the same
-     *                                   radio source.
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's)
-     * @param listener                   listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    public RssiRadioSourceEstimator2D(
-            final List<? extends RssiReadingLocated<S, Point2D>> readings, final Point2D initialPosition,
-            final Double initialTransmittedPowerdBm, final RssiRadioSourceEstimatorListener<S, Point2D> listener) {
-        super(readings, initialPosition, initialTransmittedPowerdBm, listener);
-    }
-
-    /**
-     * Constructor.
-     * Sets radio signal readings belonging to the same radio source.
-     *
-     * @param readings                   radio signal readings belonging to the same
-     *                                   radio source.
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @param initialPathLossExponent    initial path loss exponent. A typical value is 2.0.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    public RssiRadioSourceEstimator2D(
-            final List<? extends RssiReadingLocated<S, Point2D>> readings, final Point2D initialPosition,
-            final Double initialTransmittedPowerdBm, final double initialPathLossExponent) {
-        super(readings, initialPosition, initialTransmittedPowerdBm, initialPathLossExponent);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's)
-     * @param initialPathLossExponent    initial path loss exponent. A typical value is 2.0.
-     */
-    public RssiRadioSourceEstimator2D(
-            final Point2D initialPosition, final Double initialTransmittedPowerdBm,
-            final double initialPathLossExponent) {
-        super(initialPosition, initialTransmittedPowerdBm, initialPathLossExponent);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's)
-     * @param initialPathLossExponent    initial path loss exponent. A typical value is 2.0.
-     * @param listener                   listener in charge of attending events raised by this instance.
-     */
-    public RssiRadioSourceEstimator2D(
-            final Point2D initialPosition, final Double initialTransmittedPowerdBm,
-            final double initialPathLossExponent, final RssiRadioSourceEstimatorListener<S, Point2D> listener) {
-        super(initialPosition, initialTransmittedPowerdBm, initialPathLossExponent, listener);
-    }
-
-    /**
-     * Constructor.
-     * Sets radio signal readings belonging to the same radio source.
-     *
-     * @param readings                   radio signal readings belonging to the same
-     *                                   radio source.
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's)
-     * @param initialPathLossExponent    initial path loss exponent. A typical value is 2.0.
-     * @param listener                   listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    public RssiRadioSourceEstimator2D(
-            final List<? extends RssiReadingLocated<S, Point2D>> readings, final Point2D initialPosition,
-            final Double initialTransmittedPowerdBm, final double initialPathLossExponent,
-            final RssiRadioSourceEstimatorListener<S, Point2D> listener) {
-        super(readings, initialPosition, initialTransmittedPowerdBm, initialPathLossExponent, listener);
-    }
-
-    /**
      * Gets minimum required number of readings to estimate
      * power, position and path-loss exponent.
      * This value depends on the number of parameters to
@@ -440,18 +185,66 @@ public class RssiRadioSourceEstimator2D<S extends RadioSource> extends RssiRadio
                 ? Math.sqrt(pathlossExponentVariance) : null;
 
         if (source instanceof WifiAccessPoint accessPoint) {
-            return new WifiAccessPointWithPowerAndLocated2D(accessPoint.getBssid(), source.getFrequency(),
-                    accessPoint.getSsid(), getEstimatedTransmittedPowerdBm(), transmittedPowerStandardDeviation,
-                    getEstimatedPathLossExponent(), pathlossExponentStandardDeviation, estimatedPosition,
-                    estimatedPositionCovariance);
+            return WifiAccessPointWithPowerAndLocated2D.builder(accessPoint.getBssid(), source.getFrequency(),
+                            getEstimatedTransmittedPowerdBm(), estimatedPosition)
+                    .ssid(accessPoint.getSsid())
+                    .transmittedPowerStandardDeviation(transmittedPowerStandardDeviation)
+                    .pathLossExponent(getEstimatedPathLossExponent())
+                    .pathLossExponentStandardDeviation(pathlossExponentStandardDeviation)
+                    .positionCovariance(estimatedPositionCovariance)
+                    .build();
         } else if (source instanceof Beacon beacon) {
-            return new BeaconWithPowerAndLocated2D(beacon.getIdentifiers(), getEstimatedTransmittedPowerdBm(),
-                    beacon.getFrequency(), beacon.getBluetoothAddress(), beacon.getBeaconTypeCode(),
-                    beacon.getManufacturer(), beacon.getServiceUuid(), beacon.getBluetoothName(),
-                    getEstimatedPathLossExponent(), transmittedPowerStandardDeviation,
-                    pathlossExponentStandardDeviation, estimatedPosition, estimatedPositionCovariance);
+            return BeaconWithPowerAndLocated2D.builder(beacon.getIdentifiers(), getEstimatedTransmittedPowerdBm(),
+                            estimatedPosition)
+                    .frequency(beacon.getFrequency())
+                    .bluetoothAddress(beacon.getBluetoothAddress())
+                    .beaconTypeCode(beacon.getBeaconTypeCode())
+                    .manufacturer(beacon.getManufacturer())
+                    .serviceUuid(beacon.getServiceUuid())
+                    .bluetoothName(beacon.getBluetoothName())
+                    .pathLossExponent(getEstimatedPathLossExponent())
+                    .transmittedPowerStandardDeviation(transmittedPowerStandardDeviation)
+                    .pathLossExponentStandardDeviation(pathlossExponentStandardDeviation)
+                    .positionCovariance(estimatedPositionCovariance)
+                    .build();
         } else {
             return null;
+        }
+    }
+
+    /**
+     * Creates a builder of {@link RssiRadioSourceEstimator2D} instances.
+     *
+     * @param <S> a {@link RadioSource} type.
+     * @return a new builder.
+     */
+    public static <S extends RadioSource> Builder<S> builder() {
+        return new Builder<>();
+    }
+
+    /**
+     * Builder of {@link RssiRadioSourceEstimator2D} instances.
+     *
+     * @param <S> a {@link RadioSource} type.
+     */
+    public static final class Builder<S extends RadioSource>
+            extends RssiRadioSourceEstimator.Builder<S, Point2D,
+            RssiRadioSourceEstimator2D<S>, Builder<S>> {
+
+        /**
+         * Constructor.
+         */
+        private Builder() {
+        }
+
+        @Override
+        Builder<S> self() {
+            return this;
+        }
+
+        @Override
+        RssiRadioSourceEstimator2D<S> create() {
+            return new RssiRadioSourceEstimator2D<>();
         }
     }
 }

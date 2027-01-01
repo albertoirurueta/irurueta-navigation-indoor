@@ -232,268 +232,6 @@ public abstract class RssiRadioSourceEstimator<S extends RadioSource, P extends 
     }
 
     /**
-     * Constructor.
-     *
-     * @param initialPosition initial position to start the estimation of radio
-     *                        source position.
-     */
-    protected RssiRadioSourceEstimator(final P initialPosition) {
-        this.initialPosition = initialPosition;
-    }
-
-    /**
-     * Constructor.
-     * Sets radio signal readings belonging to the same radio source.
-     *
-     * @param readings        radio signal readings belonging to the same radio source.
-     * @param initialPosition initial position to start the estimation of radio
-     *                        source position.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    protected RssiRadioSourceEstimator(
-            final List<? extends RssiReadingLocated<S, P>> readings, final P initialPosition) {
-        super(readings);
-        this.initialPosition = initialPosition;
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialPosition initial position to start the estimation of radio
-     *                        source position.
-     * @param listener        listener in charge of attending events raised by this instance.
-     */
-    protected RssiRadioSourceEstimator(final P initialPosition, final RssiRadioSourceEstimatorListener<S, P> listener) {
-        super(listener);
-        this.initialPosition = initialPosition;
-    }
-
-    /**
-     * Constructor.
-     * Sets radio signal readings belonging to the same radio source.
-     *
-     * @param readings        radio signal readings belonging to the same radio source.
-     * @param initialPosition initial position to start the estimation of radio
-     *                        source position.
-     * @param listener        listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    protected RssiRadioSourceEstimator(
-            final List<? extends RssiReadingLocated<S, P>> readings, final P initialPosition,
-            final RssiRadioSourceEstimatorListener<S, P> listener) {
-        super(readings, listener);
-        this.initialPosition = initialPosition;
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     */
-    protected RssiRadioSourceEstimator(final Double initialTransmittedPowerdBm) {
-        this.initialTransmittedPowerdBm = initialTransmittedPowerdBm;
-    }
-
-    /**
-     * Constructor.
-     * Sets radio signal readings belonging to the same radio source.
-     *
-     * @param readings                   radio signal readings belonging to the same radio source.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    protected RssiRadioSourceEstimator(
-            final List<? extends RssiReadingLocated<S, P>> readings, final Double initialTransmittedPowerdBm) {
-        super(readings);
-        this.initialTransmittedPowerdBm = initialTransmittedPowerdBm;
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's)
-     * @param listener                   listener in charge of attending events raised by this instance.
-     */
-    protected RssiRadioSourceEstimator(
-            final Double initialTransmittedPowerdBm, final RssiRadioSourceEstimatorListener<S, P> listener) {
-        super(listener);
-        this.initialTransmittedPowerdBm = initialTransmittedPowerdBm;
-    }
-
-    /**
-     * Constructor.
-     * Sets radio signal readings belonging to the same radio source.
-     *
-     * @param readings                   radio signal readings belonging to the same radio source.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's)
-     * @param listener                   listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    protected RssiRadioSourceEstimator(
-            final List<? extends RssiReadingLocated<S, P>> readings, final Double initialTransmittedPowerdBm,
-            final RssiRadioSourceEstimatorListener<S, P> listener) {
-        super(readings, listener);
-        this.initialTransmittedPowerdBm = initialTransmittedPowerdBm;
-    }
-
-    /**
-     * Constructor.
-     * Sets radio signal readings belonging to the same radio source.
-     *
-     * @param readings                   radio signal readings belonging to the same radio source.
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's)
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    protected RssiRadioSourceEstimator(
-            final List<? extends RssiReadingLocated<S, P>> readings, final P initialPosition,
-            final Double initialTransmittedPowerdBm) {
-        super(readings);
-        this.initialPosition = initialPosition;
-        this.initialTransmittedPowerdBm = initialTransmittedPowerdBm;
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's)
-     */
-    protected RssiRadioSourceEstimator(final P initialPosition, final Double initialTransmittedPowerdBm) {
-        this.initialPosition = initialPosition;
-        this.initialTransmittedPowerdBm = initialTransmittedPowerdBm;
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's)
-     * @param listener                   listener in charge of attending events raised by this instance.
-     */
-    protected RssiRadioSourceEstimator(
-            final P initialPosition, final Double initialTransmittedPowerdBm,
-            final RssiRadioSourceEstimatorListener<S, P> listener) {
-        super(listener);
-        this.initialPosition = initialPosition;
-        this.initialTransmittedPowerdBm = initialTransmittedPowerdBm;
-    }
-
-    /**
-     * Constructor.
-     * Sets radio signal readings belonging to the same radio source.
-     *
-     * @param readings                   radio signal readings belonging to the same radio source.
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's)
-     * @param listener                   listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    protected RssiRadioSourceEstimator(
-            final List<? extends RssiReadingLocated<S, P>> readings, final P initialPosition,
-            final Double initialTransmittedPowerdBm, final RssiRadioSourceEstimatorListener<S, P> listener) {
-        super(readings, listener);
-        this.initialPosition = initialPosition;
-        this.initialTransmittedPowerdBm = initialTransmittedPowerdBm;
-    }
-
-    /**
-     * Constructor.
-     * Sets radio signal readings belonging to the same radio source.
-     *
-     * @param readings                   radio signal readings belonging to the same radio source.
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @param initialPathLossExponent    initial path loss exponent. A typical value is 2.0.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    protected RssiRadioSourceEstimator(
-            final List<? extends RssiReadingLocated<S, P>> readings, final P initialPosition,
-            final Double initialTransmittedPowerdBm, final double initialPathLossExponent) {
-        this(readings, initialPosition, initialTransmittedPowerdBm);
-        this.initialPathLossExponent = initialPathLossExponent;
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @param initialPathLossExponent    initial path loss exponent. A typical value is 2.0.
-     */
-    protected RssiRadioSourceEstimator(
-            final P initialPosition, final Double initialTransmittedPowerdBm, final double initialPathLossExponent) {
-        this(initialPosition, initialTransmittedPowerdBm);
-        this.initialPathLossExponent = initialPathLossExponent;
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's)
-     * @param initialPathLossExponent    initial path loss exponent. A typical value is 2.0.
-     * @param listener                   listener in charge of attending events raised by this instance.
-     */
-    protected RssiRadioSourceEstimator(
-            final P initialPosition, final Double initialTransmittedPowerdBm, final double initialPathLossExponent,
-            final RssiRadioSourceEstimatorListener<S, P> listener) {
-        this(initialPosition, initialTransmittedPowerdBm, listener);
-        this.initialPathLossExponent = initialPathLossExponent;
-    }
-
-    /**
-     * Constructor.
-     * Sets radio signal readings belonging to the same radio source.
-     *
-     * @param readings                   radio signal readings belonging to the same radio source.
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's)
-     * @param initialPathLossExponent    initial path loss exponent. A typical value is 2.0.
-     * @param listener                   listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    protected RssiRadioSourceEstimator(
-            final List<? extends RssiReadingLocated<S, P>> readings, final P initialPosition,
-            final Double initialTransmittedPowerdBm, final double initialPathLossExponent,
-            final RssiRadioSourceEstimatorListener<S, P> listener) {
-        this(readings, initialPosition, initialTransmittedPowerdBm, listener);
-        this.initialPathLossExponent = initialPathLossExponent;
-    }
-
-    /**
      * Gets initial transmitted power to start the estimation of radio source
      * transmitted power (expressed in dBm's).
      * If not defined, average value of received power readings will be used.
@@ -1764,6 +1502,109 @@ public abstract class RssiRadioSourceEstimator<S extends RadioSource, P extends 
             for (var i = 0; i < dims; i++) {
                 result[i] = initialPosition.getInhomogeneousCoordinate(i);
             }
+        }
+    }
+
+    /**
+     * Base builder of {@link RssiRadioSourceEstimator} instances. It only stores the provided values; {@link
+     * #build()} creates the estimator with its default values and then calls the setters of the provided values in
+     * a fixed order, so that the order of the calls to the builder does not change the result: estimation flags
+     * first, then readings and initial values, and finally the remaining settings and the listener.
+     *
+     * @param <S> a {@link RadioSource} type.
+     * @param <P> a {@link Point} type.
+     * @param <E> type of estimator being built.
+     * @param <B> type of builder.
+     */
+    public abstract static class Builder<S extends RadioSource,
+            P extends Point<P>,
+            E extends RssiRadioSourceEstimator<S, P>,
+            B extends Builder<S, P, E, B>>
+            extends RadioSourceEstimator.Builder<P, RssiReadingLocated<S, P>,
+                RssiRadioSourceEstimatorListener<S, P>, E, B> {
+
+        /**
+         * Constructor.
+         */
+        Builder() {
+        }
+
+        /**
+         * Specifies whether transmitted power is estimated.
+         *
+         * @param transmittedPowerEstimationEnabled true to estimate transmitted power.
+         * @return this builder.
+         */
+        public B transmittedPowerEstimationEnabled(final boolean transmittedPowerEstimationEnabled) {
+            return set(Setting.TRANSMITTED_POWER_ESTIMATION_ENABLED,
+                    estimator -> estimator.setTransmittedPowerEstimationEnabled(transmittedPowerEstimationEnabled));
+        }
+
+        /**
+         * Specifies whether position is estimated.
+         *
+         * @param positionEstimationEnabled true to estimate position.
+         * @return this builder.
+         */
+        public B positionEstimationEnabled(final boolean positionEstimationEnabled) {
+            return set(Setting.POSITION_ESTIMATION_ENABLED,
+                    estimator -> estimator.setPositionEstimationEnabled(positionEstimationEnabled));
+        }
+
+        /**
+         * Specifies whether path loss exponent is estimated.
+         *
+         * @param pathLossEstimationEnabled true to estimate path loss exponent.
+         * @return this builder.
+         */
+        public B pathLossEstimationEnabled(final boolean pathLossEstimationEnabled) {
+            return set(Setting.PATH_LOSS_ESTIMATION_ENABLED,
+                    estimator -> estimator.setPathLossEstimationEnabled(pathLossEstimationEnabled));
+        }
+
+        /**
+         * Sets initial position of the radio source.
+         *
+         * @param initialPosition initial position.
+         * @return this builder.
+         */
+        public B initialPosition(final P initialPosition) {
+            return set(Setting.INITIAL_POSITION, estimator -> estimator.setInitialPosition(initialPosition));
+        }
+
+        /**
+         * Sets initial transmitted power expressed in dBm. It replaces any value given to {@link
+         * #initialTransmittedPower(Double)}, as the last call wins.
+         *
+         * @param initialTransmittedPowerdBm initial transmitted power expressed in dBm, or null.
+         * @return this builder.
+         */
+        public B initialTransmittedPowerdBm(final Double initialTransmittedPowerdBm) {
+            return set(Setting.INITIAL_TRANSMITTED_POWER,
+                    estimator -> estimator.setInitialTransmittedPowerdBm(initialTransmittedPowerdBm));
+        }
+
+        /**
+         * Sets initial transmitted power expressed in mW. It replaces any value given to {@link
+         * #initialTransmittedPowerdBm(Double)}, as the last call wins.
+         *
+         * @param initialTransmittedPower initial transmitted power expressed in mW, or null.
+         * @return this builder.
+         */
+        public B initialTransmittedPower(final Double initialTransmittedPower) {
+            return set(Setting.INITIAL_TRANSMITTED_POWER,
+                    estimator -> estimator.setInitialTransmittedPower(initialTransmittedPower));
+        }
+
+        /**
+         * Sets initial path loss exponent.
+         *
+         * @param initialPathLossExponent initial path loss exponent.
+         * @return this builder.
+         */
+        public B initialPathLossExponent(final double initialPathLossExponent) {
+            return set(Setting.INITIAL_PATH_LOSS_EXPONENT,
+                    estimator -> estimator.setInitialPathLossExponent(initialPathLossExponent));
         }
     }
 }

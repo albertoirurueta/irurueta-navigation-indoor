@@ -59,51 +59,6 @@ public class PROMedSRobustMixedPositionEstimator3D extends RobustMixedPositionEs
     /**
      * Constructor.
      *
-     * @param sources located radio sources used for lateration.
-     * @throws IllegalArgumentException if provided sources is null or the number of
-     *                                  provided sources is less than the required minimum.
-     */
-    public PROMedSRobustMixedPositionEstimator3D(final List<? extends RadioSourceLocated<Point3D>> sources) {
-        super();
-        init();
-        internalSetSources(sources);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param fingerprint fingerprint containing readings at an unknown
-     *                    location for provided located radio sources.
-     * @throws IllegalArgumentException if provided fingerprint is null.
-     */
-    public PROMedSRobustMixedPositionEstimator3D(
-            final Fingerprint<? extends RadioSource, ? extends Reading<? extends RadioSource>> fingerprint) {
-        super();
-        init();
-        internalSetFingerprint(fingerprint);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param sources     located radio sources used for lateration.
-     * @param fingerprint fingerprint containing readings at an unknown
-     *                    location for provided located radio sources.
-     * @throws IllegalArgumentException if either provided sources or fingerprint is null
-     *                                  or the number of provided sources is less than the required minimum.
-     */
-    public PROMedSRobustMixedPositionEstimator3D(
-            final List<? extends RadioSourceLocated<Point3D>> sources,
-            final Fingerprint<? extends RadioSource, ? extends Reading<? extends RadioSource>> fingerprint) {
-        super();
-        init();
-        internalSetSources(sources);
-        internalSetFingerprint(fingerprint);
-    }
-
-    /**
-     * Constructor.
-     *
      * @param listener listener in charge of handling events.
      */
     public PROMedSRobustMixedPositionEstimator3D(final RobustMixedPositionEstimatorListener<Point3D> listener) {
@@ -114,125 +69,6 @@ public class PROMedSRobustMixedPositionEstimator3D extends RobustMixedPositionEs
     /**
      * Constructor.
      *
-     * @param sources  located radio sources used for lateration.
-     * @param listener listener in charge of handling events.
-     * @throws IllegalArgumentException if provided sources is null or the number of
-     *                                  provided sources is less than the required minimum.
-     */
-    public PROMedSRobustMixedPositionEstimator3D(
-            final List<? extends RadioSourceLocated<Point3D>> sources,
-            final RobustMixedPositionEstimatorListener<Point3D> listener) {
-        super(listener);
-        init();
-        internalSetSources(sources);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param fingerprint fingerprint containing readings at an unknown
-     *                    location for provided location radio sources.
-     * @param listener    listener in charge of handling events.
-     * @throws IllegalArgumentException if provided fingerprint is null.
-     */
-    public PROMedSRobustMixedPositionEstimator3D(
-            final Fingerprint<? extends RadioSource, ? extends Reading<? extends RadioSource>> fingerprint,
-            final RobustMixedPositionEstimatorListener<Point3D> listener) {
-        super(listener);
-        init();
-        internalSetFingerprint(fingerprint);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param sources     located radio sources used for lateration.
-     * @param fingerprint fingerprint containing readings at an unknown
-     *                    location for provided located radio sources.
-     * @param listener    listener in charge of handling events.
-     * @throws IllegalArgumentException if either provided sources or fingerprint is
-     *                                  null or the number of provided sources is less than the required minimum.
-     */
-    public PROMedSRobustMixedPositionEstimator3D(
-            final List<? extends RadioSourceLocated<Point3D>> sources,
-            final Fingerprint<? extends RadioSource, ? extends Reading<? extends RadioSource>> fingerprint,
-            final RobustMixedPositionEstimatorListener<Point3D> listener) {
-        super(listener);
-        init();
-        internalSetSources(sources);
-        internalSetFingerprint(fingerprint);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param sourceQualityScores              quality scores corresponding to
-     *                                         each provided located radio source.
-     *                                         The larger the score value the better
-     *                                         the quality of the radio source.
-     * @param fingerprintReadingsQualityScores quality scores corresponding to readings
-     *                                         within provided fingerprint. The larger
-     *                                         the score the better the quality of the
-     *                                         reading.
-     */
-    public PROMedSRobustMixedPositionEstimator3D(
-            final double[] sourceQualityScores, final double[] fingerprintReadingsQualityScores) {
-        this();
-        internalSetSourceQualityScores(sourceQualityScores);
-        internalSetFingerprintReadingsQualityScores(fingerprintReadingsQualityScores);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param sourceQualityScores              quality scores corresponding to
-     *                                         each provided located radio source.
-     *                                         The larger the score value the better
-     *                                         the quality of the radio source.
-     * @param fingerprintReadingsQualityScores quality scores corresponding to readings
-     *                                         within provided fingerprint. The larger
-     *                                         the score the better the quality of the
-     *                                         reading.
-     * @param sources                          located radio sources used for
-     *                                         lateration.
-     * @throws IllegalArgumentException if provided sources is null or the number of
-     *                                  provided sources is less than the required minimum.
-     */
-    public PROMedSRobustMixedPositionEstimator3D(
-            final double[] sourceQualityScores, final double[] fingerprintReadingsQualityScores,
-            final List<? extends RadioSourceLocated<Point3D>> sources) {
-        this(sources);
-        internalSetSourceQualityScores(sourceQualityScores);
-        internalSetFingerprintReadingsQualityScores(fingerprintReadingsQualityScores);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param sourceQualityScores              quality scores corresponding to
-     *                                         each provided located radio source.
-     *                                         The larger the score value the better
-     *                                         the quality of the radio source.
-     * @param fingerprintReadingsQualityScores quality scores corresponding to readings
-     *                                         within provided fingerprint. The larger
-     *                                         the score the better the quality of the
-     *                                         reading.
-     * @param fingerprint                      fingerprint containing ranging+RSSI
-     *                                         readings at an unknown location for
-     *                                         provided located radio sources.
-     * @throws IllegalArgumentException if provided fingerprint is null.
-     */
-    public PROMedSRobustMixedPositionEstimator3D(
-            final double[] sourceQualityScores, final double[] fingerprintReadingsQualityScores,
-            final Fingerprint<? extends RadioSource, ? extends Reading<? extends RadioSource>> fingerprint) {
-        this(fingerprint);
-        internalSetSourceQualityScores(sourceQualityScores);
-        internalSetFingerprintReadingsQualityScores(fingerprintReadingsQualityScores);
-    }
-
-    /**
-     * Constructor.
-     *
      * @param sourceQualityScores              quality scores corresponding to
      *                                         each provided located radio source.
      *                                         The larger the score value the better
@@ -253,80 +89,10 @@ public class PROMedSRobustMixedPositionEstimator3D extends RobustMixedPositionEs
             final double[] sourceQualityScores, final double[] fingerprintReadingsQualityScores,
             final List<? extends RadioSourceLocated<Point3D>> sources,
             final Fingerprint<? extends RadioSource, ? extends Reading<? extends RadioSource>> fingerprint) {
-        this(sources, fingerprint);
-        internalSetSourceQualityScores(sourceQualityScores);
-        internalSetFingerprintReadingsQualityScores(fingerprintReadingsQualityScores);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param sourceQualityScores              quality scores corresponding to
-     *                                         each provided located radio source.
-     *                                         The larger the score value the better
-     *                                         the quality of the radio source.
-     * @param fingerprintReadingsQualityScores quality scores corresponding to readings
-     *                                         within provided fingerprint. The larger
-     *                                         the score the better the quality of the
-     *                                         reading.
-     * @param listener                         listener in charge of handling events.
-     */
-    public PROMedSRobustMixedPositionEstimator3D(
-            final double[] sourceQualityScores, final double[] fingerprintReadingsQualityScores,
-            final RobustMixedPositionEstimatorListener<Point3D> listener) {
-        this(listener);
-        internalSetSourceQualityScores(sourceQualityScores);
-        internalSetFingerprintReadingsQualityScores(fingerprintReadingsQualityScores);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param sourceQualityScores              quality scores corresponding to
-     *                                         each provided located radio source.
-     *                                         The larger the score value the better
-     *                                         the quality of the radio source.
-     * @param fingerprintReadingsQualityScores quality scores corresponding to readings
-     *                                         within provided fingerprint. The larger
-     *                                         the score the better the quality of the
-     *                                         reading.
-     * @param sources                          located radio sources used for
-     *                                         lateration.
-     * @param listener                         listener in charge of handling events.
-     * @throws IllegalArgumentException if provided sources is null or the number of
-     *                                  provided sources is less than the required minimum.
-     */
-    public PROMedSRobustMixedPositionEstimator3D(
-            final double[] sourceQualityScores, final double[] fingerprintReadingsQualityScores,
-            final List<? extends RadioSourceLocated<Point3D>> sources,
-            final RobustMixedPositionEstimatorListener<Point3D> listener) {
-        this(sources, listener);
-        internalSetSourceQualityScores(sourceQualityScores);
-        internalSetFingerprintReadingsQualityScores(fingerprintReadingsQualityScores);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param sourceQualityScores              quality scores corresponding to
-     *                                         each provided located radio source.
-     *                                         The larger the score value the better
-     *                                         the quality of the radio source.
-     * @param fingerprintReadingsQualityScores quality scores corresponding to readings
-     *                                         within provided fingerprint. The larger
-     *                                         the score the better the quality of the
-     *                                         reading.
-     * @param fingerprint                      fingerprint containing ranging+RSSI
-     *                                         readings at an unknown location for
-     *                                         provided location radio sources.
-     * @param listener                         listener in charge of handling events.
-     * @throws IllegalArgumentException if provided fingerprint is null.
-     */
-    public PROMedSRobustMixedPositionEstimator3D(
-            final double[] sourceQualityScores, final double[] fingerprintReadingsQualityScores,
-            final Fingerprint<? extends RadioSource, ? extends Reading<? extends RadioSource>> fingerprint,
-            final RobustMixedPositionEstimatorListener<Point3D> listener) {
-        this(fingerprint, listener);
+        super();
+        init();
+        internalSetSources(sources);
+        internalSetFingerprint(fingerprint);
         internalSetSourceQualityScores(sourceQualityScores);
         internalSetFingerprintReadingsQualityScores(fingerprintReadingsQualityScores);
     }
@@ -356,7 +122,10 @@ public class PROMedSRobustMixedPositionEstimator3D extends RobustMixedPositionEs
             final List<? extends RadioSourceLocated<Point3D>> sources,
             final Fingerprint<? extends RadioSource, ? extends Reading<? extends RadioSource>> fingerprint,
             final RobustMixedPositionEstimatorListener<Point3D> listener) {
-        this(sources, fingerprint, listener);
+        super(listener);
+        init();
+        internalSetSources(sources);
+        internalSetFingerprint(fingerprint);
         internalSetSourceQualityScores(sourceQualityScores);
         internalSetFingerprintReadingsQualityScores(fingerprintReadingsQualityScores);
     }
@@ -468,6 +237,7 @@ public class PROMedSRobustMixedPositionEstimator3D extends RobustMixedPositionEs
      * @throws IllegalArgumentException if provided value is zero or negative.
      * @throws LockedException          if this solver is locked.
      */
+    @Override
     public void setStopThreshold(final double stopThreshold) throws LockedException {
         ((PROMedSRobustLateration3DSolver) laterationSolver).setStopThreshold(stopThreshold);
     }

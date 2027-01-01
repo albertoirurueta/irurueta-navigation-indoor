@@ -91,104 +91,12 @@ public class PROSACRobustRangingRadioSourceEstimator3D<S extends RadioSource> ex
 
     /**
      * Constructor.
-     * Sets radio signal ranging readings belonging to the same radio source.
-     *
-     * @param readings radio signal ranging readings belonging to the same
-     *                 radio source.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    public PROSACRobustRangingRadioSourceEstimator3D(final List<? extends RangingReadingLocated<S, Point3D>> readings) {
-        super(readings);
-    }
-
-    /**
-     * Constructor.
      *
      * @param listener listener in charge of attending events raised by this instance.
      */
     public PROSACRobustRangingRadioSourceEstimator3D(
             final RobustRangingRadioSourceEstimatorListener<S, Point3D> listener) {
         super(listener);
-    }
-
-    /**
-     * Constructor.
-     * Sets radio signal readings belonging to the same radio source.
-     *
-     * @param readings radio signal readings belonging to the same radio source.
-     * @param listener listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    public PROSACRobustRangingRadioSourceEstimator3D(
-            final List<? extends RangingReadingLocated<S, Point3D>> readings,
-            final RobustRangingRadioSourceEstimatorListener<S, Point3D> listener) {
-        super(readings, listener);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialPosition initial position to start the estimation or radio
-     *                        source position.
-     */
-    public PROSACRobustRangingRadioSourceEstimator3D(final Point3D initialPosition) {
-        super(initialPosition);
-    }
-
-    /**
-     * Constructor.
-     * Sets radio signal readings belonging to the same radio source.
-     *
-     * @param readings        radio signal readings belonging to the same radio source.
-     * @param initialPosition initial position to start the estimation of radio
-     *                        source position.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    public PROSACRobustRangingRadioSourceEstimator3D(
-            final List<? extends RangingReadingLocated<S, Point3D>> readings, final Point3D initialPosition) {
-        super(readings, initialPosition);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialPosition initial position to start the estimation of radio
-     *                        source position.
-     * @param listener        listener in charge of attending events raised by this instance.
-     */
-    public PROSACRobustRangingRadioSourceEstimator3D(
-            final Point3D initialPosition, final RobustRangingRadioSourceEstimatorListener<S, Point3D> listener) {
-        super(initialPosition, listener);
-    }
-
-    /**
-     * Constructor.
-     * Sets radio signal ranging readings belonging to the same radio source.
-     *
-     * @param readings        radio signal ranging readings belonging to the same radio source.
-     * @param initialPosition initial position to start the estimation of radio source
-     *                        position.
-     * @param listener        listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    public PROSACRobustRangingRadioSourceEstimator3D(
-            final List<? extends RangingReadingLocated<S, Point3D>> readings, final Point3D initialPosition,
-            final RobustRangingRadioSourceEstimatorListener<S, Point3D> listener) {
-        super(readings, initialPosition, listener);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param qualityScores quality scores corresponding to each provided
-     *                      sample. The larger the score value the better
-     *                      the quality of the sample.
-     * @throws IllegalArgumentException if quality scores is null, or length
-     *                                  of quality scores is less than required minimum.
-     */
-    public PROSACRobustRangingRadioSourceEstimator3D(final double[] qualityScores) {
-        super();
-        internalSetQualityScores(qualityScores);
     }
 
     /**
@@ -206,22 +114,6 @@ public class PROSACRobustRangingRadioSourceEstimator3D<S extends RadioSource> ex
     public PROSACRobustRangingRadioSourceEstimator3D(
             final double[] qualityScores, final List<? extends RangingReadingLocated<S, Point3D>> readings) {
         super(readings);
-        internalSetQualityScores(qualityScores);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param qualityScores quality scores corresponding to each provided
-     *                      sample. The larger the score value the better
-     *                      the quality of the sample.
-     * @param listener      listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if quality scores is null, or length
-     *                                  of quality scores is less than required minimum.
-     */
-    public PROSACRobustRangingRadioSourceEstimator3D(
-            final double[] qualityScores, final RobustRangingRadioSourceEstimatorListener<S, Point3D> listener) {
-        super(listener);
         internalSetQualityScores(qualityScores);
     }
 
@@ -245,82 +137,6 @@ public class PROSACRobustRangingRadioSourceEstimator3D<S extends RadioSource> ex
     }
 
     /**
-     * Constructor.
-     *
-     * @param qualityScores   quality scores corresponding to each provided
-     *                        sample. The larger the score value the better
-     *                        the quality of the sample.
-     * @param initialPosition initial position to start the estimation or radio
-     *                        source position.
-     * @throws IllegalArgumentException if quality scores is null, or length
-     *                                  of quality scores is less than required minimum.
-     */
-    public PROSACRobustRangingRadioSourceEstimator3D(final double[] qualityScores, final Point3D initialPosition) {
-        super(initialPosition);
-        internalSetQualityScores(qualityScores);
-    }
-
-    /**
-     * Constructor.
-     * Sets radio signal readings belonging to the same radio source.
-     *
-     * @param qualityScores   quality scores corresponding to each provided
-     *                        sample. The larger the score value the better
-     *                        the quality of the sample.
-     * @param readings        radio signal readings belonging to the same radio source.
-     * @param initialPosition initial position to start the estimation of radio
-     *                        source position.
-     * @throws IllegalArgumentException if readings are not valid, quality scores
-     *                                  is null, or length of quality scores is less than required minimum.
-     */
-    public PROSACRobustRangingRadioSourceEstimator3D(
-            final double[] qualityScores, final List<? extends RangingReadingLocated<S, Point3D>> readings,
-            final Point3D initialPosition) {
-        super(readings, initialPosition);
-        internalSetQualityScores(qualityScores);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param qualityScores   quality scores corresponding to each provided
-     *                        sample. The larger the score value the better
-     *                        the quality of the sample.
-     * @param initialPosition initial position to start the estimation of radio
-     *                        source position.
-     * @param listener        listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if readings are not valid, quality scores
-     *                                  is null, or length of quality scores is less than required minimum.
-     */
-    public PROSACRobustRangingRadioSourceEstimator3D(
-            final double[] qualityScores, final Point3D initialPosition,
-            final RobustRangingRadioSourceEstimatorListener<S, Point3D> listener) {
-        super(initialPosition, listener);
-        internalSetQualityScores(qualityScores);
-    }
-
-    /**
-     * Constructor.
-     * Sets radio signal ranging readings belonging to the same radio source.
-     *
-     * @param qualityScores   quality scores corresponding to each provided
-     *                        sample. The larger the score value the better
-     *                        the quality of the sample.
-     * @param readings        radio signal ranging readings belonging to the same radio source.
-     * @param initialPosition initial position to start the estimation of radio source
-     *                        position.
-     * @param listener        listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if readings are not valid, quality scores
-     *                                  is null, or length of quality scores is less than required minimum.
-     */
-    public PROSACRobustRangingRadioSourceEstimator3D(
-            final double[] qualityScores, final List<? extends RangingReadingLocated<S, Point3D>> readings,
-            final Point3D initialPosition, final RobustRangingRadioSourceEstimatorListener<S, Point3D> listener) {
-        super(readings, initialPosition, listener);
-        internalSetQualityScores(qualityScores);
-    }
-
-    /**
      * Gets threshold to determine whether samples are inliers or not when testing possible solutions.
      * The threshold refers to the amount of error on distance between estimated position and distances
      * provided for each sample.
@@ -340,6 +156,7 @@ public class PROSACRobustRangingRadioSourceEstimator3D<S extends RadioSource> ex
      * @throws IllegalArgumentException if provided value is equal or less than zero.
      * @throws LockedException          if this solver is locked.
      */
+    @Override
     public void setThreshold(final double threshold) throws LockedException {
         if (isLocked()) {
             throw new LockedException();
@@ -413,6 +230,7 @@ public class PROSACRobustRangingRadioSourceEstimator3D<S extends RadioSource> ex
      *                              false if inliers only need to be computed but not kept.
      * @throws LockedException if this solver is locked.
      */
+    @Override
     public void setComputeAndKeepInliersEnabled(final boolean computeAndKeepInliers) throws LockedException {
         if (isLocked()) {
             throw new LockedException();
@@ -437,6 +255,7 @@ public class PROSACRobustRangingRadioSourceEstimator3D<S extends RadioSource> ex
      *                                false if residuals only need to be computed but not kept.
      * @throws LockedException if this solver is locked.
      */
+    @Override
     public void setComputeAndKeepResidualsEnabled(final boolean computeAndKeepResiduals) throws LockedException {
         if (isLocked()) {
             throw new LockedException();

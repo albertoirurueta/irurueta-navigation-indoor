@@ -95,61 +95,6 @@ public abstract class RobustRangingRadioSourceEstimator<S extends RadioSource, P
     }
 
     /**
-     * Constructor.
-     *
-     * @param initialPosition initial position to start the estimation or radio
-     *                        source position.
-     */
-    protected RobustRangingRadioSourceEstimator(final P initialPosition) {
-        this.initialPosition = initialPosition;
-    }
-
-    /**
-     * Constructor.
-     * Sets radio signal readings belonging to the same radio source.
-     *
-     * @param readings        radio signal readings belonging to the same radio source.
-     * @param initialPosition initial position to start the estimation of radio
-     *                        source position.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    protected RobustRangingRadioSourceEstimator(
-            final List<? extends RangingReadingLocated<S, P>> readings, final P initialPosition) {
-        super(readings);
-        this.initialPosition = initialPosition;
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialPosition initial position to start the estimation of radio
-     *                        source position.
-     * @param listener        listener in charge of attending events raised by this instance.
-     */
-    protected RobustRangingRadioSourceEstimator(
-            final P initialPosition, final RobustRangingRadioSourceEstimatorListener<S, P> listener) {
-        super(listener);
-        this.initialPosition = initialPosition;
-    }
-
-    /**
-     * Constructor.
-     * Sets radio signal ranging readings belonging to the same radio source.
-     *
-     * @param readings        radio signal ranging readings belonging to the same radio source.
-     * @param initialPosition initial position to start the estimation of radio source
-     *                        position.
-     * @param listener        listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    protected RobustRangingRadioSourceEstimator(
-            final List<? extends RangingReadingLocated<S, P>> readings, final P initialPosition,
-            final RobustRangingRadioSourceEstimatorListener<S, P> listener) {
-        super(readings, listener);
-        this.initialPosition = initialPosition;
-    }
-
-    /**
      * Gets initial position to start the non-linear estimation of radio source position.
      * If not defined, a linear solution is found instead.
      *
@@ -293,6 +238,49 @@ public abstract class RobustRangingRadioSourceEstimator<S extends RadioSource, P
          */
         public P getEstimatedPosition() {
             return mEstimatedPosition;
+        }
+    }
+
+    /**
+     * Base builder of {@link RobustRangingRadioSourceEstimator} instances.
+     *
+     * @param <S> a {@link RadioSource} type.
+     * @param <P> a {@link Point} type.
+     * @param <E> type of estimator being built.
+     * @param <B> type of builder.
+     */
+    public abstract static class Builder<S extends RadioSource,
+            P extends Point<P>,
+            E extends RobustRangingRadioSourceEstimator<S, P>,
+            B extends Builder<S, P, E, B>>
+            extends RobustRadioSourceEstimator.Builder<P, RangingReadingLocated<S, P>,
+                RobustRangingRadioSourceEstimatorListener<S, P>, E, B> {
+
+        /**
+         * Constructor.
+         */
+        Builder() {
+        }
+
+        /**
+         * Sets initial position of the radio source.
+         *
+         * @param initialPosition initial position.
+         * @return this builder.
+         */
+        public B initialPosition(final P initialPosition) {
+            return set(Setting.INITIAL_POSITION, estimator -> estimator.setInitialPosition(initialPosition));
+        }
+
+        /**
+         * Specifies whether covariances of the reading positions are taken into account.
+         *
+         * @param useReadingPositionCovariances true to use reading position covariances.
+         * @return this builder.
+         */
+        public B useReadingPositionCovariances(final boolean useReadingPositionCovariances) {
+            return set(Setting.USE_READING_POSITION_COVARIANCES,
+                    estimator -> estimator.setUseReadingPositionCovariances(useReadingPositionCovariances));
         }
     }
 }

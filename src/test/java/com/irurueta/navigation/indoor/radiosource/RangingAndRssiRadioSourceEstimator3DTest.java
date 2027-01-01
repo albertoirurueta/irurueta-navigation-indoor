@@ -242,565 +242,6 @@ class RangingAndRssiRadioSourceEstimator3DTest implements
                 (List<RangingAndRssiReadingLocated3D<WifiAccessPoint>>) null, this));
         assertThrows(IllegalArgumentException.class, () -> new RangingAndRssiRadioSourceEstimator3D<>(wrongReadings,
                 this));
-
-        // test constructor with initial position
-        final var initialPosition = new InhomogeneousPoint3D(
-                randomizer.nextDouble(MIN_POS, MAX_POS),
-                randomizer.nextDouble(MIN_POS, MAX_POS),
-                randomizer.nextDouble(MIN_POS, MAX_POS));
-        estimator = new RangingAndRssiRadioSourceEstimator3D<>(initialPosition);
-
-        // check default values
-        assertEquals(5, estimator.getMinReadings());
-        assertEquals(3, estimator.getNumberOfDimensions());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedRadioSource());
-        assertNull(estimator.getInitialTransmittedPowerdBm());
-        assertNull(estimator.getInitialTransmittedPower());
-        assertTrue(estimator.isTransmittedPowerEstimationEnabled());
-        assertSame(initialPosition, estimator.getInitialPosition());
-        assertEquals(RssiRadioSourceEstimator.DEFAULT_PATH_LOSS_EXPONENT, estimator.getInitialPathLossExponent(),
-                0.0);
-        assertFalse(estimator.isPathLossEstimationEnabled());
-        assertEquals(RangingAndRssiRadioSourceEstimator.DEFAULT_USE_READING_POSITION_COVARIANCES,
-                estimator.getUseReadingPositionCovariance());
-        assertFalse(estimator.isLocked());
-        assertNull(estimator.getReadings());
-        assertNull(estimator.getListener());
-        assertFalse(estimator.isReady());
-        assertEquals(1.0, estimator.getEstimatedTransmittedPower(), 0.0);
-        assertEquals(0.0, estimator.getEstimatedTransmittedPowerdBm(), 0.0);
-        assertNull(estimator.getEstimatedPositionCoordinates());
-        assertEquals(RssiRadioSourceEstimator.DEFAULT_PATH_LOSS_EXPONENT, estimator.getEstimatedPathLossExponent(),
-                0.0);
-        assertNull(estimator.getEstimatedCovariance());
-        assertNull(estimator.getEstimatedPositionCovariance());
-        assertNull(estimator.getEstimatedTransmittedPowerVariance());
-        assertNull(estimator.getEstimatedPathLossExponentVariance());
-        assertTrue(estimator.isHomogeneousRangingLinearSolverUsed());
-
-        // test constructor with readings and initial position
-        estimator = new RangingAndRssiRadioSourceEstimator3D<>(readings, initialPosition);
-
-        // check default values
-        assertEquals(5, estimator.getMinReadings());
-        assertEquals(3, estimator.getNumberOfDimensions());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedRadioSource());
-        assertNull(estimator.getInitialTransmittedPowerdBm());
-        assertNull(estimator.getInitialTransmittedPower());
-        assertTrue(estimator.isTransmittedPowerEstimationEnabled());
-        assertSame(initialPosition, estimator.getInitialPosition());
-        assertEquals(RssiRadioSourceEstimator.DEFAULT_PATH_LOSS_EXPONENT, estimator.getInitialPathLossExponent(),
-                0.0);
-        assertFalse(estimator.isPathLossEstimationEnabled());
-        assertEquals(RangingAndRssiRadioSourceEstimator.DEFAULT_USE_READING_POSITION_COVARIANCES,
-                estimator.getUseReadingPositionCovariance());
-        assertFalse(estimator.isLocked());
-        assertSame(readings, estimator.getReadings());
-        assertNull(estimator.getListener());
-        assertTrue(estimator.isReady());
-        assertEquals(1.0, estimator.getEstimatedTransmittedPower(), 0.0);
-        assertEquals(0.0, estimator.getEstimatedTransmittedPowerdBm(), 0.0);
-        assertNull(estimator.getEstimatedPositionCoordinates());
-        assertEquals(RssiRadioSourceEstimator.DEFAULT_PATH_LOSS_EXPONENT, estimator.getEstimatedPathLossExponent(),
-                0.0);
-        assertNull(estimator.getEstimatedCovariance());
-        assertNull(estimator.getEstimatedPositionCovariance());
-        assertNull(estimator.getEstimatedTransmittedPowerVariance());
-        assertNull(estimator.getEstimatedPathLossExponentVariance());
-        assertTrue(estimator.isHomogeneousRangingLinearSolverUsed());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new RangingAndRssiRadioSourceEstimator3D<>(null,
-                initialPosition));
-        assertThrows(IllegalArgumentException.class, () -> new RangingAndRssiRadioSourceEstimator3D<>(wrongReadings,
-                initialPosition));
-
-        // test constructor with initial position and listener
-        estimator = new RangingAndRssiRadioSourceEstimator3D<>(initialPosition, this);
-
-        // check default values
-        assertEquals(5, estimator.getMinReadings());
-        assertEquals(3, estimator.getNumberOfDimensions());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedRadioSource());
-        assertNull(estimator.getInitialTransmittedPowerdBm());
-        assertNull(estimator.getInitialTransmittedPower());
-        assertTrue(estimator.isTransmittedPowerEstimationEnabled());
-        assertSame(initialPosition, estimator.getInitialPosition());
-        assertEquals(RssiRadioSourceEstimator.DEFAULT_PATH_LOSS_EXPONENT, estimator.getInitialPathLossExponent(),
-                0.0);
-        assertFalse(estimator.isPathLossEstimationEnabled());
-        assertEquals(RangingAndRssiRadioSourceEstimator.DEFAULT_USE_READING_POSITION_COVARIANCES,
-                estimator.getUseReadingPositionCovariance());
-        assertFalse(estimator.isLocked());
-        assertNull(estimator.getReadings());
-        assertSame(this, estimator.getListener());
-        assertFalse(estimator.isReady());
-        assertEquals(1.0, estimator.getEstimatedTransmittedPower(), 0.0);
-        assertEquals(0.0, estimator.getEstimatedTransmittedPowerdBm(), 0.0);
-        assertNull(estimator.getEstimatedPositionCoordinates());
-        assertEquals(RssiRadioSourceEstimator.DEFAULT_PATH_LOSS_EXPONENT, estimator.getEstimatedPathLossExponent(),
-                0.0);
-        assertNull(estimator.getEstimatedCovariance());
-        assertNull(estimator.getEstimatedPositionCovariance());
-        assertNull(estimator.getEstimatedTransmittedPowerVariance());
-        assertNull(estimator.getEstimatedPathLossExponentVariance());
-        assertTrue(estimator.isHomogeneousRangingLinearSolverUsed());
-
-        // test constructor with readings, initial position and listener
-        estimator = new RangingAndRssiRadioSourceEstimator3D<>(readings, initialPosition, this);
-
-        // check default values
-        assertEquals(5, estimator.getMinReadings());
-        assertEquals(3, estimator.getNumberOfDimensions());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedRadioSource());
-        assertNull(estimator.getInitialTransmittedPowerdBm());
-        assertNull(estimator.getInitialTransmittedPower());
-        assertTrue(estimator.isTransmittedPowerEstimationEnabled());
-        assertSame(initialPosition, estimator.getInitialPosition());
-        assertEquals(RssiRadioSourceEstimator.DEFAULT_PATH_LOSS_EXPONENT, estimator.getInitialPathLossExponent(),
-                0.0);
-        assertFalse(estimator.isPathLossEstimationEnabled());
-        assertEquals(RangingAndRssiRadioSourceEstimator.DEFAULT_USE_READING_POSITION_COVARIANCES,
-                estimator.getUseReadingPositionCovariance());
-        assertFalse(estimator.isLocked());
-        assertSame(readings, estimator.getReadings());
-        assertSame(this, estimator.getListener());
-        assertTrue(estimator.isReady());
-        assertEquals(1.0, estimator.getEstimatedTransmittedPower(), 0.0);
-        assertEquals(0.0, estimator.getEstimatedTransmittedPowerdBm(), 0.0);
-        assertNull(estimator.getEstimatedPositionCoordinates());
-        assertEquals(RssiRadioSourceEstimator.DEFAULT_PATH_LOSS_EXPONENT, estimator.getEstimatedPathLossExponent(),
-                0.0);
-        assertNull(estimator.getEstimatedCovariance());
-        assertNull(estimator.getEstimatedPositionCovariance());
-        assertNull(estimator.getEstimatedTransmittedPowerVariance());
-        assertNull(estimator.getEstimatedPathLossExponentVariance());
-        assertTrue(estimator.isHomogeneousRangingLinearSolverUsed());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new RangingAndRssiRadioSourceEstimator3D<>(null,
-                initialPosition, this));
-        assertThrows(IllegalArgumentException.class, () -> new RangingAndRssiRadioSourceEstimator3D<>(wrongReadings,
-                initialPosition, this));
-
-        // test constructor with initial transmitted power
-        estimator = new RangingAndRssiRadioSourceEstimator3D<>(MAX_RSSI);
-
-        // check default values
-        assertEquals(5, estimator.getMinReadings());
-        assertEquals(3, estimator.getNumberOfDimensions());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedRadioSource());
-        assertEquals(MAX_RSSI, estimator.getInitialTransmittedPowerdBm(), 0.0);
-        assertEquals(Utils.dBmToPower(MAX_RSSI), estimator.getInitialTransmittedPower(), 0.0);
-        assertTrue(estimator.isTransmittedPowerEstimationEnabled());
-        assertNull(estimator.getInitialPosition());
-        assertEquals(RssiRadioSourceEstimator.DEFAULT_PATH_LOSS_EXPONENT, estimator.getInitialPathLossExponent(),
-                0.0);
-        assertFalse(estimator.isPathLossEstimationEnabled());
-        assertEquals(RangingAndRssiRadioSourceEstimator.DEFAULT_USE_READING_POSITION_COVARIANCES,
-                estimator.getUseReadingPositionCovariance());
-        assertFalse(estimator.isLocked());
-        assertNull(estimator.getReadings());
-        assertNull(estimator.getListener());
-        assertFalse(estimator.isReady());
-        assertEquals(1.0, estimator.getEstimatedTransmittedPower(), 0.0);
-        assertEquals(0.0, estimator.getEstimatedTransmittedPowerdBm(), 0.0);
-        assertNull(estimator.getEstimatedPositionCoordinates());
-        assertEquals(RssiRadioSourceEstimator.DEFAULT_PATH_LOSS_EXPONENT, estimator.getEstimatedPathLossExponent(),
-                0.0);
-        assertNull(estimator.getEstimatedCovariance());
-        assertNull(estimator.getEstimatedPositionCovariance());
-        assertNull(estimator.getEstimatedTransmittedPowerVariance());
-        assertNull(estimator.getEstimatedPathLossExponentVariance());
-        assertTrue(estimator.isHomogeneousRangingLinearSolverUsed());
-
-        // test constructor with readings and initial transmitted power
-        estimator = new RangingAndRssiRadioSourceEstimator3D<>(readings, MAX_RSSI);
-
-        // check default values
-        assertEquals(5, estimator.getMinReadings());
-        assertEquals(3, estimator.getNumberOfDimensions());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedRadioSource());
-        assertEquals(MAX_RSSI, estimator.getInitialTransmittedPowerdBm(), 0.0);
-        assertEquals(Utils.dBmToPower(MAX_RSSI), estimator.getInitialTransmittedPower(), 0.0);
-        assertTrue(estimator.isTransmittedPowerEstimationEnabled());
-        assertNull(estimator.getInitialPosition());
-        assertEquals(RssiRadioSourceEstimator.DEFAULT_PATH_LOSS_EXPONENT, estimator.getInitialPathLossExponent(),
-                0.0);
-        assertFalse(estimator.isPathLossEstimationEnabled());
-        assertEquals(RangingAndRssiRadioSourceEstimator.DEFAULT_USE_READING_POSITION_COVARIANCES,
-                estimator.getUseReadingPositionCovariance());
-        assertFalse(estimator.isLocked());
-        assertSame(readings, estimator.getReadings());
-        assertNull(estimator.getListener());
-        assertTrue(estimator.isReady());
-        assertEquals(1.0, estimator.getEstimatedTransmittedPower(), 0.0);
-        assertEquals(0.0, estimator.getEstimatedTransmittedPowerdBm(), 0.0);
-        assertNull(estimator.getEstimatedPositionCoordinates());
-        assertEquals(RssiRadioSourceEstimator.DEFAULT_PATH_LOSS_EXPONENT, estimator.getEstimatedPathLossExponent(),
-                0.0);
-        assertNull(estimator.getEstimatedCovariance());
-        assertNull(estimator.getEstimatedPositionCovariance());
-        assertNull(estimator.getEstimatedTransmittedPowerVariance());
-        assertNull(estimator.getEstimatedPathLossExponentVariance());
-        assertTrue(estimator.isHomogeneousRangingLinearSolverUsed());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new RangingAndRssiRadioSourceEstimator3D<>(
-                (List<RangingAndRssiReadingLocated3D<WifiAccessPoint>>) null, MAX_RSSI));
-        assertThrows(IllegalArgumentException.class, () -> new RangingAndRssiRadioSourceEstimator3D<>(wrongReadings,
-                MAX_RSSI));
-
-        // test constructor with initial transmitted power and listener
-        estimator = new RangingAndRssiRadioSourceEstimator3D<>(MAX_RSSI, this);
-
-        // check default values
-        assertEquals(5, estimator.getMinReadings());
-        assertEquals(3, estimator.getNumberOfDimensions());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedRadioSource());
-        assertEquals(MAX_RSSI, estimator.getInitialTransmittedPowerdBm(), 0.0);
-        assertEquals(Utils.dBmToPower(MAX_RSSI), estimator.getInitialTransmittedPower(), 0.0);
-        assertTrue(estimator.isTransmittedPowerEstimationEnabled());
-        assertNull(estimator.getInitialPosition());
-        assertEquals(RssiRadioSourceEstimator.DEFAULT_PATH_LOSS_EXPONENT, estimator.getInitialPathLossExponent(),
-                0.0);
-        assertFalse(estimator.isPathLossEstimationEnabled());
-        assertEquals(RangingAndRssiRadioSourceEstimator.DEFAULT_USE_READING_POSITION_COVARIANCES,
-                estimator.getUseReadingPositionCovariance());
-        assertFalse(estimator.isLocked());
-        assertNull(estimator.getReadings());
-        assertSame(this, estimator.getListener());
-        assertFalse(estimator.isReady());
-        assertEquals(1.0, estimator.getEstimatedTransmittedPower(), 0.0);
-        assertEquals(0.0, estimator.getEstimatedTransmittedPowerdBm(), 0.0);
-        assertNull(estimator.getEstimatedPositionCoordinates());
-        assertEquals(RssiRadioSourceEstimator.DEFAULT_PATH_LOSS_EXPONENT, estimator.getEstimatedPathLossExponent(),
-                0.0);
-        assertNull(estimator.getEstimatedCovariance());
-        assertNull(estimator.getEstimatedPositionCovariance());
-        assertNull(estimator.getEstimatedTransmittedPowerVariance());
-        assertNull(estimator.getEstimatedPathLossExponentVariance());
-        assertTrue(estimator.isHomogeneousRangingLinearSolverUsed());
-
-        // test constructor with readings, initial transmitted power and listener
-        estimator = new RangingAndRssiRadioSourceEstimator3D<>(readings, MAX_RSSI, this);
-
-        // check default values
-        assertEquals(5, estimator.getMinReadings());
-        assertEquals(3, estimator.getNumberOfDimensions());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedRadioSource());
-        assertEquals(MAX_RSSI, estimator.getInitialTransmittedPowerdBm(), 0.0);
-        assertEquals(Utils.dBmToPower(MAX_RSSI), estimator.getInitialTransmittedPower(), 0.0);
-        assertTrue(estimator.isTransmittedPowerEstimationEnabled());
-        assertNull(estimator.getInitialPosition());
-        assertEquals(RssiRadioSourceEstimator.DEFAULT_PATH_LOSS_EXPONENT, estimator.getInitialPathLossExponent(),
-                0.0);
-        assertFalse(estimator.isPathLossEstimationEnabled());
-        assertEquals(RangingAndRssiRadioSourceEstimator.DEFAULT_USE_READING_POSITION_COVARIANCES,
-                estimator.getUseReadingPositionCovariance());
-        assertFalse(estimator.isLocked());
-        assertSame(readings, estimator.getReadings());
-        assertSame(this, estimator.getListener());
-        assertTrue(estimator.isReady());
-        assertEquals(1.0, estimator.getEstimatedTransmittedPower(), 0.0);
-        assertEquals(0.0, estimator.getEstimatedTransmittedPowerdBm(), 0.0);
-        assertNull(estimator.getEstimatedPositionCoordinates());
-        assertEquals(RssiRadioSourceEstimator.DEFAULT_PATH_LOSS_EXPONENT, estimator.getEstimatedPathLossExponent(),
-                0.0);
-        assertNull(estimator.getEstimatedCovariance());
-        assertNull(estimator.getEstimatedPositionCovariance());
-        assertNull(estimator.getEstimatedTransmittedPowerVariance());
-        assertNull(estimator.getEstimatedPathLossExponentVariance());
-        assertTrue(estimator.isHomogeneousRangingLinearSolverUsed());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new RangingAndRssiRadioSourceEstimator3D<>(
-                (List<RangingAndRssiReadingLocated3D<WifiAccessPoint>>) null, MAX_RSSI, this));
-        assertThrows(IllegalArgumentException.class, () -> new RangingAndRssiRadioSourceEstimator3D<>(wrongReadings,
-                MAX_RSSI, this));
-
-        // test constructor with readings, initial position and
-        // initial transmitted power
-        estimator = new RangingAndRssiRadioSourceEstimator3D<>(readings, initialPosition, MAX_RSSI);
-
-        // check default values
-        assertEquals(5, estimator.getMinReadings());
-        assertEquals(3, estimator.getNumberOfDimensions());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedRadioSource());
-        assertEquals(MAX_RSSI, estimator.getInitialTransmittedPowerdBm(), 0.0);
-        assertEquals(Utils.dBmToPower(MAX_RSSI), estimator.getInitialTransmittedPower(), 0.0);
-        assertTrue(estimator.isTransmittedPowerEstimationEnabled());
-        assertSame(initialPosition, estimator.getInitialPosition());
-        assertEquals(RssiRadioSourceEstimator.DEFAULT_PATH_LOSS_EXPONENT, estimator.getInitialPathLossExponent(),
-                0.0);
-        assertEquals(RangingAndRssiRadioSourceEstimator.DEFAULT_USE_READING_POSITION_COVARIANCES,
-                estimator.getUseReadingPositionCovariance());
-        assertFalse(estimator.isLocked());
-        assertSame(readings, estimator.getReadings());
-        assertNull(estimator.getListener());
-        assertTrue(estimator.isReady());
-        assertEquals(1.0, estimator.getEstimatedTransmittedPower(), 0.0);
-        assertEquals(0.0, estimator.getEstimatedTransmittedPowerdBm(), 0.0);
-        assertNull(estimator.getEstimatedPositionCoordinates());
-        assertEquals(RssiRadioSourceEstimator.DEFAULT_PATH_LOSS_EXPONENT, estimator.getEstimatedPathLossExponent(),
-                0.0);
-        assertNull(estimator.getEstimatedCovariance());
-        assertNull(estimator.getEstimatedPositionCovariance());
-        assertNull(estimator.getEstimatedTransmittedPowerVariance());
-        assertNull(estimator.getEstimatedPathLossExponentVariance());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new RangingAndRssiRadioSourceEstimator3D<>(null,
-                initialPosition, MAX_RSSI));
-        assertThrows(IllegalArgumentException.class, () -> new RangingAndRssiRadioSourceEstimator3D<>(wrongReadings,
-                initialPosition, MAX_RSSI));
-
-        // test constructor with initial position and initial transmitted power
-        estimator = new RangingAndRssiRadioSourceEstimator3D<>(initialPosition, MAX_RSSI);
-
-        // check default values
-        assertEquals(5, estimator.getMinReadings());
-        assertEquals(3, estimator.getNumberOfDimensions());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedRadioSource());
-        assertEquals(MAX_RSSI, estimator.getInitialTransmittedPowerdBm(), 0.0);
-        assertEquals(Utils.dBmToPower(MAX_RSSI), estimator.getInitialTransmittedPower(), 0.0);
-        assertTrue(estimator.isTransmittedPowerEstimationEnabled());
-        assertSame(initialPosition, estimator.getInitialPosition());
-        assertEquals(RssiRadioSourceEstimator.DEFAULT_PATH_LOSS_EXPONENT, estimator.getInitialPathLossExponent(),
-                0.0);
-        assertFalse(estimator.isPathLossEstimationEnabled());
-        assertEquals(RangingAndRssiRadioSourceEstimator.DEFAULT_USE_READING_POSITION_COVARIANCES,
-                estimator.getUseReadingPositionCovariance());
-        assertFalse(estimator.isLocked());
-        assertNull(estimator.getReadings());
-        assertNull(estimator.getListener());
-        assertFalse(estimator.isReady());
-        assertEquals(1.0, estimator.getEstimatedTransmittedPower(), 0.0);
-        assertEquals(0.0, estimator.getEstimatedTransmittedPowerdBm(), 0.0);
-        assertNull(estimator.getEstimatedPositionCoordinates());
-        assertEquals(RssiRadioSourceEstimator.DEFAULT_PATH_LOSS_EXPONENT, estimator.getEstimatedPathLossExponent(),
-                0.0);
-        assertNull(estimator.getEstimatedCovariance());
-        assertNull(estimator.getEstimatedPositionCovariance());
-        assertNull(estimator.getEstimatedTransmittedPowerVariance());
-        assertNull(estimator.getEstimatedPathLossExponentVariance());
-
-        // test constructor with initial position, initial transmitted power and
-        // listener
-        estimator = new RangingAndRssiRadioSourceEstimator3D<>(initialPosition, MAX_RSSI, this);
-
-        // check default values
-        assertEquals(5, estimator.getMinReadings());
-        assertEquals(3, estimator.getNumberOfDimensions());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedRadioSource());
-        assertEquals(MAX_RSSI, estimator.getInitialTransmittedPowerdBm(), 0.0);
-        assertEquals(Utils.dBmToPower(MAX_RSSI), estimator.getInitialTransmittedPower(), 0.0);
-        assertTrue(estimator.isTransmittedPowerEstimationEnabled());
-        assertSame(initialPosition, estimator.getInitialPosition());
-        assertEquals(RssiRadioSourceEstimator.DEFAULT_PATH_LOSS_EXPONENT, estimator.getInitialPathLossExponent(),
-                0.0);
-        assertFalse(estimator.isPathLossEstimationEnabled());
-        assertEquals(RangingAndRssiRadioSourceEstimator.DEFAULT_USE_READING_POSITION_COVARIANCES,
-                estimator.getUseReadingPositionCovariance());
-        assertFalse(estimator.isLocked());
-        assertNull(estimator.getReadings());
-        assertSame(this, estimator.getListener());
-        assertFalse(estimator.isReady());
-        assertEquals(1.0, estimator.getEstimatedTransmittedPower(), 0.0);
-        assertEquals(0.0, estimator.getEstimatedTransmittedPowerdBm(), 0.0);
-        assertNull(estimator.getEstimatedPositionCoordinates());
-        assertEquals(RssiRadioSourceEstimator.DEFAULT_PATH_LOSS_EXPONENT, estimator.getEstimatedPathLossExponent(),
-                0.0);
-        assertNull(estimator.getEstimatedCovariance());
-        assertNull(estimator.getEstimatedPositionCovariance());
-        assertNull(estimator.getEstimatedTransmittedPowerVariance());
-        assertNull(estimator.getEstimatedPathLossExponentVariance());
-
-        // test constructor with readings, initial position, initial
-        // transmitted power and listener
-        estimator = new RangingAndRssiRadioSourceEstimator3D<>(readings, initialPosition, MAX_RSSI, this);
-
-        // check default values
-        assertEquals(5, estimator.getMinReadings());
-        assertEquals(3, estimator.getNumberOfDimensions());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedRadioSource());
-        assertEquals(MAX_RSSI, estimator.getInitialTransmittedPowerdBm(), 0.0);
-        assertEquals(Utils.dBmToPower(MAX_RSSI), estimator.getInitialTransmittedPower(), 0.0);
-        assertTrue(estimator.isTransmittedPowerEstimationEnabled());
-        assertSame(initialPosition, estimator.getInitialPosition());
-        assertEquals(RssiRadioSourceEstimator.DEFAULT_PATH_LOSS_EXPONENT, estimator.getInitialPathLossExponent(),
-                0.0);
-        assertFalse(estimator.isPathLossEstimationEnabled());
-        assertEquals(RangingAndRssiRadioSourceEstimator.DEFAULT_USE_READING_POSITION_COVARIANCES,
-                estimator.getUseReadingPositionCovariance());
-        assertFalse(estimator.isLocked());
-        assertSame(readings, estimator.getReadings());
-        assertSame(this, estimator.getListener());
-        assertTrue(estimator.isReady());
-        assertEquals(1.0, estimator.getEstimatedTransmittedPower(), 0.0);
-        assertEquals(0.0, estimator.getEstimatedTransmittedPowerdBm(), 0.0);
-        assertNull(estimator.getEstimatedPositionCoordinates());
-        assertEquals(RssiRadioSourceEstimator.DEFAULT_PATH_LOSS_EXPONENT, estimator.getEstimatedPathLossExponent(),
-                0.0);
-        assertNull(estimator.getEstimatedCovariance());
-        assertNull(estimator.getEstimatedPositionCovariance());
-        assertNull(estimator.getEstimatedTransmittedPowerVariance());
-        assertNull(estimator.getEstimatedPathLossExponentVariance());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new RangingAndRssiRadioSourceEstimator3D<>(
-                null, initialPosition, MAX_RSSI, this));
-        assertThrows(IllegalArgumentException.class, () -> new RangingAndRssiRadioSourceEstimator3D<>(wrongReadings,
-                initialPosition, MAX_RSSI, this));
-
-        // test constructor with readings, initial position, initial
-        // transmitted power and initial path loss exponent
-        estimator = new RangingAndRssiRadioSourceEstimator3D<>(readings, initialPosition, MAX_RSSI,
-                MIN_PATH_LOSS_EXPONENT);
-
-        // check default values
-        assertEquals(5, estimator.getMinReadings());
-        assertEquals(3, estimator.getNumberOfDimensions());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedRadioSource());
-        assertEquals(MAX_RSSI, estimator.getInitialTransmittedPowerdBm(), 0.0);
-        assertEquals(Utils.dBmToPower(MAX_RSSI), estimator.getInitialTransmittedPower(), 0.0);
-        assertTrue(estimator.isTransmittedPowerEstimationEnabled());
-        assertSame(initialPosition, estimator.getInitialPosition());
-        assertEquals(MIN_PATH_LOSS_EXPONENT, estimator.getInitialPathLossExponent(), 0.0);
-        assertEquals(RangingAndRssiRadioSourceEstimator.DEFAULT_USE_READING_POSITION_COVARIANCES,
-                estimator.getUseReadingPositionCovariance());
-        assertFalse(estimator.isLocked());
-        assertSame(readings, estimator.getReadings());
-        assertNull(estimator.getListener());
-        assertTrue(estimator.isReady());
-        assertEquals(1.0, estimator.getEstimatedTransmittedPower(), 0.0);
-        assertEquals(0.0, estimator.getEstimatedTransmittedPowerdBm(), 0.0);
-        assertNull(estimator.getEstimatedPositionCoordinates());
-        assertEquals(RssiRadioSourceEstimator.DEFAULT_PATH_LOSS_EXPONENT, estimator.getEstimatedPathLossExponent(),
-                0.0);
-        assertNull(estimator.getEstimatedCovariance());
-        assertNull(estimator.getEstimatedPositionCovariance());
-        assertNull(estimator.getEstimatedTransmittedPowerVariance());
-        assertNull(estimator.getEstimatedPathLossExponentVariance());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new RangingAndRssiRadioSourceEstimator3D<>(null,
-                initialPosition, MAX_RSSI, MIN_PATH_LOSS_EXPONENT));
-        assertThrows(IllegalArgumentException.class, () -> new RangingAndRssiRadioSourceEstimator3D<>(wrongReadings,
-                initialPosition, MAX_RSSI, MIN_PATH_LOSS_EXPONENT));
-
-        // test constructor with initial position and initial transmitted power
-        estimator = new RangingAndRssiRadioSourceEstimator3D<>(initialPosition, MAX_RSSI, MIN_PATH_LOSS_EXPONENT);
-
-        // check default values
-        assertEquals(5, estimator.getMinReadings());
-        assertEquals(3, estimator.getNumberOfDimensions());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedRadioSource());
-        assertEquals(MAX_RSSI, estimator.getInitialTransmittedPowerdBm(), 0.0);
-        assertEquals(Utils.dBmToPower(MAX_RSSI), estimator.getInitialTransmittedPower(), 0.0);
-        assertTrue(estimator.isTransmittedPowerEstimationEnabled());
-        assertSame(initialPosition, estimator.getInitialPosition());
-        assertEquals(MIN_PATH_LOSS_EXPONENT, estimator.getInitialPathLossExponent(), 0.0);
-        assertFalse(estimator.isPathLossEstimationEnabled());
-        assertEquals(RangingAndRssiRadioSourceEstimator.DEFAULT_USE_READING_POSITION_COVARIANCES,
-                estimator.getUseReadingPositionCovariance());
-        assertFalse(estimator.isLocked());
-        assertNull(estimator.getReadings());
-        assertNull(estimator.getListener());
-        assertFalse(estimator.isReady());
-        assertEquals(1.0, estimator.getEstimatedTransmittedPower(), 0.0);
-        assertEquals(0.0, estimator.getEstimatedTransmittedPowerdBm(), 0.0);
-        assertNull(estimator.getEstimatedPositionCoordinates());
-        assertEquals(RssiRadioSourceEstimator.DEFAULT_PATH_LOSS_EXPONENT, estimator.getEstimatedPathLossExponent(),
-                0.0);
-        assertNull(estimator.getEstimatedCovariance());
-        assertNull(estimator.getEstimatedPositionCovariance());
-        assertNull(estimator.getEstimatedTransmittedPowerVariance());
-        assertNull(estimator.getEstimatedPathLossExponentVariance());
-
-        // test constructor with initial position, initial transmitted power and
-        // listener
-        estimator = new RangingAndRssiRadioSourceEstimator3D<>(initialPosition, MAX_RSSI, MIN_PATH_LOSS_EXPONENT,
-                this);
-
-        // check default values
-        assertEquals(5, estimator.getMinReadings());
-        assertEquals(3, estimator.getNumberOfDimensions());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedRadioSource());
-        assertEquals(MAX_RSSI, estimator.getInitialTransmittedPowerdBm(), 0.0);
-        assertEquals(Utils.dBmToPower(MAX_RSSI), estimator.getInitialTransmittedPower(), 0.0);
-        assertTrue(estimator.isTransmittedPowerEstimationEnabled());
-        assertSame(initialPosition, estimator.getInitialPosition());
-        assertEquals(MIN_PATH_LOSS_EXPONENT, estimator.getInitialPathLossExponent(), 0.0);
-        assertFalse(estimator.isPathLossEstimationEnabled());
-        assertEquals(RangingAndRssiRadioSourceEstimator.DEFAULT_USE_READING_POSITION_COVARIANCES,
-                estimator.getUseReadingPositionCovariance());
-        assertFalse(estimator.isLocked());
-        assertNull(estimator.getReadings());
-        assertSame(this, estimator.getListener());
-        assertFalse(estimator.isReady());
-        assertEquals(1.0, estimator.getEstimatedTransmittedPower(), 0.0);
-        assertEquals(0.0, estimator.getEstimatedTransmittedPowerdBm(), 0.0);
-        assertNull(estimator.getEstimatedPositionCoordinates());
-        assertEquals(RssiRadioSourceEstimator.DEFAULT_PATH_LOSS_EXPONENT, estimator.getEstimatedPathLossExponent(),
-                0.0);
-        assertNull(estimator.getEstimatedCovariance());
-        assertNull(estimator.getEstimatedPositionCovariance());
-        assertNull(estimator.getEstimatedTransmittedPowerVariance());
-        assertNull(estimator.getEstimatedPathLossExponentVariance());
-
-        // test constructor with readings, initial position, initial
-        // transmitted power and listener
-        estimator = new RangingAndRssiRadioSourceEstimator3D<>(readings, initialPosition, MAX_RSSI,
-                MIN_PATH_LOSS_EXPONENT, this);
-
-        // check default values
-        assertEquals(5, estimator.getMinReadings());
-        assertEquals(3, estimator.getNumberOfDimensions());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedRadioSource());
-        assertEquals(MAX_RSSI, estimator.getInitialTransmittedPowerdBm(), 0.0);
-        assertEquals(Utils.dBmToPower(MAX_RSSI), estimator.getInitialTransmittedPower(), 0.0);
-        assertTrue(estimator.isTransmittedPowerEstimationEnabled());
-        assertSame(initialPosition, estimator.getInitialPosition());
-        assertEquals(MIN_PATH_LOSS_EXPONENT, estimator.getInitialPathLossExponent(), 0.0);
-        assertFalse(estimator.isPathLossEstimationEnabled());
-        assertEquals(RangingAndRssiRadioSourceEstimator.DEFAULT_USE_READING_POSITION_COVARIANCES,
-                estimator.getUseReadingPositionCovariance());
-        assertFalse(estimator.isLocked());
-        assertSame(readings, estimator.getReadings());
-        assertSame(this, estimator.getListener());
-        assertTrue(estimator.isReady());
-        assertEquals(1.0, estimator.getEstimatedTransmittedPower(), 0.0);
-        assertEquals(0.0, estimator.getEstimatedTransmittedPowerdBm(), 0.0);
-        assertNull(estimator.getEstimatedPositionCoordinates());
-        assertEquals(RssiRadioSourceEstimator.DEFAULT_PATH_LOSS_EXPONENT, estimator.getEstimatedPathLossExponent(),
-                0.0);
-        assertNull(estimator.getEstimatedCovariance());
-        assertNull(estimator.getEstimatedPositionCovariance());
-        assertNull(estimator.getEstimatedTransmittedPowerVariance());
-        assertNull(estimator.getEstimatedPathLossExponentVariance());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new RangingAndRssiRadioSourceEstimator3D<>(null,
-                initialPosition, MAX_RSSI, MIN_PATH_LOSS_EXPONENT, this));
-        assertThrows(IllegalArgumentException.class, () -> new RangingAndRssiRadioSourceEstimator3D<>(wrongReadings,
-                initialPosition, MAX_RSSI, MIN_PATH_LOSS_EXPONENT, this));
     }
 
     @Test
@@ -1241,7 +682,8 @@ class RangingAndRssiRadioSourceEstimator3DTest implements
                     accessPointPosition.getInhomY() + errorRandomizer.nextDouble(),
                     accessPointPosition.getInhomZ() + errorRandomizer.nextDouble());
 
-            final var estimator = new RangingAndRssiRadioSourceEstimator3D<>(readings, initialPosition, this);
+            final var estimator = new RangingAndRssiRadioSourceEstimator3D<>(readings, this);
+            estimator.setInitialPosition(initialPosition);
             estimator.setTransmittedPowerEstimationEnabled(true);
             estimator.setPathLossEstimationEnabled(false);
 
@@ -1384,8 +826,8 @@ class RangingAndRssiRadioSourceEstimator3DTest implements
             final var errorRandomizer = new GaussianRandomizer(0.0, ERROR_STD);
             final var initialTransmittedPowerdBm = transmittedPowerdBm + errorRandomizer.nextDouble();
 
-            final var estimator = new RangingAndRssiRadioSourceEstimator3D<>(readings, initialTransmittedPowerdBm,
-                    this);
+            final var estimator = new RangingAndRssiRadioSourceEstimator3D<>(readings, this);
+            estimator.setInitialTransmittedPowerdBm(initialTransmittedPowerdBm);
             estimator.setTransmittedPowerEstimationEnabled(true);
             estimator.setPathLossEstimationEnabled(false);
 
@@ -1532,8 +974,9 @@ class RangingAndRssiRadioSourceEstimator3DTest implements
                     accessPointPosition.getInhomZ() + errorRandomizer.nextDouble());
             final var initialTransmittedPowerdBm = transmittedPowerdBm + errorRandomizer.nextDouble();
 
-            final var estimator = new RangingAndRssiRadioSourceEstimator3D<>(readings, initialPosition,
-                    initialTransmittedPowerdBm, this);
+            final var estimator = new RangingAndRssiRadioSourceEstimator3D<>(readings, this);
+            estimator.setInitialPosition(initialPosition);
+            estimator.setInitialTransmittedPowerdBm(initialTransmittedPowerdBm);
             estimator.setTransmittedPowerEstimationEnabled(true);
             estimator.setPathLossEstimationEnabled(false);
 
@@ -1672,8 +1115,10 @@ class RangingAndRssiRadioSourceEstimator3DTest implements
                 final var rssi = powerTodBm(receivedPower(transmittedPower, distance, accessPoint.getFrequency(),
                         MAX_PATH_LOSS_EXPONENT)) + error;
 
-                readings.add(new RangingAndRssiReadingLocated3D<>(accessPoint, distance, rssi, readingsPositions[i],
-                        ERROR_STD, ERROR_STD));
+                readings.add(RangingAndRssiReadingLocated3D.builder(accessPoint, distance, rssi, readingsPositions[i])
+                        .distanceStandardDeviation(ERROR_STD)
+                        .rssiStandardDeviation(ERROR_STD)
+                        .build());
             }
 
             final var estimator = new RangingAndRssiRadioSourceEstimator3D<>(readings, this);
@@ -1814,8 +1259,10 @@ class RangingAndRssiRadioSourceEstimator3DTest implements
                 final var rssi = powerTodBm(receivedPower(transmittedPower, distance, accessPoint.getFrequency(),
                         MAX_PATH_LOSS_EXPONENT)) + error;
 
-                readings.add(new RangingAndRssiReadingLocated3D<>(accessPoint, distance, rssi, readingsPositions[i],
-                        ERROR_STD, ERROR_STD));
+                readings.add(RangingAndRssiReadingLocated3D.builder(accessPoint, distance, rssi, readingsPositions[i])
+                        .distanceStandardDeviation(ERROR_STD)
+                        .rssiStandardDeviation(ERROR_STD)
+                        .build());
             }
 
             final var initialPosition = new InhomogeneousPoint3D(
@@ -1823,7 +1270,8 @@ class RangingAndRssiRadioSourceEstimator3DTest implements
                     accessPointPosition.getInhomY() + errorRandomizer.nextDouble(),
                     accessPointPosition.getInhomZ() + errorRandomizer.nextDouble());
 
-            final var estimator = new RangingAndRssiRadioSourceEstimator3D<>(readings, initialPosition, this);
+            final var estimator = new RangingAndRssiRadioSourceEstimator3D<>(readings, this);
+            estimator.setInitialPosition(initialPosition);
             estimator.setTransmittedPowerEstimationEnabled(true);
             estimator.setPathLossEstimationEnabled(false);
 
@@ -1962,14 +1410,16 @@ class RangingAndRssiRadioSourceEstimator3DTest implements
                 final var rssi = powerTodBm(receivedPower(transmittedPower, distance, accessPoint.getFrequency(),
                         MAX_PATH_LOSS_EXPONENT)) + error;
 
-                readings.add(new RangingAndRssiReadingLocated3D<>(accessPoint, distance, rssi, readingsPositions[i],
-                        ERROR_STD, ERROR_STD));
+                readings.add(RangingAndRssiReadingLocated3D.builder(accessPoint, distance, rssi, readingsPositions[i])
+                        .distanceStandardDeviation(ERROR_STD)
+                        .rssiStandardDeviation(ERROR_STD)
+                        .build());
             }
 
             final var initialTransmittedPowerdBm = transmittedPowerdBm + errorRandomizer.nextDouble();
 
-            final var estimator = new RangingAndRssiRadioSourceEstimator3D<>(readings, initialTransmittedPowerdBm,
-                    this);
+            final var estimator = new RangingAndRssiRadioSourceEstimator3D<>(readings, this);
+            estimator.setInitialTransmittedPowerdBm(initialTransmittedPowerdBm);
             estimator.setTransmittedPowerEstimationEnabled(true);
             estimator.setPathLossEstimationEnabled(false);
 
@@ -2107,8 +1557,10 @@ class RangingAndRssiRadioSourceEstimator3DTest implements
                 final var rssi = powerTodBm(receivedPower(transmittedPower, distance, accessPoint.getFrequency(),
                         MAX_PATH_LOSS_EXPONENT)) + error;
 
-                readings.add(new RangingAndRssiReadingLocated3D<>(accessPoint, distance, rssi, readingsPositions[i],
-                        ERROR_STD, ERROR_STD));
+                readings.add(RangingAndRssiReadingLocated3D.builder(accessPoint, distance, rssi, readingsPositions[i])
+                        .distanceStandardDeviation(ERROR_STD)
+                        .rssiStandardDeviation(ERROR_STD)
+                        .build());
             }
 
             final var initialPosition = new InhomogeneousPoint3D(
@@ -2117,8 +1569,9 @@ class RangingAndRssiRadioSourceEstimator3DTest implements
                     accessPointPosition.getInhomZ() + errorRandomizer.nextDouble());
             final var initialTransmittedPowerdBm = transmittedPowerdBm + errorRandomizer.nextDouble();
 
-            final var estimator = new RangingAndRssiRadioSourceEstimator3D<>(readings, initialPosition,
-                    initialTransmittedPowerdBm, this);
+            final var estimator = new RangingAndRssiRadioSourceEstimator3D<>(readings, this);
+            estimator.setInitialPosition(initialPosition);
+            estimator.setInitialTransmittedPowerdBm(initialTransmittedPowerdBm);
             estimator.setTransmittedPowerEstimationEnabled(true);
             estimator.setPathLossEstimationEnabled(false);
 
@@ -2425,8 +1878,10 @@ class RangingAndRssiRadioSourceEstimator3DTest implements
                 final var rssi = powerTodBm(receivedPower(transmittedPower, distance, accessPoint.getFrequency(),
                         pathLossExponent));
 
-                readings.add(new RangingAndRssiReadingLocated3D<>(accessPoint, distance, rssi, readingsPositions[i],
-                        ERROR_STD, ERROR_STD));
+                readings.add(RangingAndRssiReadingLocated3D.builder(accessPoint, distance, rssi, readingsPositions[i])
+                        .distanceStandardDeviation(ERROR_STD)
+                        .rssiStandardDeviation(ERROR_STD)
+                        .build());
             }
 
             final var estimator = new RangingAndRssiRadioSourceEstimator3D<>(readings, this);
@@ -2996,8 +2451,10 @@ class RangingAndRssiRadioSourceEstimator3DTest implements
                 final var rssi = powerTodBm(receivedPower(transmittedPower, distance, accessPoint.getFrequency(),
                         pathLossExponent));
 
-                readings.add(new RangingAndRssiReadingLocated3D<>(accessPoint, distance, rssi, readingsPositions[i],
-                        ERROR_STD, ERROR_STD));
+                readings.add(RangingAndRssiReadingLocated3D.builder(accessPoint, distance, rssi, readingsPositions[i])
+                        .distanceStandardDeviation(ERROR_STD)
+                        .rssiStandardDeviation(ERROR_STD)
+                        .build());
             }
 
             final var estimator = new RangingAndRssiRadioSourceEstimator3D<>(readings, this);
@@ -3405,8 +2862,10 @@ class RangingAndRssiRadioSourceEstimator3DTest implements
                 final var rssi = powerTodBm(receivedPower(transmittedPower, distance, accessPoint.getFrequency(),
                         pathLossExponent));
 
-                readings.add(new RangingAndRssiReadingLocated3D<>(accessPoint, distance, rssi, readingsPositions[i],
-                        ERROR_STD, ERROR_STD));
+                readings.add(RangingAndRssiReadingLocated3D.builder(accessPoint, distance, rssi, readingsPositions[i])
+                        .distanceStandardDeviation(ERROR_STD)
+                        .rssiStandardDeviation(ERROR_STD)
+                        .build());
             }
 
             final var estimator = new RangingAndRssiRadioSourceEstimator3D<>(readings, this);
@@ -3553,8 +3012,12 @@ class RangingAndRssiRadioSourceEstimator3DTest implements
                 final var rssi = powerTodBm(receivedPower(transmittedPower, distance, accessPoint.getFrequency(),
                         MAX_PATH_LOSS_EXPONENT));
 
-                readings.add(new RangingAndRssiReadingLocated3D<>(accessPoint, distance + error, rssi,
-                        readingsPositions[i], ERROR_STD, null, null));
+                readings.add(RangingAndRssiReadingLocated3D.builder(accessPoint, distance + error, rssi,
+                                readingsPositions[i])
+                        .distanceStandardDeviation(ERROR_STD)
+                        .rssiStandardDeviation(null)
+                        .positionCovariance(null)
+                        .build());
             }
 
             final var estimator = new RangingAndRssiRadioSourceEstimator3D<>(readings, this);
@@ -3700,8 +3163,12 @@ class RangingAndRssiRadioSourceEstimator3DTest implements
                 final var rssi = powerTodBm(receivedPower(transmittedPower, distance, accessPoint.getFrequency(),
                         MAX_PATH_LOSS_EXPONENT));
 
-                readings.add(new RangingAndRssiReadingLocated3D<>(accessPoint, distance, rssi + error,
-                        readingsPositions[i], null, ERROR_STD, null));
+                readings.add(RangingAndRssiReadingLocated3D.builder(accessPoint, distance, rssi + error,
+                                readingsPositions[i])
+                        .distanceStandardDeviation(null)
+                        .rssiStandardDeviation(ERROR_STD)
+                        .positionCovariance(null)
+                        .build());
             }
 
             final var estimator = new RangingAndRssiRadioSourceEstimator3D<>(readings, this);
@@ -3854,8 +3321,11 @@ class RangingAndRssiRadioSourceEstimator3DTest implements
                 final var rssi = powerTodBm(receivedPower(transmittedPower, distance, accessPoint.getFrequency(),
                         MAX_PATH_LOSS_EXPONENT));
 
-                readings.add(new RangingAndRssiReadingLocated3D<>(accessPoint, distance, rssi, readingsPositions[i],
-                        null, null, positionCovariance));
+                readings.add(RangingAndRssiReadingLocated3D.builder(accessPoint, distance, rssi, readingsPositions[i])
+                        .distanceStandardDeviation(null)
+                        .rssiStandardDeviation(null)
+                        .positionCovariance(positionCovariance)
+                        .build());
             }
 
             final var estimator = new RangingAndRssiRadioSourceEstimator3D<>(readings, this);
@@ -4003,9 +3473,12 @@ class RangingAndRssiRadioSourceEstimator3DTest implements
                 final var errorDistance = Math.abs(errorRandomizer.nextDouble());
                 final var errorRssi = errorRandomizer.nextDouble();
 
-                readings.add(new RangingAndRssiReadingLocated3D<>(accessPoint,
-                        distance + errorDistance, rssi + errorRssi, readingsPositions[i], ERROR_STD,
-                        ERROR_STD, null));
+                readings.add(RangingAndRssiReadingLocated3D.builder(accessPoint, distance + errorDistance,
+                                rssi + errorRssi, readingsPositions[i])
+                        .distanceStandardDeviation(ERROR_STD)
+                        .rssiStandardDeviation(ERROR_STD)
+                        .positionCovariance(null)
+                        .build());
             }
 
             final var estimator = new RangingAndRssiRadioSourceEstimator3D<>(readings, this);
@@ -4159,8 +3632,12 @@ class RangingAndRssiRadioSourceEstimator3DTest implements
                 final var rssi = powerTodBm(receivedPower(transmittedPower, distance, accessPoint.getFrequency(),
                         MAX_PATH_LOSS_EXPONENT));
 
-                readings.add(new RangingAndRssiReadingLocated3D<>(accessPoint, distance + error, rssi,
-                        readingsPositions[i], ERROR_STD, null, positionCovariance));
+                readings.add(RangingAndRssiReadingLocated3D.builder(accessPoint, distance + error, rssi,
+                                readingsPositions[i])
+                        .distanceStandardDeviation(ERROR_STD)
+                        .rssiStandardDeviation(null)
+                        .positionCovariance(positionCovariance)
+                        .build());
             }
 
             final var estimator = new RangingAndRssiRadioSourceEstimator3D<>(readings, this);
@@ -4314,8 +3791,12 @@ class RangingAndRssiRadioSourceEstimator3DTest implements
                 final var rssi = powerTodBm(receivedPower(transmittedPower, distance, accessPoint.getFrequency(),
                         MAX_PATH_LOSS_EXPONENT));
 
-                readings.add(new RangingAndRssiReadingLocated3D<>(accessPoint, distance, rssi + error,
-                        readingsPositions[i], null, ERROR_STD, positionCovariance));
+                readings.add(RangingAndRssiReadingLocated3D.builder(accessPoint, distance, rssi + error,
+                                readingsPositions[i])
+                        .distanceStandardDeviation(null)
+                        .rssiStandardDeviation(ERROR_STD)
+                        .positionCovariance(positionCovariance)
+                        .build());
             }
 
             final var estimator = new RangingAndRssiRadioSourceEstimator3D<>(readings, this);
@@ -4471,8 +3952,12 @@ class RangingAndRssiRadioSourceEstimator3DTest implements
                 final var errorDistance = Math.abs(errorRandomizer.nextDouble());
                 final var errorRssi = errorRandomizer.nextDouble();
 
-                readings.add(new RangingAndRssiReadingLocated3D<>(accessPoint, distance + errorDistance,
-                        rssi + errorRssi, readingsPositions[i], ERROR_STD, ERROR_STD, positionCovariance));
+                readings.add(RangingAndRssiReadingLocated3D.builder(accessPoint, distance + errorDistance,
+                                rssi + errorRssi, readingsPositions[i])
+                        .distanceStandardDeviation(ERROR_STD)
+                        .rssiStandardDeviation(ERROR_STD)
+                        .positionCovariance(positionCovariance)
+                        .build());
             }
 
             final var estimator = new RangingAndRssiRadioSourceEstimator3D<>(readings, this);

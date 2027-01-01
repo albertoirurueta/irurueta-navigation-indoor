@@ -102,258 +102,6 @@ public class RangingAndRssiRadioSourceEstimator3D<S extends RadioSource> extends
     }
 
     /**
-     * Constructor.
-     *
-     * @param initialPosition initial position to start the estimation of radio
-     *                        source position.
-     */
-    public RangingAndRssiRadioSourceEstimator3D(final Point3D initialPosition) {
-        super(initialPosition);
-    }
-
-    /**
-     * Constructor.
-     * Sets radio signal readings belonging to the same radio source.
-     *
-     * @param readings        radio signal readings belonging to the same radio source.
-     * @param initialPosition initial position to start the estimation of radio
-     *                        source position.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    public RangingAndRssiRadioSourceEstimator3D(
-            final List<? extends RangingAndRssiReadingLocated<S, Point3D>> readings, final Point3D initialPosition) {
-        super(readings, initialPosition);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialPosition initial position to start the estimation of radio
-     *                        source position.
-     * @param listener        listener in charge of attending events raised by this instance.
-     */
-    public RangingAndRssiRadioSourceEstimator3D(
-            final Point3D initialPosition, final RangingAndRssiRadioSourceEstimatorListener<S, Point3D> listener) {
-        super(initialPosition, listener);
-    }
-
-    /**
-     * Constructor.
-     * Sets radio signal readings belonging to the same radio source.
-     *
-     * @param readings        radio signal readings belonging to the same radio source.
-     * @param initialPosition initial position to start the estimation of radio
-     *                        source position.
-     * @param listener        listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    public RangingAndRssiRadioSourceEstimator3D(
-            final List<? extends RangingAndRssiReadingLocated<S, Point3D>> readings, final Point3D initialPosition,
-            final RangingAndRssiRadioSourceEstimatorListener<S, Point3D> listener) {
-        super(readings, initialPosition, listener);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialTransmittedPowerDbm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     */
-    public RangingAndRssiRadioSourceEstimator3D(final Double initialTransmittedPowerDbm) {
-        super(initialTransmittedPowerDbm);
-    }
-
-    /**
-     * Constructor.
-     * Sets radio signal readings belonging to the same radio source.
-     *
-     * @param readings                   radio signal readings belonging to the same radio source.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    public RangingAndRssiRadioSourceEstimator3D(
-            final List<? extends RangingAndRssiReadingLocated<S, Point3D>> readings,
-            final Double initialTransmittedPowerdBm) {
-        super(readings, initialTransmittedPowerdBm);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @param listener                   listener in charge of attending events raised by this instance.
-     */
-    public RangingAndRssiRadioSourceEstimator3D(
-            final Double initialTransmittedPowerdBm,
-            final RangingAndRssiRadioSourceEstimatorListener<S, Point3D> listener) {
-        super(initialTransmittedPowerdBm, listener);
-    }
-
-    /**
-     * Constructor.
-     * Sets radio signal readings belonging to the same radio source.
-     *
-     * @param readings                   radio signal readings belonging to the same radio source.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @param listener                   listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    public RangingAndRssiRadioSourceEstimator3D(
-            final List<? extends RangingAndRssiReadingLocated<S, Point3D>> readings,
-            final Double initialTransmittedPowerdBm,
-            final RangingAndRssiRadioSourceEstimatorListener<S, Point3D> listener) {
-        super(readings, initialTransmittedPowerdBm, listener);
-    }
-
-    /**
-     * Constructor.
-     * Sets radio signal readings belonging to the same radio source.
-     *
-     * @param readings                   radio signal readings belonging to the same radio source.
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    public RangingAndRssiRadioSourceEstimator3D(
-            final List<? extends RangingAndRssiReadingLocated<S, Point3D>> readings, final Point3D initialPosition,
-            final Double initialTransmittedPowerdBm) {
-        super(readings, initialPosition, initialTransmittedPowerdBm);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     */
-    public RangingAndRssiRadioSourceEstimator3D(final Point3D initialPosition, final Double initialTransmittedPowerdBm) {
-        super(initialPosition, initialTransmittedPowerdBm);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @param listener                   listener in charge of attending events raised by this instance.
-     */
-    public RangingAndRssiRadioSourceEstimator3D(
-            final Point3D initialPosition, final Double initialTransmittedPowerdBm,
-            final RangingAndRssiRadioSourceEstimatorListener<S, Point3D> listener) {
-        super(initialPosition, initialTransmittedPowerdBm, listener);
-    }
-
-    /**
-     * Constructor.
-     * Sets radio signal readings belonging to the same radio source.
-     *
-     * @param readings                   radio signal readings belonging to the same radio source.
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @param listener                   listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    public RangingAndRssiRadioSourceEstimator3D(
-            final List<? extends RangingAndRssiReadingLocated<S, Point3D>> readings, final Point3D initialPosition,
-            final Double initialTransmittedPowerdBm,
-            final RangingAndRssiRadioSourceEstimatorListener<S, Point3D> listener) {
-        super(readings, initialPosition, initialTransmittedPowerdBm, listener);
-    }
-
-    /**
-     * Constructor.
-     * Sets radio signal readings belonging to the same radio source.
-     *
-     * @param readings                   radio signal readings belonging to the same radio source.
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @param initialPathLossExponent    initial path loss exponent. A typical value is 2.0.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    public RangingAndRssiRadioSourceEstimator3D(
-            final List<? extends RangingAndRssiReadingLocated<S, Point3D>> readings, final Point3D initialPosition,
-            final Double initialTransmittedPowerdBm, final double initialPathLossExponent) {
-        super(readings, initialPosition, initialTransmittedPowerdBm, initialPathLossExponent);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @param initialPathLossExponent    initial path loss exponent. A typical value is 2.0.
-     */
-    public RangingAndRssiRadioSourceEstimator3D(
-            final Point3D initialPosition, final Double initialTransmittedPowerdBm,
-            final double initialPathLossExponent) {
-        super(initialPosition, initialTransmittedPowerdBm, initialPathLossExponent);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @param initialPathLossExponent    initial path loss exponent. A typical value is 2.0.
-     * @param listener                   listener in charge of attending events raised by this instance.
-     */
-    public RangingAndRssiRadioSourceEstimator3D(
-            final Point3D initialPosition, final Double initialTransmittedPowerdBm,
-            final double initialPathLossExponent,
-            final RangingAndRssiRadioSourceEstimatorListener<S, Point3D> listener) {
-        super(initialPosition, initialTransmittedPowerdBm, initialPathLossExponent, listener);
-    }
-
-    /**
-     * Constructor.
-     * Sets radio signal readings belonging to the same radio source.
-     *
-     * @param readings                   radio signal readings belonging to the same radio source.
-     * @param initialPosition            initial position to start the estimation of radio
-     *                                   source position.
-     * @param initialTransmittedPowerdBm initial transmitted power to start the
-     *                                   estimation of radio source transmitted power
-     *                                   (expressed in dBm's).
-     * @param initialPathLossExponent    initial path loss exponent. A typical value is 2.0.
-     * @param listener                   listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    public RangingAndRssiRadioSourceEstimator3D(
-            final List<? extends RangingAndRssiReadingLocated<S, Point3D>> readings, final Point3D initialPosition,
-            final Double initialTransmittedPowerdBm, final double initialPathLossExponent,
-            final RangingAndRssiRadioSourceEstimatorListener<S, Point3D> listener) {
-        super(readings, initialPosition, initialTransmittedPowerdBm, initialPathLossExponent, listener);
-    }
-
-    /**
      * Gets number of dimensions of position points.
      * This is always 3.
      *
@@ -398,15 +146,28 @@ public class RangingAndRssiRadioSourceEstimator3D<S extends RadioSource> extends
                 ? Math.sqrt(pathLossExponentVariance) : null;
 
         if (source instanceof WifiAccessPoint accessPoint) {
-            return new WifiAccessPointWithPowerAndLocated3D(accessPoint.getBssid(), accessPoint.getFrequency(),
-                    accessPoint.getSsid(), transmittedPowerdBm, transmittedPowerStandardDeviation, pathLossExponent,
-                    pathLossExponentStandardDeviation, estimatedPosition, estimatedPositionCovariance);
+            return WifiAccessPointWithPowerAndLocated3D.builder(accessPoint.getBssid(), accessPoint.getFrequency(),
+                            transmittedPowerdBm, estimatedPosition)
+                    .ssid(accessPoint.getSsid())
+                    .transmittedPowerStandardDeviation(transmittedPowerStandardDeviation)
+                    .pathLossExponent(pathLossExponent)
+                    .pathLossExponentStandardDeviation(pathLossExponentStandardDeviation)
+                    .positionCovariance(estimatedPositionCovariance)
+                    .build();
         } else if (source instanceof Beacon beacon) {
-            return new BeaconWithPowerAndLocated3D(beacon.getIdentifiers(), beacon.getTransmittedPower(),
-                    beacon.getFrequency(), beacon.getBluetoothAddress(), beacon.getBeaconTypeCode(),
-                    beacon.getManufacturer(), beacon.getServiceUuid(), beacon.getBluetoothName(), pathLossExponent,
-                    transmittedPowerStandardDeviation, pathLossExponentStandardDeviation, estimatedPosition,
-                    estimatedPositionCovariance);
+            return BeaconWithPowerAndLocated3D.builder(beacon.getIdentifiers(), beacon.getTransmittedPower(),
+                            estimatedPosition)
+                    .frequency(beacon.getFrequency())
+                    .bluetoothAddress(beacon.getBluetoothAddress())
+                    .beaconTypeCode(beacon.getBeaconTypeCode())
+                    .manufacturer(beacon.getManufacturer())
+                    .serviceUuid(beacon.getServiceUuid())
+                    .bluetoothName(beacon.getBluetoothName())
+                    .pathLossExponent(pathLossExponent)
+                    .transmittedPowerStandardDeviation(transmittedPowerStandardDeviation)
+                    .pathLossExponentStandardDeviation(pathLossExponentStandardDeviation)
+                    .positionCovariance(estimatedPositionCovariance)
+                    .build();
         } else {
             return null;
         }
@@ -423,6 +184,42 @@ public class RangingAndRssiRadioSourceEstimator3D<S extends RadioSource> extends
 
         if (rssiInnerEstimator == null && (transmittedPowerEstimationEnabled || pathLossEstimationEnabled)) {
             rssiInnerEstimator = new RssiRadioSourceEstimator3D<>();
+        }
+    }
+
+    /**
+     * Creates a builder of {@link RangingAndRssiRadioSourceEstimator3D} instances.
+     *
+     * @param <S> a {@link RadioSource} type.
+     * @return a new builder.
+     */
+    public static <S extends RadioSource> Builder<S> builder() {
+        return new Builder<>();
+    }
+
+    /**
+     * Builder of {@link RangingAndRssiRadioSourceEstimator3D} instances.
+     *
+     * @param <S> a {@link RadioSource} type.
+     */
+    public static final class Builder<S extends RadioSource>
+            extends RangingAndRssiRadioSourceEstimator.Builder<S, Point3D,
+            RangingAndRssiRadioSourceEstimator3D<S>, Builder<S>> {
+
+        /**
+         * Constructor.
+         */
+        private Builder() {
+        }
+
+        @Override
+        Builder<S> self() {
+            return this;
+        }
+
+        @Override
+        RangingAndRssiRadioSourceEstimator3D<S> create() {
+            return new RangingAndRssiRadioSourceEstimator3D<>();
         }
     }
 }

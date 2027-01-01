@@ -26,7 +26,6 @@ import com.irurueta.navigation.NotReadyException;
 import com.irurueta.navigation.indoor.Beacon;
 import com.irurueta.navigation.indoor.BeaconIdentifier;
 import com.irurueta.navigation.indoor.BeaconLocated2D;
-import com.irurueta.navigation.indoor.RangingReadingLocated;
 import com.irurueta.navigation.indoor.RangingReadingLocated2D;
 import com.irurueta.navigation.indoor.WifiAccessPoint;
 import com.irurueta.navigation.indoor.WifiAccessPointLocated2D;
@@ -114,7 +113,7 @@ class PROMedSRobustRangingRadioSourceEstimator2DTest implements
         assertNull(estimator.getEstimatedRadioSource());
         assertTrue(estimator.isHomogeneousLinearSolverUsed());
 
-        // test constructor with readings
+        // readings used by the following constructors
         final var readings = new ArrayList<RangingReadingLocated2D<WifiAccessPoint>>();
         final var accessPoint = new WifiAccessPoint("bssid", FREQUENCY);
         for (var i = 0; i < 5; i++) {
@@ -122,44 +121,7 @@ class PROMedSRobustRangingRadioSourceEstimator2DTest implements
                     randomizer.nextDouble(MIN_POS, MAX_POS), randomizer.nextDouble(MIN_POS, MAX_POS));
             readings.add(new RangingReadingLocated2D<>(accessPoint, 0.0, position));
         }
-
-        estimator = new PROMedSRobustRangingRadioSourceEstimator2D<>(readings);
-
-        // check default values
-        assertEquals(PROMedSRobustRangingRadioSourceEstimator2D.DEFAULT_STOP_THRESHOLD, estimator.getStopThreshold(),
-                0.0);
-        assertEquals(RobustEstimatorMethod.PROMEDS, estimator.getMethod());
-        assertEquals(3, estimator.getMinReadings());
-        assertEquals(3, estimator.getPreliminarySubsetSize());
-        assertEquals(2, estimator.getNumberOfDimensions());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedRadioSource());
-        assertNull(estimator.getInitialPosition());
-        assertFalse(estimator.isLocked());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_PROGRESS_DELTA, estimator.getProgressDelta(), 0.0);
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_CONFIDENCE, estimator.getConfidence(), 0.0);
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_MAX_ITERATIONS, estimator.getMaxIterations());
-        assertNull(estimator.getInliersData());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_REFINE_RESULT, estimator.isResultRefined());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_KEEP_COVARIANCE, estimator.isCovarianceKept());
-        assertSame(readings, estimator.getReadings());
-        assertNull(estimator.getListener());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_USE_READING_POSITION_COVARIANCES,
-                estimator.getUseReadingPositionCovariance());
-        assertFalse(estimator.isReady());
-        assertNull(estimator.getQualityScores());
-        assertNull(estimator.getCovariance());
-        assertNull(estimator.getEstimatedPositionCovariance());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedRadioSource());
-        assertTrue(estimator.isHomogeneousLinearSolverUsed());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingRadioSourceEstimator2D<>(
-                (List<RangingReadingLocated2D<WifiAccessPoint>>) null));
         final var wrongReadings = new ArrayList<RangingReadingLocated2D<WifiAccessPoint>>();
-        assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingRadioSourceEstimator2D<>(
-                wrongReadings));
 
         // test constructor with listener
         estimator = new PROMedSRobustRangingRadioSourceEstimator2D<>(this);
@@ -193,218 +155,8 @@ class PROMedSRobustRangingRadioSourceEstimator2DTest implements
         assertNull(estimator.getEstimatedRadioSource());
         assertTrue(estimator.isHomogeneousLinearSolverUsed());
 
-        // test constructor with readings and listener
-        estimator = new PROMedSRobustRangingRadioSourceEstimator2D<>(readings, this);
-
-        // check default values
-        assertEquals(PROMedSRobustRangingRadioSourceEstimator2D.DEFAULT_STOP_THRESHOLD, estimator.getStopThreshold(),
-                0.0);
-        assertEquals(RobustEstimatorMethod.PROMEDS, estimator.getMethod());
-        assertEquals(3, estimator.getMinReadings());
-        assertEquals(3, estimator.getPreliminarySubsetSize());
-        assertEquals(2, estimator.getNumberOfDimensions());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedRadioSource());
-        assertNull(estimator.getInitialPosition());
-        assertFalse(estimator.isLocked());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_PROGRESS_DELTA, estimator.getProgressDelta(), 0.0);
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_CONFIDENCE, estimator.getConfidence(), 0.0);
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_MAX_ITERATIONS, estimator.getMaxIterations());
-        assertNull(estimator.getInliersData());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_REFINE_RESULT, estimator.isResultRefined());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_KEEP_COVARIANCE, estimator.isCovarianceKept());
-        assertSame(readings, estimator.getReadings());
-        assertSame(this, estimator.getListener());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_USE_READING_POSITION_COVARIANCES,
-                estimator.getUseReadingPositionCovariance());
-        assertFalse(estimator.isReady());
-        assertNull(estimator.getQualityScores());
-        assertNull(estimator.getCovariance());
-        assertNull(estimator.getEstimatedPositionCovariance());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedRadioSource());
-        assertTrue(estimator.isHomogeneousLinearSolverUsed());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingRadioSourceEstimator2D<>(
-                (List<RangingReadingLocated2D<WifiAccessPoint>>) null, this));
-        assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingRadioSourceEstimator2D<>(
-                wrongReadings, this));
-
-        // test constructor with initial position
-        final var initialPosition = new InhomogeneousPoint2D(
-                randomizer.nextDouble(MIN_POS, MAX_POS), randomizer.nextDouble(MIN_POS, MAX_POS));
-        estimator = new PROMedSRobustRangingRadioSourceEstimator2D<>(initialPosition);
-
-        // check default values
-        assertEquals(PROMedSRobustRangingRadioSourceEstimator2D.DEFAULT_STOP_THRESHOLD, estimator.getStopThreshold(),
-                0.0);
-        assertEquals(RobustEstimatorMethod.PROMEDS, estimator.getMethod());
-        assertEquals(3, estimator.getMinReadings());
-        assertEquals(3, estimator.getPreliminarySubsetSize());
-        assertEquals(2, estimator.getNumberOfDimensions());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedRadioSource());
-        assertSame(initialPosition, estimator.getInitialPosition());
-        assertFalse(estimator.isLocked());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_PROGRESS_DELTA, estimator.getProgressDelta(), 0.0);
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_CONFIDENCE, estimator.getConfidence(), 0.0);
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_MAX_ITERATIONS, estimator.getMaxIterations());
-        assertNull(estimator.getInliersData());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_REFINE_RESULT, estimator.isResultRefined());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_KEEP_COVARIANCE, estimator.isCovarianceKept());
-        assertNull(estimator.getReadings());
-        assertNull(estimator.getListener());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_USE_READING_POSITION_COVARIANCES,
-                estimator.getUseReadingPositionCovariance());
-        assertFalse(estimator.isReady());
-        assertNull(estimator.getQualityScores());
-        assertNull(estimator.getCovariance());
-        assertNull(estimator.getEstimatedPositionCovariance());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedRadioSource());
-        assertTrue(estimator.isHomogeneousLinearSolverUsed());
-
-        // test constructor with readings and initial position
-        estimator = new PROMedSRobustRangingRadioSourceEstimator2D<>(readings, initialPosition);
-
-        // check default values
-        assertEquals(PROMedSRobustRangingRadioSourceEstimator2D.DEFAULT_STOP_THRESHOLD, estimator.getStopThreshold(),
-                0.0);
-        assertEquals(RobustEstimatorMethod.PROMEDS, estimator.getMethod());
-        assertEquals(3, estimator.getMinReadings());
-        assertEquals(3, estimator.getPreliminarySubsetSize());
-        assertEquals(2, estimator.getNumberOfDimensions());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedRadioSource());
-        assertSame(initialPosition, estimator.getInitialPosition());
-        assertFalse(estimator.isLocked());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_PROGRESS_DELTA, estimator.getProgressDelta(), 0.0);
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_CONFIDENCE, estimator.getConfidence(), 0.0);
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_MAX_ITERATIONS, estimator.getMaxIterations());
-        assertNull(estimator.getInliersData());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_REFINE_RESULT, estimator.isResultRefined());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_KEEP_COVARIANCE, estimator.isCovarianceKept());
-        assertSame(readings, estimator.getReadings());
-        assertNull(estimator.getListener());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_USE_READING_POSITION_COVARIANCES,
-                estimator.getUseReadingPositionCovariance());
-        assertFalse(estimator.isReady());
-        assertNull(estimator.getQualityScores());
-        assertNull(estimator.getCovariance());
-        assertNull(estimator.getEstimatedPositionCovariance());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedRadioSource());
-        assertTrue(estimator.isHomogeneousLinearSolverUsed());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingRadioSourceEstimator2D<>(
-                (List<RangingReadingLocated<WifiAccessPoint, Point2D>>) null, initialPosition));
-        assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingRadioSourceEstimator2D<>(
-                wrongReadings, initialPosition));
-
-        // test constructor with initial position and listener
-        estimator = new PROMedSRobustRangingRadioSourceEstimator2D<>(initialPosition, this);
-
-        // check default values
-        assertEquals(PROMedSRobustRangingRadioSourceEstimator2D.DEFAULT_STOP_THRESHOLD, estimator.getStopThreshold(),
-                0.0);
-        assertEquals(RobustEstimatorMethod.PROMEDS, estimator.getMethod());
-        assertEquals(3, estimator.getMinReadings());
-        assertEquals(3, estimator.getPreliminarySubsetSize());
-        assertEquals(2, estimator.getNumberOfDimensions());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedRadioSource());
-        assertSame(initialPosition, estimator.getInitialPosition());
-        assertFalse(estimator.isLocked());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_PROGRESS_DELTA, estimator.getProgressDelta(), 0.0);
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_CONFIDENCE, estimator.getConfidence(), 0.0);
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_MAX_ITERATIONS, estimator.getMaxIterations());
-        assertNull(estimator.getInliersData());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_REFINE_RESULT, estimator.isResultRefined());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_KEEP_COVARIANCE, estimator.isCovarianceKept());
-        assertNull(estimator.getReadings());
-        assertSame(this, estimator.getListener());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_USE_READING_POSITION_COVARIANCES,
-                estimator.getUseReadingPositionCovariance());
-        assertFalse(estimator.isReady());
-        assertNull(estimator.getQualityScores());
-        assertNull(estimator.getCovariance());
-        assertNull(estimator.getEstimatedPositionCovariance());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedRadioSource());
-        assertTrue(estimator.isHomogeneousLinearSolverUsed());
-
-        // test constructor with readings, initial position and listener
-        estimator = new PROMedSRobustRangingRadioSourceEstimator2D<>(readings, initialPosition, this);
-
-        // check default values
-        assertEquals(PROMedSRobustRangingRadioSourceEstimator2D.DEFAULT_STOP_THRESHOLD, estimator.getStopThreshold(),
-                0.0);
-        assertEquals(RobustEstimatorMethod.PROMEDS, estimator.getMethod());
-        assertEquals(3, estimator.getMinReadings());
-        assertEquals(3, estimator.getPreliminarySubsetSize());
-        assertEquals(2, estimator.getNumberOfDimensions());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedRadioSource());
-        assertSame(initialPosition, estimator.getInitialPosition());
-        assertFalse(estimator.isLocked());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_PROGRESS_DELTA, estimator.getProgressDelta(), 0.0);
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_CONFIDENCE, estimator.getConfidence(), 0.0);
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_MAX_ITERATIONS, estimator.getMaxIterations());
-        assertNull(estimator.getInliersData());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_REFINE_RESULT, estimator.isResultRefined());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_KEEP_COVARIANCE, estimator.isCovarianceKept());
-        assertSame(readings, estimator.getReadings());
-        assertSame(this, estimator.getListener());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_USE_READING_POSITION_COVARIANCES,
-                estimator.getUseReadingPositionCovariance());
-        assertFalse(estimator.isReady());
-        assertNull(estimator.getQualityScores());
-        assertNull(estimator.getCovariance());
-        assertNull(estimator.getEstimatedPositionCovariance());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedRadioSource());
-        assertTrue(estimator.isHomogeneousLinearSolverUsed());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingRadioSourceEstimator2D<>(
-                (List<RangingReadingLocated<WifiAccessPoint, Point2D>>) null, initialPosition, this));
-        assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingRadioSourceEstimator2D<>(
-                wrongReadings, initialPosition, this));
-
-        // test constructor with quality scores
+        // quality scores used by the following constructors
         final var qualityScores = new double[readings.size()];
-        estimator = new PROMedSRobustRangingRadioSourceEstimator2D<>(qualityScores);
-
-        // check default values
-        assertEquals(PROMedSRobustRangingRadioSourceEstimator2D.DEFAULT_STOP_THRESHOLD, estimator.getStopThreshold(),
-                0.0);
-        assertEquals(RobustEstimatorMethod.PROMEDS, estimator.getMethod());
-        assertEquals(3, estimator.getMinReadings());
-        assertEquals(3, estimator.getPreliminarySubsetSize());
-        assertEquals(2, estimator.getNumberOfDimensions());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedRadioSource());
-        assertNull(estimator.getInitialPosition());
-        assertFalse(estimator.isLocked());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_PROGRESS_DELTA, estimator.getProgressDelta(), 0.0);
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_CONFIDENCE, estimator.getConfidence(), 0.0);
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_MAX_ITERATIONS, estimator.getMaxIterations());
-        assertNull(estimator.getInliersData());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_REFINE_RESULT, estimator.isResultRefined());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_KEEP_COVARIANCE, estimator.isCovarianceKept());
-        assertNull(estimator.getReadings());
-        assertNull(estimator.getListener());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_USE_READING_POSITION_COVARIANCES,
-                estimator.getUseReadingPositionCovariance());
-        assertFalse(estimator.isReady());
-        assertSame(qualityScores, estimator.getQualityScores());
-        assertNull(estimator.getCovariance());
-        assertNull(estimator.getEstimatedPositionCovariance());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedRadioSource());
-        assertTrue(estimator.isHomogeneousLinearSolverUsed());
 
         // test constructor with quality scores and readings
         estimator = new PROMedSRobustRangingRadioSourceEstimator2D<>(qualityScores, readings);
@@ -446,38 +198,6 @@ class PROMedSRobustRangingRadioSourceEstimator2DTest implements
         assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingRadioSourceEstimator2D<>(
                 new double[1], readings));
 
-        // test constructor with quality scores and listener
-        estimator = new PROMedSRobustRangingRadioSourceEstimator2D<>(qualityScores, this);
-
-        // check default values
-        assertEquals(PROMedSRobustRangingRadioSourceEstimator2D.DEFAULT_STOP_THRESHOLD, estimator.getStopThreshold(),
-                0.0);
-        assertEquals(RobustEstimatorMethod.PROMEDS, estimator.getMethod());
-        assertEquals(3, estimator.getMinReadings());
-        assertEquals(3, estimator.getPreliminarySubsetSize());
-        assertEquals(2, estimator.getNumberOfDimensions());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedRadioSource());
-        assertNull(estimator.getInitialPosition());
-        assertFalse(estimator.isLocked());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_PROGRESS_DELTA, estimator.getProgressDelta(), 0.0);
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_CONFIDENCE, estimator.getConfidence(), 0.0);
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_MAX_ITERATIONS, estimator.getMaxIterations());
-        assertNull(estimator.getInliersData());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_REFINE_RESULT, estimator.isResultRefined());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_KEEP_COVARIANCE, estimator.isCovarianceKept());
-        assertNull(estimator.getReadings());
-        assertSame(this, estimator.getListener());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_USE_READING_POSITION_COVARIANCES,
-                estimator.getUseReadingPositionCovariance());
-        assertFalse(estimator.isReady());
-        assertSame(qualityScores, estimator.getQualityScores());
-        assertNull(estimator.getCovariance());
-        assertNull(estimator.getEstimatedPositionCovariance());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedRadioSource());
-        assertTrue(estimator.isHomogeneousLinearSolverUsed());
-
         // test constructor with quality scores, readings and listener
         estimator = new PROMedSRobustRangingRadioSourceEstimator2D<>(qualityScores, readings, this);
 
@@ -517,151 +237,6 @@ class PROMedSRobustRangingRadioSourceEstimator2DTest implements
                 qualityScores, wrongReadings, this));
         assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingRadioSourceEstimator2D<>(
                 new double[1], readings, this));
-
-        // test constructor with quality scores and initial position
-        estimator = new PROMedSRobustRangingRadioSourceEstimator2D<>(qualityScores, initialPosition);
-
-        // check default values
-        assertEquals(PROMedSRobustRangingRadioSourceEstimator2D.DEFAULT_STOP_THRESHOLD, estimator.getStopThreshold(),
-                0.0);
-        assertEquals(RobustEstimatorMethod.PROMEDS, estimator.getMethod());
-        assertEquals(3, estimator.getMinReadings());
-        assertEquals(3, estimator.getPreliminarySubsetSize());
-        assertEquals(2, estimator.getNumberOfDimensions());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedRadioSource());
-        assertSame(initialPosition, estimator.getInitialPosition());
-        assertFalse(estimator.isLocked());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_PROGRESS_DELTA, estimator.getProgressDelta(), 0.0);
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_CONFIDENCE, estimator.getConfidence(), 0.0);
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_MAX_ITERATIONS, estimator.getMaxIterations());
-        assertNull(estimator.getInliersData());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_REFINE_RESULT, estimator.isResultRefined());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_KEEP_COVARIANCE, estimator.isCovarianceKept());
-        assertNull(estimator.getReadings());
-        assertNull(estimator.getListener());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_USE_READING_POSITION_COVARIANCES,
-                estimator.getUseReadingPositionCovariance());
-        assertFalse(estimator.isReady());
-        assertSame(qualityScores, estimator.getQualityScores());
-        assertNull(estimator.getCovariance());
-        assertNull(estimator.getEstimatedPositionCovariance());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedRadioSource());
-        assertTrue(estimator.isHomogeneousLinearSolverUsed());
-
-        // test constructor with quality scores, readings and initial position
-        estimator = new PROMedSRobustRangingRadioSourceEstimator2D<>(qualityScores, readings, initialPosition);
-
-        // check default values
-        assertEquals(PROMedSRobustRangingRadioSourceEstimator2D.DEFAULT_STOP_THRESHOLD, estimator.getStopThreshold(),
-                0.0);
-        assertEquals(RobustEstimatorMethod.PROMEDS, estimator.getMethod());
-        assertEquals(3, estimator.getMinReadings());
-        assertEquals(3, estimator.getPreliminarySubsetSize());
-        assertEquals(2, estimator.getNumberOfDimensions());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedRadioSource());
-        assertSame(initialPosition, estimator.getInitialPosition());
-        assertFalse(estimator.isLocked());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_PROGRESS_DELTA, estimator.getProgressDelta(), 0.0);
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_CONFIDENCE, estimator.getConfidence(), 0.0);
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_MAX_ITERATIONS, estimator.getMaxIterations());
-        assertNull(estimator.getInliersData());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_REFINE_RESULT, estimator.isResultRefined());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_KEEP_COVARIANCE, estimator.isCovarianceKept());
-        assertSame(readings, estimator.getReadings());
-        assertNull(estimator.getListener());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_USE_READING_POSITION_COVARIANCES,
-                estimator.getUseReadingPositionCovariance());
-        assertTrue(estimator.isReady());
-        assertSame(qualityScores, estimator.getQualityScores());
-        assertNull(estimator.getCovariance());
-        assertNull(estimator.getEstimatedPositionCovariance());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedRadioSource());
-        assertTrue(estimator.isHomogeneousLinearSolverUsed());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingRadioSourceEstimator2D<>(
-                qualityScores, null, initialPosition));
-        assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingRadioSourceEstimator2D<>(
-                qualityScores, wrongReadings, initialPosition));
-        assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingRadioSourceEstimator2D<>(
-                new double[1], readings, initialPosition));
-
-        // test constructor with quality scores, initial position and listener
-        estimator = new PROMedSRobustRangingRadioSourceEstimator2D<>(qualityScores, initialPosition, this);
-
-        // check default values
-        assertEquals(PROMedSRobustRangingRadioSourceEstimator2D.DEFAULT_STOP_THRESHOLD, estimator.getStopThreshold(),
-                0.0);
-        assertEquals(RobustEstimatorMethod.PROMEDS, estimator.getMethod());
-        assertEquals(3, estimator.getMinReadings());
-        assertEquals(3, estimator.getPreliminarySubsetSize());
-        assertEquals(2, estimator.getNumberOfDimensions());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedRadioSource());
-        assertSame(initialPosition, estimator.getInitialPosition());
-        assertFalse(estimator.isLocked());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_PROGRESS_DELTA, estimator.getProgressDelta(), 0.0);
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_CONFIDENCE, estimator.getConfidence(), 0.0);
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_MAX_ITERATIONS, estimator.getMaxIterations());
-        assertNull(estimator.getInliersData());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_REFINE_RESULT, estimator.isResultRefined());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_KEEP_COVARIANCE, estimator.isCovarianceKept());
-        assertNull(estimator.getReadings());
-        assertSame(this, estimator.getListener());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_USE_READING_POSITION_COVARIANCES,
-                estimator.getUseReadingPositionCovariance());
-        assertFalse(estimator.isReady());
-        assertSame(qualityScores, estimator.getQualityScores());
-        assertNull(estimator.getCovariance());
-        assertNull(estimator.getEstimatedPositionCovariance());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedRadioSource());
-        assertTrue(estimator.isHomogeneousLinearSolverUsed());
-
-        // test constructor with quality scores, readings, initial position and listener
-        estimator = new PROMedSRobustRangingRadioSourceEstimator2D<>(qualityScores, readings, initialPosition,
-                this);
-
-        // check default values
-        assertEquals(PROMedSRobustRangingRadioSourceEstimator2D.DEFAULT_STOP_THRESHOLD, estimator.getStopThreshold(),
-                0.0);
-        assertEquals(RobustEstimatorMethod.PROMEDS, estimator.getMethod());
-        assertEquals(3, estimator.getMinReadings());
-        assertEquals(3, estimator.getPreliminarySubsetSize());
-        assertEquals(2, estimator.getNumberOfDimensions());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedRadioSource());
-        assertSame(initialPosition, estimator.getInitialPosition());
-        assertFalse(estimator.isLocked());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_PROGRESS_DELTA, estimator.getProgressDelta(), 0.0);
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_CONFIDENCE, estimator.getConfidence(), 0.0);
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_MAX_ITERATIONS, estimator.getMaxIterations());
-        assertNull(estimator.getInliersData());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_REFINE_RESULT, estimator.isResultRefined());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_KEEP_COVARIANCE, estimator.isCovarianceKept());
-        assertSame(readings, estimator.getReadings());
-        assertSame(this, estimator.getListener());
-        assertEquals(RobustRangingRadioSourceEstimator.DEFAULT_USE_READING_POSITION_COVARIANCES,
-                estimator.getUseReadingPositionCovariance());
-        assertTrue(estimator.isReady());
-        assertSame(qualityScores, estimator.getQualityScores());
-        assertNull(estimator.getCovariance());
-        assertNull(estimator.getEstimatedPositionCovariance());
-        assertNull(estimator.getEstimatedPosition());
-        assertNull(estimator.getEstimatedRadioSource());
-        assertTrue(estimator.isHomogeneousLinearSolverUsed());
-
-        // force IllegalArgumentException
-        assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingRadioSourceEstimator2D<>(
-                qualityScores, null, initialPosition, this));
-        assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingRadioSourceEstimator2D<>(
-                qualityScores, wrongReadings, initialPosition, this));
-        assertThrows(IllegalArgumentException.class, () -> new PROMedSRobustRangingRadioSourceEstimator2D<>(
-                new double[1], readings, initialPosition, this));
     }
 
     @Test
@@ -1007,7 +582,6 @@ class PROMedSRobustRangingRadioSourceEstimator2DTest implements
 
         assertTrue(numValidPosition > 0);
 
-
         LOGGER.log(Level.INFO, "Position error: {0} meters", positionError);
 
         // force NotReadyException
@@ -1119,7 +693,6 @@ class PROMedSRobustRangingRadioSourceEstimator2DTest implements
         }
 
         assertTrue(numValidPosition > 0);
-
 
         final var format = NumberFormat.getPercentInstance();
         var formattedConfidence = format.format(positionStdConfidence);
@@ -1245,7 +818,6 @@ class PROMedSRobustRangingRadioSourceEstimator2DTest implements
 
         assertTrue(numValidPosition > 0);
 
-
         final var format = NumberFormat.getPercentInstance();
         var formattedConfidence = format.format(positionStdConfidence);
         LOGGER.log(Level.INFO, MessageFormat.format("Position standard deviation {0} meters ({1} confidence)",
@@ -1304,8 +876,8 @@ class PROMedSRobustRangingRadioSourceEstimator2DTest implements
                         readingsPositions[i]));
             }
 
-            final var estimator = new PROMedSRobustRangingRadioSourceEstimator2D<>(qualityScores, readings,
-                    accessPointPosition, this);
+            final var estimator = new PROMedSRobustRangingRadioSourceEstimator2D<>(qualityScores, readings, this);
+            estimator.setInitialPosition(accessPointPosition);
 
             estimator.setResultRefined(true);
 
@@ -1366,7 +938,6 @@ class PROMedSRobustRangingRadioSourceEstimator2DTest implements
         }
 
         assertTrue(numValidPosition > 0);
-
 
         final var format = NumberFormat.getPercentInstance();
         var formattedConfidence = format.format(positionStdConfidence);
@@ -1535,8 +1106,10 @@ class PROMedSRobustRangingRadioSourceEstimator2DTest implements
                         INLIER_ERROR_STD * INLIER_ERROR_STD,
                         INLIER_ERROR_STD * INLIER_ERROR_STD});
 
-                readings.add(new RangingReadingLocated2D<>(accessPoint, distance + error, readingsPositions[i],
-                        INLIER_ERROR_STD, positionCovariance));
+                readings.add(RangingReadingLocated2D.builder(accessPoint, distance + error, readingsPositions[i])
+                        .distanceStandardDeviation(INLIER_ERROR_STD)
+                        .positionCovariance(positionCovariance)
+                        .build());
             }
 
             final var estimator = new PROMedSRobustRangingRadioSourceEstimator2D<>(qualityScores, readings,

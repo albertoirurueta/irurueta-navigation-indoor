@@ -44,34 +44,6 @@ public class MSACRobustRangingPositionEstimator2D extends RobustRangingPositionE
     }
 
     /**
-     * Constructor.
-     *
-     * @param sources located radio sources used for lateration.
-     * @throws IllegalArgumentException if provided sources is null or the number of
-     *                                  provided sources is less than the required minimum.
-     */
-    public MSACRobustRangingPositionEstimator2D(final List<? extends RadioSourceLocated<Point2D>> sources) {
-        super();
-        init();
-        internalSetSources(sources);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param fingerprint fingerprint containing ranging readings at an unknown location
-     *                    for provided located radio sources.
-     * @throws IllegalArgumentException if provided fingerprint is null.
-     */
-    public MSACRobustRangingPositionEstimator2D(
-            final RangingFingerprint<? extends RadioSource, ? extends RangingReading<?
-                    extends RadioSource>> fingerprint) {
-        super();
-        init();
-        internalSetFingerprint(fingerprint);
-    }
-
-    /**
      * Constructor
      *
      * @param sources     located radio sources used for lateration.
@@ -98,38 +70,6 @@ public class MSACRobustRangingPositionEstimator2D extends RobustRangingPositionE
     public MSACRobustRangingPositionEstimator2D(final RobustRangingPositionEstimatorListener<Point2D> listener) {
         super(listener);
         init();
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param sources  located radio sources used for lateration.
-     * @param listener listener in charge of handling events.
-     * @throws IllegalArgumentException if provided sources is null or the number of
-     *                                  provided sources is less than the required minimum.
-     */
-    public MSACRobustRangingPositionEstimator2D(
-            final List<? extends RadioSourceLocated<Point2D>> sources,
-            final RobustRangingPositionEstimatorListener<Point2D> listener) {
-        super(listener);
-        init();
-        internalSetSources(sources);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param fingerprint fingerprint containing ranging readings at an unknown
-     *                    location for provided location radio sources.
-     * @param listener    listener in charge of handling events.
-     * @throws IllegalArgumentException if provided fingerprint is null.
-     */
-    public MSACRobustRangingPositionEstimator2D(
-            final RangingFingerprint<? extends RadioSource, ? extends RangingReading<? extends RadioSource>> fingerprint,
-            final RobustRangingPositionEstimatorListener<Point2D> listener) {
-        super(listener);
-        init();
-        internalSetFingerprint(fingerprint);
     }
 
     /**
@@ -170,6 +110,7 @@ public class MSACRobustRangingPositionEstimator2D extends RobustRangingPositionE
      * @throws IllegalArgumentException if provided value is equal or less than zero.
      * @throws LockedException          if this solver is locked.
      */
+    @Override
     public void setThreshold(final double threshold) throws LockedException {
         ((MSACRobustLateration2DSolver) laterationSolver).setThreshold(threshold);
     }

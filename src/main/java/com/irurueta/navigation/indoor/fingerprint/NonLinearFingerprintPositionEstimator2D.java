@@ -99,56 +99,6 @@ public abstract class NonLinearFingerprintPositionEstimator2D extends NonLinearF
     }
 
     /**
-     * Constructor.
-     *
-     * @param locatedFingerprints located fingerprints containing RSSI readings.
-     * @param fingerprint         fingerprint containing readings at an unknown location
-     *                            for provided located fingerprints.
-     * @param sources             located radio sources.
-     * @param initialPosition     initial position to start the solving algorithm or null.
-     * @throws IllegalArgumentException if provided non located fingerprint is null,
-     *                                  located fingerprints value is null or there are not enough fingerprints or
-     *                                  readings within provided fingerprints (for 2D position estimation at least 2
-     *                                  located total readings are required among all fingerprints, for example 2
-     *                                  readings are required in a single fingerprint, or at least 2 fingerprints at
-     *                                  different locations containing a single reading are required).
-     */
-    protected NonLinearFingerprintPositionEstimator2D(
-            final List<? extends RssiFingerprintLocated<? extends RadioSource,
-                    ? extends RssiReading<? extends RadioSource>, Point2D>> locatedFingerprints,
-            final RssiFingerprint<? extends RadioSource,
-                    ? extends RssiReading<? extends RadioSource>> fingerprint,
-            final List<? extends RadioSourceLocated<Point2D>> sources, Point2D initialPosition) {
-        super(locatedFingerprints, fingerprint, sources, initialPosition);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param locatedFingerprints located fingerprints containing RSSI readings.
-     * @param fingerprint         fingerprint containing readings at an unknown location
-     *                            for provided located fingerprints.
-     * @param sources             located radio sources.
-     * @param initialPosition     initial position to start the solving algorithm or null.
-     * @param listener            listener in charge of handling events.
-     * @throws IllegalArgumentException if provided non located fingerprint is null,
-     *                                  located fingerprints value is null or there are not enough fingerprints or
-     *                                  readings within provided fingerprints (for 2D position estimation at least 2
-     *                                  located total readings are required among all fingerprints, for example 2
-     *                                  readings are required in a single fingerprint, or at least 2 fingerprints at
-     *                                  different locations containing a single reading are required).
-     */
-    protected NonLinearFingerprintPositionEstimator2D(
-            final List<? extends RssiFingerprintLocated<? extends RadioSource,
-                    ? extends RssiReading<? extends RadioSource>, Point2D>> locatedFingerprints,
-            final RssiFingerprint<? extends RadioSource,
-                    ? extends RssiReading<? extends RadioSource>> fingerprint,
-            final List<? extends RadioSourceLocated<Point2D>> sources, Point2D initialPosition,
-            final FingerprintPositionEstimatorListener<Point2D> listener) {
-        super(locatedFingerprints, fingerprint, sources, initialPosition, listener);
-    }
-
-    /**
      * Gets number of dimensions of points.
      *
      * @return number of dimensions of points.
@@ -189,162 +139,6 @@ public abstract class NonLinearFingerprintPositionEstimator2D extends NonLinearF
     }
 
     /**
-     * Creates an instance of a non-linear 2D position estimator using provided type.
-     *
-     * @param listener listener in charge of handling events.
-     * @param type     a non-linear 2D position estimator.
-     * @return a non-linear 2D position estimator.
-     */
-    public static NonLinearFingerprintPositionEstimator2D create(
-            final FingerprintPositionEstimatorListener<Point2D> listener,
-            final NonLinearFingerprintPositionEstimatorType type) {
-        return switch (type) {
-            case THIRD_ORDER -> new ThirdOrderNonLinearFingerprintPositionEstimator2D(listener);
-            case SECOND_ORDER -> new SecondOrderNonLinearFingerprintPositionEstimator2D(listener);
-            default -> new FirstOrderNonLinearFingerprintPositionEstimator2D(listener);
-        };
-    }
-
-    /**
-     * Creates an instance of a non-linear 2D position estimator using provided type.
-     *
-     * @param locatedFingerprints located fingerprints containing RSSI readings.
-     * @param fingerprint         fingerprint containing readings at an unknown location
-     *                            for provided located fingerprints.
-     * @param sources             located radio sources.
-     * @param type                a non-linear 2D position estimator.
-     * @return a non-linear 2D position estimator.
-     * @throws IllegalArgumentException if provided non located fingerprint is null,
-     *                                  located fingerprints value is null or there are not enough fingerprints or
-     *                                  readings within provided fingerprints (for 2D position estimation at least 2
-     *                                  located total readings are required among all fingerprints, for example 2
-     *                                  readings are required in a single fingerprint, or at least 2 fingerprints at
-     *                                  different locations containing a single reading are required).
-     */
-    public static NonLinearFingerprintPositionEstimator2D create(
-            final List<? extends RssiFingerprintLocated<? extends RadioSource,
-                    ? extends RssiReading<? extends RadioSource>, Point2D>> locatedFingerprints,
-            final RssiFingerprint<? extends RadioSource,
-                    ? extends RssiReading<? extends RadioSource>> fingerprint,
-            final List<? extends RadioSourceLocated<Point2D>> sources,
-            final NonLinearFingerprintPositionEstimatorType type) {
-        return switch (type) {
-            case THIRD_ORDER -> new ThirdOrderNonLinearFingerprintPositionEstimator2D(
-                    locatedFingerprints, fingerprint, sources);
-            case SECOND_ORDER -> new SecondOrderNonLinearFingerprintPositionEstimator2D(
-                    locatedFingerprints, fingerprint, sources);
-            default -> new FirstOrderNonLinearFingerprintPositionEstimator2D(
-                    locatedFingerprints, fingerprint, sources);
-        };
-    }
-
-    /**
-     * Creates an instance of a non-linear 2D position estimator using provided type.
-     *
-     * @param locatedFingerprints located fingerprints containing RSSI readings.
-     * @param fingerprint         fingerprint containing readings at an unknown location
-     *                            for provided located fingerprints.
-     * @param sources             located radio sources.
-     * @param listener            listener in charge of handling events.
-     * @param type                a non-linear 2D position estimator.
-     * @return a non-linear 2D position estimator.
-     * @throws IllegalArgumentException if provided non located fingerprint is null,
-     *                                  located fingerprints value is null or there are not enough fingerprints or
-     *                                  readings within provided fingerprints (for 2D position estimation at least 2
-     *                                  located total readings are required among all fingerprints, for example 2
-     *                                  readings are required in a single fingerprint, or at least 2 fingerprints at
-     *                                  different locations containing a single reading are required).
-     */
-    public static NonLinearFingerprintPositionEstimator2D create(
-            final List<? extends RssiFingerprintLocated<? extends RadioSource,
-                    ? extends RssiReading<? extends RadioSource>, Point2D>> locatedFingerprints,
-            final RssiFingerprint<? extends RadioSource,
-                    ? extends RssiReading<? extends RadioSource>> fingerprint,
-            final List<? extends RadioSourceLocated<Point2D>> sources,
-            final FingerprintPositionEstimatorListener<Point2D> listener,
-            final NonLinearFingerprintPositionEstimatorType type) {
-        return switch (type) {
-            case THIRD_ORDER -> new ThirdOrderNonLinearFingerprintPositionEstimator2D(
-                    locatedFingerprints, fingerprint, sources, listener);
-            case SECOND_ORDER -> new SecondOrderNonLinearFingerprintPositionEstimator2D(
-                    locatedFingerprints, fingerprint, sources, listener);
-            default -> new FirstOrderNonLinearFingerprintPositionEstimator2D(
-                    locatedFingerprints, fingerprint, sources, listener);
-        };
-    }
-
-    /**
-     * Creates an instance of a non-linear 2D position estimator using provided type.
-     *
-     * @param locatedFingerprints located fingerprints containing RSSI readings.
-     * @param fingerprint         fingerprint containing readings at an unknown location
-     *                            for provided located fingerprints.
-     * @param sources             located radio sources.
-     * @param initialPosition     initial position to start the solving algorithm or null.
-     * @param type                a non-linear 2D position estimator.
-     * @return a non-linear 2D position estimator.
-     * @throws IllegalArgumentException if provided non located fingerprint is null,
-     *                                  located fingerprints value is null or there are not enough fingerprints or
-     *                                  readings within provided fingerprints (for 2D position estimation at least 2
-     *                                  located total readings are required among all fingerprints, for example 2
-     *                                  readings are required in a single fingerprint, or at least 2 fingerprints at
-     *                                  different locations containing a single reading are required).
-     */
-    public static NonLinearFingerprintPositionEstimator2D create(
-            final List<? extends RssiFingerprintLocated<? extends RadioSource,
-                    ? extends RssiReading<? extends RadioSource>, Point2D>> locatedFingerprints,
-            final RssiFingerprint<? extends RadioSource,
-                    ? extends RssiReading<? extends RadioSource>> fingerprint,
-            final List<? extends RadioSourceLocated<Point2D>> sources,
-            final Point2D initialPosition,
-            final NonLinearFingerprintPositionEstimatorType type) {
-        return switch (type) {
-            case THIRD_ORDER -> new ThirdOrderNonLinearFingerprintPositionEstimator2D(
-                    locatedFingerprints, fingerprint, sources, initialPosition);
-            case SECOND_ORDER -> new SecondOrderNonLinearFingerprintPositionEstimator2D(
-                    locatedFingerprints, fingerprint, sources, initialPosition);
-            default -> new FirstOrderNonLinearFingerprintPositionEstimator2D(
-                    locatedFingerprints, fingerprint, sources, initialPosition);
-        };
-    }
-
-    /**
-     * Creates an instance of a non-linear 2D position estimator using provided type.
-     *
-     * @param locatedFingerprints located fingerprints containing RSSI readings.
-     * @param fingerprint         fingerprint containing readings at an unknown location
-     *                            for provided located fingerprints.
-     * @param sources             located radio sources.
-     * @param initialPosition     initial position to start the solving algorithm or null.
-     * @param listener            listener in charge of handling events.
-     * @param type                a non-linear 2D position estimator.
-     * @return a non-linear 2D position estimator.
-     * @throws IllegalArgumentException if provided non located fingerprint is null,
-     *                                  located fingerprints value is null or there are not enough fingerprints or
-     *                                  readings within provided fingerprints (for 2D position estimation at least 2
-     *                                  located total readings are required among all fingerprints, for example 2
-     *                                  readings are required in a single fingerprint, or at least 2 fingerprints at
-     *                                  different locations containing a single reading are required).
-     */
-    public static NonLinearFingerprintPositionEstimator2D create(
-            final List<? extends RssiFingerprintLocated<
-                    ? extends RadioSource, ? extends RssiReading<? extends RadioSource>, Point2D>> locatedFingerprints,
-            final RssiFingerprint<? extends RadioSource,
-                    ? extends RssiReading<? extends RadioSource>> fingerprint,
-            final List<? extends RadioSourceLocated<Point2D>> sources, Point2D initialPosition,
-            final FingerprintPositionEstimatorListener<Point2D> listener,
-            final NonLinearFingerprintPositionEstimatorType type) {
-        return switch (type) {
-            case THIRD_ORDER -> new ThirdOrderNonLinearFingerprintPositionEstimator2D(
-                    locatedFingerprints, fingerprint, sources, initialPosition, listener);
-            case SECOND_ORDER -> new SecondOrderNonLinearFingerprintPositionEstimator2D(
-                    locatedFingerprints, fingerprint, sources, initialPosition, listener);
-            default -> new FirstOrderNonLinearFingerprintPositionEstimator2D(
-                    locatedFingerprints, fingerprint, sources, initialPosition, listener);
-        };
-    }
-
-    /**
      * Creates an instance of a non-linear 2D position estimator using default type.
      *
      * @return a non-linear 2D position estimator.
@@ -354,116 +148,44 @@ public abstract class NonLinearFingerprintPositionEstimator2D extends NonLinearF
     }
 
     /**
-     * Creates an instance of a non-linear 2D position estimator using default type.
+     * Creates a builder of {@link NonLinearFingerprintPositionEstimator2D} instances of the provided type.
      *
-     * @param listener listener in charge of handling events.
-     * @return a non-linear 2D position estimator.
+     * @param type type of the estimators to be built.
+     * @return a new builder.
      */
-    public static NonLinearFingerprintPositionEstimator2D create(
-            final FingerprintPositionEstimatorListener<Point2D> listener) {
-        return create(listener, DEFAULT_TYPE);
+    public static Builder builder(final NonLinearFingerprintPositionEstimatorType type) {
+        return new Builder(type);
     }
 
     /**
-     * Creates an instance of a non-linear 2D position estimator using provided type.
-     *
-     * @param locatedFingerprints located fingerprints containing RSSI readings.
-     * @param fingerprint         fingerprint containing readings at an unknown location
-     *                            for provided located fingerprints.
-     * @param sources             located radio sources.
-     * @return a non-linear 2D position estimator.
-     * @throws IllegalArgumentException if provided non located fingerprint is null,
-     *                                  located fingerprints value is null or there are not enough fingerprints or
-     *                                  readings within provided fingerprints (for 2D position estimation at least 2
-     *                                  located total readings are required among all fingerprints, for example 2
-     *                                  readings are required in a single fingerprint, or at least 2 fingerprints at
-     *                                  different locations containing a single reading are required).
+     * Builder of {@link NonLinearFingerprintPositionEstimator2D} instances.
      */
-    public static NonLinearFingerprintPositionEstimator2D create(
-            final List<? extends RssiFingerprintLocated<? extends RadioSource,
-                    ? extends RssiReading<? extends RadioSource>, Point2D>> locatedFingerprints,
-            final RssiFingerprint<? extends RadioSource,
-                    ? extends RssiReading<? extends RadioSource>> fingerprint,
-            final List<? extends RadioSourceLocated<Point2D>> sources) {
-        return create(locatedFingerprints, fingerprint, sources, DEFAULT_TYPE);
-    }
+    public static final class Builder extends
+            NonLinearFingerprintPositionEstimator.Builder<Point2D,
+                    NonLinearFingerprintPositionEstimator2D, Builder> {
 
-    /**
-     * Creates an instance of a non-linear 2D position estimator using provided type.
-     *
-     * @param locatedFingerprints located fingerprints containing RSSI readings.
-     * @param fingerprint         fingerprint containing readings at an unknown location
-     *                            for provided located fingerprints.
-     * @param sources             located radio sources.
-     * @param listener            listener in charge of handling events.
-     * @return a non-linear 2D position estimator.
-     * @throws IllegalArgumentException if provided non located fingerprint is null,
-     *                                  located fingerprints value is null or there are not enough fingerprints or
-     *                                  readings within provided fingerprints (for 2D position estimation at least 2
-     *                                  located total readings are required among all fingerprints, for example 2
-     *                                  readings are required in a single fingerprint, or at least 2 fingerprints at
-     *                                  different locations containing a single reading are required).
-     */
-    public static NonLinearFingerprintPositionEstimator2D create(
-            final List<? extends RssiFingerprintLocated<? extends RadioSource,
-                    ? extends RssiReading<? extends RadioSource>, Point2D>> locatedFingerprints,
-            final RssiFingerprint<? extends RadioSource,
-                    ? extends RssiReading<? extends RadioSource>> fingerprint,
-            final List<? extends RadioSourceLocated<Point2D>> sources,
-            final FingerprintPositionEstimatorListener<Point2D> listener) {
-        return create(locatedFingerprints, fingerprint, sources, listener, DEFAULT_TYPE);
-    }
+        /**
+         * Type of the estimators to be built.
+         */
+        private final NonLinearFingerprintPositionEstimatorType type;
 
-    /**
-     * Creates an instance of a non-linear 2D position estimator using provided type.
-     *
-     * @param locatedFingerprints located fingerprints containing RSSI readings.
-     * @param fingerprint         fingerprint containing readings at an unknown location
-     *                            for provided located fingerprints.
-     * @param sources             located radio sources.
-     * @param initialPosition     initial position to start the solving algorithm or null.
-     * @return a non-linear 2D position estimator.
-     * @throws IllegalArgumentException if provided non located fingerprint is null,
-     *                                  located fingerprints value is null or there are not enough fingerprints or
-     *                                  readings within provided fingerprints (for 2D position estimation at least 2
-     *                                  located total readings are required among all fingerprints, for example 2
-     *                                  readings are required in a single fingerprint, or at least 2 fingerprints at
-     *                                  different locations containing a single reading are required).
-     */
-    public static NonLinearFingerprintPositionEstimator2D create(
-            final List<? extends RssiFingerprintLocated<? extends RadioSource,
-                    ? extends RssiReading<? extends RadioSource>, Point2D>> locatedFingerprints,
-            final RssiFingerprint<? extends RadioSource,
-                    ? extends RssiReading<? extends RadioSource>> fingerprint,
-            final List<? extends RadioSourceLocated<Point2D>> sources,
-            final Point2D initialPosition) {
-        return create(locatedFingerprints, fingerprint, sources, initialPosition, DEFAULT_TYPE);
-    }
+        /**
+         * Constructor.
+         *
+         * @param type type of the estimators to be built.
+         */
+        private Builder(final NonLinearFingerprintPositionEstimatorType type) {
+            this.type = type;
+        }
 
-    /**
-     * Creates an instance of a non-linear 2D position estimator using provided type.
-     *
-     * @param locatedFingerprints located fingerprints containing RSSI readings.
-     * @param fingerprint         fingerprint containing readings at an unknown location
-     *                            for provided located fingerprints.
-     * @param sources             located radio sources.
-     * @param initialPosition     initial position to start the solving algorithm or null.
-     * @param listener            listener in charge of handling events.
-     * @return a non-linear 2D position estimator.
-     * @throws IllegalArgumentException if provided non located fingerprint is null,
-     *                                  located fingerprints value is null or there are not enough fingerprints or
-     *                                  readings within provided fingerprints (for 2D position estimation at least 2
-     *                                  located total readings are required among all fingerprints, for example 2
-     *                                  readings are required in a single fingerprint, or at least 2 fingerprints at
-     *                                  different locations containing a single reading are required).
-     */
-    public static NonLinearFingerprintPositionEstimator2D create(
-            final List<? extends RssiFingerprintLocated<
-                    ? extends RadioSource, ? extends RssiReading<? extends RadioSource>, Point2D>> locatedFingerprints,
-            final RssiFingerprint<? extends RadioSource,
-                    ? extends RssiReading<? extends RadioSource>> fingerprint,
-            final List<? extends RadioSourceLocated<Point2D>> sources, Point2D initialPosition,
-            final FingerprintPositionEstimatorListener<Point2D> listener) {
-        return create(locatedFingerprints, fingerprint, sources, initialPosition, listener, DEFAULT_TYPE);
+        @Override
+        Builder self() {
+            return this;
+        }
+
+        @Override
+        NonLinearFingerprintPositionEstimator2D create() {
+            return NonLinearFingerprintPositionEstimator2D.create(type);
+        }
     }
 }

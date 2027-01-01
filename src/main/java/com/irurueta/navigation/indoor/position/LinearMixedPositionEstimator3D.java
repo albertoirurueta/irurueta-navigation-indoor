@@ -47,34 +47,6 @@ public class LinearMixedPositionEstimator3D extends LinearMixedPositionEstimator
     /**
      * Constructor.
      *
-     * @param sources located radio sources used for lateration.
-     * @throws IllegalArgumentException if provided sources is null or the number of
-     *                                  provided sources is less than the required
-     *                                  minimum.
-     */
-    public LinearMixedPositionEstimator3D(final List<? extends RadioSourceLocated<Point3D>> sources) {
-        super();
-        initialize();
-        internalSetSources(sources);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param fingerprint fingerprint containing ranging readings at an unknown location
-     *                    for provided located radio sources.
-     * @throws IllegalArgumentException if provided fingerprint is null.
-     */
-    public LinearMixedPositionEstimator3D(
-            final Fingerprint<? extends RadioSource, ? extends Reading<? extends RadioSource>> fingerprint) {
-        super();
-        initialize();
-        internalSetFingerprint(fingerprint);
-    }
-
-    /**
-     * Constructor.
-     *
      * @param sources     located radio sources used for lateration.
      * @param fingerprint fingerprint containing ranging readings at an unknown location
      *                    for provided located radio sources.
@@ -104,39 +76,6 @@ public class LinearMixedPositionEstimator3D extends LinearMixedPositionEstimator
     /**
      * Constructor.
      *
-     * @param sources  located radio sources used for lateration.
-     * @param listener listener in charge of handling events.
-     * @throws IllegalArgumentException if provided sources is null or the number of
-     *                                  provided sources is less than the required
-     *                                  minimum.
-     */
-    public LinearMixedPositionEstimator3D(
-            final List<? extends RadioSourceLocated<Point3D>> sources,
-            final MixedPositionEstimatorListener<Point3D> listener) {
-        super(listener);
-        initialize();
-        internalSetSources(sources);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param fingerprint fingerprint containing ranging readings at an unknown
-     *                    location for provided location radio sources.
-     * @param listener    listener in charge of handling events.
-     * @throws IllegalArgumentException if provided fingerprint is null.
-     */
-    public LinearMixedPositionEstimator3D(
-            final Fingerprint<? extends RadioSource, ? extends Reading<? extends RadioSource>> fingerprint,
-            final MixedPositionEstimatorListener<Point3D> listener) {
-        super(listener);
-        initialize();
-        internalSetFingerprint(fingerprint);
-    }
-
-    /**
-     * Constructor.
-     *
      * @param sources     located radio sources used for lateration.
      * @param fingerprint fingerprint containing ranging readings at an unknown
      *                    location for provided located radio sources.
@@ -153,6 +92,15 @@ public class LinearMixedPositionEstimator3D extends LinearMixedPositionEstimator
         initialize();
         internalSetSources(sources);
         internalSetFingerprint(fingerprint);
+    }
+
+    /**
+     * Creates a builder of {@link LinearMixedPositionEstimator3D} instances.
+     *
+     * @return a new builder.
+     */
+    public static Builder builder() {
+        return new Builder();
     }
 
     /**
@@ -206,5 +154,28 @@ public class LinearMixedPositionEstimator3D extends LinearMixedPositionEstimator
         homogeneousTrilaterationSolver = new HomogeneousLinearLeastSquaresLateration3DSolver(laterationSolverListener);
         inhomogeneousTrilaterationSolver = new InhomogeneousLinearLeastSquaresLateration3DSolver(
                 laterationSolverListener);
+    }
+
+    /**
+     * Builder of {@link LinearMixedPositionEstimator3D} instances.
+     */
+    public static final class Builder
+            extends LinearMixedPositionEstimator.Builder<Point3D, LinearMixedPositionEstimator3D, Builder> {
+
+        /**
+         * Constructor.
+         */
+        private Builder() {
+        }
+
+        @Override
+        Builder self() {
+            return this;
+        }
+
+        @Override
+        LinearMixedPositionEstimator3D create() {
+            return new LinearMixedPositionEstimator3D();
+        }
     }
 }

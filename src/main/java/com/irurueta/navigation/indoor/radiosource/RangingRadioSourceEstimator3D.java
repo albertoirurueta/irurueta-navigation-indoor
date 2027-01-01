@@ -86,58 +86,6 @@ public class RangingRadioSourceEstimator3D<S extends RadioSource> extends Rangin
     }
 
     /**
-     * Constructor.
-     *
-     * @param initialPosition initial position to start the estimation or radio
-     *                        source position.
-     */
-    public RangingRadioSourceEstimator3D(final Point3D initialPosition) {
-        super(initialPosition);
-    }
-
-    /**
-     * Constructor.
-     * Sets radio signal readings belonging to the same radio source.
-     *
-     * @param readings        radio signal readings belonging to the same radio source.
-     * @param initialPosition initial position to start the estimation of radio
-     *                        source position.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    public RangingRadioSourceEstimator3D(
-            final List<? extends RangingReadingLocated<S, Point3D>> readings, final Point3D initialPosition) {
-        super(readings, initialPosition);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param initialPosition initial position to start the estimation of radio
-     *                        source position.
-     * @param listener        listener in charge of attending events raised by this instance.
-     */
-    public RangingRadioSourceEstimator3D(
-            final Point3D initialPosition, final RangingRadioSourceEstimatorListener<S, Point3D> listener) {
-        super(initialPosition, listener);
-    }
-
-    /**
-     * Constructor.
-     * Sets radio signal ranging readings belonging to the same radio source.
-     *
-     * @param readings        radio signal ranging readings belonging to the same radio source.
-     * @param initialPosition initial position to start the estimation of radio source
-     *                        position.
-     * @param listener        listener in charge of attending events raised by this instance.
-     * @throws IllegalArgumentException if readings are not valid.
-     */
-    public RangingRadioSourceEstimator3D(
-            final List<? extends RangingReadingLocated<S, Point3D>> readings, final Point3D initialPosition,
-            final RangingRadioSourceEstimatorListener<S, Point3D> listener) {
-        super(readings, initialPosition, listener);
-    }
-
-    /**
      * Gets minimum required number of readings to estimate position of radio source,
      * which is 4 readings.
      *
@@ -197,12 +145,21 @@ public class RangingRadioSourceEstimator3D<S extends RadioSource> extends Rangin
         final var estimatedPositionCovariance = getEstimatedPositionCovariance();
 
         if (source instanceof WifiAccessPoint accessPoint) {
-            return new WifiAccessPointLocated3D(accessPoint.getBssid(), accessPoint.getFrequency(),
-                    accessPoint.getSsid(), estimatedPosition, estimatedPositionCovariance);
+            return WifiAccessPointLocated3D.builder(accessPoint.getBssid(), accessPoint.getFrequency(),
+                            estimatedPosition)
+                    .ssid(accessPoint.getSsid())
+                    .positionCovariance(estimatedPositionCovariance)
+                    .build();
         } else if (source instanceof Beacon beacon) {
-            return new BeaconLocated3D(beacon.getIdentifiers(), beacon.getTransmittedPower(), beacon.getFrequency(),
-                    beacon.getBluetoothAddress(), beacon.getBeaconTypeCode(), beacon.getManufacturer(),
-                    beacon.getServiceUuid(), beacon.getBluetoothName(), estimatedPosition, estimatedPositionCovariance);
+            return BeaconLocated3D.builder(beacon.getIdentifiers(), beacon.getTransmittedPower(), estimatedPosition)
+                    .frequency(beacon.getFrequency())
+                    .bluetoothAddress(beacon.getBluetoothAddress())
+                    .beaconTypeCode(beacon.getBeaconTypeCode())
+                    .manufacturer(beacon.getManufacturer())
+                    .serviceUuid(beacon.getServiceUuid())
+                    .bluetoothName(beacon.getBluetoothName())
+                    .positionCovariance(estimatedPositionCovariance)
+                    .build();
         } else {
             return null;
         }
@@ -284,6 +241,42 @@ public class RangingRadioSourceEstimator3D<S extends RadioSource> extends Rangin
         if (nonLinearSolver != null && nonLinearSolverEnabled) {
             nonLinearSolver.setPositionsDistancesAndStandardDeviations(positionsArray, distancesArray,
                     distanceStandardDeviationsArray);
+        }
+    }
+
+    /**
+     * Creates a builder of {@link RangingRadioSourceEstimator3D} instances.
+     *
+     * @param <S> a {@link RadioSource} type.
+     * @return a new builder.
+     */
+    public static <S extends RadioSource> Builder<S> builder() {
+        return new Builder<>();
+    }
+
+    /**
+     * Builder of {@link RangingRadioSourceEstimator3D} instances.
+     *
+     * @param <S> a {@link RadioSource} type.
+     */
+    public static final class Builder<S extends RadioSource>
+            extends RangingRadioSourceEstimator.Builder<S, Point3D,
+            RangingRadioSourceEstimator3D<S>, Builder<S>> {
+
+        /**
+         * Constructor.
+         */
+        private Builder() {
+        }
+
+        @Override
+        Builder<S> self() {
+            return this;
+        }
+
+        @Override
+        RangingRadioSourceEstimator3D<S> create() {
+            return new RangingRadioSourceEstimator3D<>();
         }
     }
 }

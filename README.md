@@ -128,6 +128,27 @@ public class IndoorPositioningExample {
 }
 ```
 
+### Builders
+
+Radio sources, readings and estimators with optional values also have builders. The required values are given to
+`builder(...)` (or, in estimators, to builder methods) and everything else keeps its default:
+
+```java
+final var accessPoint = WifiAccessPointWithPowerAndLocated2D.builder(
+                "ap1", 2.4e9, -50.0, new InhomogeneousPoint2D(0.0, 0.0))
+        .pathLossExponent(1.8)
+        .build();
+
+final var estimator = LinearRssiPositionEstimator2D.builder()
+        .sources(sources)
+        .fingerprint(fingerprint)
+        .homogeneousLinearSolverUsed(false)
+        .build();
+```
+
+Java inherits static methods, so call `builder(...)` with all the required values of the class you want to build:
+with fewer of them, the builder of a parent class is used and an object of the parent type is returned.
+
 See the [Antora documentation site](https://albertoirurueta.github.io/irurueta-navigation-indoor) for the
 fingerprint-based and radio-source-estimation approaches, the path-loss distance model, and the robust (LMedS,
 MSAC, PROSAC) estimator variants.

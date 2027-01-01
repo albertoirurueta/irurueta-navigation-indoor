@@ -31,7 +31,9 @@ import com.irurueta.numerical.robust.RobustEstimatorException;
 import com.irurueta.numerical.robust.RobustEstimatorMethod;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Base class for robust position estimators using located radio sources and their
@@ -635,6 +637,54 @@ public abstract class RobustPositionEstimator<P extends Point<?>,
     }
 
     /**
+     * Sets threshold to determine whether samples are inliers.
+     * This setting is only used by RANSAC, MSAC and PROSAC estimators, which override this method.
+     * It does nothing otherwise.
+     *
+     * @param threshold threshold to determine whether samples are inliers.
+     * @throws LockedException if estimator is locked.
+     */
+    void setThreshold(final double threshold) throws LockedException {
+        // setting not supported by the robust method
+    }
+
+    /**
+     * Sets threshold to stop the algorithm.
+     * This setting is only used by LMedS and PROMedS estimators, which override this method.
+     * It does nothing otherwise.
+     *
+     * @param stopThreshold threshold to stop the algorithm.
+     * @throws LockedException if estimator is locked.
+     */
+    void setStopThreshold(final double stopThreshold) throws LockedException {
+        // setting not supported by the robust method
+    }
+
+    /**
+     * Sets whether inliers are computed and kept.
+     * This setting is only used by RANSAC and PROSAC estimators, which override this method.
+     * It does nothing otherwise.
+     *
+     * @param computeAndKeepInliers whether inliers are computed and kept.
+     * @throws LockedException if estimator is locked.
+     */
+    void setComputeAndKeepInliersEnabled(final boolean computeAndKeepInliers) throws LockedException {
+        // setting not supported by the robust method
+    }
+
+    /**
+     * Sets whether residuals are computed and kept.
+     * This setting is only used by RANSAC and PROSAC estimators, which override this method.
+     * It does nothing otherwise.
+     *
+     * @param computeAndKeepResiduals whether residuals are computed and kept.
+     * @throws LockedException if estimator is locked.
+     */
+    void setComputeAndKeepResidualsEnabled(final boolean computeAndKeepResiduals) throws LockedException {
+        // setting not supported by the robust method
+    }
+
+    /**
      * Gets size of subsets to be checked during robust estimation.
      * This has to be at least {@link #getMinRequiredSources()}.
      *
@@ -847,5 +897,418 @@ public abstract class RobustPositionEstimator<P extends Point<?>,
 
         setPositionsDistancesDistanceStandardDeviationsAndQualityScores(positions, distances,
                 distanceStandardDeviations, distanceQualityScores);
+    }
+
+    /**
+     * Base builder of robust position estimators. It only stores the provided values; {@link #build()} creates
+     * the estimator of the chosen robust method with its default values and then calls the setters of the provided
+     * values in a fixed order, so that the order of the calls to the builder does not change the result.
+     * Settings that the chosen method does not support are ignored.
+     *
+     * @param <P> a {@link Point} type.
+     * @param <R> a {@link Reading} type.
+     * @param <L> a {@link RobustPositionEstimatorListener} type.
+     * @param <E> type of estimator being built.
+     * @param <B> type of builder.
+     */
+    public abstract static class Builder<P extends Point<?>,
+            R extends Reading<? extends RadioSource>,
+            L extends RobustPositionEstimatorListener<? extends RobustPositionEstimator<?, ?, ?>>,
+            E extends RobustPositionEstimator<P, R, L>,
+            B extends Builder<P, R, L, E, B>> {
+
+        /**
+         * Calls to setters of the provided values, iterated in the order in which they must be made.
+         */
+        private final Map<Setting, BuilderSetting<E>> settings = new EnumMap<>(Setting.class);
+
+        /**
+         * Constructor.
+         */
+        Builder() {
+        }
+
+        /**
+         * Specifies whether readings are evenly distributed among sources taking into account quality scores.
+         *
+         * @param evenlyDistributeReadings true to distribute readings evenly.
+         * @return this builder.
+         */
+        public B evenlyDistributeReadings(final boolean evenlyDistributeReadings) {
+            return set(Setting.EVENLY_DISTRIBUTE_READINGS,
+                    estimator -> estimator.setEvenlyDistributeReadings(evenlyDistributeReadings));
+        }
+
+        /**
+         * Sets located radio sources used for lateration.
+         *
+         * @param sources located radio sources.
+         * @return this builder.
+         */
+        public B sources(final List<? extends RadioSourceLocated<P>> sources) {
+            return set(Setting.SOURCES, estimator -> estimator.setSources(sources));
+        }
+
+        /**
+         * Sets fingerprint containing readings at an unknown location.
+         *
+         * @param fingerprint fingerprint containing readings at an unknown location.
+         * @return this builder.
+         */
+        public B fingerprint(final Fingerprint<? extends RadioSource, ? extends R> fingerprint) {
+            return set(Setting.FINGERPRINT, estimator -> estimator.setFingerprint(fingerprint));
+        }
+
+        /**
+         * Sets initial position to start position estimation.
+         *
+         * @param initialPosition initial position.
+         * @return this builder.
+         */
+        public B initialPosition(final P initialPosition) {
+            return set(Setting.INITIAL_POSITION, estimator -> estimator.setInitialPosition(initialPosition));
+        }
+
+        /**
+         * Sets quality scores of the radio sources.
+         * This setting is only used by PROSAC and PROMedS estimators, others ignore it. The array is not copied and it
+         * is overwritten while evenlyDistributeReadings is enabled, as with the setter.
+         *
+         * @param sourceQualityScores quality scores of the radio sources.
+         * @return this builder.
+         */
+        public B sourceQualityScores(final double[] sourceQualityScores) {
+            return set(Setting.SOURCE_QUALITY_SCORES,
+                    estimator -> estimator.setSourceQualityScores(sourceQualityScores));
+        }
+
+        /**
+         * Sets quality scores of the fingerprint readings.
+         * This setting is only used by PROSAC and PROMedS estimators, others ignore it. The array is not copied and it
+         * is overwritten while evenlyDistributeReadings is enabled, as with the setter.
+         *
+         * @param fingerprintReadingsQualityScores quality scores of the fingerprint readings.
+         * @return this builder.
+         */
+        public B fingerprintReadingsQualityScores(final double[] fingerprintReadingsQualityScores) {
+            return set(Setting.FINGERPRINT_READINGS_QUALITY_SCORES,
+                    estimator -> estimator.setFingerprintReadingsQualityScores(fingerprintReadingsQualityScores));
+        }
+
+        /**
+         * Sets size of the preliminary subsets.
+         *
+         * @param preliminarySubsetSize size of preliminary subsets.
+         * @return this builder.
+         */
+        public B preliminarySubsetSize(final int preliminarySubsetSize) {
+            return set(Setting.PRELIMINARY_SUBSET_SIZE,
+                    estimator -> estimator.setPreliminarySubsetSize(preliminarySubsetSize));
+        }
+
+        /**
+         * Specifies whether located radio source position covariance is taken into account.
+         *
+         * @param radioSourcePositionCovarianceUsed true to take radio source position covariance into account.
+         * @return this builder.
+         */
+        public B radioSourcePositionCovarianceUsed(final boolean radioSourcePositionCovarianceUsed) {
+            return set(Setting.RADIO_SOURCE_POSITION_COVARIANCE_USED,
+                    estimator -> estimator.setRadioSourcePositionCovarianceUsed(radioSourcePositionCovarianceUsed));
+        }
+
+        /**
+         * Sets distance standard deviation used when none can be determined.
+         *
+         * @param fallbackDistanceStandardDeviation fallback distance standard deviation.
+         * @return this builder.
+         */
+        public B fallbackDistanceStandardDeviation(final double fallbackDistanceStandardDeviation) {
+            return set(Setting.FALLBACK_DISTANCE_STANDARD_DEVIATION,
+                    estimator -> estimator.setFallbackDistanceStandardDeviation(fallbackDistanceStandardDeviation));
+        }
+
+        /**
+         * Sets amount of progress variation before notifying a progress change.
+         *
+         * @param progressDelta amount of progress variation.
+         * @return this builder.
+         */
+        public B progressDelta(final float progressDelta) {
+            return set(Setting.PROGRESS_DELTA, estimator -> estimator.setProgressDelta(progressDelta));
+        }
+
+        /**
+         * Sets required confidence of the estimation.
+         *
+         * @param confidence confidence expressed as a value between 0.0 and 1.0.
+         * @return this builder.
+         */
+        public B confidence(final double confidence) {
+            return set(Setting.CONFIDENCE, estimator -> estimator.setConfidence(confidence));
+        }
+
+        /**
+         * Sets maximum allowed number of iterations.
+         *
+         * @param maxIterations maximum number of iterations.
+         * @return this builder.
+         */
+        public B maxIterations(final int maxIterations) {
+            return set(Setting.MAX_ITERATIONS, estimator -> estimator.setMaxIterations(maxIterations));
+        }
+
+        /**
+         * Specifies whether the result is refined.
+         *
+         * @param resultRefined true to refine the result.
+         * @return this builder.
+         */
+        public B resultRefined(final boolean resultRefined) {
+            return set(Setting.RESULT_REFINED, estimator -> estimator.setResultRefined(resultRefined));
+        }
+
+        /**
+         * Specifies whether covariance is kept after refining the result.
+         *
+         * @param covarianceKept true to keep covariance.
+         * @return this builder.
+         */
+        public B covarianceKept(final boolean covarianceKept) {
+            return set(Setting.COVARIANCE_KEPT, estimator -> estimator.setCovarianceKept(covarianceKept));
+        }
+
+        /**
+         * Specifies whether a linear solver is used for preliminary solutions.
+         *
+         * @param linearSolverUsed true to use a linear solver.
+         * @return this builder.
+         */
+        public B linearSolverUsed(final boolean linearSolverUsed) {
+            return set(Setting.LINEAR_SOLVER_USED, estimator -> estimator.setLinearSolverUsed(linearSolverUsed));
+        }
+
+        /**
+         * Specifies whether the linear solver is homogeneous.
+         *
+         * @param homogeneousLinearSolverUsed true to use an homogeneous linear solver.
+         * @return this builder.
+         */
+        public B homogeneousLinearSolverUsed(final boolean homogeneousLinearSolverUsed) {
+            return set(Setting.HOMOGENEOUS_LINEAR_SOLVER_USED,
+                    estimator -> estimator.setHomogeneousLinearSolverUsed(homogeneousLinearSolverUsed));
+        }
+
+        /**
+         * Specifies whether preliminary solutions are refined.
+         *
+         * @param preliminarySolutionRefined true to refine preliminary solutions.
+         * @return this builder.
+         */
+        public B preliminarySolutionRefined(final boolean preliminarySolutionRefined) {
+            return set(Setting.PRELIMINARY_SOLUTION_REFINED,
+                    estimator -> estimator.setPreliminarySolutionRefined(preliminarySolutionRefined));
+        }
+
+        /**
+         * Sets threshold to determine whether samples are inliers.
+         * This setting is only used by RANSAC, MSAC and PROSAC estimators, others ignore it.
+         *
+         * @param threshold threshold.
+         * @return this builder.
+         */
+        public B threshold(final double threshold) {
+            return set(Setting.THRESHOLD, estimator -> estimator.setThreshold(threshold));
+        }
+
+        /**
+         * Sets threshold to stop the algorithm.
+         * This setting is only used by LMedS and PROMedS estimators, others ignore it.
+         *
+         * @param stopThreshold stop threshold.
+         * @return this builder.
+         */
+        public B stopThreshold(final double stopThreshold) {
+            return set(Setting.STOP_THRESHOLD, estimator -> estimator.setStopThreshold(stopThreshold));
+        }
+
+        /**
+         * Specifies whether inliers are computed and kept.
+         * This setting is only used by RANSAC and PROSAC estimators, others ignore it.
+         *
+         * @param computeAndKeepInliers true to compute and keep inliers.
+         * @return this builder.
+         */
+        public B computeAndKeepInliers(final boolean computeAndKeepInliers) {
+            return set(Setting.COMPUTE_AND_KEEP_INLIERS,
+                    estimator -> estimator.setComputeAndKeepInliersEnabled(computeAndKeepInliers));
+        }
+
+        /**
+         * Specifies whether residuals are computed and kept.
+         * This setting is only used by RANSAC and PROSAC estimators, others ignore it.
+         *
+         * @param computeAndKeepResiduals true to compute and keep residuals.
+         * @return this builder.
+         */
+        public B computeAndKeepResiduals(final boolean computeAndKeepResiduals) {
+            return set(Setting.COMPUTE_AND_KEEP_RESIDUALS,
+                    estimator -> estimator.setComputeAndKeepResidualsEnabled(computeAndKeepResiduals));
+        }
+
+        /**
+         * Sets listener to be notified of events raised by the built estimator.
+         *
+         * @param listener listener to be notified of events.
+         * @return this builder.
+         */
+        public B listener(final L listener) {
+            return set(Setting.LISTENER, estimator -> estimator.setListener(listener));
+        }
+
+        /**
+         * Builds a new estimator of the chosen robust method with the values provided to this builder. Values
+         * which have not been provided keep their defaults. It can be called more than once, returning a new
+         * instance each time.
+         *
+         * @return a new estimator.
+         * @throws IllegalArgumentException if any of the provided values is rejected by the estimator: located
+         *                                  radio sources which are null or fewer than required, a null
+         *                                  fingerprint, a preliminary subset size smaller than the required number
+         *                                  of sources, or a progress delta, confidence, maximum number of
+         *                                  iterations, threshold, stop threshold or quality scores out of range.
+         *                                  Settings ignored by the robust method are not validated.
+         */
+        public E build() {
+            final var estimator = create();
+            try {
+                for (final var setting : settings.values()) {
+                    setting.applyTo(estimator);
+                }
+            } catch (final LockedException ignored) {
+                // never happens
+            }
+            return estimator;
+        }
+
+        /**
+         * Gets this builder.
+         *
+         * @return this builder.
+         */
+        abstract B self();
+
+        /**
+         * Creates an estimator of the chosen robust method with default values.
+         *
+         * @return a new estimator.
+         */
+        abstract E create();
+
+        /**
+         * Stores the call to a setter, replacing any previous one for the same setting.
+         *
+         * @param setting setting being provided.
+         * @param call    call to the setter.
+         * @return this builder.
+         */
+        private B set(final Setting setting, final BuilderSetting<E> call) {
+            settings.put(setting, call);
+            return self();
+        }
+
+        /**
+         * Settings of the estimator, declared in the order in which their setters must be called.
+         */
+        private enum Setting {
+            /**
+             * Setting of evenlyDistributeReadings.
+             */
+            EVENLY_DISTRIBUTE_READINGS,
+            /**
+             * Setting of sources.
+             */
+            SOURCES,
+            /**
+             * Setting of fingerprint.
+             */
+            FINGERPRINT,
+            /**
+             * Setting of initialPosition.
+             */
+            INITIAL_POSITION,
+            /**
+             * Setting of sourceQualityScores.
+             */
+            SOURCE_QUALITY_SCORES,
+            /**
+             * Setting of fingerprintReadingsQualityScores.
+             */
+            FINGERPRINT_READINGS_QUALITY_SCORES,
+            /**
+             * Setting of preliminarySubsetSize.
+             */
+            PRELIMINARY_SUBSET_SIZE,
+            /**
+             * Setting of radioSourcePositionCovarianceUsed.
+             */
+            RADIO_SOURCE_POSITION_COVARIANCE_USED,
+            /**
+             * Setting of fallbackDistanceStandardDeviation.
+             */
+            FALLBACK_DISTANCE_STANDARD_DEVIATION,
+            /**
+             * Setting of progressDelta.
+             */
+            PROGRESS_DELTA,
+            /**
+             * Setting of confidence.
+             */
+            CONFIDENCE,
+            /**
+             * Setting of maxIterations.
+             */
+            MAX_ITERATIONS,
+            /**
+             * Setting of resultRefined.
+             */
+            RESULT_REFINED,
+            /**
+             * Setting of covarianceKept.
+             */
+            COVARIANCE_KEPT,
+            /**
+             * Setting of linearSolverUsed.
+             */
+            LINEAR_SOLVER_USED,
+            /**
+             * Setting of homogeneousLinearSolverUsed.
+             */
+            HOMOGENEOUS_LINEAR_SOLVER_USED,
+            /**
+             * Setting of preliminarySolutionRefined.
+             */
+            PRELIMINARY_SOLUTION_REFINED,
+            /**
+             * Setting of threshold.
+             */
+            THRESHOLD,
+            /**
+             * Setting of stopThreshold.
+             */
+            STOP_THRESHOLD,
+            /**
+             * Setting of computeAndKeepInliers.
+             */
+            COMPUTE_AND_KEEP_INLIERS,
+            /**
+             * Setting of computeAndKeepResiduals.
+             */
+            COMPUTE_AND_KEEP_RESIDUALS,
+            /**
+             * Setting of listener.
+             */
+            LISTENER
+        }
     }
 }
