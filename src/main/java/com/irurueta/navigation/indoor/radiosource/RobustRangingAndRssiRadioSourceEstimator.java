@@ -543,73 +543,6 @@ public abstract class RobustRangingAndRssiRadioSourceEstimator<S extends RadioSo
     }
 
     /**
-     * Contains a solution obtained during robust estimation for a subset of
-     * samples.
-     *
-     * @param <P> a {@link Point} type.
-     */
-    protected static class Solution<P extends Point<?>> {
-        /**
-         * Estimated position for a subset of samples.
-         */
-        private final P estimatedPosition;
-
-        /**
-         * Estimated transmitted power expressed in dBm's for a subset of samples.
-         */
-        private final double estimatedTransmittedPowerdBm;
-
-        /**
-         * Estimated path loss exponent for a subset of samples.
-         */
-        private final double estimatedPathLossExponent;
-
-        /**
-         * Constructor.
-         *
-         * @param estimatedPosition            estimated position for a subset of samples.
-         * @param estimatedTransmittedPowerdBm estimated transmitted power expressed
-         *                                     in dBm's for a subset of samples.
-         * @param estimatedPathLossExponent    estimated path loss exponent.
-         */
-        public Solution(final P estimatedPosition, final double estimatedTransmittedPowerdBm,
-                        final double estimatedPathLossExponent) {
-            this.estimatedPosition = estimatedPosition;
-            this.estimatedTransmittedPowerdBm = estimatedTransmittedPowerdBm;
-            this.estimatedPathLossExponent = estimatedPathLossExponent;
-        }
-
-        /**
-         * Gets estimated position for a subset of samples.
-         *
-         * @return estimated position for a subset of samples.
-         */
-        public P getEstimatedPosition() {
-            return estimatedPosition;
-        }
-
-        /**
-         * Gets estimated transmitted power expressed in dBm's for a subset of
-         * samples.
-         *
-         * @return estimated transmitted power expressed in dBm's for a subset
-         * of samples.
-         */
-        public double getEstimatedTransmittedPowerdBm() {
-            return estimatedTransmittedPowerdBm;
-        }
-
-        /**
-         * Gets estimated path loss exponent.
-         *
-         * @return estimated path loss exponent.
-         */
-        public double getEstimatedPathLossExponent() {
-            return estimatedPathLossExponent;
-        }
-    }
-
-    /**
      * Base builder of {@link RobustRangingAndRssiRadioSourceEstimator} instances.
      *
      * @param <S> a {@link RadioSource} type.
@@ -706,6 +639,73 @@ public abstract class RobustRangingAndRssiRadioSourceEstimator<S extends RadioSo
         public B useReadingPositionCovariances(final boolean useReadingPositionCovariances) {
             return set(Setting.USE_READING_POSITION_COVARIANCES,
                     estimator -> estimator.setUseReadingPositionCovariances(useReadingPositionCovariances));
+        }
+    }
+
+    /**
+     * Contains a solution obtained during robust estimation for a subset of
+     * samples.
+     *
+     * @param <P> a {@link Point} type.
+     */
+    protected static class Solution<P extends Point<?>> {
+        /**
+         * Estimated position for a subset of samples.
+         */
+        private final P estimatedPosition;
+
+        /**
+         * Estimated transmitted power expressed in dBm's for a subset of samples.
+         */
+        private final double estimatedTransmittedPowerdBm;
+
+        /**
+         * Estimated path loss exponent for a subset of samples.
+         */
+        private final double estimatedPathLossExponent;
+
+        /**
+         * Constructor.
+         *
+         * @param estimatedPosition            estimated position for a subset of samples.
+         * @param estimatedTransmittedPowerdBm estimated transmitted power expressed
+         *                                     in dBm's for a subset of samples.
+         * @param estimatedPathLossExponent    estimated path loss exponent.
+         */
+        public Solution(final P estimatedPosition, final double estimatedTransmittedPowerdBm,
+                        final double estimatedPathLossExponent) {
+            this.estimatedPosition = estimatedPosition;
+            this.estimatedTransmittedPowerdBm = estimatedTransmittedPowerdBm;
+            this.estimatedPathLossExponent = estimatedPathLossExponent;
+        }
+
+        /**
+         * Gets estimated position for a subset of samples.
+         *
+         * @return estimated position for a subset of samples.
+         */
+        public P getEstimatedPosition() {
+            return estimatedPosition;
+        }
+
+        /**
+         * Gets estimated transmitted power expressed in dBm's for a subset of
+         * samples.
+         *
+         * @return estimated transmitted power expressed in dBm's for a subset
+         * of samples.
+         */
+        public double getEstimatedTransmittedPowerdBm() {
+            return estimatedTransmittedPowerdBm;
+        }
+
+        /**
+         * Gets estimated path loss exponent.
+         *
+         * @return estimated path loss exponent.
+         */
+        public double getEstimatedPathLossExponent() {
+            return estimatedPathLossExponent;
         }
     }
 }

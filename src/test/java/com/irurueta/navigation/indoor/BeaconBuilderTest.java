@@ -70,7 +70,7 @@ class BeaconBuilderTest {
      * Checks that only giving the required values is equivalent to the shortest constructor.
      */
     @Test
-    void testBuildWithRequiredValuesOnly() {
+    void build_whenOnlyMandatoryParameters_usesDefaultValues() {
         final var identifiers = createIdentifiers();
 
         final var result = Beacon.builder(identifiers, TRANSMITTED_POWER)
@@ -86,7 +86,7 @@ class BeaconBuilderTest {
      * Checks that every builder method reaches its getter.
      */
     @Test
-    void testBuildWithAllValues() {
+    void build_whenAllParametersSet_objectHasThoseValues() {
         final var identifiers = createIdentifiers();
 
         final var result = Beacon.builder(identifiers, TRANSMITTED_POWER)
@@ -112,7 +112,7 @@ class BeaconBuilderTest {
      * Checks that values rejected by the constructor are rejected when building.
      */
     @Test
-    void testBuildWithInvalidValues() {
+    void build_whenInvalidValues_throwsException() {
         final var identifiers = createIdentifiers();
 
         assertThrows(IllegalArgumentException.class,
@@ -126,7 +126,7 @@ class BeaconBuilderTest {
      * Checks that the order of the calls does not change the result.
      */
     @Test
-    void testBuildDoesNotDependOnCallOrder() {
+    void builder_whenSettersCalledInDifferentOrder_buildsSameValues() {
         final var identifiers = createIdentifiers();
 
         final var result1 = Beacon.builder(identifiers, TRANSMITTED_POWER)
@@ -153,7 +153,7 @@ class BeaconBuilderTest {
      * Checks that every call to build creates a new instance.
      */
     @Test
-    void testBuildReturnsDifferentInstances() {
+    void build_whenCalledTwice_returnsDifferentInstances() {
         final var identifiers = createIdentifiers();
 
         final var builder = Beacon.builder(identifiers, TRANSMITTED_POWER);
@@ -165,7 +165,7 @@ class BeaconBuilderTest {
      * Checks that the built instance has the exact expected class.
      */
     @Test
-    void testBuildReturnsExactClass() {
+    void build_whenCalled_returnsExactClass() {
         final var identifiers = createIdentifiers();
 
         assertEquals(Beacon.class, Beacon.builder(identifiers, TRANSMITTED_POWER).build().getClass());

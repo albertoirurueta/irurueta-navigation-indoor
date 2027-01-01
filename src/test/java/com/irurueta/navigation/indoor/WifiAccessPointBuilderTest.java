@@ -48,7 +48,7 @@ class WifiAccessPointBuilderTest {
      * Checks that only giving the required values is equivalent to the shortest constructor.
      */
     @Test
-    void testBuildWithRequiredValuesOnly() {
+    void build_whenOnlyMandatoryParameters_usesDefaultValues() {
         final var result = WifiAccessPoint.builder(BSSID, FREQUENCY)
                 .build();
         final var expected = new WifiAccessPoint(BSSID, FREQUENCY);
@@ -62,7 +62,7 @@ class WifiAccessPointBuilderTest {
      * Checks that every builder method reaches its getter.
      */
     @Test
-    void testBuildWithAllValues() {
+    void build_whenAllParametersSet_objectHasThoseValues() {
         final var result = WifiAccessPoint.builder(BSSID, FREQUENCY)
                 .ssid(SSID)
                 .build();
@@ -76,7 +76,7 @@ class WifiAccessPointBuilderTest {
      * Checks that values rejected by the constructor are rejected when building.
      */
     @Test
-    void testBuildWithInvalidValues() {
+    void build_whenInvalidValues_throwsException() {
         assertThrows(IllegalArgumentException.class,
                 () -> WifiAccessPoint.builder(null, FREQUENCY).build());
         assertThrows(IllegalArgumentException.class,
@@ -87,7 +87,7 @@ class WifiAccessPointBuilderTest {
      * Checks that the order of the calls does not change the result.
      */
     @Test
-    void testBuildDoesNotDependOnCallOrder() {
+    void builder_whenSettersCalledInDifferentOrder_buildsSameValues() {
         final var result1 = WifiAccessPoint.builder(BSSID, FREQUENCY)
                 .ssid(SSID)
                 .build();
@@ -102,7 +102,7 @@ class WifiAccessPointBuilderTest {
      * Checks that every call to build creates a new instance.
      */
     @Test
-    void testBuildReturnsDifferentInstances() {
+    void build_whenCalledTwice_returnsDifferentInstances() {
         final var builder = WifiAccessPoint.builder(BSSID, FREQUENCY);
 
         assertNotSame(builder.build(), builder.build());
@@ -112,7 +112,7 @@ class WifiAccessPointBuilderTest {
      * Checks that the built instance has the exact expected class.
      */
     @Test
-    void testBuildReturnsExactClass() {
+    void build_whenCalled_returnsExactClass() {
         assertEquals(WifiAccessPoint.class, WifiAccessPoint.builder(BSSID, FREQUENCY).build().getClass());
     }
 

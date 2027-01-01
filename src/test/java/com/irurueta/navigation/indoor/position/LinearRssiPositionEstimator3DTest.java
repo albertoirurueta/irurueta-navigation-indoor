@@ -60,8 +60,20 @@ class LinearRssiPositionEstimator3DTest implements RssiPositionEstimatorListener
     private int estimateStart;
     private int estimateEnd;
 
+    @Override
+    public void onEstimateStart(final RssiPositionEstimator<Point3D> estimator) {
+        estimateStart++;
+        checkLocked((LinearRssiPositionEstimator3D) estimator);
+    }
+
+    @Override
+    public void onEstimateEnd(final RssiPositionEstimator<Point3D> estimator) {
+        estimateEnd++;
+        checkLocked((LinearRssiPositionEstimator3D) estimator);
+    }
+
     @Test
-    void testConstructor() {
+    void constructor_whenCalled_setsExpectedValues() {
         // empty constructor
         var estimator = new LinearRssiPositionEstimator3D();
 
@@ -154,7 +166,7 @@ class LinearRssiPositionEstimator3DTest implements RssiPositionEstimatorListener
     }
 
     @Test
-    void testGetSetSources() throws LockedException {
+    void setSources_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new LinearRssiPositionEstimator3D();
 
         // check default value
@@ -178,7 +190,7 @@ class LinearRssiPositionEstimator3DTest implements RssiPositionEstimatorListener
     }
 
     @Test
-    void testGetSetFingerprint() throws LockedException {
+    void setFingerprint_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new LinearRssiPositionEstimator3D();
 
         // check default value
@@ -196,7 +208,7 @@ class LinearRssiPositionEstimator3DTest implements RssiPositionEstimatorListener
     }
 
     @Test
-    void testGetSetListener() throws LockedException {
+    void setListener_whenValid_getListenerReturnsSameValue() throws LockedException {
         final var estimator = new LinearRssiPositionEstimator3D();
 
         // check default size
@@ -210,7 +222,8 @@ class LinearRssiPositionEstimator3DTest implements RssiPositionEstimatorListener
     }
 
     @Test
-    void testEstimateNoErrorHomogeneous() throws LockedException, NotReadyException, PositionEstimationException {
+    void estimate_whenNoErrorUsingHomogeneousLinearSolver_estimatesPosition()
+            throws LockedException, NotReadyException, PositionEstimationException {
         final var randomizer = new UniformRandomizer();
 
         for (var t = 0; t < TIMES; t++) {
@@ -283,7 +296,8 @@ class LinearRssiPositionEstimator3DTest implements RssiPositionEstimatorListener
     }
 
     @Test
-    void testEstimateWithErrorHomogeneous() throws LockedException, NotReadyException, PositionEstimationException {
+    void estimate_whenInlierErrorUsingHomogeneousLinearSolver_estimatesPosition()
+            throws LockedException, NotReadyException, PositionEstimationException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, ERROR_STD);
 
@@ -367,7 +381,8 @@ class LinearRssiPositionEstimator3DTest implements RssiPositionEstimatorListener
     }
 
     @Test
-    void testEstimateNoErrorInhomogeneous() throws LockedException, NotReadyException, PositionEstimationException {
+    void estimate_whenNoErrorUsingInhomogeneousLinearSolver_estimatesPosition()
+            throws LockedException, NotReadyException, PositionEstimationException {
         final var randomizer = new UniformRandomizer();
 
         for (var t = 0; t < TIMES; t++) {
@@ -441,7 +456,8 @@ class LinearRssiPositionEstimator3DTest implements RssiPositionEstimatorListener
     }
 
     @Test
-    void testEstimateWithErrorInhomogeneous() throws LockedException, NotReadyException, PositionEstimationException {
+    void estimate_whenInlierErrorUsingInhomogeneousLinearSolver_estimatesPosition()
+            throws LockedException, NotReadyException, PositionEstimationException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, ERROR_STD);
 
@@ -523,18 +539,6 @@ class LinearRssiPositionEstimator3DTest implements RssiPositionEstimatorListener
         // force NotReadyException
         final var estimator = new LinearRssiPositionEstimator3D();
         assertThrows(NotReadyException.class, estimator::estimate);
-    }
-
-    @Override
-    public void onEstimateStart(final RssiPositionEstimator<Point3D> estimator) {
-        estimateStart++;
-        checkLocked((LinearRssiPositionEstimator3D) estimator);
-    }
-
-    @Override
-    public void onEstimateEnd(final RssiPositionEstimator<Point3D> estimator) {
-        estimateEnd++;
-        checkLocked((LinearRssiPositionEstimator3D) estimator);
     }
 
     private void reset() {

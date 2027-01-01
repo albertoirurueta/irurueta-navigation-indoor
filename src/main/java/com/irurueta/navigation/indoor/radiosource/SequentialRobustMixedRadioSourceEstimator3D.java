@@ -156,7 +156,7 @@ public class SequentialRobustMixedRadioSourceEstimator3D<S extends RadioSource> 
         }
 
         final S source;
-        final var reading = readings.get(0);
+        final var reading = readings.getFirst();
         if (reading instanceof RangingReadingLocated) {
             source = ((RangingReadingLocated<S, Point3D>) reading).getSource();
         } else if (reading instanceof RssiReadingLocated) {
@@ -221,6 +221,16 @@ public class SequentialRobustMixedRadioSourceEstimator3D<S extends RadioSource> 
     }
 
     /**
+     * Creates a builder of {@link SequentialRobustMixedRadioSourceEstimator3D} instances.
+     *
+     * @param <S> a {@link RadioSource} type.
+     * @return a new builder.
+     */
+    public static <S extends RadioSource> Builder<S> builder() {
+        return new Builder<>();
+    }
+
+    /**
      * Builds ranging estimator.
      */
     @Override
@@ -245,16 +255,6 @@ public class SequentialRobustMixedRadioSourceEstimator3D<S extends RadioSource> 
             rssiEstimator.setPositionEstimationEnabled(false);
             rssiEstimator.setInitialPosition(Point3D.create());
         }
-    }
-
-    /**
-     * Creates a builder of {@link SequentialRobustMixedRadioSourceEstimator3D} instances.
-     *
-     * @param <S> a {@link RadioSource} type.
-     * @return a new builder.
-     */
-    public static <S extends RadioSource> Builder<S> builder() {
-        return new Builder<>();
     }
 
     /**

@@ -133,7 +133,7 @@ class RobustMixedPositionEstimator3DBuilderTest {
      * Checks that each robust method builds an estimator of its class.
      */
     @Test
-    void testBuildReturnsClassOfMethod() {
+    void build_whenAnyMethod_returnsEstimatorOfThatMethod() {
         for (final var method : RobustEstimatorMethod.values()) {
             final var estimator = RobustMixedPositionEstimator3D.builder(method).build();
 
@@ -146,7 +146,7 @@ class RobustMixedPositionEstimator3DBuilderTest {
      * Checks that a builder without values creates the same estimator as the factory method.
      */
     @Test
-    void testBuildWithoutValues() {
+    void build_whenNoParameters_usesDefaultValues() {
         for (final var method : RobustEstimatorMethod.values()) {
             assertSameState(RobustMixedPositionEstimator3D.create(method),
                     RobustMixedPositionEstimator3D.builder(method).build());
@@ -159,7 +159,7 @@ class RobustMixedPositionEstimator3DBuilderTest {
      * @throws AlgebraException if covariance cannot be created.
      */
     @Test
-    void testBuildWithCommonValues() throws AlgebraException {
+    void build_whenCommonParametersSet_estimatorHasThoseValues() throws AlgebraException {
         final var sources = sources();
         final var fingerprint = fingerprint();
         final var listener = listener();
@@ -213,7 +213,7 @@ class RobustMixedPositionEstimator3DBuilderTest {
      * @throws AlgebraException if covariance cannot be created.
      */
     @Test
-    void testBuildWithSettingsOfRANSAC() throws AlgebraException {
+    void build_whenRansacSettingsSet_appliesOnlySupportedSettings() throws AlgebraException {
         final var defaults = (RANSACRobustMixedPositionEstimator3D)
                 RobustMixedPositionEstimator3D.create(RobustEstimatorMethod.RANSAC);
 
@@ -240,7 +240,7 @@ class RobustMixedPositionEstimator3DBuilderTest {
      * @throws AlgebraException if covariance cannot be created.
      */
     @Test
-    void testBuildWithSettingsOfLMedS() throws AlgebraException {
+    void build_whenLMedSSettingsSet_appliesOnlySupportedSettings() throws AlgebraException {
         final var estimator = (LMedSRobustMixedPositionEstimator3D) RobustMixedPositionEstimator3D
                 .builder(RobustEstimatorMethod.LMEDS)
                 .threshold(INVALID_VALUE)
@@ -262,7 +262,7 @@ class RobustMixedPositionEstimator3DBuilderTest {
      * @throws AlgebraException if covariance cannot be created.
      */
     @Test
-    void testBuildWithSettingsOfMSAC() throws AlgebraException {
+    void build_whenMsacSettingsSet_appliesOnlySupportedSettings() throws AlgebraException {
         final var estimator = (MSACRobustMixedPositionEstimator3D) RobustMixedPositionEstimator3D
                 .builder(RobustEstimatorMethod.MSAC)
                 .threshold(THRESHOLD)
@@ -284,7 +284,7 @@ class RobustMixedPositionEstimator3DBuilderTest {
      * @throws AlgebraException if covariance cannot be created.
      */
     @Test
-    void testBuildWithSettingsOfPROSAC() throws AlgebraException {
+    void build_whenProsacSettingsSet_appliesOnlySupportedSettings() throws AlgebraException {
         final var sourceScores = scores(sources().size());
         final var readingScores = scores(fingerprint().getReadings().size());
 
@@ -314,7 +314,7 @@ class RobustMixedPositionEstimator3DBuilderTest {
      * @throws AlgebraException if covariance cannot be created.
      */
     @Test
-    void testBuildWithSettingsOfPROMedS() throws AlgebraException {
+    void build_whenPromedsSettingsSet_appliesOnlySupportedSettings() throws AlgebraException {
         final var sourceScores = scores(sources().size());
         final var readingScores = scores(fingerprint().getReadings().size());
 
@@ -340,7 +340,7 @@ class RobustMixedPositionEstimator3DBuilderTest {
      * @throws AlgebraException if covariance cannot be created.
      */
     @Test
-    void testBuildKeepsQualityScoresWithoutEvenDistribution() throws AlgebraException {
+    void build_whenReadingsNotEvenlyDistributed_keepsQualityScores() throws AlgebraException {
         for (final var method : List.of(RobustEstimatorMethod.PROSAC, RobustEstimatorMethod.PROMEDS)) {
             for (var i = 0; i < 2; i++) {
                 final var sourceScores = scores(sources().size());
@@ -372,7 +372,7 @@ class RobustMixedPositionEstimator3DBuilderTest {
      * @throws AlgebraException if covariance cannot be created.
      */
     @Test
-    void testBuildWithInvalidValues() throws AlgebraException {
+    void build_whenInvalidValues_throwsException() throws AlgebraException {
         final var tooFew = sources().subList(0, DIMS);
 
         for (final var method : RobustEstimatorMethod.values()) {
@@ -409,7 +409,7 @@ class RobustMixedPositionEstimator3DBuilderTest {
      * @throws LockedException  never happens.
      */
     @Test
-    void testBuildInAnyOrder() throws AlgebraException, LockedException {
+    void build_whenParametersSetInAnyOrder_buildsEquivalentEstimator() throws AlgebraException, LockedException {
         final var sources = sources();
         final var fingerprint = fingerprint();
         final var listener = listener();
@@ -455,7 +455,7 @@ class RobustMixedPositionEstimator3DBuilderTest {
      * Checks that every call to build returns a new instance.
      */
     @Test
-    void testBuildReturnsNewInstances() {
+    void build_whenCalledTwice_returnsNewInstances() {
         final var builder = RobustMixedPositionEstimator3D.builder(RobustEstimatorMethod.RANSAC);
 
         assertNotSame(builder.build(), builder.build());
@@ -470,7 +470,7 @@ class RobustMixedPositionEstimator3DBuilderTest {
      * @throws RobustEstimatorException if estimation fails.
      */
     @Test
-    void testBuiltEstimatorEstimates() throws AlgebraException, LockedException, NotReadyException,
+    void estimate_whenBuiltWithBuilder_estimatesPosition() throws AlgebraException, LockedException, NotReadyException,
             RobustEstimatorException {
         for (final var method : RobustEstimatorMethod.values()) {
             final var listener = listener();

@@ -164,7 +164,7 @@ public class RssiRadioSourceEstimator3D<S extends RadioSource> extends RssiRadio
         if (readings == null || readings.isEmpty()) {
             return null;
         }
-        final var source = readings.get(0).getSource();
+        final var source = readings.getFirst().getSource();
 
         final var estimatedPosition = getEstimatedPosition();
         if (estimatedPosition == null) {

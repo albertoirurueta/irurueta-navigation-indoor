@@ -81,8 +81,27 @@ class SequentialRobustRangingAndRssiPositionEstimator2DTest implements
     private int estimateEnd;
     private int estimateProgressChange;
 
+    @Override
+    public void onEstimateStart(final SequentialRobustRangingAndRssiPositionEstimator<Point2D> estimator) {
+        estimateStart++;
+        checkLocked((SequentialRobustRangingAndRssiPositionEstimator2D) estimator);
+    }
+
+    @Override
+    public void onEstimateEnd(final SequentialRobustRangingAndRssiPositionEstimator<Point2D> estimator) {
+        estimateEnd++;
+        checkLocked((SequentialRobustRangingAndRssiPositionEstimator2D) estimator);
+    }
+
+    @Override
+    public void onEstimateProgressChange(final SequentialRobustRangingAndRssiPositionEstimator<Point2D> estimator,
+                                         final float progress) {
+        estimateProgressChange++;
+        checkLocked((SequentialRobustRangingAndRssiPositionEstimator2D) estimator);
+    }
+
     @Test
-    void testConstructor() {
+    void constructor_whenCalled_setsExpectedValues() {
         // empty constructor
         var estimator = new SequentialRobustRangingAndRssiPositionEstimator2D();
 
@@ -161,7 +180,7 @@ class SequentialRobustRangingAndRssiPositionEstimator2DTest implements
         final var wrongSources = new ArrayList<WifiAccessPointLocated2D>();
 
         // fingerprint
-        var fingerprint = new RangingAndRssiFingerprint<>();
+        final var fingerprint = new RangingAndRssiFingerprint<>();
 
         // test constructor with listener
         estimator = new SequentialRobustRangingAndRssiPositionEstimator2D(this);
@@ -412,7 +431,7 @@ class SequentialRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testGetSetRangingRobustMethod() throws LockedException {
+    void setRangingRobustMethod_whenValid_getRangingRobustMethodReturnsSameValue() throws LockedException {
         final var estimator = new SequentialRobustRangingAndRssiPositionEstimator2D();
 
         // check default value
@@ -427,7 +446,7 @@ class SequentialRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testGetSetRssiRobustMethod() throws LockedException {
+    void setRssiRobustMethod_whenValid_getRssiRobustMethodReturnsSameValue() throws LockedException {
         final var estimator = new SequentialRobustRangingAndRssiPositionEstimator2D();
 
         // check default value
@@ -442,7 +461,7 @@ class SequentialRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testIsSetRangingRadioSourcePositionCovarianceUsed() throws LockedException {
+    void setRangingRadioSourcePositionCovarianceUsed_whenValid_updatesValue() throws LockedException {
         final var estimator = new SequentialRobustRangingAndRssiPositionEstimator2D();
 
         // check default value
@@ -459,7 +478,8 @@ class SequentialRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testIsSetRssiRadioSourcePositionCovarianceUsed() throws LockedException {
+    void setRssiRadioSourcePositionCovarianceUsed_whenValid_isRssiRadioSourcePositionCovarianceUsedReturnsSameValue()
+            throws LockedException {
         final var estimator = new SequentialRobustRangingAndRssiPositionEstimator2D();
 
         // check default value
@@ -475,7 +495,8 @@ class SequentialRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testIsSetRangingReadingEvenlyDistributed() throws LockedException {
+    void setRangingReadingsEvenlyDistributed_whenValid_isRangingReadingsEvenlyDistributedReturnsSameValue()
+            throws LockedException {
         final var estimator = new SequentialRobustRangingAndRssiPositionEstimator2D();
 
         // check default value
@@ -491,7 +512,8 @@ class SequentialRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testGetSetRssiFallbackDistanceStandardDeviation() throws LockedException {
+    void setRssiFallbackDistanceStandardDeviation_whenValid_getRssiFallbackDistanceStandardDeviationReturnsSameValue()
+            throws LockedException {
         final var estimator = new SequentialRobustRangingAndRssiPositionEstimator2D();
 
         // check default value
@@ -507,7 +529,7 @@ class SequentialRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testGetSetRangingFallbackDistanceStandardDeviation() throws LockedException {
+    void setRangingFallbackDistanceStandardDeviation_whenValid_updatesValue() throws LockedException {
         final var estimator = new SequentialRobustRangingAndRssiPositionEstimator2D();
 
         // check default value
@@ -523,7 +545,8 @@ class SequentialRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testIsSetRssiReadingsEvenlyDistributed() throws LockedException {
+    void setRssiReadingsEvenlyDistributed_whenValid_isRssiReadingsEvenlyDistributedReturnsSameValue()
+            throws LockedException {
         final var estimator = new SequentialRobustRangingAndRssiPositionEstimator2D();
 
         // check default value
@@ -539,7 +562,7 @@ class SequentialRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testGetSetProgressDelta() throws LockedException {
+    void setProgressDelta_whenValid_getProgressDeltaReturnsSameValue() throws LockedException {
         final var estimator = new SequentialRobustRangingAndRssiPositionEstimator2D();
 
         // check default value
@@ -554,7 +577,7 @@ class SequentialRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testGetSetRangingConfidence() throws LockedException {
+    void setRangingConfidence_whenValid_getRangingConfidenceReturnsSameValue() throws LockedException {
         final var estimator = new SequentialRobustRangingAndRssiPositionEstimator2D();
 
         // check default value
@@ -569,7 +592,7 @@ class SequentialRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testGetSetRssiConfidence() throws LockedException {
+    void setRssiConfidence_whenValid_getRssiConfidenceReturnsSameValue() throws LockedException {
         final var estimator = new SequentialRobustRangingAndRssiPositionEstimator2D();
 
         // check default value
@@ -584,7 +607,7 @@ class SequentialRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testGetSetRangingMaxIterations() throws LockedException {
+    void setRangingMaxIterations_whenValid_getRangingMaxIterationsReturnsSameValue() throws LockedException {
         final var estimator = new SequentialRobustRangingAndRssiPositionEstimator2D();
 
         // check default value
@@ -599,7 +622,7 @@ class SequentialRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testGetSetRssiMaxIterations() throws LockedException {
+    void setRssiMaxIterations_whenValid_getRssiMaxIterationsReturnsSameValue() throws LockedException {
         final var estimator = new SequentialRobustRangingAndRssiPositionEstimator2D();
 
         // check default value
@@ -614,7 +637,7 @@ class SequentialRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testIsSetResultRefined() throws LockedException {
+    void setResultRefined_whenValid_isResultRefinedReturnsSameValue() throws LockedException {
         final var estimator = new SequentialRobustRangingAndRssiPositionEstimator2D();
 
         // check default value
@@ -630,7 +653,7 @@ class SequentialRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testIsSetCovarianceKept() throws LockedException {
+    void setCovarianceKept_whenValid_isCovarianceKeptReturnsSameValue() throws LockedException {
         final var estimator = new SequentialRobustRangingAndRssiPositionEstimator2D();
 
         // check default value
@@ -646,7 +669,7 @@ class SequentialRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testIsSetRangingLinearSolverUsed() throws LockedException {
+    void setRangingLinearSolverUsed_whenValid_isRangingLinearSolverUsedReturnsSameValue() throws LockedException {
         final var estimator = new SequentialRobustRangingAndRssiPositionEstimator2D();
 
         // check default value
@@ -662,7 +685,7 @@ class SequentialRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testIsSetRssiLinearSolverUsed() throws LockedException {
+    void setRssiLinearSolverUsed_whenValid_isRssiLinearSolverUsedReturnsSameValue() throws LockedException {
         final var estimator = new SequentialRobustRangingAndRssiPositionEstimator2D();
 
         // check default value
@@ -678,7 +701,8 @@ class SequentialRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testIsSetRangingHomogeneousLinearSolverUsed() throws LockedException {
+    void setRangingHomogeneousLinearSolverUsed_whenValid_isRangingHomogeneousLinearSolverUsedReturnsSameValue()
+            throws LockedException {
         final var estimator = new SequentialRobustRangingAndRssiPositionEstimator2D();
 
         // check default value
@@ -694,7 +718,8 @@ class SequentialRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testIsSetRssiHomogeneousLinearSolverUsed() throws LockedException {
+    void setRssiHomogeneousLinearSolverUsed_whenValid_isRssiHomogeneousLinearSolverUsedReturnsSameValue()
+            throws LockedException {
         final var estimator = new SequentialRobustRangingAndRssiPositionEstimator2D();
 
         // check default value
@@ -710,7 +735,8 @@ class SequentialRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testIsSetRangingPreliminarySolutionRefined() throws LockedException {
+    void setRangingPreliminarySolutionRefined_whenValid_isRangingPreliminarySolutionRefinedReturnsSameValue()
+            throws LockedException {
         final var estimator = new SequentialRobustRangingAndRssiPositionEstimator2D();
 
         // check default value
@@ -726,7 +752,8 @@ class SequentialRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testIsSetRssiPreliminarySolutionRefined() throws LockedException {
+    void setRssiPreliminarySolutionRefined_whenValid_isRssiPreliminarySolutionRefinedReturnsSameValue()
+            throws LockedException {
         final var estimator = new SequentialRobustRangingAndRssiPositionEstimator2D();
 
         // check default value
@@ -742,7 +769,7 @@ class SequentialRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testGetSetRangingThreshold() throws LockedException {
+    void setRangingThreshold_whenValid_getRangingThresholdReturnsSameValue() throws LockedException {
         final var estimator = new SequentialRobustRangingAndRssiPositionEstimator2D();
 
         // check default value
@@ -757,7 +784,7 @@ class SequentialRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testGetSetRssiThreshold() throws LockedException {
+    void setRssiThreshold_whenValid_getRssiThresholdReturnsSameValue() throws LockedException {
         final var estimator = new SequentialRobustRangingAndRssiPositionEstimator2D();
 
         // check default value
@@ -772,7 +799,7 @@ class SequentialRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testGetSetSources() throws LockedException {
+    void setSources_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new SequentialRobustRangingAndRssiPositionEstimator2D();
 
         // check default value
@@ -795,7 +822,7 @@ class SequentialRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testGetSetFingerprint() throws LockedException {
+    void setFingerprint_whenValid_getFingerprintReturnsSameValue() throws LockedException {
         final var estimator = new SequentialRobustRangingAndRssiPositionEstimator2D();
 
         // check default value
@@ -811,7 +838,7 @@ class SequentialRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testGetSetSourceQualityScores() throws LockedException {
+    void setSourceQualityScores_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new SequentialRobustRangingAndRssiPositionEstimator2D();
 
         // check default value
@@ -829,7 +856,8 @@ class SequentialRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testGetSetFingerprintReadingsQualityScores() throws LockedException {
+    void setFingerprintReadingsQualityScores_whenValidAndInvalidValues_updatesOnlyWithValidOnes()
+            throws LockedException {
         final var estimator = new SequentialRobustRangingAndRssiPositionEstimator2D();
 
         // check default value
@@ -848,7 +876,7 @@ class SequentialRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testGetSetListener() throws LockedException {
+    void setListener_whenValid_getListenerReturnsSameValue() throws LockedException {
         final var estimator = new SequentialRobustRangingAndRssiPositionEstimator2D();
 
         // check default value
@@ -862,7 +890,7 @@ class SequentialRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testGetSetInitialPosition() throws LockedException {
+    void setInitialPosition_whenValid_getInitialPositionReturnsSameValue() throws LockedException {
         final var estimator = new SequentialRobustRangingAndRssiPositionEstimator2D();
 
         // check default value
@@ -877,7 +905,8 @@ class SequentialRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testEstimate() throws LockedException, NotReadyException, RobustEstimatorException,
+    void estimate_whenOutlierError_estimatesPosition()
+            throws LockedException, NotReadyException, RobustEstimatorException,
             NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -1018,7 +1047,8 @@ class SequentialRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testEstimateMultipleReadingsPerSource() throws LockedException, NotReadyException, RobustEstimatorException,
+    void estimate_whenMultipleReadingsPerSourceWithOutlierError_estimatesPosition()
+            throws LockedException, NotReadyException, RobustEstimatorException,
             NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -1166,7 +1196,8 @@ class SequentialRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testEstimateWithInlierError() throws LockedException, NotReadyException, RobustEstimatorException,
+    void estimate_whenInlierAndOutlierError_estimatesPosition()
+            throws LockedException, NotReadyException, RobustEstimatorException,
             NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -1310,7 +1341,8 @@ class SequentialRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testEstimateMultipleReadingsPerSourceWithInlierError() throws LockedException, NotReadyException,
+    void estimate_whenMultipleReadingsPerSourceWithInlierAndOutlierError_estimatesPosition()
+            throws LockedException, NotReadyException,
             RobustEstimatorException, NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -1463,7 +1495,8 @@ class SequentialRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testEstimateLinearSolverUsedHomogeneousAndPreliminaryRefined() throws LockedException, NotReadyException,
+    void estimate_whenUsingHomogeneousLinearSolverWithPreliminaryRefinement_estimatesPosition()
+            throws LockedException, NotReadyException,
             RobustEstimatorException, NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -1605,7 +1638,8 @@ class SequentialRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testEstimateLinearSolverUsedInhomogeneousAndPreliminaryRefined() throws LockedException, NotReadyException,
+    void estimate_whenUsingInhomogeneousLinearSolverWithPreliminaryRefinement_estimatesPosition()
+            throws LockedException, NotReadyException,
             RobustEstimatorException, NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -1747,7 +1781,8 @@ class SequentialRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testEstimatePreliminaryNotRefined() throws LockedException, NotReadyException, RobustEstimatorException,
+    void estimate_whenUsingLinearSolverWithoutPreliminaryRefinement_estimatesPosition()
+            throws LockedException, NotReadyException, RobustEstimatorException,
             NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -1887,7 +1922,8 @@ class SequentialRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testEstimateLinearDisabled() throws LockedException, NotReadyException, RobustEstimatorException,
+    void estimate_whenLinearSolverDisabled_estimatesPosition()
+            throws LockedException, NotReadyException, RobustEstimatorException,
             NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -2027,7 +2063,8 @@ class SequentialRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testEstimateLinearDisabledAndNotPreliminaryRefined() throws LockedException, NotReadyException,
+    void estimate_whenLinearSolverDisabledWithoutPreliminaryRefinement_estimatesPosition()
+            throws LockedException, NotReadyException,
             RobustEstimatorException, NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -2053,7 +2090,7 @@ class SequentialRobustRangingAndRssiPositionEstimator2DTest implements
             double errorRssi2;
             double errorRanging2;
             for (var i = 0; i < numSources; i++) {
-                final InhomogeneousPoint2D accessPointPosition = new InhomogeneousPoint2D(
+                final var accessPointPosition = new InhomogeneousPoint2D(
                         randomizer.nextDouble(MIN_POS, MAX_POS), randomizer.nextDouble(MIN_POS, MAX_POS));
 
                 final var transmittedPowerdBm = randomizer.nextDouble(MIN_RSSI, MAX_RSSI);
@@ -2167,7 +2204,8 @@ class SequentialRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testEstimateLinearDisabledWithInitialPosition() throws LockedException, NotReadyException,
+    void estimate_whenLinearSolverDisabledWithInitialPosition_estimatesPosition()
+            throws LockedException, NotReadyException,
             RobustEstimatorException, NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -2308,7 +2346,8 @@ class SequentialRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testEstimateLargerPreliminarySubsetSize() throws LockedException, NotReadyException, RobustEstimatorException,
+    void estimate_whenLargerPreliminarySubsetSize_estimatesPosition()
+            throws LockedException, NotReadyException, RobustEstimatorException,
             NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -2448,25 +2487,6 @@ class SequentialRobustRangingAndRssiPositionEstimator2DTest implements
         // force NotReadyException
         final var estimator = new SequentialRobustRangingAndRssiPositionEstimator2D();
         assertThrows(NotReadyException.class, estimator::estimate);
-    }
-
-    @Override
-    public void onEstimateStart(final SequentialRobustRangingAndRssiPositionEstimator<Point2D> estimator) {
-        estimateStart++;
-        checkLocked((SequentialRobustRangingAndRssiPositionEstimator2D) estimator);
-    }
-
-    @Override
-    public void onEstimateEnd(final SequentialRobustRangingAndRssiPositionEstimator<Point2D> estimator) {
-        estimateEnd++;
-        checkLocked((SequentialRobustRangingAndRssiPositionEstimator2D) estimator);
-    }
-
-    @Override
-    public void onEstimateProgressChange(final SequentialRobustRangingAndRssiPositionEstimator<Point2D> estimator,
-                                         final float progress) {
-        estimateProgressChange++;
-        checkLocked((SequentialRobustRangingAndRssiPositionEstimator2D) estimator);
     }
 
     private void reset() {

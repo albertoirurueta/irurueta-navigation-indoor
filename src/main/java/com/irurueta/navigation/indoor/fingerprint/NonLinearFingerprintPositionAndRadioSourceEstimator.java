@@ -90,7 +90,13 @@ public abstract class NonLinearFingerprintPositionAndRadioSourceEstimator<P exte
      * If provided, their location will be used as initial values, but
      * after executing this estimator they will be refined.
      */
-    protected List<? extends RadioSourceLocated<P>> mInitialLocatedSources;
+    protected List<? extends RadioSourceLocated<P>> initialLocatedSources;
+
+    /**
+     * Indicates whether path loss exponent of provided sources must be used when
+     * available (if true), or if fallback path loss exponent must be used instead.
+     */
+    protected boolean useSourcesPathLossExponentWhenAvailable = true;
 
     /**
      * Initial position to start the estimation.
@@ -99,12 +105,6 @@ public abstract class NonLinearFingerprintPositionAndRadioSourceEstimator<P exte
      * located fingerprints will be used.
      */
     private P initialPosition;
-
-    /**
-     * Indicates whether path loss exponent of provided sources must be used when
-     * available (if true), or if fallback path loss exponent must be used instead.
-     */
-    protected boolean useSourcesPathLossExponentWhenAvailable = true;
 
     /**
      * RSSI standard deviation fallback value to use when none can be
@@ -218,7 +218,7 @@ public abstract class NonLinearFingerprintPositionAndRadioSourceEstimator<P exte
      */
     public List<RadioSourceLocated<P>> getInitialLocatedSources() {
         //noinspection unchecked
-        return (List<RadioSourceLocated<P>>) mInitialLocatedSources;
+        return (List<RadioSourceLocated<P>>) initialLocatedSources;
     }
 
     /**
@@ -233,7 +233,7 @@ public abstract class NonLinearFingerprintPositionAndRadioSourceEstimator<P exte
             throw new LockedException();
         }
 
-        mInitialLocatedSources = initialLocatedSources;
+        this.initialLocatedSources = initialLocatedSources;
     }
 
     /**
@@ -699,7 +699,7 @@ public abstract class NonLinearFingerprintPositionAndRadioSourceEstimator<P exte
         final var dims = getNumberOfDimensions();
 
         switch (source.getType()) {
-            case BEACON:
+            case BEACON -> {
                 final var beacon = (Beacon) source;
                 if (dims == Point2D.POINT2D_INHOMOGENEOUS_COORDINATES_LENGTH) {
                     // 2D
@@ -730,8 +730,8 @@ public abstract class NonLinearFingerprintPositionAndRadioSourceEstimator<P exte
                             .positionCovariance(sourceCovariance)
                             .build();
                 }
-            case WIFI_ACCESS_POINT:
-            default:
+            }
+            default -> {
                 final var accessPoint = (WifiAccessPoint) source;
                 if (dims == Point2D.POINT2D_INHOMOGENEOUS_COORDINATES_LENGTH) {
                     // 2D
@@ -752,6 +752,7 @@ public abstract class NonLinearFingerprintPositionAndRadioSourceEstimator<P exte
                             .positionCovariance(sourceCovariance)
                             .build();
                 }
+            }
         }
     }
 
@@ -860,7 +861,7 @@ public abstract class NonLinearFingerprintPositionAndRadioSourceEstimator<P exte
                 // of current located fingerprint
 
                 //noinspection SuspiciousMethodCalls
-                final var pos = mInitialLocatedSources != null ? mInitialLocatedSources.indexOf(source) : -1;
+                final var pos = initialLocatedSources != null ? initialLocatedSources.indexOf(source) : -1;
 
                 var pathLossExponent = this.pathLossExponent;
                 Double pathLossExponentVariance = null;
@@ -876,7 +877,7 @@ public abstract class NonLinearFingerprintPositionAndRadioSourceEstimator<P exte
                     // located source is not available, so we use centroid
                     sourcePosition = centroid;
                 } else {
-                    final var locatedSource = mInitialLocatedSources.get(pos);
+                    final var locatedSource = initialLocatedSources.get(pos);
                     sourcePosition = locatedSource.getPosition();
 
                     if (useSourcesPathLossExponentWhenAvailable

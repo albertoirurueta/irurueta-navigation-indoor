@@ -42,7 +42,7 @@ class WifiAccessPointWithPowerAndLocated3DTest {
     private static final double MAX_PATH_LOSS_EXPONENT = 2.0;
 
     @Test
-    void testConstructor() throws AlgebraException {
+    void constructor_whenCalled_setsExpectedValues() throws AlgebraException {
         // test empty constructor
         var ap = new WifiAccessPointWithPowerAndLocated3D();
 
@@ -145,7 +145,7 @@ class WifiAccessPointWithPowerAndLocated3DTest {
     }
 
     @Test
-    void testEquals() {
+    void equals_whenSameOrDifferentValues_returnsExpectedResult() {
         final var randomizer = new UniformRandomizer();
         final var position = new InhomogeneousPoint3D(
                 randomizer.nextDouble(MIN_POS, MAX_POS),
@@ -166,7 +166,7 @@ class WifiAccessPointWithPowerAndLocated3DTest {
     }
 
     @Test
-    void testHashCode() {
+    void hashCode_whenEqualInstances_returnsSameValue() {
         final var randomizer = new UniformRandomizer();
         final var position = new InhomogeneousPoint3D(
                 randomizer.nextDouble(MIN_POS, MAX_POS),
@@ -185,7 +185,8 @@ class WifiAccessPointWithPowerAndLocated3DTest {
     }
 
     @Test
-    void testSerializeDeserialize() throws WrongSizeException, IOException, ClassNotFoundException {
+    void serialize_whenDeserialized_returnsEqualInstance()
+            throws WrongSizeException, IOException, ClassNotFoundException {
         final var randomizer = new UniformRandomizer();
         final var position = new InhomogeneousPoint3D(
                 randomizer.nextDouble(MIN_POS, MAX_POS),

@@ -32,8 +32,30 @@ class RobustRangingAndRssiRadioSourceEstimator3DTest implements
 
     private static final double MIN_PATH_LOSS_EXPONENT = 1.6;
 
+    @Override
+    public void onEstimateStart(final RobustRangingAndRssiRadioSourceEstimator<WifiAccessPoint, Point3D> estimator) {
+        // no action needed
+    }
+
+    @Override
+    public void onEstimateEnd(final RobustRangingAndRssiRadioSourceEstimator<WifiAccessPoint, Point3D> estimator) {
+        // no action needed
+    }
+
+    @Override
+    public void onEstimateNextIteration(
+            final RobustRangingAndRssiRadioSourceEstimator<WifiAccessPoint, Point3D> estimator, final int iteration) {
+        // no action needed
+    }
+
+    @Override
+    public void onEstimateProgressChange(
+            final RobustRangingAndRssiRadioSourceEstimator<WifiAccessPoint, Point3D> estimator, final float progress) {
+        // no action needed
+    }
+
     @Test
-    void testCreate() {
+    void create_whenCalledWithOrWithoutMethod_returnsExpectedEstimator() {
         // create with method
 
         // RANSAC
@@ -72,27 +94,5 @@ class RobustRangingAndRssiRadioSourceEstimator3DTest implements
 
         // check
         assertEquals(RobustRssiRadioSourceEstimator.DEFAULT_ROBUST_METHOD, estimator.getMethod());
-    }
-
-    @Override
-    public void onEstimateStart(final RobustRangingAndRssiRadioSourceEstimator<WifiAccessPoint, Point3D> estimator) {
-        // no action needed
-    }
-
-    @Override
-    public void onEstimateEnd(final RobustRangingAndRssiRadioSourceEstimator<WifiAccessPoint, Point3D> estimator) {
-        // no action needed
-    }
-
-    @Override
-    public void onEstimateNextIteration(
-            final RobustRangingAndRssiRadioSourceEstimator<WifiAccessPoint, Point3D> estimator, final int iteration) {
-        // no action needed
-    }
-
-    @Override
-    public void onEstimateProgressChange(
-            final RobustRangingAndRssiRadioSourceEstimator<WifiAccessPoint, Point3D> estimator, final float progress) {
-        // no action needed
     }
 }

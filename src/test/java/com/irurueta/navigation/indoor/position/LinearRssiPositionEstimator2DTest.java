@@ -60,8 +60,20 @@ class LinearRssiPositionEstimator2DTest implements RssiPositionEstimatorListener
     private int estimateStart;
     private int estimateEnd;
 
+    @Override
+    public void onEstimateStart(final RssiPositionEstimator<Point2D> estimator) {
+        estimateStart++;
+        checkLocked((LinearRssiPositionEstimator2D) estimator);
+    }
+
+    @Override
+    public void onEstimateEnd(final RssiPositionEstimator<Point2D> estimator) {
+        estimateEnd++;
+        checkLocked((LinearRssiPositionEstimator2D) estimator);
+    }
+
     @Test
-    void testConstructor() {
+    void constructor_whenCalled_setsExpectedValues() {
         // empty constructor
         var estimator = new LinearRssiPositionEstimator2D();
 
@@ -154,7 +166,7 @@ class LinearRssiPositionEstimator2DTest implements RssiPositionEstimatorListener
     }
 
     @Test
-    void testGetSetSources() throws LockedException {
+    void setSources_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new LinearRssiPositionEstimator2D();
 
         // check default value
@@ -178,7 +190,7 @@ class LinearRssiPositionEstimator2DTest implements RssiPositionEstimatorListener
     }
 
     @Test
-    void testGetSetFingerprint() throws LockedException {
+    void setFingerprint_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new LinearRssiPositionEstimator2D();
 
         // check default value
@@ -196,7 +208,7 @@ class LinearRssiPositionEstimator2DTest implements RssiPositionEstimatorListener
     }
 
     @Test
-    void testGetSetListener() throws LockedException {
+    void setListener_whenValid_getListenerReturnsSameValue() throws LockedException {
         final var estimator = new LinearRssiPositionEstimator2D();
 
         // check default size
@@ -210,7 +222,8 @@ class LinearRssiPositionEstimator2DTest implements RssiPositionEstimatorListener
     }
 
     @Test
-    void testEstimateNoErrorHomogeneous() throws LockedException, NotReadyException, PositionEstimationException {
+    void estimate_whenNoErrorUsingHomogeneousLinearSolver_estimatesPosition()
+            throws LockedException, NotReadyException, PositionEstimationException {
         final var randomizer = new UniformRandomizer();
 
         for (var t = 0; t < TIMES; t++) {
@@ -223,7 +236,7 @@ class LinearRssiPositionEstimator2DTest implements RssiPositionEstimatorListener
 
             final var sources = new ArrayList<WifiAccessPointWithPowerAndLocated2D>();
             final var readings = new ArrayList<RssiReading<WifiAccessPoint>>();
-            for (int i = 0; i < numSources; i++) {
+            for (var i = 0; i < numSources; i++) {
                 final var accessPointPosition = new InhomogeneousPoint2D(
                         randomizer.nextDouble(MIN_POS, MAX_POS),
                         randomizer.nextDouble(MIN_POS, MAX_POS));
@@ -281,7 +294,8 @@ class LinearRssiPositionEstimator2DTest implements RssiPositionEstimatorListener
     }
 
     @Test
-    void testEstimateWithErrorHomogeneous() throws LockedException, NotReadyException, PositionEstimationException {
+    void estimate_whenInlierErrorUsingHomogeneousLinearSolver_estimatesPosition()
+            throws LockedException, NotReadyException, PositionEstimationException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, ERROR_STD);
 
@@ -363,7 +377,8 @@ class LinearRssiPositionEstimator2DTest implements RssiPositionEstimatorListener
     }
 
     @Test
-    void testEstimateNoErrorInhomogeneous() throws LockedException, NotReadyException, PositionEstimationException {
+    void estimate_whenNoErrorUsingInhomogeneousLinearSolver_estimatesPosition()
+            throws LockedException, NotReadyException, PositionEstimationException {
         final var randomizer = new UniformRandomizer();
 
         for (var t = 0; t < TIMES; t++) {
@@ -435,7 +450,8 @@ class LinearRssiPositionEstimator2DTest implements RssiPositionEstimatorListener
     }
 
     @Test
-    void testEstimateWithErrorInhomogeneous() throws LockedException, NotReadyException, PositionEstimationException {
+    void estimate_whenInlierErrorUsingInhomogeneousLinearSolver_estimatesPosition()
+            throws LockedException, NotReadyException, PositionEstimationException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, ERROR_STD);
 
@@ -474,8 +490,8 @@ class LinearRssiPositionEstimator2DTest implements RssiPositionEstimatorListener
                 readings.add(new RssiReading<>(accessPoint, rssi));
             }
 
-            final RssiFingerprint<WifiAccessPoint, RssiReading<WifiAccessPoint>> fingerprint =
-                    new RssiFingerprint<>(readings);
+            final var fingerprint =
+                    new RssiFingerprint<WifiAccessPoint, RssiReading<WifiAccessPoint>>(readings);
 
             final var estimator = new LinearRssiPositionEstimator2D(sources, fingerprint, this);
             estimator.setHomogeneousLinearSolverUsed(false);
@@ -515,18 +531,6 @@ class LinearRssiPositionEstimator2DTest implements RssiPositionEstimatorListener
         // force NotReadyException
         final var estimator = new LinearRssiPositionEstimator2D();
         assertThrows(NotReadyException.class, estimator::estimate);
-    }
-
-    @Override
-    public void onEstimateStart(final RssiPositionEstimator<Point2D> estimator) {
-        estimateStart++;
-        checkLocked((LinearRssiPositionEstimator2D) estimator);
-    }
-
-    @Override
-    public void onEstimateEnd(final RssiPositionEstimator<Point2D> estimator) {
-        estimateEnd++;
-        checkLocked((LinearRssiPositionEstimator2D) estimator);
     }
 
     private void reset() {

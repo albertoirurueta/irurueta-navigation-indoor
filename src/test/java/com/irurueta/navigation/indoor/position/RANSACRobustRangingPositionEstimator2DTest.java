@@ -79,8 +79,33 @@ class RANSACRobustRangingPositionEstimator2DTest implements RobustRangingPositio
     private int estimateNextIteration;
     private int estimateProgressChange;
 
+    @Override
+    public void onEstimateStart(final RobustRangingPositionEstimator<Point2D> estimator) {
+        estimateStart++;
+        checkLocked((RANSACRobustRangingPositionEstimator2D) estimator);
+    }
+
+    @Override
+    public void onEstimateEnd(final RobustRangingPositionEstimator<Point2D> estimator) {
+        estimateEnd++;
+        checkLocked((RANSACRobustRangingPositionEstimator2D) estimator);
+    }
+
+    @Override
+    public void onEstimateNextIteration(final RobustRangingPositionEstimator<Point2D> estimator, final int iteration) {
+        estimateNextIteration++;
+        checkLocked((RANSACRobustRangingPositionEstimator2D) estimator);
+    }
+
+    @Override
+    public void onEstimateProgressChange(final RobustRangingPositionEstimator<Point2D> estimator,
+                                         final float progress) {
+        estimateProgressChange++;
+        checkLocked((RANSACRobustRangingPositionEstimator2D) estimator);
+    }
+
     @Test
-    void testConstructor() {
+    void constructor_whenCalled_setsExpectedValues() {
         // empty constructor
         var estimator = new RANSACRobustRangingPositionEstimator2D();
 
@@ -253,7 +278,7 @@ class RANSACRobustRangingPositionEstimator2DTest implements RobustRangingPositio
     }
 
     @Test
-    void testGetSetThreshold() throws LockedException {
+    void setThreshold_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new RANSACRobustRangingPositionEstimator2D();
 
         // check default value
@@ -270,7 +295,8 @@ class RANSACRobustRangingPositionEstimator2DTest implements RobustRangingPositio
     }
 
     @Test
-    void testIsSetComputeAndKeepInliersEnabled() throws LockedException {
+    void setComputeAndKeepInliersEnabled_whenValid_isComputeAndKeepInliersEnabledReturnsSameValue()
+            throws LockedException {
         final var estimator = new RANSACRobustRangingPositionEstimator2D();
 
         // check default value
@@ -284,7 +310,8 @@ class RANSACRobustRangingPositionEstimator2DTest implements RobustRangingPositio
     }
 
     @Test
-    void testIsSetComputeAndKeepResiduals() throws LockedException {
+    void setComputeAndKeepResidualsEnabled_whenValid_isComputeAndKeepResidualsReturnsSameValue()
+            throws LockedException {
         final var estimator = new RANSACRobustRangingPositionEstimator2D();
 
         // check default value
@@ -298,7 +325,7 @@ class RANSACRobustRangingPositionEstimator2DTest implements RobustRangingPositio
     }
 
     @Test
-    void testGetSetSources() throws LockedException {
+    void setSources_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new RANSACRobustRangingPositionEstimator2D();
 
         // check default value
@@ -322,7 +349,7 @@ class RANSACRobustRangingPositionEstimator2DTest implements RobustRangingPositio
     }
 
     @Test
-    void testGetSetFingerprint() throws LockedException {
+    void setFingerprint_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new RANSACRobustRangingPositionEstimator2D();
 
         // check default value
@@ -340,7 +367,7 @@ class RANSACRobustRangingPositionEstimator2DTest implements RobustRangingPositio
     }
 
     @Test
-    void testGetSetListener() throws LockedException {
+    void setListener_whenValid_getListenerReturnsSameValue() throws LockedException {
         final var estimator = new RANSACRobustRangingPositionEstimator2D();
 
         // check default value
@@ -354,7 +381,7 @@ class RANSACRobustRangingPositionEstimator2DTest implements RobustRangingPositio
     }
 
     @Test
-    void testGetSetInitialPosition() throws LockedException {
+    void setInitialPosition_whenValid_getInitialPositionReturnsSameValue() throws LockedException {
         final var solver = new RANSACRobustRangingPositionEstimator2D();
 
         // check default value
@@ -369,7 +396,8 @@ class RANSACRobustRangingPositionEstimator2DTest implements RobustRangingPositio
     }
 
     @Test
-    void testIsSetRadioSourcePositionCovarianceUsed() throws LockedException {
+    void setRadioSourcePositionCovarianceUsed_whenValid_isRadioSourcePositionCovarianceUsedReturnsSameValue()
+            throws LockedException {
         final var estimator = new RANSACRobustRangingPositionEstimator2D();
 
         // check default value
@@ -383,7 +411,8 @@ class RANSACRobustRangingPositionEstimator2DTest implements RobustRangingPositio
     }
 
     @Test
-    void testGetSetFallbackDistanceStandardDeviation() throws LockedException {
+    void setFallbackDistanceStandardDeviation_whenValid_getFallbackDistanceStandardDeviationReturnsSameValue()
+            throws LockedException {
         final var estimator = new RANSACRobustRangingPositionEstimator2D();
 
         // check default value
@@ -398,7 +427,7 @@ class RANSACRobustRangingPositionEstimator2DTest implements RobustRangingPositio
     }
 
     @Test
-    void testGetSetProgressDelta() throws LockedException {
+    void setProgressDelta_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new RANSACRobustRangingPositionEstimator2D();
 
         // check default value
@@ -415,7 +444,7 @@ class RANSACRobustRangingPositionEstimator2DTest implements RobustRangingPositio
     }
 
     @Test
-    void testGetSetConfidence() throws LockedException {
+    void setConfidence_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new RANSACRobustRangingPositionEstimator2D();
 
         // check default value
@@ -433,7 +462,7 @@ class RANSACRobustRangingPositionEstimator2DTest implements RobustRangingPositio
     }
 
     @Test
-    void testGetSetMaxIterations() throws LockedException {
+    void setMaxIterations_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new RANSACRobustRangingPositionEstimator2D();
 
         // check default value
@@ -450,7 +479,7 @@ class RANSACRobustRangingPositionEstimator2DTest implements RobustRangingPositio
     }
 
     @Test
-    void testIsSetResultRefined() throws LockedException {
+    void setResultRefined_whenValid_isResultRefinedReturnsSameValue() throws LockedException {
         final var estimator = new RANSACRobustRangingPositionEstimator2D();
 
         // check default value
@@ -464,7 +493,7 @@ class RANSACRobustRangingPositionEstimator2DTest implements RobustRangingPositio
     }
 
     @Test
-    void testIsSetCovarianceKept() throws LockedException {
+    void setCovarianceKept_whenValid_isCovarianceKeptReturnsSameValue() throws LockedException {
         final var estimator = new RANSACRobustRangingPositionEstimator2D();
 
         // check default value
@@ -478,7 +507,7 @@ class RANSACRobustRangingPositionEstimator2DTest implements RobustRangingPositio
     }
 
     @Test
-    void testIsSetLinearSolverUsed() throws LockedException {
+    void setLinearSolverUsed_whenValid_isLinearSolverUsedReturnsSameValue() throws LockedException {
         final var estimator = new RANSACRobustRangingPositionEstimator2D();
 
         // check default value
@@ -492,7 +521,8 @@ class RANSACRobustRangingPositionEstimator2DTest implements RobustRangingPositio
     }
 
     @Test
-    void testIsSetHomogeneousLinearSolverUsed() throws LockedException {
+    void setHomogeneousLinearSolverUsed_whenValid_isHomogeneousLinearSolverUsedReturnsSameValue()
+            throws LockedException {
         final var estimator = new RANSACRobustRangingPositionEstimator2D();
 
         // check default value
@@ -506,7 +536,7 @@ class RANSACRobustRangingPositionEstimator2DTest implements RobustRangingPositio
     }
 
     @Test
-    void testIsSetPreliminarySolutionRefined() throws LockedException {
+    void setPreliminarySolutionRefined_whenValid_isPreliminarySolutionRefinedReturnsSameValue() throws LockedException {
         final var estimator = new RANSACRobustRangingPositionEstimator2D();
 
         // check default value
@@ -520,7 +550,7 @@ class RANSACRobustRangingPositionEstimator2DTest implements RobustRangingPositio
     }
 
     @Test
-    void testGetSetSourceQualityScores() throws LockedException {
+    void setSourceQualityScores_whenNotSupported_ignoresValue() throws LockedException {
         final var estimator = new RANSACRobustRangingPositionEstimator2D();
 
         // check default value
@@ -535,7 +565,7 @@ class RANSACRobustRangingPositionEstimator2DTest implements RobustRangingPositio
     }
 
     @Test
-    void testGetSetFingerprintReadingsQualityScores() throws LockedException {
+    void setFingerprintReadingsQualityScores_whenNotSupported_ignoresValue() throws LockedException {
         final var estimator = new RANSACRobustRangingPositionEstimator2D();
 
         // check default value
@@ -550,7 +580,7 @@ class RANSACRobustRangingPositionEstimator2DTest implements RobustRangingPositio
     }
 
     @Test
-    void testGetSetEvenlyDistributeReadings() throws LockedException {
+    void setEvenlyDistributeReadings_whenValid_getEvenlyDistributeReadingsReturnsSameValue() throws LockedException {
         final var estimator = new RANSACRobustRangingPositionEstimator2D();
 
         // check default value
@@ -564,7 +594,7 @@ class RANSACRobustRangingPositionEstimator2DTest implements RobustRangingPositio
     }
 
     @Test
-    void testGetSetPreliminarySubsetSize() throws LockedException {
+    void setPreliminarySubsetSize_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = spy(new RANSACRobustRangingPositionEstimator2D());
 
         // check default value
@@ -583,7 +613,8 @@ class RANSACRobustRangingPositionEstimator2DTest implements RobustRangingPositio
     }
 
     @Test
-    void testEstimate() throws LockedException, RobustEstimatorException, NotReadyException,
+    void estimate_whenOutlierError_estimatesPosition()
+            throws LockedException, RobustEstimatorException, NotReadyException,
             NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -694,7 +725,8 @@ class RANSACRobustRangingPositionEstimator2DTest implements RobustRangingPositio
     }
 
     @Test
-    void testEstimateWithInlierError() throws LockedException, NotReadyException, RobustEstimatorException,
+    void estimate_whenInlierAndOutlierError_estimatesPosition()
+            throws LockedException, NotReadyException, RobustEstimatorException,
             AlgebraException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -809,7 +841,7 @@ class RANSACRobustRangingPositionEstimator2DTest implements RobustRangingPositio
     }
 
     @Test
-    void testEstimateLinearSolverUsedHomogeneousAndPreliminaryRefined()
+    void estimate_whenUsingHomogeneousLinearSolverWithPreliminaryRefinement_estimatesPosition()
             throws NonSymmetricPositiveDefiniteMatrixException, LockedException, NotReadyException,
             RobustEstimatorException {
         final var randomizer = new UniformRandomizer();
@@ -921,7 +953,7 @@ class RANSACRobustRangingPositionEstimator2DTest implements RobustRangingPositio
     }
 
     @Test
-    void testEstimateLinearSolverUsedInhomogeneousPreliminaryRefined()
+    void estimate_whenUsingInhomogeneousLinearSolverWithPreliminaryRefinement_estimatesPosition()
             throws NonSymmetricPositiveDefiniteMatrixException, LockedException, NotReadyException,
             RobustEstimatorException {
         final var randomizer = new UniformRandomizer();
@@ -1033,7 +1065,8 @@ class RANSACRobustRangingPositionEstimator2DTest implements RobustRangingPositio
     }
 
     @Test
-    void testEstimatePreliminaryNotRefined() throws LockedException, NotReadyException, RobustEstimatorException,
+    void estimate_whenUsingLinearSolverWithoutPreliminaryRefinement_estimatesPosition()
+            throws LockedException, NotReadyException, RobustEstimatorException,
             NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -1143,7 +1176,8 @@ class RANSACRobustRangingPositionEstimator2DTest implements RobustRangingPositio
     }
 
     @Test
-    void testEstimateLinearDisabled() throws LockedException, NotReadyException, RobustEstimatorException,
+    void estimate_whenLinearSolverDisabled_estimatesPosition()
+            throws LockedException, NotReadyException, RobustEstimatorException,
             NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -1253,7 +1287,8 @@ class RANSACRobustRangingPositionEstimator2DTest implements RobustRangingPositio
     }
 
     @Test
-    void testEstimateLinearDisabledAndNotPreliminaryRefined() throws LockedException, NotReadyException,
+    void estimate_whenLinearSolverDisabledWithoutPreliminaryRefinement_estimatesPosition()
+            throws LockedException, NotReadyException,
             RobustEstimatorException, NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -1363,7 +1398,8 @@ class RANSACRobustRangingPositionEstimator2DTest implements RobustRangingPositio
     }
 
     @Test
-    void testEstimateLinearDisabledWithInitialPosition() throws LockedException, NotReadyException,
+    void estimate_whenLinearSolverDisabledWithInitialPosition_estimatesPosition()
+            throws LockedException, NotReadyException,
             RobustEstimatorException, NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -1474,7 +1510,8 @@ class RANSACRobustRangingPositionEstimator2DTest implements RobustRangingPositio
     }
 
     @Test
-    void testEstimateLargerPreliminarySubsetSize() throws LockedException, RobustEstimatorException, NotReadyException,
+    void estimate_whenLargerPreliminarySubsetSize_estimatesPosition()
+            throws LockedException, RobustEstimatorException, NotReadyException,
             NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -1583,31 +1620,6 @@ class RANSACRobustRangingPositionEstimator2DTest implements RobustRangingPositio
         // force NotReadyException
         final var estimator = new RANSACRobustRangingPositionEstimator2D();
         assertThrows(NotReadyException.class, estimator::estimate);
-    }
-
-    @Override
-    public void onEstimateStart(final RobustRangingPositionEstimator<Point2D> estimator) {
-        estimateStart++;
-        checkLocked((RANSACRobustRangingPositionEstimator2D) estimator);
-    }
-
-    @Override
-    public void onEstimateEnd(final RobustRangingPositionEstimator<Point2D> estimator) {
-        estimateEnd++;
-        checkLocked((RANSACRobustRangingPositionEstimator2D) estimator);
-    }
-
-    @Override
-    public void onEstimateNextIteration(final RobustRangingPositionEstimator<Point2D> estimator, final int iteration) {
-        estimateNextIteration++;
-        checkLocked((RANSACRobustRangingPositionEstimator2D) estimator);
-    }
-
-    @Override
-    public void onEstimateProgressChange(final RobustRangingPositionEstimator<Point2D> estimator,
-                                         final float progress) {
-        estimateProgressChange++;
-        checkLocked((RANSACRobustRangingPositionEstimator2D) estimator);
     }
 
     private void reset() {

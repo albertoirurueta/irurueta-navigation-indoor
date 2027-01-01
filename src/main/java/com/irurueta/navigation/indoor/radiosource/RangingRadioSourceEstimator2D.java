@@ -135,7 +135,7 @@ public class RangingRadioSourceEstimator2D<S extends RadioSource> extends Rangin
         if (readings == null || readings.isEmpty()) {
             return null;
         }
-        final var source = readings.get(0).getSource();
+        final var source = readings.getFirst().getSource();
 
         final var estimatedPosition = getEstimatedPosition();
         if (estimatedPosition == null) {
@@ -163,6 +163,16 @@ public class RangingRadioSourceEstimator2D<S extends RadioSource> extends Rangin
         } else {
             return null;
         }
+    }
+
+    /**
+     * Creates a builder of {@link RangingRadioSourceEstimator2D} instances.
+     *
+     * @param <S> a {@link RadioSource} type.
+     * @return a new builder.
+     */
+    public static <S extends RadioSource> Builder<S> builder() {
+        return new Builder<>();
     }
 
     /**
@@ -242,16 +252,6 @@ public class RangingRadioSourceEstimator2D<S extends RadioSource> extends Rangin
             nonLinearSolver.setPositionsDistancesAndStandardDeviations(positionsArray, distancesArray,
                     distanceStandardDeviationsArray);
         }
-    }
-
-    /**
-     * Creates a builder of {@link RangingRadioSourceEstimator2D} instances.
-     *
-     * @param <S> a {@link RadioSource} type.
-     * @return a new builder.
-     */
-    public static <S extends RadioSource> Builder<S> builder() {
-        return new Builder<>();
     }
 
     /**

@@ -80,7 +80,7 @@ class NonLinearRangingAndRssiPositionEstimator3DBuilderTest {
      * Checks that a builder without values creates the same estimator as the constructor without arguments.
      */
     @Test
-    void testBuildWithoutValues() {
+    void build_whenNoParameters_usesDefaultValues() {
         assertSameState(new NonLinearRangingAndRssiPositionEstimator3D(),
                 NonLinearRangingAndRssiPositionEstimator3D.builder().build());
     }
@@ -91,7 +91,7 @@ class NonLinearRangingAndRssiPositionEstimator3DBuilderTest {
      * @throws AlgebraException if covariance cannot be created.
      */
     @Test
-    void testBuildWithAllValues() throws AlgebraException {
+    void build_whenAllParametersSet_estimatorHasThoseValues() throws AlgebraException {
         final var sources = sources();
         final var fingerprint = fingerprint();
         final var listener = listener();
@@ -121,7 +121,7 @@ class NonLinearRangingAndRssiPositionEstimator3DBuilderTest {
      * @throws AlgebraException if covariance cannot be created.
      */
     @Test
-    void testBuildWithInvalidValues() throws AlgebraException {
+    void build_whenInvalidValues_throwsException() throws AlgebraException {
         final var minSources = new NonLinearRangingAndRssiPositionEstimator3D().getMinRequiredSources();
         final var tooFew = sources().subList(0, minSources - 1);
 
@@ -140,7 +140,7 @@ class NonLinearRangingAndRssiPositionEstimator3DBuilderTest {
      * @throws LockedException  never happens.
      */
     @Test
-    void testBuildInAnyOrder() throws AlgebraException, LockedException {
+    void build_whenParametersSetInAnyOrder_buildsEquivalentEstimator() throws AlgebraException, LockedException {
         final var sources = sources();
         final var fingerprint = fingerprint();
         final var listener = listener();
@@ -176,7 +176,7 @@ class NonLinearRangingAndRssiPositionEstimator3DBuilderTest {
      * @throws AlgebraException if covariance cannot be created.
      */
     @Test
-    void testBuildAppliesFallbackStandardDeviationToInputs() throws AlgebraException {
+    void build_whenFallbackStandardDeviationSet_appliesItToAllDistances() throws AlgebraException {
         final var estimator = NonLinearRangingAndRssiPositionEstimator3D.builder()
                 .sources(sources())
                 .fingerprint(fingerprint())
@@ -192,7 +192,7 @@ class NonLinearRangingAndRssiPositionEstimator3DBuilderTest {
      * Checks that every call to build returns a new instance.
      */
     @Test
-    void testBuildReturnsNewInstances() {
+    void build_whenCalledTwice_returnsNewInstances() {
         final var builder = NonLinearRangingAndRssiPositionEstimator3D.builder();
 
         assertNotSame(builder.build(), builder.build());
@@ -207,7 +207,7 @@ class NonLinearRangingAndRssiPositionEstimator3DBuilderTest {
      * @throws PositionEstimationException if estimation fails.
      */
     @Test
-    void testBuiltEstimatorEstimates() throws AlgebraException, LockedException, NotReadyException,
+    void estimate_whenBuiltWithBuilder_estimatesPosition() throws AlgebraException, LockedException, NotReadyException,
             PositionEstimationException {
         final var listener = listener();
         final var estimator = NonLinearRangingAndRssiPositionEstimator3D.builder()

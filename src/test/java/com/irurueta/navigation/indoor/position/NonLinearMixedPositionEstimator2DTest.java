@@ -59,8 +59,20 @@ class NonLinearMixedPositionEstimator2DTest implements MixedPositionEstimatorLis
     private int estimateStart;
     private int estimateEnd;
 
+    @Override
+    public void onEstimateStart(final MixedPositionEstimator<Point2D> estimator) {
+        estimateStart++;
+        checkLocked((NonLinearMixedPositionEstimator2D) estimator);
+    }
+
+    @Override
+    public void onEstimateEnd(final MixedPositionEstimator<Point2D> estimator) {
+        estimateEnd++;
+        checkLocked((NonLinearMixedPositionEstimator2D) estimator);
+    }
+
     @Test
-    void testConstructor() {
+    void constructor_whenCalled_setsExpectedValues() {
         // empty constructor
         var estimator = new NonLinearMixedPositionEstimator2D();
 
@@ -173,7 +185,7 @@ class NonLinearMixedPositionEstimator2DTest implements MixedPositionEstimatorLis
     }
 
     @Test
-    void testGetSetInitialPosition() throws LockedException {
+    void setInitialPosition_whenValid_getInitialPositionReturnsSameValue() throws LockedException {
         final var estimator = new NonLinearMixedPositionEstimator2D();
 
         // check default value
@@ -188,7 +200,8 @@ class NonLinearMixedPositionEstimator2DTest implements MixedPositionEstimatorLis
     }
 
     @Test
-    void testIsSetRadioSourcePositionCovarianceUsed() throws LockedException {
+    void setRadioSourcePositionCovarianceUsed_whenValid_isRadioSourcePositionCovarianceUsedReturnsSameValue()
+            throws LockedException {
         final var estimator = new NonLinearMixedPositionEstimator2D();
 
         // check default value
@@ -202,7 +215,8 @@ class NonLinearMixedPositionEstimator2DTest implements MixedPositionEstimatorLis
     }
 
     @Test
-    void testGetSetFallbackDistanceStandardDeviation() throws LockedException {
+    void setFallbackDistanceStandardDeviation_whenValid_getFallbackDistanceStandardDeviationReturnsSameValue()
+            throws LockedException {
         final var estimator = new NonLinearMixedPositionEstimator2D();
 
         // check default value
@@ -217,7 +231,7 @@ class NonLinearMixedPositionEstimator2DTest implements MixedPositionEstimatorLis
     }
 
     @Test
-    void testGetSetSources() throws LockedException {
+    void setSources_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new NonLinearMixedPositionEstimator2D();
 
         // check default value
@@ -241,7 +255,7 @@ class NonLinearMixedPositionEstimator2DTest implements MixedPositionEstimatorLis
     }
 
     @Test
-    void testGetSetFingerprint() throws LockedException {
+    void setFingerprint_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new NonLinearMixedPositionEstimator2D();
 
         // check default value
@@ -259,7 +273,7 @@ class NonLinearMixedPositionEstimator2DTest implements MixedPositionEstimatorLis
     }
 
     @Test
-    void testGetSetListener() throws LockedException {
+    void setListener_whenValid_getListenerReturnsSameValue() throws LockedException {
         final var estimator = new NonLinearMixedPositionEstimator2D();
 
         // check default size
@@ -273,7 +287,8 @@ class NonLinearMixedPositionEstimator2DTest implements MixedPositionEstimatorLis
     }
 
     @Test
-    void testEstimateRssidNoError() throws LockedException, NotReadyException, PositionEstimationException {
+    void estimate_whenNoErrorWithRssiReadings_estimatesPosition()
+            throws LockedException, NotReadyException, PositionEstimationException {
         final var randomizer = new UniformRandomizer();
 
         var numValid = 0;
@@ -353,7 +368,8 @@ class NonLinearMixedPositionEstimator2DTest implements MixedPositionEstimatorLis
     }
 
     @Test
-    void testEstimateRssidNoErrorWithInitialPosition() throws LockedException, NotReadyException,
+    void estimate_whenNoErrorWithRssiReadingsAndInitialPosition_estimatesPosition()
+            throws LockedException, NotReadyException,
             PositionEstimationException {
         final var randomizer = new UniformRandomizer();
 
@@ -435,7 +451,8 @@ class NonLinearMixedPositionEstimator2DTest implements MixedPositionEstimatorLis
     }
 
     @Test
-    void testEstimateRangingNoError() throws LockedException, NotReadyException, PositionEstimationException {
+    void estimate_whenNoErrorWithRangingReadings_estimatesPosition()
+            throws LockedException, NotReadyException, PositionEstimationException {
         final var randomizer = new UniformRandomizer();
 
         var numValid = 0;
@@ -512,7 +529,8 @@ class NonLinearMixedPositionEstimator2DTest implements MixedPositionEstimatorLis
     }
 
     @Test
-    void testEstimateRangingNoErrorWithInitialPosition() throws LockedException, NotReadyException,
+    void estimate_whenNoErrorWithRangingReadingsAndInitialPosition_estimatesPosition()
+            throws LockedException, NotReadyException,
             PositionEstimationException {
         final var randomizer = new UniformRandomizer();
 
@@ -591,7 +609,8 @@ class NonLinearMixedPositionEstimator2DTest implements MixedPositionEstimatorLis
     }
 
     @Test
-    void testEstimateRangingAndRssiNoError() throws LockedException, NotReadyException, PositionEstimationException {
+    void estimate_whenNoErrorWithRangingAndRssiReadings_estimatesPosition()
+            throws LockedException, NotReadyException, PositionEstimationException {
         final var randomizer = new UniformRandomizer();
 
         var numValid = 0;
@@ -671,7 +690,8 @@ class NonLinearMixedPositionEstimator2DTest implements MixedPositionEstimatorLis
     }
 
     @Test
-    void testEstimateRangingAndNoErrorWithInitialPosition() throws LockedException, NotReadyException,
+    void estimate_whenNoErrorWithRangingAndRssiReadingsAndInitialPosition_estimatesPosition()
+            throws LockedException, NotReadyException,
             PositionEstimationException {
         final var randomizer = new UniformRandomizer();
 
@@ -753,7 +773,8 @@ class NonLinearMixedPositionEstimator2DTest implements MixedPositionEstimatorLis
     }
 
     @Test
-    void testEstimateMixedNoError() throws LockedException, NotReadyException, PositionEstimationException {
+    void estimate_whenNoErrorWithMixedReadings_estimatesPosition()
+            throws LockedException, NotReadyException, PositionEstimationException {
         final var randomizer = new UniformRandomizer();
 
         var numValid = 0;
@@ -835,7 +856,8 @@ class NonLinearMixedPositionEstimator2DTest implements MixedPositionEstimatorLis
     }
 
     @Test
-    void testEstimateMixedNoErrorWithInitialPosition() throws LockedException, NotReadyException,
+    void estimate_whenNoErrorWithMixedReadingsAndInitialPosition_estimatesPosition()
+            throws LockedException, NotReadyException,
             PositionEstimationException {
         final var randomizer = new UniformRandomizer();
 
@@ -916,18 +938,6 @@ class NonLinearMixedPositionEstimator2DTest implements MixedPositionEstimatorLis
         // force NotReadyException
         final var estimator = new NonLinearMixedPositionEstimator2D();
         assertThrows(NotReadyException.class, estimator::estimate);
-    }
-
-    @Override
-    public void onEstimateStart(final MixedPositionEstimator<Point2D> estimator) {
-        estimateStart++;
-        checkLocked((NonLinearMixedPositionEstimator2D) estimator);
-    }
-
-    @Override
-    public void onEstimateEnd(final MixedPositionEstimator<Point2D> estimator) {
-        estimateEnd++;
-        checkLocked((NonLinearMixedPositionEstimator2D) estimator);
     }
 
     private void reset() {

@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 class FingerprintEstimationExceptionTest {
 
     @Test
-    void testConstructor() {
+    void constructor_whenCalled_setsExpectedValues() {
         var ex = new FingerprintEstimationException();
         assertNotNull(ex);
 

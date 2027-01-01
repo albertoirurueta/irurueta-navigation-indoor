@@ -77,8 +77,34 @@ class RANSACRobustRangingRadioSourceEstimator2DTest implements
     private int estimateNextIteration;
     private int estimateProgressChange;
 
+    @Override
+    public void onEstimateStart(final RobustRangingRadioSourceEstimator<WifiAccessPoint, Point2D> estimator) {
+        estimateStart++;
+        checkLocked((RANSACRobustRangingRadioSourceEstimator2D<WifiAccessPoint>) estimator);
+    }
+
+    @Override
+    public void onEstimateEnd(final RobustRangingRadioSourceEstimator<WifiAccessPoint, Point2D> estimator) {
+        estimateEnd++;
+        checkLocked((RANSACRobustRangingRadioSourceEstimator2D<WifiAccessPoint>) estimator);
+    }
+
+    @Override
+    public void onEstimateNextIteration(final RobustRangingRadioSourceEstimator<WifiAccessPoint, Point2D> estimator,
+                                        final int iteration) {
+        estimateNextIteration++;
+        checkLocked((RANSACRobustRangingRadioSourceEstimator2D<WifiAccessPoint>) estimator);
+    }
+
+    @Override
+    public void onEstimateProgressChange(final RobustRangingRadioSourceEstimator<WifiAccessPoint, Point2D> estimator,
+                                         final float progress) {
+        estimateProgressChange++;
+        checkLocked((RANSACRobustRangingRadioSourceEstimator2D<WifiAccessPoint>) estimator);
+    }
+
     @Test
-    void testConstructor() {
+    void constructor_whenCalled_setsExpectedValues() {
         final var randomizer = new UniformRandomizer();
 
         // test empty constructor
@@ -244,7 +270,7 @@ class RANSACRobustRangingRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testGetSetThreshold() throws LockedException {
+    void setThreshold_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new RANSACRobustRangingRadioSourceEstimator2D<WifiAccessPoint>();
 
         // check default value
@@ -261,7 +287,7 @@ class RANSACRobustRangingRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testIsSetComputeAndKeepInliersEnabled() throws LockedException {
+    void setComputeAndKeepInliersEnabled_whenValid_getterReturnsSameValue() throws LockedException {
         final var estimator = new RANSACRobustRangingRadioSourceEstimator2D<WifiAccessPoint>();
 
         // check default value
@@ -278,7 +304,7 @@ class RANSACRobustRangingRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testIsSetComputeAndKeepResidualsEnabled() throws LockedException {
+    void setComputeAndKeepResidualsEnabled_whenValid_getterReturnsSameValue() throws LockedException {
         final var estimator = new RANSACRobustRangingRadioSourceEstimator2D<WifiAccessPoint>();
 
         // check default value
@@ -295,7 +321,7 @@ class RANSACRobustRangingRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testGetSetInitialPosition() throws LockedException {
+    void setInitialPosition_whenValid_getInitialPositionReturnsSameValue() throws LockedException {
         final var randomizer = new UniformRandomizer();
 
         final var estimator = new RANSACRobustRangingRadioSourceEstimator2D<WifiAccessPoint>();
@@ -313,7 +339,7 @@ class RANSACRobustRangingRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testGetSetUseReadingPositionCovariance() throws LockedException {
+    void setUseReadingPositionCovariances_whenValid_getterReturnsSameValue() throws LockedException {
         final var estimator = new RANSACRobustRangingRadioSourceEstimator2D<WifiAccessPoint>();
 
         // check default value
@@ -330,7 +356,7 @@ class RANSACRobustRangingRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testGetSetProgressDelta() throws LockedException {
+    void setProgressDelta_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new RANSACRobustRangingRadioSourceEstimator2D<WifiAccessPoint>();
 
         // check default value
@@ -348,7 +374,7 @@ class RANSACRobustRangingRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testGetSetConfidence() throws LockedException {
+    void setConfidence_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new RANSACRobustRangingRadioSourceEstimator2D<WifiAccessPoint>();
 
         // check default value
@@ -366,7 +392,7 @@ class RANSACRobustRangingRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testGetSetMaxIterations() throws LockedException {
+    void setMaxIterations_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new RANSACRobustRangingRadioSourceEstimator2D<WifiAccessPoint>();
 
         // check default value
@@ -383,7 +409,7 @@ class RANSACRobustRangingRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testIsSetResultRefined() throws LockedException {
+    void setResultRefined_whenValid_isResultRefinedReturnsSameValue() throws LockedException {
         final var estimator = new RANSACRobustRangingRadioSourceEstimator2D<WifiAccessPoint>();
 
         // check default value
@@ -397,7 +423,7 @@ class RANSACRobustRangingRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testIsSetCovarianceKept() throws LockedException {
+    void setCovarianceKept_whenValid_isCovarianceKeptReturnsSameValue() throws LockedException {
         final var estimator = new RANSACRobustRangingRadioSourceEstimator2D<WifiAccessPoint>();
 
         // check default value
@@ -411,7 +437,7 @@ class RANSACRobustRangingRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testAreValidReadings() {
+    void areValidReadings_whenValidAndInvalidReadings_returnsExpectedResult() {
         final var randomizer = new UniformRandomizer();
 
         final var readings = new ArrayList<RangingReadingLocated2D<WifiAccessPoint>>();
@@ -431,7 +457,7 @@ class RANSACRobustRangingRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testGetSetReadings() throws LockedException {
+    void setReadings_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var randomizer = new UniformRandomizer();
 
         final var readings = new ArrayList<RangingReadingLocated2D<WifiAccessPoint>>();
@@ -462,7 +488,7 @@ class RANSACRobustRangingRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testGetSetListener() throws LockedException {
+    void setListener_whenValid_getListenerReturnsSameValue() throws LockedException {
         final var estimator = new RANSACRobustRangingRadioSourceEstimator2D<WifiAccessPoint>();
 
         // check default value
@@ -476,7 +502,7 @@ class RANSACRobustRangingRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testGetSetQualityScores() throws LockedException {
+    void setQualityScores_whenValid_getQualityScoresReturnsNull() throws LockedException {
         final var estimator = new RANSACRobustRangingRadioSourceEstimator2D<WifiAccessPoint>();
 
         // check default value
@@ -490,7 +516,7 @@ class RANSACRobustRangingRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testGetSetPreliminarySubsetSize() throws LockedException {
+    void setPreliminarySubsetSize_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new RANSACRobustRangingRadioSourceEstimator2D<WifiAccessPoint>();
 
         // check default value
@@ -507,7 +533,7 @@ class RANSACRobustRangingRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testIsSetHomogeneousLinearSolverUsed() throws LockedException {
+    void setHomogeneousLinearSolverUsed_whenValid_getterReturnsSameValue() throws LockedException {
         final var estimator = new RANSACRobustRangingRadioSourceEstimator2D<WifiAccessPoint>();
 
         // check default value
@@ -521,7 +547,8 @@ class RANSACRobustRangingRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testEstimateNoInlierErrorNoRefinement() throws LockedException, NotReadyException, RobustEstimatorException {
+    void estimate_whenOutlierErrorWithoutRefinementAndNotKeepingInliersNorResiduals_estimatesRadioSource()
+            throws LockedException, NotReadyException, RobustEstimatorException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
 
@@ -615,7 +642,8 @@ class RANSACRobustRangingRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testEstimateNoInlierErrorWithRefinement() throws LockedException, NotReadyException, RobustEstimatorException,
+    void estimate_whenOutlierErrorWithRefinement_estimatesRadioSource()
+            throws LockedException, NotReadyException, RobustEstimatorException,
             NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -734,7 +762,8 @@ class RANSACRobustRangingRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testEstimateWithInlierErrorWithRefinement() throws LockedException, NotReadyException,
+    void estimate_whenInlierAndOutlierErrorWithRefinement_estimatesRadioSource()
+            throws LockedException, NotReadyException,
             RobustEstimatorException, NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -854,7 +883,8 @@ class RANSACRobustRangingRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testEstimateNoInlierErrorWithInitialPositionAndRefinement() throws LockedException, NotReadyException,
+    void estimate_whenOutlierErrorAndWithInitialPosition_estimatesRadioSource()
+            throws LockedException, NotReadyException,
             RobustEstimatorException, NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -972,7 +1002,8 @@ class RANSACRobustRangingRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testEstimateBeacon() throws LockedException, NotReadyException, RobustEstimatorException,
+    void estimate_whenOutlierErrorAndBeaconSource_estimatesBeacon()
+            throws LockedException, NotReadyException, RobustEstimatorException,
             NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -1078,7 +1109,8 @@ class RANSACRobustRangingRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testEstimateWithStandardDeviationsAndPositionCovariance() throws LockedException, NotReadyException,
+    void estimate_whenOutlierErrorWithStandardDeviationsAndPositionCovariance_estimatesRadioSource()
+            throws LockedException, NotReadyException,
             RobustEstimatorException, AlgebraException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -1202,7 +1234,8 @@ class RANSACRobustRangingRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testEstimateHomogeneousLinearSolver() throws LockedException, NotReadyException, RobustEstimatorException,
+    void estimate_whenOutlierErrorUsingHomogeneousLinearSolver_estimatesRadioSource()
+            throws LockedException, NotReadyException, RobustEstimatorException,
             NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -1318,7 +1351,8 @@ class RANSACRobustRangingRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testEstimateInhomogeneousLinearSolver() throws LockedException, NotReadyException, RobustEstimatorException,
+    void estimate_whenOutlierErrorUsingInhomogeneousLinearSolver_estimatesRadioSource()
+            throws LockedException, NotReadyException, RobustEstimatorException,
             NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -1434,7 +1468,8 @@ class RANSACRobustRangingRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testEstimateLargerPreliminarySubsetSize() throws LockedException, NotReadyException, RobustEstimatorException {
+    void estimate_whenOutlierErrorWithLargerPreliminarySubsetSize_estimatesRadioSource()
+            throws LockedException, NotReadyException, RobustEstimatorException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
 
@@ -1527,32 +1562,6 @@ class RANSACRobustRangingRadioSourceEstimator2DTest implements
         // force NotReadyException
         final var estimator = new RANSACRobustRangingRadioSourceEstimator2D<WifiAccessPoint>();
         assertThrows(NotReadyException.class, estimator::estimate);
-    }
-
-    @Override
-    public void onEstimateStart(final RobustRangingRadioSourceEstimator<WifiAccessPoint, Point2D> estimator) {
-        estimateStart++;
-        checkLocked((RANSACRobustRangingRadioSourceEstimator2D<WifiAccessPoint>) estimator);
-    }
-
-    @Override
-    public void onEstimateEnd(final RobustRangingRadioSourceEstimator<WifiAccessPoint, Point2D> estimator) {
-        estimateEnd++;
-        checkLocked((RANSACRobustRangingRadioSourceEstimator2D<WifiAccessPoint>) estimator);
-    }
-
-    @Override
-    public void onEstimateNextIteration(final RobustRangingRadioSourceEstimator<WifiAccessPoint, Point2D> estimator,
-                                        final int iteration) {
-        estimateNextIteration++;
-        checkLocked((RANSACRobustRangingRadioSourceEstimator2D<WifiAccessPoint>) estimator);
-    }
-
-    @Override
-    public void onEstimateProgressChange(final RobustRangingRadioSourceEstimator<WifiAccessPoint, Point2D> estimator,
-                                         final float progress) {
-        estimateProgressChange++;
-        checkLocked((RANSACRobustRangingRadioSourceEstimator2D<WifiAccessPoint>) estimator);
     }
 
     private void reset() {

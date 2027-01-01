@@ -30,7 +30,7 @@ class RssiReadingLocated2DTest {
     private static final double FREQUENCY = 2.4e9;
 
     @Test
-    void testConstructor() throws AlgebraException {
+    void constructor_whenCalled_setsExpectedValues() throws AlgebraException {
         // test empty constructor
         var reading = new RssiReadingLocated2D<WifiAccessPoint>();
 
@@ -132,7 +132,7 @@ class RssiReadingLocated2DTest {
     }
 
     @Test
-    void testHasSameAccessPoint() {
+    void hasSameSource_whenSameOrDifferentSource_returnsExpectedResult() {
         final var ap1 = new WifiAccessPoint("bssid1", FREQUENCY);
         final var ap2 = new WifiAccessPoint("bssid2", FREQUENCY);
 
@@ -148,7 +148,8 @@ class RssiReadingLocated2DTest {
     }
 
     @Test
-    void testSerializeDeserialize() throws WrongSizeException, IOException, ClassNotFoundException {
+    void serialize_whenDeserialized_returnsEqualInstance()
+            throws WrongSizeException, IOException, ClassNotFoundException {
         final var ap = new WifiAccessPoint("bssid", FREQUENCY);
         final var position = new InhomogeneousPoint2D();
         final var cov = new Matrix(2, 2);

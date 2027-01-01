@@ -221,7 +221,7 @@ public class Beacon implements Serializable, RadioSource {
         if (identifiers == null || identifiers.isEmpty()) {
             return null;
         }
-        return identifiers.get(0);
+        return identifiers.getFirst();
     }
 
     /**

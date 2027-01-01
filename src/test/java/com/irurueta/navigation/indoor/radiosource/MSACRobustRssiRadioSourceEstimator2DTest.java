@@ -84,8 +84,34 @@ class MSACRobustRssiRadioSourceEstimator2DTest implements
     private int estimateNextIteration;
     private int estimateProgressChange;
 
+    @Override
+    public void onEstimateStart(final RobustRssiRadioSourceEstimator<WifiAccessPoint, Point2D> estimator) {
+        estimateStart++;
+        checkLocked((MSACRobustRssiRadioSourceEstimator2D<WifiAccessPoint>) estimator);
+    }
+
+    @Override
+    public void onEstimateEnd(final RobustRssiRadioSourceEstimator<WifiAccessPoint, Point2D> estimator) {
+        estimateEnd++;
+        checkLocked((MSACRobustRssiRadioSourceEstimator2D<WifiAccessPoint>) estimator);
+    }
+
+    @Override
+    public void onEstimateNextIteration(final RobustRssiRadioSourceEstimator<WifiAccessPoint, Point2D> estimator,
+                                        final int iteration) {
+        estimateNextIteration++;
+        checkLocked((MSACRobustRssiRadioSourceEstimator2D<WifiAccessPoint>) estimator);
+    }
+
+    @Override
+    public void onEstimateProgressChange(final RobustRssiRadioSourceEstimator<WifiAccessPoint, Point2D> estimator,
+                                         final float progress) {
+        estimateProgressChange++;
+        checkLocked((MSACRobustRssiRadioSourceEstimator2D<WifiAccessPoint>) estimator);
+    }
+
     @Test
-    void testConstructor() {
+    void constructor_whenCalled_setsExpectedValues() {
         final var randomizer = new UniformRandomizer();
 
         // test empty constructor
@@ -258,7 +284,7 @@ class MSACRobustRssiRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testGetSetStopThreshold() throws LockedException {
+    void setThreshold_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new MSACRobustRssiRadioSourceEstimator2D<WifiAccessPoint>();
 
         // check default value
@@ -275,7 +301,7 @@ class MSACRobustRssiRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testGetMinReadings() throws LockedException {
+    void getMinReadings_whenEstimationFlagsChange_returnsExpectedValue() throws LockedException {
         final var estimator = new MSACRobustRssiRadioSourceEstimator2D<WifiAccessPoint>();
 
         // check default value
@@ -339,7 +365,7 @@ class MSACRobustRssiRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testGetSetInitialTransmittedPowerdBm() throws LockedException {
+    void setInitialTransmittedPowerdBm_whenValid_getterReturnsSameValue() throws LockedException {
         final var estimator = new MSACRobustRssiRadioSourceEstimator2D<WifiAccessPoint>();
 
         // check default value
@@ -353,7 +379,7 @@ class MSACRobustRssiRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testGetSetInitialTransmittedPower() throws LockedException {
+    void setInitialTransmittedPower_whenValid_getInitialTransmittedPowerReturnsSameValue() throws LockedException {
         final var estimator = new MSACRobustRssiRadioSourceEstimator2D<WifiAccessPoint>();
 
         // check default value
@@ -368,7 +394,7 @@ class MSACRobustRssiRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testGetSetInitialPosition() throws LockedException {
+    void setInitialPosition_whenValid_getInitialPositionReturnsSameValue() throws LockedException {
         final var randomizer = new UniformRandomizer();
 
         final var estimator = new MSACRobustRssiRadioSourceEstimator2D<WifiAccessPoint>();
@@ -386,7 +412,7 @@ class MSACRobustRssiRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testGetSetInitialPathLossExponent() throws LockedException {
+    void setInitialPathLossExponent_whenValid_getInitialPathLossExponentReturnsSameValue() throws LockedException {
         final var randomizer = new UniformRandomizer();
 
         final var estimator = new MSACRobustRssiRadioSourceEstimator2D<WifiAccessPoint>();
@@ -404,7 +430,7 @@ class MSACRobustRssiRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testIsSetTransmittedPowerEstimationEnabled() throws LockedException {
+    void setTransmittedPowerEstimationEnabled_whenValid_getterReturnsSameValue() throws LockedException {
         final var estimator = new MSACRobustRssiRadioSourceEstimator2D<WifiAccessPoint>();
 
         // check default value
@@ -418,7 +444,7 @@ class MSACRobustRssiRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testIsSetPositionEstimationEnabled() throws LockedException {
+    void setPositionEstimationEnabled_whenValid_isPositionEstimationEnabledReturnsSameValue() throws LockedException {
         final var estimator = new MSACRobustRssiRadioSourceEstimator2D<WifiAccessPoint>();
 
         // check default value
@@ -432,7 +458,7 @@ class MSACRobustRssiRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testIsSetPathLossEstimationEnabled() throws LockedException {
+    void setPathLossEstimationEnabled_whenValid_isPathLossEstimationEnabledReturnsSameValue() throws LockedException {
         final var estimator = new MSACRobustRssiRadioSourceEstimator2D<WifiAccessPoint>();
 
         // check default value
@@ -446,7 +472,7 @@ class MSACRobustRssiRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testGetSetProgressDelta() throws LockedException {
+    void setProgressDelta_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new MSACRobustRssiRadioSourceEstimator2D<WifiAccessPoint>();
 
         // check default value
@@ -464,7 +490,7 @@ class MSACRobustRssiRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testGetSetConfidence() throws LockedException {
+    void setConfidence_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new MSACRobustRssiRadioSourceEstimator2D<WifiAccessPoint>();
 
         // check default value
@@ -482,7 +508,7 @@ class MSACRobustRssiRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testGetSetMaxIterations() throws LockedException {
+    void setMaxIterations_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new MSACRobustRssiRadioSourceEstimator2D<WifiAccessPoint>();
 
         // check default value
@@ -499,7 +525,7 @@ class MSACRobustRssiRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testIsSetResultRefined() throws LockedException {
+    void setResultRefined_whenValid_isResultRefinedReturnsSameValue() throws LockedException {
         final var estimator = new MSACRobustRssiRadioSourceEstimator2D<WifiAccessPoint>();
 
         // check default value
@@ -513,7 +539,7 @@ class MSACRobustRssiRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testIsSetCovarianceKept() throws LockedException {
+    void setCovarianceKept_whenValid_isCovarianceKeptReturnsSameValue() throws LockedException {
         final var estimator = new MSACRobustRssiRadioSourceEstimator2D<WifiAccessPoint>();
 
         // check default value
@@ -527,7 +553,7 @@ class MSACRobustRssiRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testAreValidReadings() throws LockedException {
+    void areValidReadings_whenValidAndInvalidReadings_returnsExpectedResult() throws LockedException {
         final var randomizer = new UniformRandomizer();
 
         final var readings = new ArrayList<RssiReadingLocated2D<WifiAccessPoint>>();
@@ -550,7 +576,7 @@ class MSACRobustRssiRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testGetSetReadings() throws LockedException {
+    void setReadings_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var randomizer = new UniformRandomizer();
 
         final var estimator = new MSACRobustRssiRadioSourceEstimator2D<WifiAccessPoint>();
@@ -586,7 +612,7 @@ class MSACRobustRssiRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testGetSetListener() throws LockedException {
+    void setListener_whenValid_getListenerReturnsSameValue() throws LockedException {
         final var estimator = new MSACRobustRssiRadioSourceEstimator2D<WifiAccessPoint>();
 
         // check default value
@@ -600,7 +626,7 @@ class MSACRobustRssiRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testGetSetQualityScores() throws LockedException {
+    void setQualityScores_whenValid_getQualityScoresReturnsNull() throws LockedException {
         final var estimator = new MSACRobustRssiRadioSourceEstimator2D<WifiAccessPoint>();
 
         // check default value
@@ -614,7 +640,7 @@ class MSACRobustRssiRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testGetSetPreliminarySubsetSize() throws LockedException {
+    void setPreliminarySubsetSize_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new MSACRobustRssiRadioSourceEstimator2D<WifiAccessPoint>();
 
         // check default value
@@ -631,7 +657,8 @@ class MSACRobustRssiRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testEstimateNoInlierErrorNoRefinement() throws LockedException, NotReadyException, RobustEstimatorException {
+    void estimate_whenOutlierErrorWithoutRefinement_estimatesRadioSource()
+            throws LockedException, NotReadyException, RobustEstimatorException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
 
@@ -754,7 +781,8 @@ class MSACRobustRssiRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testEstimateNoInlierErrorWithRefinement() throws LockedException, NotReadyException, RobustEstimatorException,
+    void estimate_whenOutlierErrorWithRefinement_estimatesRadioSource()
+            throws LockedException, NotReadyException, RobustEstimatorException,
             AlgebraException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -909,7 +937,8 @@ class MSACRobustRssiRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testEstimateWithInlierErrorNoRefinement() throws LockedException, NotReadyException, RobustEstimatorException {
+    void estimate_whenInlierAndOutlierErrorWithoutRefinement_estimatesRadioSource()
+            throws LockedException, NotReadyException, RobustEstimatorException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
         final var inlierErrorRandomizer = new GaussianRandomizer(0.0, INLIER_ERROR_STD);
@@ -1031,7 +1060,8 @@ class MSACRobustRssiRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testEstimateNoInlierErrorWithInitialPosition() throws LockedException, NotReadyException,
+    void estimate_whenOutlierErrorAndWithInitialPosition_estimatesRadioSource()
+            throws LockedException, NotReadyException,
             RobustEstimatorException, AlgebraException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -1192,7 +1222,7 @@ class MSACRobustRssiRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testEstimateNoInlierErrorWithInitialPower() throws LockedException, NotReadyException,
+    void estimate_whenOutlierErrorAndWithInitialPower_estimatesRadioSource() throws LockedException, NotReadyException,
             RobustEstimatorException, AlgebraException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -1351,7 +1381,8 @@ class MSACRobustRssiRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testEstimateNoInlierErrorWithInitialPositionAndPower() throws LockedException, NotReadyException,
+    void estimate_whenOutlierErrorAndWithInitialPositionAndPower_estimatesRadioSource()
+            throws LockedException, NotReadyException,
             RobustEstimatorException, AlgebraException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -1514,7 +1545,8 @@ class MSACRobustRssiRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testEstimateWithInlierErrorWithInitialPositionAndPower() throws LockedException, NotReadyException,
+    void estimate_whenInlierAndOutlierErrorAndWithInitialPositionAndPowerWithoutRefinement_estimatesRadioSource()
+            throws LockedException, NotReadyException,
             RobustEstimatorException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -1647,7 +1679,8 @@ class MSACRobustRssiRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testEstimatePositionTransmittedPowerAndPathLossEstimationEnabled() throws LockedException, NotReadyException,
+    void estimate_whenOutlierErrorAndAllEstimationsEnabled_estimatesRadioSource()
+            throws LockedException, NotReadyException,
             RobustEstimatorException, AlgebraException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -1828,7 +1861,8 @@ class MSACRobustRssiRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testEstimatePositionTransmittedPowerAndPathLossEstimationEnabledWithInitialValues() throws LockedException,
+    void estimate_whenOutlierErrorAndAllEstimationsEnabledWithInitialValues_estimatesRadioSource()
+            throws LockedException,
             NotReadyException, RobustEstimatorException, AlgebraException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -2012,7 +2046,8 @@ class MSACRobustRssiRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testEstimateWithInitialPathLoss() throws LockedException, NotReadyException, RobustEstimatorException,
+    void estimate_whenOutlierErrorAndWithInitialPathLoss_estimatesRadioSource()
+            throws LockedException, NotReadyException, RobustEstimatorException,
             AlgebraException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -2175,7 +2210,8 @@ class MSACRobustRssiRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testEstimateBeacon() throws LockedException, NotReadyException, RobustEstimatorException, AlgebraException {
+    void estimate_whenOutlierErrorAndBeaconSource_estimatesBeacon()
+            throws LockedException, NotReadyException, RobustEstimatorException, AlgebraException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
 
@@ -2189,7 +2225,7 @@ class MSACRobustRssiRadioSourceEstimator2DTest implements
         var positionAccuracy = 0.0;
         var positionAccuracyConfidence = 0.0;
         for (var t = 0; t < TIMES; t++) {
-            final InhomogeneousPoint2D beaconPosition = new InhomogeneousPoint2D(
+            final var beaconPosition = new InhomogeneousPoint2D(
                     randomizer.nextDouble(MIN_POS, MAX_POS), randomizer.nextDouble(MIN_POS, MAX_POS));
             final var transmittedPowerdBm = randomizer.nextDouble(MIN_RSSI, MAX_RSSI);
             final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
@@ -2317,7 +2353,8 @@ class MSACRobustRssiRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testEstimatePositionOnly() throws LockedException, NotReadyException, RobustEstimatorException,
+    void estimate_whenOutlierErrorAndOnlyPositionEstimation_estimatesPosition()
+            throws LockedException, NotReadyException, RobustEstimatorException,
             AlgebraException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -2458,7 +2495,8 @@ class MSACRobustRssiRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testEstimatePositionOnlyWithInitialPosition() throws LockedException, NotReadyException,
+    void estimate_whenOutlierErrorAndOnlyPositionEstimationWithInitialPosition_estimatesPosition()
+            throws LockedException, NotReadyException,
             RobustEstimatorException, AlgebraException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -2598,7 +2636,8 @@ class MSACRobustRssiRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testEstimatePositionOnlyRepeated() throws LockedException, NotReadyException, RobustEstimatorException,
+    void estimate_whenRepeatedWithOnlyPositionEstimation_estimatesPosition()
+            throws LockedException, NotReadyException, RobustEstimatorException,
             AlgebraException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -2742,7 +2781,8 @@ class MSACRobustRssiRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testEstimateTransmittedPowerOnly() throws LockedException, NotReadyException, RobustEstimatorException {
+    void estimate_whenOutlierErrorAndOnlyTransmittedPowerEstimation_estimatesTransmittedPower()
+            throws LockedException, NotReadyException, RobustEstimatorException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
 
@@ -2867,7 +2907,8 @@ class MSACRobustRssiRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testEstimateTransmittedPowerOnlyWithInitialTransmittedPower() throws LockedException, NotReadyException,
+    void estimate_whenOutlierErrorAndOnlyTransmittedPowerEstimationWithInitialPower_estimatesTransmittedPower()
+            throws LockedException, NotReadyException,
             RobustEstimatorException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -2994,7 +3035,8 @@ class MSACRobustRssiRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testEstimatePathlossOnly() throws LockedException, NotReadyException, RobustEstimatorException {
+    void estimate_whenOutlierErrorAndOnlyPathLossEstimation_estimatesPathLoss()
+            throws LockedException, NotReadyException, RobustEstimatorException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
 
@@ -3117,7 +3159,8 @@ class MSACRobustRssiRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testEstimatePathlossOnlyWithInitialPathloss() throws LockedException, NotReadyException,
+    void estimate_whenOutlierErrorAndOnlyPathLossEstimationWithInitialPathLoss_estimatesPathLoss()
+            throws LockedException, NotReadyException,
             RobustEstimatorException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -3242,7 +3285,8 @@ class MSACRobustRssiRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testEstimatePositionAndPathloss() throws LockedException, NotReadyException, RobustEstimatorException,
+    void estimate_whenOutlierErrorAndPositionAndPathLossEstimation_estimatesRadioSource()
+            throws LockedException, NotReadyException, RobustEstimatorException,
             AlgebraException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -3399,7 +3443,8 @@ class MSACRobustRssiRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testEstimatePositionAndPathlossWithInitialValues() throws LockedException, NotReadyException,
+    void estimate_whenOutlierErrorAndPositionAndPathLossEstimationWithInitialValues_estimatesRadioSource()
+            throws LockedException, NotReadyException,
             RobustEstimatorException, AlgebraException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -3558,7 +3603,8 @@ class MSACRobustRssiRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testEstimateTransmittedPowerAndPathloss() throws LockedException, NotReadyException, RobustEstimatorException {
+    void estimate_whenOutlierErrorAndPowerAndPathLossEstimation_estimatesPowerAndPathLoss()
+            throws LockedException, NotReadyException, RobustEstimatorException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
 
@@ -3702,7 +3748,8 @@ class MSACRobustRssiRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testEstimateTransmittedPowerAndPathlossWithInitialValues() throws LockedException, NotReadyException,
+    void estimate_whenOutlierErrorAndPowerAndPathLossEstimationWithInitialValues_estimatesPowerAndPathLoss()
+            throws LockedException, NotReadyException,
             RobustEstimatorException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -3849,7 +3896,8 @@ class MSACRobustRssiRadioSourceEstimator2DTest implements
     }
 
     @Test
-    void testEstimateLargerPreliminarySubsetSize() throws LockedException, NotReadyException, RobustEstimatorException {
+    void estimate_whenOutlierErrorWithLargerPreliminarySubsetSize_estimatesRadioSource()
+            throws LockedException, NotReadyException, RobustEstimatorException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
 
@@ -3971,32 +4019,6 @@ class MSACRobustRssiRadioSourceEstimator2DTest implements
         // force NotReadyException
         final var estimator = new MSACRobustRssiRadioSourceEstimator2D<WifiAccessPoint>();
         assertThrows(NotReadyException.class, estimator::estimate);
-    }
-
-    @Override
-    public void onEstimateStart(final RobustRssiRadioSourceEstimator<WifiAccessPoint, Point2D> estimator) {
-        estimateStart++;
-        checkLocked((MSACRobustRssiRadioSourceEstimator2D<WifiAccessPoint>) estimator);
-    }
-
-    @Override
-    public void onEstimateEnd(final RobustRssiRadioSourceEstimator<WifiAccessPoint, Point2D> estimator) {
-        estimateEnd++;
-        checkLocked((MSACRobustRssiRadioSourceEstimator2D<WifiAccessPoint>) estimator);
-    }
-
-    @Override
-    public void onEstimateNextIteration(final RobustRssiRadioSourceEstimator<WifiAccessPoint, Point2D> estimator,
-                                        final int iteration) {
-        estimateNextIteration++;
-        checkLocked((MSACRobustRssiRadioSourceEstimator2D<WifiAccessPoint>) estimator);
-    }
-
-    @Override
-    public void onEstimateProgressChange(final RobustRssiRadioSourceEstimator<WifiAccessPoint, Point2D> estimator,
-                                         final float progress) {
-        estimateProgressChange++;
-        checkLocked((MSACRobustRssiRadioSourceEstimator2D<WifiAccessPoint>) estimator);
     }
 
     private void reset() {

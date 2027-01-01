@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class RangingFingerprintTest {
 
     @Test
-    void testConstructor() {
+    void constructor_whenCalled_setsExpectedValues() {
         var fingerprint = new RangingFingerprint<>();
 
         // check
@@ -45,7 +45,7 @@ class RangingFingerprintTest {
     }
 
     @Test
-    void testSerializeDeserialize() throws IOException, ClassNotFoundException {
+    void serialize_whenDeserialized_returnsEqualInstance() throws IOException, ClassNotFoundException {
         final var readings = new ArrayList<RangingReading<RadioSource>>();
         final var fingerprint1 = new RangingFingerprint<>(readings);
 

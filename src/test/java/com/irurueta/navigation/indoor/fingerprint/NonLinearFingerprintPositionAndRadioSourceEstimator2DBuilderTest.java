@@ -77,7 +77,7 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator2DBuilderTest {
      * arguments.
      */
     @Test
-    void testBuildWithoutValues() {
+    void build_whenNoParameters_usesDefaultValues() {
         assertSameState(new NonLinearFingerprintPositionAndRadioSourceEstimator2D(),
                 NonLinearFingerprintPositionAndRadioSourceEstimator2D.builder().build());
     }
@@ -86,7 +86,7 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator2DBuilderTest {
      * Checks that every builder method reaches its getter.
      */
     @Test
-    void testBuildWithAllValues() {
+    void build_whenAllParametersSet_estimatorHasThoseValues() {
         final var defaults = new NonLinearFingerprintPositionAndRadioSourceEstimator2D();
         final var locatedFingerprints = locatedFingerprints2D();
         final var fingerprint = fingerprint2D();
@@ -138,7 +138,8 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator2DBuilderTest {
      * Checks that the order in which the builder methods are called does not change the result.
      */
     @Test
-    void testBuildInAnyOrder() throws LockedException, NotReadyException, FingerprintEstimationException {
+    void build_whenParametersSetInAnyOrder_createsEquivalentEstimators()
+            throws LockedException, NotReadyException, FingerprintEstimationException {
         final var defaults = new NonLinearFingerprintPositionAndRadioSourceEstimator2D();
         final var locatedFingerprints = locatedFingerprints2D();
         final var fingerprint = fingerprint2D();
@@ -180,7 +181,7 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator2DBuilderTest {
      * Checks that each call to build returns a new estimator with the same values.
      */
     @Test
-    void testBuildReturnsNewInstances() {
+    void build_whenCalledTwice_returnsNewInstances() {
         final var builder = NonLinearFingerprintPositionAndRadioSourceEstimator2D.builder()
                 .locatedFingerprints(locatedFingerprints2D())
                 .fingerprint(fingerprint2D());
@@ -196,7 +197,7 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator2DBuilderTest {
      * Checks that the last value provided to a method is used.
      */
     @Test
-    void testBuildWhenValueIsSetTwice() {
+    void builder_whenParameterSetTwice_usesLastValue() {
         final var estimator = NonLinearFingerprintPositionAndRadioSourceEstimator2D.builder()
                 .pathLossExponent(PATH_LOSS_EXPONENT)
                 .pathLossExponent(FALLBACK_STANDARD_DEVIATION)
@@ -209,7 +210,7 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator2DBuilderTest {
      * Checks that null values accepted by the setters are accepted by the builder.
      */
     @Test
-    void testBuildWithNullOptionalValues() {
+    void build_whenOptionalParametersAreNull_estimatorHasNullValues() {
         final var estimator = NonLinearFingerprintPositionAndRadioSourceEstimator2D.builder()
                 .initialPosition(null)
                 .initialLocatedSources(null)
@@ -225,7 +226,7 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator2DBuilderTest {
      * Checks that null located fingerprints or fingerprint are rejected when building.
      */
     @Test
-    void testBuildWithInvalidInputs() {
+    void build_whenInvalidInputs_throwsException() {
         final var builder1 = NonLinearFingerprintPositionAndRadioSourceEstimator2D.builder()
                 .locatedFingerprints(null);
         assertThrows(IllegalArgumentException.class, builder1::build);
@@ -238,7 +239,7 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator2DBuilderTest {
      * Checks that invalid values of validated settings are rejected when building.
      */
     @Test
-    void testBuildWithInvalidSettings() {
+    void build_whenInvalidSettings_throwsException() {
         final var builder1 = NonLinearFingerprintPositionAndRadioSourceEstimator2D.builder()
                 .minMaxNearestFingerprints(0, MAX_NEAREST);
         assertThrows(IllegalArgumentException.class, builder1::build);
@@ -257,7 +258,8 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator2DBuilderTest {
      * Checks that a built estimator estimates the position and the radio sources.
      */
     @Test
-    void testBuiltEstimatorEstimates() throws LockedException, NotReadyException, FingerprintEstimationException {
+    void build_whenEstimatorBuilt_estimatesPositionAndSources()
+            throws LockedException, NotReadyException, FingerprintEstimationException {
         final var listener = listener();
         final var estimator = NonLinearFingerprintPositionAndRadioSourceEstimator2D.builder()
                 .locatedFingerprints(locatedFingerprints2D())

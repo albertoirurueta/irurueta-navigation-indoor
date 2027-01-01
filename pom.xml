@@ -116,6 +116,8 @@
     <sonar.projectKey>albertoirurueta_irurueta-navigation-indoor</sonar.projectKey>
     <sonar.host.url>https://sonarcloud.io</sonar.host.url>
     <sonar.coverage.jacoco.xmlReportPaths>target/site/jacoco/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
+    <!-- set -Dquality.skip=true to skip the Checkstyle checks at verify phase -->
+    <quality.skip>false</quality.skip>
   </properties>
 
   <profiles>
@@ -218,6 +220,45 @@
         <groupId>com.github.spotbugs</groupId>
         <artifactId>spotbugs-maven-plugin</artifactId>
         <version>4.9.6.0</version>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-checkstyle-plugin</artifactId>
+        <version>3.6.0</version>
+        <configuration>
+          <configLocation>checkstyle.xml</configLocation>
+        </configuration>
+        <executions>
+          <execution>
+            <id>quality-checkstyle</id>
+            <phase>verify</phase>
+            <goals>
+              <goal>check</goal>
+            </goals>
+            <configuration>
+              <skip>${quality.skip}</skip>
+              <failOnViolation>true</failOnViolation>
+            </configuration>
+          </execution>
+          <execution>
+            <!-- test sources only, with their own rule set: member ordering and test method naming -->
+            <id>quality-checkstyle-test</id>
+            <phase>verify</phase>
+            <goals>
+              <goal>check</goal>
+            </goals>
+            <configuration>
+              <skip>${quality.skip}</skip>
+              <failOnViolation>true</failOnViolation>
+              <configLocation>checkstyle-test.xml</configLocation>
+              <sourceDirectories>
+                <sourceDirectory>${project.basedir}/src/test/java</sourceDirectory>
+              </sourceDirectories>
+              <includeTestSourceDirectory>false</includeTestSourceDirectory>
+              <outputFile>${project.build.directory}/checkstyle-test-result.xml</outputFile>
+            </configuration>
+          </execution>
+        </executions>
       </plugin>
       <!-- maven site -->
       <plugin>

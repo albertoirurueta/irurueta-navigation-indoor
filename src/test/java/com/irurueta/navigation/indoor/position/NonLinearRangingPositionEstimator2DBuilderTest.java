@@ -64,7 +64,7 @@ class NonLinearRangingPositionEstimator2DBuilderTest {
      * Checks that a builder without values creates the same estimator as the constructor without arguments.
      */
     @Test
-    void testBuildWithoutValues() {
+    void build_whenNoParameters_usesDefaultValues() {
         assertSameState(new NonLinearRangingPositionEstimator2D(),
                 NonLinearRangingPositionEstimator2D.builder().build());
     }
@@ -75,7 +75,7 @@ class NonLinearRangingPositionEstimator2DBuilderTest {
      * @throws AlgebraException if covariance cannot be created.
      */
     @Test
-    void testBuildWithAllValues() throws AlgebraException {
+    void build_whenAllParametersSet_estimatorHasThoseValues() throws AlgebraException {
         final var sources = sources();
         final var fingerprint = fingerprint();
         final var listener = listener();
@@ -105,7 +105,7 @@ class NonLinearRangingPositionEstimator2DBuilderTest {
      * @throws AlgebraException if covariance cannot be created.
      */
     @Test
-    void testBuildWithInvalidValues() throws AlgebraException {
+    void build_whenInvalidValues_throwsException() throws AlgebraException {
         final var minSources = new NonLinearRangingPositionEstimator2D().getMinRequiredSources();
         final var tooFew = sources().subList(0, minSources - 1);
 
@@ -124,7 +124,7 @@ class NonLinearRangingPositionEstimator2DBuilderTest {
      * @throws LockedException  never happens.
      */
     @Test
-    void testBuildInAnyOrder() throws AlgebraException, LockedException {
+    void build_whenParametersSetInAnyOrder_buildsEquivalentEstimator() throws AlgebraException, LockedException {
         final var sources = sources();
         final var fingerprint = fingerprint();
         final var listener = listener();
@@ -160,7 +160,7 @@ class NonLinearRangingPositionEstimator2DBuilderTest {
      * @throws AlgebraException if covariance cannot be created.
      */
     @Test
-    void testBuildAppliesFallbackStandardDeviationToInputs() throws AlgebraException {
+    void build_whenFallbackStandardDeviationSet_appliesItToAllDistances() throws AlgebraException {
         final var estimator = NonLinearRangingPositionEstimator2D.builder()
                 .sources(sources())
                 .fingerprint(fingerprint())
@@ -176,7 +176,7 @@ class NonLinearRangingPositionEstimator2DBuilderTest {
      * Checks that every call to build returns a new instance.
      */
     @Test
-    void testBuildReturnsNewInstances() {
+    void build_whenCalledTwice_returnsNewInstances() {
         final var builder = NonLinearRangingPositionEstimator2D.builder();
 
         assertNotSame(builder.build(), builder.build());
@@ -191,7 +191,7 @@ class NonLinearRangingPositionEstimator2DBuilderTest {
      * @throws PositionEstimationException if estimation fails.
      */
     @Test
-    void testBuiltEstimatorEstimates() throws AlgebraException, LockedException, NotReadyException,
+    void estimate_whenBuiltWithBuilder_estimatesPosition() throws AlgebraException, LockedException, NotReadyException,
             PositionEstimationException {
         final var listener = listener();
         final var estimator = NonLinearRangingPositionEstimator2D.builder()

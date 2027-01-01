@@ -52,7 +52,7 @@ class ReadingSorterTest {
     private static final double MAX_RSSI = -50;
 
     @Test
-    void testConstructor() {
+    void constructor_whenCalled_setsExpectedValues() {
         final var randomizer = new UniformRandomizer();
         final var numSources = randomizer.nextInt(MIN_SOURCES, MAX_SOURCES);
         final var numReadings = randomizer.nextInt(MIN_READINGS, MAX_READINGS);
@@ -68,13 +68,13 @@ class ReadingSorterTest {
         final var readingsQualityScores = new double[numReadings];
         for (var i = 0; i < numReadings; i++) {
             final var rssi = randomizer.nextDouble(MIN_RSSI, MAX_RSSI);
-            readings.add(new RssiReading<>(sources.get(0), rssi));
+            readings.add(new RssiReading<>(sources.getFirst(), rssi));
         }
 
         final var fingerprint = new RssiFingerprint<WifiAccessPoint, RssiReading<WifiAccessPoint>>();
         fingerprint.setReadings(readings);
 
-        var sorter = new ReadingSorter<>(sources, fingerprint, sourceQualityScores, readingsQualityScores);
+        final var sorter = new ReadingSorter<>(sources, fingerprint, sourceQualityScores, readingsQualityScores);
 
         assertSame(sources, sorter.getSources());
         assertSame(fingerprint, sorter.getFingerprint());
@@ -90,7 +90,7 @@ class ReadingSorterTest {
     }
 
     @Test
-    void testSortSameSourceRangingReadingsDifferentQualityScores() {
+    void sort_whenSingleSourceRangingReadingsAndDifferentScores_sortsReadingsByScore() {
         final var randomizer = new UniformRandomizer();
         final var numSources = 1;
         final var numReadings = randomizer.nextInt(MIN_READINGS, MAX_READINGS);
@@ -129,14 +129,14 @@ class ReadingSorterTest {
 
         var previousQuality = Double.MAX_VALUE;
         for (var j = 0; j < numReadings; j++) {
-            final var readingWithQualityScore = result.get(0).readingsWithQualityScores.get(j);
+            final var readingWithQualityScore = result.getFirst().readingsWithQualityScores.get(j);
             assertTrue(previousQuality >= readingWithQualityScore.qualityScore);
             previousQuality = readingWithQualityScore.qualityScore;
         }
     }
 
     @Test
-    void testSortSameSourceRangingAndRssiReadingsDifferentQualityScores() {
+    void sort_whenSingleSourceRangingAndRssiReadingsAndDifferentScores_sortsReadingsByScore() {
         final var randomizer = new UniformRandomizer();
         final var numSources = 1;
         final var numReadings = randomizer.nextInt(MIN_READINGS, MAX_READINGS);
@@ -177,14 +177,14 @@ class ReadingSorterTest {
 
         var previousQuality = Double.MAX_VALUE;
         for (var j = 0; j < numReadings; j++) {
-            final var readingWithQualityScore = result.get(0).readingsWithQualityScores.get(j);
+            final var readingWithQualityScore = result.getFirst().readingsWithQualityScores.get(j);
             assertTrue(previousQuality >= readingWithQualityScore.qualityScore);
             previousQuality = readingWithQualityScore.qualityScore;
         }
     }
 
     @Test
-    void testSortSameSourceRssiReadingsDifferentQualityScores() {
+    void sort_whenSingleSourceRssiReadingsAndDifferentScores_sortsReadingsByScore() {
         final var randomizer = new UniformRandomizer();
         final var numSources = 1;
         final var numReadings = randomizer.nextInt(MIN_READINGS, MAX_READINGS);
@@ -223,14 +223,14 @@ class ReadingSorterTest {
 
         var previousQuality = Double.MAX_VALUE;
         for (var j = 0; j < numReadings; j++) {
-            final var readingWithQualityScore = result.get(0).readingsWithQualityScores.get(j);
+            final var readingWithQualityScore = result.getFirst().readingsWithQualityScores.get(j);
             assertTrue(previousQuality >= readingWithQualityScore.qualityScore);
             previousQuality = readingWithQualityScore.qualityScore;
         }
     }
 
     @Test
-    void testSortSameSourceMixedReadingsDifferentQualityScores() {
+    void sort_whenSingleSourceMixedReadingsAndDifferentScores_sortsByTypeAndScore() {
         final var randomizer = new UniformRandomizer();
         final var numSources = 1;
         final var numReadings = randomizer.nextInt(MIN_READINGS, MAX_READINGS);
@@ -277,7 +277,7 @@ class ReadingSorterTest {
         var previousQuality = Double.MAX_VALUE;
         var previousType = ReadingType.RANGING_READING;
         for (k = 0; k < 3 * numReadings; k++) {
-            final var readingWithQualityScore = result.get(0).readingsWithQualityScores.get(k);
+            final var readingWithQualityScore = result.getFirst().readingsWithQualityScores.get(k);
 
             final var type = readingWithQualityScore.reading.getType();
             if (type != previousType) {
@@ -300,7 +300,7 @@ class ReadingSorterTest {
     }
 
     @Test
-    void testSortSameSourceRangingReadingsSameQualityScores() {
+    void sort_whenSingleSourceRangingReadingsAndSameScores_keepsReadingOrder() {
         final var randomizer = new UniformRandomizer();
         final var numSources = 1;
         final var numReadings = randomizer.nextInt(MIN_READINGS, MAX_READINGS);
@@ -340,13 +340,13 @@ class ReadingSorterTest {
         assertEquals(1, result.size());
 
         for (var j = 0; j < numReadings; j++) {
-            final var readingWithQualityScore = result.get(0).readingsWithQualityScores.get(j);
+            final var readingWithQualityScore = result.getFirst().readingsWithQualityScores.get(j);
             assertSame(readingWithQualityScore.reading, readings.get(j));
         }
     }
 
     @Test
-    void testSortSameSourceRangingAndRssiReadingsSameQualityScores() {
+    void sort_whenSingleSourceRangingAndRssiReadingsAndSameScores_keepsReadingOrder() {
         final var randomizer = new UniformRandomizer();
         final var numSources = 1;
         final var numReadings = randomizer.nextInt(MIN_READINGS, MAX_READINGS);
@@ -388,13 +388,13 @@ class ReadingSorterTest {
         assertEquals(1, result.size());
 
         for (var j = 0; j < numReadings; j++) {
-            final var readingWithQualityScore = result.get(0).readingsWithQualityScores.get(j);
+            final var readingWithQualityScore = result.getFirst().readingsWithQualityScores.get(j);
             assertSame(readingWithQualityScore.reading, readings.get(j));
         }
     }
 
     @Test
-    void testSortSameSourceRssiReadingsSameQualityScores() {
+    void sort_whenSingleSourceRssiReadingsAndSameScores_keepsReadingOrder() {
         final var randomizer = new UniformRandomizer();
         final var numSources = 1;
         final var numReadings = randomizer.nextInt(MIN_READINGS, MAX_READINGS);
@@ -434,13 +434,13 @@ class ReadingSorterTest {
         assertEquals(1, result.size());
 
         for (var j = 0; j < numReadings; j++) {
-            final var readingWithQualityScore = result.get(0).readingsWithQualityScores.get(j);
+            final var readingWithQualityScore = result.getFirst().readingsWithQualityScores.get(j);
             assertSame(readingWithQualityScore.reading, readings.get(j));
         }
     }
 
     @Test
-    void testSortSameSourceMixedReadingsSameQualityScores() {
+    void sort_whenSingleSourceMixedReadingsAndSameScores_sortsByType() {
         final var randomizer = new UniformRandomizer();
         final var numSources = 1;
         final var numReadings = randomizer.nextInt(MIN_READINGS, MAX_READINGS);
@@ -488,7 +488,7 @@ class ReadingSorterTest {
 
         var previousType = ReadingType.RANGING_READING;
         for (k = 0; k < 3 * numReadings; k++) {
-            final var readingWithQualityScore = result.get(0).readingsWithQualityScores.get(k);
+            final var readingWithQualityScore = result.getFirst().readingsWithQualityScores.get(k);
 
             final var type = readingWithQualityScore.reading.getType();
             if (type != previousType) {
@@ -509,7 +509,7 @@ class ReadingSorterTest {
     }
 
     @Test
-    void testSortMultipleSourcesRangingReadingsDifferentSourceQualityScoresDifferentReadingQualityScores() {
+    void sort_whenRangingReadingsWithDifferentSourceAndDifferentReadingScores_sortsSourcesAndReadings() {
         final var randomizer = new UniformRandomizer();
         final var numSources = randomizer.nextInt(MIN_SOURCES, MAX_SOURCES);
         final var numReadings = randomizer.nextInt(MIN_READINGS, MAX_READINGS);
@@ -562,7 +562,7 @@ class ReadingSorterTest {
     }
 
     @Test
-    void testSortMultipleSourcesRangingAndRssiReadingsDifferentSourceQualityScoresDifferentReadingQualityScores() {
+    void sort_whenRangingAndRssiReadingsWithDifferentSourceAndDifferentReadingScores_sortsSourcesAndReadings() {
         final var randomizer = new UniformRandomizer();
         final var numSources = randomizer.nextInt(MIN_SOURCES, MAX_SOURCES);
         final var numReadings = randomizer.nextInt(MIN_READINGS, MAX_READINGS);
@@ -617,7 +617,7 @@ class ReadingSorterTest {
     }
 
     @Test
-    void testSortMultipleSourcesRssiReadingsDifferentSourceQualityScoresDifferentReadingQualityScores() {
+    void sort_whenRssiReadingsWithDifferentSourceAndDifferentReadingScores_sortsSourcesAndReadings() {
         final var randomizer = new UniformRandomizer();
         final var numSources = randomizer.nextInt(MIN_SOURCES, MAX_SOURCES);
         final var numReadings = randomizer.nextInt(MIN_READINGS, MAX_READINGS);
@@ -670,7 +670,7 @@ class ReadingSorterTest {
     }
 
     @Test
-    void testSortMultipleSourcesMixedReadingsDifferentSourceQualityScoresDifferentReadingQualityScores() {
+    void sort_whenMixedReadingsWithDifferentSourceAndDifferentReadingScores_sortsBySourceTypeAndScore() {
         final var randomizer = new UniformRandomizer();
         final var numSources = randomizer.nextInt(MIN_SOURCES, MAX_SOURCES);
         final var numReadings = randomizer.nextInt(MIN_READINGS, MAX_READINGS);
@@ -747,7 +747,7 @@ class ReadingSorterTest {
     }
 
     @Test
-    void testSortMultipleSourcesRangingReadingsDifferentSourceQualityScoresSameReadingQualityScores() {
+    void sort_whenRangingReadingsWithDifferentSourceAndSameReadingScores_sortsSources() {
         final var randomizer = new UniformRandomizer();
         final var numSources = randomizer.nextInt(MIN_SOURCES, MAX_SOURCES);
         final var numReadings = randomizer.nextInt(MIN_READINGS, MAX_READINGS);
@@ -799,7 +799,7 @@ class ReadingSorterTest {
     }
 
     @Test
-    void testSortMultipleSourcesRangingAndRssiReadingsDifferentSourceQualityScoresSameReadingQualityScores() {
+    void sort_whenRangingAndRssiReadingsWithDifferentSourceAndSameReadingScores_sortsSources() {
         final var randomizer = new UniformRandomizer();
         final var numSources = randomizer.nextInt(MIN_SOURCES, MAX_SOURCES);
         final var numReadings = randomizer.nextInt(MIN_READINGS, MAX_READINGS);
@@ -853,7 +853,7 @@ class ReadingSorterTest {
     }
 
     @Test
-    void testSortMultipleSourcesRssiReadingsDifferentSourceQualityScoresSameReadingQualityScores() {
+    void sort_whenRssiReadingsWithDifferentSourceAndSameReadingScores_sortsSources() {
         final var randomizer = new UniformRandomizer();
         final var numSources = randomizer.nextInt(MIN_SOURCES, MAX_SOURCES);
         final var numReadings = randomizer.nextInt(MIN_READINGS, MAX_READINGS);
@@ -879,7 +879,7 @@ class ReadingSorterTest {
             }
         }
 
-        var fingerprint = new RssiFingerprint<WifiAccessPoint, RssiReading<WifiAccessPoint>>();
+        final var fingerprint = new RssiFingerprint<WifiAccessPoint, RssiReading<WifiAccessPoint>>();
         fingerprint.setReadings(readings);
 
         final var sorter = new ReadingSorter<>(sources, fingerprint, sourceQualityScores, readingsQualityScores);
@@ -905,7 +905,7 @@ class ReadingSorterTest {
     }
 
     @Test
-    void testSortMultipleSourcesMixedReadingsDifferentSourceQualityScoresSameReadingQualityScores() {
+    void sort_whenMixedReadingsWithDifferentSourceAndSameReadingScores_sortsBySourceAndType() {
         final var randomizer = new UniformRandomizer();
         final var numSources = randomizer.nextInt(MIN_SOURCES, MAX_SOURCES);
         final var numReadings = randomizer.nextInt(MIN_READINGS, MAX_READINGS);
@@ -980,7 +980,7 @@ class ReadingSorterTest {
     }
 
     @Test
-    void testSortMultipleSourcesRangingReadingsSameSourceQualityScoresDifferentReadingQualityScores() {
+    void sort_whenRangingReadingsWithSameSourceAndDifferentReadingScores_sortsReadings() {
         final var randomizer = new UniformRandomizer();
         final var numSources = randomizer.nextInt(MIN_SOURCES, MAX_SOURCES);
         final var numReadings = randomizer.nextInt(MIN_READINGS, MAX_READINGS);
@@ -1033,7 +1033,7 @@ class ReadingSorterTest {
     }
 
     @Test
-    void testSortMultipleSourcesRangingAndRssiReadingsSameSourceQualityScoresDifferentReadingQualityScores() {
+    void sort_whenRangingAndRssiReadingsWithSameSourceAndDifferentReadingScores_sortsReadings() {
         final var randomizer = new UniformRandomizer();
         final var numSources = randomizer.nextInt(MIN_SOURCES, MAX_SOURCES);
         final var numReadings = randomizer.nextInt(MIN_READINGS, MAX_READINGS);
@@ -1088,7 +1088,7 @@ class ReadingSorterTest {
     }
 
     @Test
-    void testSortMultipleSourcesRssiReadingsSameSourceQualityScoresDifferentReadingQualityScores() {
+    void sort_whenRssiReadingsWithSameSourceAndDifferentReadingScores_sortsReadings() {
         final var randomizer = new UniformRandomizer();
         final var numSources = randomizer.nextInt(MIN_SOURCES, MAX_SOURCES);
         final var numReadings = randomizer.nextInt(MIN_READINGS, MAX_READINGS);
@@ -1141,7 +1141,7 @@ class ReadingSorterTest {
     }
 
     @Test
-    void testSortMultipleSourcesMixedReadingsSameSourceQualityScoresDifferentReadingQualityScores() {
+    void sort_whenMixedReadingsWithSameSourceAndDifferentReadingScores_sortsByTypeAndScore() {
         final var randomizer = new UniformRandomizer();
         final var numSources = randomizer.nextInt(MIN_SOURCES, MAX_SOURCES);
         final var numReadings = randomizer.nextInt(MIN_READINGS, MAX_READINGS);
@@ -1218,7 +1218,7 @@ class ReadingSorterTest {
     }
 
     @Test
-    void testSortMultipleSourcesRangingReadingsSameSourceQualityScoresSameReadingQualityScores() {
+    void sort_whenRangingReadingsWithSameSourceAndSameReadingScores_keepsSourceOrder() {
         final var randomizer = new UniformRandomizer();
         final var numSources = randomizer.nextInt(MIN_SOURCES, MAX_SOURCES);
         final var numReadings = randomizer.nextInt(MIN_READINGS, MAX_READINGS);
@@ -1270,7 +1270,7 @@ class ReadingSorterTest {
     }
 
     @Test
-    void testSortMultipleSourcesRangingAndRssiReadingsSameSourceQualityScoresSameReadingQualityScores() {
+    void sort_whenRangingAndRssiReadingsWithSameSourceAndSameReadingScores_keepsSourceOrder() {
         final var randomizer = new UniformRandomizer();
         final var numSources = randomizer.nextInt(MIN_SOURCES, MAX_SOURCES);
         final var numReadings = randomizer.nextInt(MIN_READINGS, MAX_READINGS);
@@ -1324,7 +1324,7 @@ class ReadingSorterTest {
     }
 
     @Test
-    void testSortMultipleSourcesRssiReadingsSameSourceQualityScoresSameReadingQualityScores() {
+    void sort_whenRssiReadingsWithSameSourceAndSameReadingScores_keepsSourceOrder() {
         final var randomizer = new UniformRandomizer();
         final var numSources = randomizer.nextInt(MIN_SOURCES, MAX_SOURCES);
         final var numReadings = randomizer.nextInt(MIN_READINGS, MAX_READINGS);
@@ -1376,7 +1376,7 @@ class ReadingSorterTest {
     }
 
     @Test
-    void testSortMultipleSourcesMixedReadingsSameSourceQualityScoresSameReadingQualityScores() {
+    void sort_whenMixedReadingsWithSameSourceAndSameReadingScores_sortsByType() {
         final var randomizer = new UniformRandomizer();
         final var numSources = randomizer.nextInt(MIN_SOURCES, MAX_SOURCES);
         final var numReadings = randomizer.nextInt(MIN_READINGS, MAX_READINGS);

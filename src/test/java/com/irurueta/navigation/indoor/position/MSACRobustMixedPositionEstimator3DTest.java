@@ -92,8 +92,32 @@ class MSACRobustMixedPositionEstimator3DTest implements RobustMixedPositionEstim
     private int estimateNextIteration;
     private int estimateProgressChange;
 
+    @Override
+    public void onEstimateStart(final RobustMixedPositionEstimator<Point3D> estimator) {
+        estimateStart++;
+        checkLocked((MSACRobustMixedPositionEstimator3D) estimator);
+    }
+
+    @Override
+    public void onEstimateEnd(final RobustMixedPositionEstimator<Point3D> estimator) {
+        estimateEnd++;
+        checkLocked((MSACRobustMixedPositionEstimator3D) estimator);
+    }
+
+    @Override
+    public void onEstimateNextIteration(final RobustMixedPositionEstimator<Point3D> estimator, final int iteration) {
+        estimateNextIteration++;
+        checkLocked((MSACRobustMixedPositionEstimator3D) estimator);
+    }
+
+    @Override
+    public void onEstimateProgressChange(final RobustMixedPositionEstimator<Point3D> estimator, final float progress) {
+        estimateProgressChange++;
+        checkLocked((MSACRobustMixedPositionEstimator3D) estimator);
+    }
+
     @Test
-    void testConstructor() {
+    void constructor_whenCalled_setsExpectedValues() {
         // empty constructor
         var estimator = new MSACRobustMixedPositionEstimator3D();
 
@@ -266,7 +290,7 @@ class MSACRobustMixedPositionEstimator3DTest implements RobustMixedPositionEstim
     }
 
     @Test
-    void testGetSetThreshold() throws LockedException {
+    void setThreshold_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new MSACRobustMixedPositionEstimator3D();
 
         // check default value
@@ -283,7 +307,7 @@ class MSACRobustMixedPositionEstimator3DTest implements RobustMixedPositionEstim
     }
 
     @Test
-    void testGetSetSources() throws LockedException {
+    void setSources_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new MSACRobustMixedPositionEstimator3D();
 
         // check default value
@@ -307,7 +331,7 @@ class MSACRobustMixedPositionEstimator3DTest implements RobustMixedPositionEstim
     }
 
     @Test
-    void testGetSetFingerprint() throws LockedException {
+    void setFingerprint_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new MSACRobustMixedPositionEstimator3D();
 
         // check default value
@@ -325,7 +349,7 @@ class MSACRobustMixedPositionEstimator3DTest implements RobustMixedPositionEstim
     }
 
     @Test
-    void testGetSetListener() throws LockedException {
+    void setListener_whenValid_getListenerReturnsSameValue() throws LockedException {
         final var estimator = new MSACRobustMixedPositionEstimator3D();
 
         // check default value
@@ -339,7 +363,7 @@ class MSACRobustMixedPositionEstimator3DTest implements RobustMixedPositionEstim
     }
 
     @Test
-    void testGetSetInitialPosition() throws LockedException {
+    void setInitialPosition_whenValid_getInitialPositionReturnsSameValue() throws LockedException {
         final var estimator = new MSACRobustMixedPositionEstimator3D();
 
         // check default value
@@ -354,7 +378,8 @@ class MSACRobustMixedPositionEstimator3DTest implements RobustMixedPositionEstim
     }
 
     @Test
-    void testIsSetRadioSourcePositionCovarianceUsed() throws LockedException {
+    void setRadioSourcePositionCovarianceUsed_whenValid_isRadioSourcePositionCovarianceUsedReturnsSameValue()
+            throws LockedException {
         final var estimator = new MSACRobustMixedPositionEstimator3D();
 
         // check default value
@@ -368,7 +393,8 @@ class MSACRobustMixedPositionEstimator3DTest implements RobustMixedPositionEstim
     }
 
     @Test
-    void testGetSetFallbackDistanceStandardDeviation() throws LockedException {
+    void setFallbackDistanceStandardDeviation_whenValid_getFallbackDistanceStandardDeviationReturnsSameValue()
+            throws LockedException {
         final var estimator = new MSACRobustMixedPositionEstimator3D();
 
         // check default value
@@ -383,7 +409,7 @@ class MSACRobustMixedPositionEstimator3DTest implements RobustMixedPositionEstim
     }
 
     @Test
-    void testGetSetProgressDelta() throws LockedException {
+    void setProgressDelta_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new MSACRobustMixedPositionEstimator3D();
 
         // check default value
@@ -400,7 +426,7 @@ class MSACRobustMixedPositionEstimator3DTest implements RobustMixedPositionEstim
     }
 
     @Test
-    void testGetSetConfidence() throws LockedException {
+    void setConfidence_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new MSACRobustMixedPositionEstimator3D();
 
         // check default value
@@ -418,7 +444,7 @@ class MSACRobustMixedPositionEstimator3DTest implements RobustMixedPositionEstim
     }
 
     @Test
-    void testGetSetMaxIterations() throws LockedException {
+    void setMaxIterations_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new MSACRobustMixedPositionEstimator3D();
 
         // check default value
@@ -435,7 +461,7 @@ class MSACRobustMixedPositionEstimator3DTest implements RobustMixedPositionEstim
     }
 
     @Test
-    void testIsSetResultRefined() throws LockedException {
+    void setResultRefined_whenValid_isResultRefinedReturnsSameValue() throws LockedException {
         final var estimator = new MSACRobustMixedPositionEstimator3D();
 
         // check default value
@@ -449,7 +475,7 @@ class MSACRobustMixedPositionEstimator3DTest implements RobustMixedPositionEstim
     }
 
     @Test
-    void testIsSetCovarianceKept() throws LockedException {
+    void setCovarianceKept_whenValid_isCovarianceKeptReturnsSameValue() throws LockedException {
         final var estimator = new MSACRobustMixedPositionEstimator3D();
 
         // check default value
@@ -463,7 +489,7 @@ class MSACRobustMixedPositionEstimator3DTest implements RobustMixedPositionEstim
     }
 
     @Test
-    void testIsSetLinearSolverUsed() throws LockedException {
+    void setLinearSolverUsed_whenValid_isLinearSolverUsedReturnsSameValue() throws LockedException {
         final var estimator = new MSACRobustMixedPositionEstimator3D();
 
         // check default value
@@ -477,7 +503,8 @@ class MSACRobustMixedPositionEstimator3DTest implements RobustMixedPositionEstim
     }
 
     @Test
-    void testIsSetHomogeneousLinearSolverUsed() throws LockedException {
+    void setHomogeneousLinearSolverUsed_whenValid_isHomogeneousLinearSolverUsedReturnsSameValue()
+            throws LockedException {
         final var estimator = new MSACRobustMixedPositionEstimator3D();
 
         // check default value
@@ -491,7 +518,7 @@ class MSACRobustMixedPositionEstimator3DTest implements RobustMixedPositionEstim
     }
 
     @Test
-    void testIsSetPreliminarySolutionRefined() throws LockedException {
+    void setPreliminarySolutionRefined_whenValid_isPreliminarySolutionRefinedReturnsSameValue() throws LockedException {
         final var estimator = new MSACRobustMixedPositionEstimator3D();
 
         // check default value
@@ -505,7 +532,7 @@ class MSACRobustMixedPositionEstimator3DTest implements RobustMixedPositionEstim
     }
 
     @Test
-    void testGetSetSourceQualityScores() throws LockedException {
+    void setSourceQualityScores_whenNotSupported_ignoresValue() throws LockedException {
         final var estimator = new MSACRobustMixedPositionEstimator3D();
 
         // check default value
@@ -520,7 +547,7 @@ class MSACRobustMixedPositionEstimator3DTest implements RobustMixedPositionEstim
     }
 
     @Test
-    void testGetSetFingerprintReadingsQualityScores() throws LockedException {
+    void setFingerprintReadingsQualityScores_whenNotSupported_ignoresValue() throws LockedException {
         final var estimator = new MSACRobustMixedPositionEstimator3D();
 
         // check default value
@@ -535,7 +562,7 @@ class MSACRobustMixedPositionEstimator3DTest implements RobustMixedPositionEstim
     }
 
     @Test
-    void testGetSetEvenlyDistributeReadings() throws LockedException {
+    void setEvenlyDistributeReadings_whenValid_getEvenlyDistributeReadingsReturnsSameValue() throws LockedException {
         final var estimator = new MSACRobustMixedPositionEstimator3D();
 
         // check default value
@@ -549,7 +576,7 @@ class MSACRobustMixedPositionEstimator3DTest implements RobustMixedPositionEstim
     }
 
     @Test
-    void testGetSetPreliminarySubsetSize() throws LockedException {
+    void setPreliminarySubsetSize_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = spy(new MSACRobustMixedPositionEstimator3D());
 
         // check default value
@@ -568,7 +595,8 @@ class MSACRobustMixedPositionEstimator3DTest implements RobustMixedPositionEstim
     }
 
     @Test
-    void testEstimate() throws LockedException, RobustEstimatorException, NotReadyException,
+    void estimate_whenOutlierError_estimatesPosition()
+            throws LockedException, RobustEstimatorException, NotReadyException,
             NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -691,7 +719,7 @@ class MSACRobustMixedPositionEstimator3DTest implements RobustMixedPositionEstim
             positionAccuracy = accuracy.getAverageAccuracy();
             positionAccuracyConfidence = accuracy.getConfidence();
 
-            var positionDistance = position.distanceTo(estimatedPosition);
+            final var positionDistance = position.distanceTo(estimatedPosition);
             if (positionDistance > ABSOLUTE_ERROR) {
                 continue;
             }
@@ -718,7 +746,8 @@ class MSACRobustMixedPositionEstimator3DTest implements RobustMixedPositionEstim
     }
 
     @Test
-    void testEstimateWithInlierError() throws LockedException, RobustEstimatorException, NotReadyException,
+    void estimate_whenInlierAndOutlierError_estimatesPosition()
+            throws LockedException, RobustEstimatorException, NotReadyException,
             NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -891,7 +920,7 @@ class MSACRobustMixedPositionEstimator3DTest implements RobustMixedPositionEstim
     }
 
     @Test
-    void testEstimateLinearSolverUsedHomogeneousAndPreliminaryRefined() throws LockedException,
+    void estimate_whenUsingHomogeneousLinearSolverWithPreliminaryRefinement_estimatesPosition() throws LockedException,
             RobustEstimatorException, NotReadyException, NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -1043,7 +1072,8 @@ class MSACRobustMixedPositionEstimator3DTest implements RobustMixedPositionEstim
     }
 
     @Test
-    void testEstimateLinearSolverUsedInhomogeneousPreliminaryRefined() throws LockedException, RobustEstimatorException,
+    void estimate_whenUsingInhomogeneousLinearSolverWithPreliminaryRefinement_estimatesPosition()
+            throws LockedException, RobustEstimatorException,
             NotReadyException, NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -1196,7 +1226,8 @@ class MSACRobustMixedPositionEstimator3DTest implements RobustMixedPositionEstim
     }
 
     @Test
-    void testEstimatePreliminaryNotRefined() throws LockedException, RobustEstimatorException, NotReadyException,
+    void estimate_whenUsingLinearSolverWithoutPreliminaryRefinement_estimatesPosition()
+            throws LockedException, RobustEstimatorException, NotReadyException,
             NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -1347,10 +1378,11 @@ class MSACRobustMixedPositionEstimator3DTest implements RobustMixedPositionEstim
     }
 
     @Test
-    void testEstimateLinearDisabled() throws LockedException, RobustEstimatorException, NotReadyException,
+    void estimate_whenLinearSolverDisabled_estimatesPosition()
+            throws LockedException, RobustEstimatorException, NotReadyException,
             NonSymmetricPositiveDefiniteMatrixException {
-        var randomizer = new UniformRandomizer();
-        var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
+        final var randomizer = new UniformRandomizer();
+        final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
 
         var numValidPosition = 0;
         var positionStd = 0.0;
@@ -1498,7 +1530,8 @@ class MSACRobustMixedPositionEstimator3DTest implements RobustMixedPositionEstim
     }
 
     @Test
-    void testEstimateLinearDisabledAndNotPreliminaryRefined() throws LockedException, RobustEstimatorException,
+    void estimate_whenLinearSolverDisabledWithoutPreliminaryRefinement_estimatesPosition()
+            throws LockedException, RobustEstimatorException,
             NotReadyException, NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -1649,7 +1682,8 @@ class MSACRobustMixedPositionEstimator3DTest implements RobustMixedPositionEstim
     }
 
     @Test
-    void testEstimateLinearDisabledWithInitialPosition() throws LockedException, RobustEstimatorException,
+    void estimate_whenLinearSolverDisabledWithInitialPosition_estimatesPosition()
+            throws LockedException, RobustEstimatorException,
             NotReadyException, NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -1801,7 +1835,8 @@ class MSACRobustMixedPositionEstimator3DTest implements RobustMixedPositionEstim
     }
 
     @Test
-    void testEstimateLargerPreliminarySubsetSize() throws LockedException, RobustEstimatorException, NotReadyException,
+    void estimate_whenLargerPreliminarySubsetSize_estimatesPosition()
+            throws LockedException, RobustEstimatorException, NotReadyException,
             NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -1949,30 +1984,6 @@ class MSACRobustMixedPositionEstimator3DTest implements RobustMixedPositionEstim
         // force NotReadyException
         final var estimator = new MSACRobustMixedPositionEstimator3D();
         assertThrows(NotReadyException.class, estimator::estimate);
-    }
-
-    @Override
-    public void onEstimateStart(final RobustMixedPositionEstimator<Point3D> estimator) {
-        estimateStart++;
-        checkLocked((MSACRobustMixedPositionEstimator3D) estimator);
-    }
-
-    @Override
-    public void onEstimateEnd(final RobustMixedPositionEstimator<Point3D> estimator) {
-        estimateEnd++;
-        checkLocked((MSACRobustMixedPositionEstimator3D) estimator);
-    }
-
-    @Override
-    public void onEstimateNextIteration(final RobustMixedPositionEstimator<Point3D> estimator, final int iteration) {
-        estimateNextIteration++;
-        checkLocked((MSACRobustMixedPositionEstimator3D) estimator);
-    }
-
-    @Override
-    public void onEstimateProgressChange(final RobustMixedPositionEstimator<Point3D> estimator, final float progress) {
-        estimateProgressChange++;
-        checkLocked((MSACRobustMixedPositionEstimator3D) estimator);
     }
 
     private void reset() {

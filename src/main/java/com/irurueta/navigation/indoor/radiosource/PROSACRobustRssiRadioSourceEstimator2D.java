@@ -256,7 +256,7 @@ public class PROSACRobustRssiRadioSourceEstimator2D<S extends RadioSource> exten
      * @throws LockedException if this solver is locked.
      */
     @Override
-    public void setComputeAndKeepInliersEnabled(boolean computeAndKeepInliers) throws LockedException {
+    public void setComputeAndKeepInliersEnabled(final boolean computeAndKeepInliers) throws LockedException {
         if (isLocked()) {
             throw new LockedException();
         }

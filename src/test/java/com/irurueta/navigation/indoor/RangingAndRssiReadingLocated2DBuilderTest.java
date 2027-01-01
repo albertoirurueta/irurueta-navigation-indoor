@@ -66,7 +66,7 @@ class RangingAndRssiReadingLocated2DBuilderTest {
      * Builds with required values only, which equals using the shortest constructor.
      */
     @Test
-    void testBuildWithRequiredValuesOnly() {
+    void build_whenOnlyMandatoryParameters_usesDefaultValues() {
         final var ap = new WifiAccessPoint("bssid", FREQUENCY);
         final var position = new InhomogeneousPoint2D();
 
@@ -91,7 +91,7 @@ class RangingAndRssiReadingLocated2DBuilderTest {
      * @throws AlgebraException never expected.
      */
     @Test
-    void testBuildWithAllValues() throws AlgebraException {
+    void build_whenAllParametersSet_objectHasThoseValues() throws AlgebraException {
         final var ap = new WifiAccessPoint("bssid", FREQUENCY);
         final var position = new InhomogeneousPoint2D();
         final var covariance = Matrix.identity(2, 2);
@@ -121,7 +121,7 @@ class RangingAndRssiReadingLocated2DBuilderTest {
      * @throws AlgebraException never expected.
      */
     @Test
-    void testBuildWhenMethodsCalledInReverseOrder() throws AlgebraException {
+    void builder_whenSettersCalledInReverseOrder_buildsExpectedValues() throws AlgebraException {
         final var ap = new WifiAccessPoint("bssid", FREQUENCY);
         final var position = new InhomogeneousPoint2D();
         final var covariance = Matrix.identity(2, 2);
@@ -149,7 +149,7 @@ class RangingAndRssiReadingLocated2DBuilderTest {
      * Each call to build returns a new instance.
      */
     @Test
-    void testBuildTwiceReturnsDifferentInstances() {
+    void build_whenCalledTwice_returnsDifferentInstances() {
         final var ap = new WifiAccessPoint("bssid", FREQUENCY);
         final var position = new InhomogeneousPoint2D();
 
@@ -164,7 +164,7 @@ class RangingAndRssiReadingLocated2DBuilderTest {
      * Build returns an instance of the exact class.
      */
     @Test
-    void testBuildReturnsExactClass() {
+    void build_whenCalled_returnsExactClass() {
         final var ap = new WifiAccessPoint("bssid", FREQUENCY);
         final var position = new InhomogeneousPoint2D();
 
@@ -177,7 +177,7 @@ class RangingAndRssiReadingLocated2DBuilderTest {
      * Invalid required values are rejected when building.
      */
     @Test
-    void testBuildWhenInvalidRequiredValues() {
+    void build_whenInvalidMandatoryValues_throwsException() {
         final var ap = new WifiAccessPoint("bssid", FREQUENCY);
         final var position = new InhomogeneousPoint2D();
 
@@ -195,7 +195,7 @@ class RangingAndRssiReadingLocated2DBuilderTest {
      * @throws AlgebraException never expected.
      */
     @Test
-    void testBuildWhenInvalidOptionalValues() throws AlgebraException {
+    void build_whenInvalidOptionalValues_throwsException() throws AlgebraException {
         final var ap = new WifiAccessPoint("bssid", FREQUENCY);
         final var position = new InhomogeneousPoint2D();
         final var wrongRows = new Matrix(3, 2);

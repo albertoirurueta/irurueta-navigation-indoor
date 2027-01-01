@@ -51,8 +51,18 @@ class NonLinearFingerprintPositionEstimator2DTest implements FingerprintPosition
 
     private static final int TIMES = 100;
 
+    @Override
+    public void onEstimateStart(final FingerprintPositionEstimator<Point2D> estimator) {
+        checkLocked((NonLinearFingerprintPositionEstimator2D) estimator);
+    }
+
+    @Override
+    public void onEstimateEnd(final FingerprintPositionEstimator<Point2D> estimator) {
+        checkLocked((NonLinearFingerprintPositionEstimator2D) estimator);
+    }
+
     @Test
-    void testCreate() {
+    void create_whenCalledWithOrWithoutType_returnsExpectedEstimator() {
         // test create empty
 
         // first order
@@ -104,7 +114,8 @@ class NonLinearFingerprintPositionEstimator2DTest implements FingerprintPosition
     }
 
     @Test
-    void testEstimateOrderComparison() throws LockedException, NotReadyException, FingerprintEstimationException {
+    void estimate_whenHigherOrderUsed_positionErrorIsNotLargerThanFirstOrder()
+            throws LockedException, NotReadyException, FingerprintEstimationException {
         var avgRssiErrorFirstOrder = 0.0;
         var avgRssiErrorSecondOrder = 0.0;
         var avgRssiErrorThirdOrder = 0.0;
@@ -253,16 +264,6 @@ class NonLinearFingerprintPositionEstimator2DTest implements FingerprintPosition
 
         assertTrue(avgPositionErrorFirstOrder >= avgPositionErrorSecondOrder);
         assertTrue(avgPositionErrorFirstOrder >= avgPositionErrorThirdOrder);
-    }
-
-    @Override
-    public void onEstimateStart(final FingerprintPositionEstimator<Point2D> estimator) {
-        checkLocked((NonLinearFingerprintPositionEstimator2D) estimator);
-    }
-
-    @Override
-    public void onEstimateEnd(final FingerprintPositionEstimator<Point2D> estimator) {
-        checkLocked((NonLinearFingerprintPositionEstimator2D) estimator);
     }
 
     private static double receivedPower(final double equivalentTransmittedPower, final double distance) {

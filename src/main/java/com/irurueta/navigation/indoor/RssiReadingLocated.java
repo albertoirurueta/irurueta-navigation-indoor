@@ -119,7 +119,7 @@ public class RssiReadingLocated<S extends RadioSource, P extends Point<?>> exten
         this(source, rssi, position, rssiStandardDeviation);
 
         if (positionCovariance != null) {
-            var dims = position.getDimensions();
+            final var dims = position.getDimensions();
             if (positionCovariance.getRows() != dims || positionCovariance.getColumns() != dims) {
                 throw new IllegalArgumentException();
             }

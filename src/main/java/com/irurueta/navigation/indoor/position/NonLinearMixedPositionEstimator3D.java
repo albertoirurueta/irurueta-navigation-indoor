@@ -128,7 +128,8 @@ public class NonLinearMixedPositionEstimator3D extends NonLinearMixedPositionEst
     @Override
     @SuppressWarnings("Duplicates")
     protected void setPositionsDistancesAndDistanceStandardDeviations(
-            final List<Point3D> positions, List<Double> distances, final List<Double> distanceStandardDeviations) {
+            final List<Point3D> positions, final List<Double> distances,
+            final List<Double> distanceStandardDeviations) {
 
         final var size = positions.size();
         var positionsArray = new InhomogeneousPoint3D[size];

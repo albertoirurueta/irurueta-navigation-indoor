@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class BeaconTest {
 
     @Test
-    void testConstructor() {
+    void constructor_whenCalled_setsExpectedValues() {
         // test empty constructor
         var b = new Beacon();
 
@@ -138,7 +138,7 @@ class BeaconTest {
     }
 
     @Test
-    void testGetIdentifier() {
+    void getIdentifier_whenIndexInOrOutOfRange_returnsIdentifierOrNull() {
         final var randomizer = new UniformRandomizer();
 
         final var value1 = randomizer.nextLong();
@@ -171,7 +171,7 @@ class BeaconTest {
     }
 
     @Test
-    void testEquals() {
+    void equals_whenSameOrDifferentValues_returnsExpectedResult() {
         final var randomizer = new UniformRandomizer();
 
         final var value1 = randomizer.nextLong();
@@ -219,7 +219,7 @@ class BeaconTest {
     }
 
     @Test
-    void testSerializeDeserialize() throws IOException, ClassNotFoundException {
+    void serialize_whenDeserialized_returnsEqualInstance() throws IOException, ClassNotFoundException {
         final var randomizer = new UniformRandomizer();
         final var value1 = randomizer.nextLong();
         final var id1 = BeaconIdentifier.fromLong(value1, Long.SIZE / Byte.SIZE);

@@ -52,8 +52,20 @@ class NonLinearRangingAndRssiPositionEstimator3DTest implements RangingAndRssiPo
     private int estimateStart;
     private int estimateEnd;
 
+    @Override
+    public void onEstimateStart(final RangingAndRssiPositionEstimator<Point3D> estimator) {
+        estimateStart++;
+        checkLocked((NonLinearRangingAndRssiPositionEstimator3D) estimator);
+    }
+
+    @Override
+    public void onEstimateEnd(final RangingAndRssiPositionEstimator<Point3D> estimator) {
+        estimateEnd++;
+        checkLocked((NonLinearRangingAndRssiPositionEstimator3D) estimator);
+    }
+
     @Test
-    void testConstructor() {
+    void constructor_whenCalled_setsExpectedValues() {
         // empty constructor
         var estimator = new NonLinearRangingAndRssiPositionEstimator3D();
 
@@ -168,7 +180,7 @@ class NonLinearRangingAndRssiPositionEstimator3DTest implements RangingAndRssiPo
     }
 
     @Test
-    void testGetSetInitialPosition() throws LockedException {
+    void setInitialPosition_whenValid_getInitialPositionReturnsSameValue() throws LockedException {
         final var estimator = new NonLinearRangingAndRssiPositionEstimator3D();
 
         // check default value
@@ -183,7 +195,8 @@ class NonLinearRangingAndRssiPositionEstimator3DTest implements RangingAndRssiPo
     }
 
     @Test
-    void testIsSetRadioSourcePositionCovarianceUsed() throws LockedException {
+    void setRadioSourcePositionCovarianceUsed_whenValid_isRadioSourcePositionCovarianceUsedReturnsSameValue()
+            throws LockedException {
         final var estimator = new NonLinearRangingAndRssiPositionEstimator3D();
 
         // check default value
@@ -197,7 +210,8 @@ class NonLinearRangingAndRssiPositionEstimator3DTest implements RangingAndRssiPo
     }
 
     @Test
-    void testGetSetFallbackDistanceStandardDeviation() throws LockedException {
+    void setFallbackDistanceStandardDeviation_whenValid_getFallbackDistanceStandardDeviationReturnsSameValue()
+            throws LockedException {
         final var estimator = new NonLinearRangingAndRssiPositionEstimator3D();
 
         // check default value
@@ -212,7 +226,7 @@ class NonLinearRangingAndRssiPositionEstimator3DTest implements RangingAndRssiPo
     }
 
     @Test
-    void testGetSetSources() throws LockedException {
+    void setSources_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new NonLinearRangingAndRssiPositionEstimator3D();
 
         // check default value
@@ -236,7 +250,7 @@ class NonLinearRangingAndRssiPositionEstimator3DTest implements RangingAndRssiPo
     }
 
     @Test
-    void testGetSetFingerprint() throws LockedException {
+    void setFingerprint_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new NonLinearRangingAndRssiPositionEstimator3D();
 
         // check default value
@@ -255,7 +269,7 @@ class NonLinearRangingAndRssiPositionEstimator3DTest implements RangingAndRssiPo
     }
 
     @Test
-    void testGetSetListener() throws LockedException {
+    void setListener_whenValid_getListenerReturnsSameValue() throws LockedException {
         final var estimator = new NonLinearRangingAndRssiPositionEstimator3D();
 
         // check default size
@@ -269,7 +283,8 @@ class NonLinearRangingAndRssiPositionEstimator3DTest implements RangingAndRssiPo
     }
 
     @Test
-    void testEstimateNoError() throws LockedException, NotReadyException, PositionEstimationException {
+    void estimate_whenNoError_estimatesPosition()
+            throws LockedException, NotReadyException, PositionEstimationException {
         final var randomizer = new UniformRandomizer();
 
         var numValid = 0;
@@ -353,7 +368,7 @@ class NonLinearRangingAndRssiPositionEstimator3DTest implements RangingAndRssiPo
     }
 
     @Test
-    void testEstimateNoErrorWithInitialPosition() throws LockedException, NotReadyException,
+    void estimate_whenNoErrorWithInitialPosition_estimatesPosition() throws LockedException, NotReadyException,
             PositionEstimationException {
         final var randomizer = new UniformRandomizer();
 
@@ -436,18 +451,6 @@ class NonLinearRangingAndRssiPositionEstimator3DTest implements RangingAndRssiPo
         // force NotReadyException
         final var estimator = new NonLinearRangingAndRssiPositionEstimator3D();
         assertThrows(NotReadyException.class, estimator::estimate);
-    }
-
-    @Override
-    public void onEstimateStart(final RangingAndRssiPositionEstimator<Point3D> estimator) {
-        estimateStart++;
-        checkLocked((NonLinearRangingAndRssiPositionEstimator3D) estimator);
-    }
-
-    @Override
-    public void onEstimateEnd(final RangingAndRssiPositionEstimator<Point3D> estimator) {
-        estimateEnd++;
-        checkLocked((NonLinearRangingAndRssiPositionEstimator3D) estimator);
     }
 
     private void reset() {

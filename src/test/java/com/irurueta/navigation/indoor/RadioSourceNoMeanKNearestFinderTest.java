@@ -62,7 +62,7 @@ class RadioSourceNoMeanKNearestFinderTest {
     private static final int MAX_K = 20;
 
     @Test
-    void testConstructorWifi2D() {
+    void constructor_whenPlanarWifiFingerprints_setsFingerprints() {
         final var fingerprints =
                 new ArrayList<RssiFingerprintLocated2D<WifiAccessPoint, RssiReading<WifiAccessPoint>>>();
         final var finder = new RadioSourceNoMeanKNearestFinder<>(fingerprints);
@@ -75,10 +75,10 @@ class RadioSourceNoMeanKNearestFinderTest {
     }
 
     @Test
-    void testConstructorWifi3D() {
+    void constructor_whenSpatialWifiFingerprints_setsFingerprints() {
         final var fingerprints =
                 new ArrayList<RssiFingerprintLocated3D<WifiAccessPoint, RssiReading<WifiAccessPoint>>>();
-        var finder = new RadioSourceNoMeanKNearestFinder<>(fingerprints);
+        final var finder = new RadioSourceNoMeanKNearestFinder<>(fingerprints);
 
         // check
         assertSame(fingerprints, finder.getFingerprints());
@@ -88,7 +88,7 @@ class RadioSourceNoMeanKNearestFinderTest {
     }
 
     @Test
-    void testConstructorBeacon2D() {
+    void constructor_whenPlanarBeaconFingerprints_setsFingerprints() {
         final var fingerprints = new ArrayList<RssiFingerprintLocated2D<Beacon, RssiReading<Beacon>>>();
         final var finder = new RadioSourceNoMeanKNearestFinder<>(fingerprints);
 
@@ -100,7 +100,7 @@ class RadioSourceNoMeanKNearestFinderTest {
     }
 
     @Test
-    void testConstructorBeacon3D() {
+    void constructor_whenSpatialBeaconFingerprints_setsFingerprints() {
         final var fingerprints = new ArrayList<RssiFingerprintLocated3D<Beacon, RssiReading<Beacon>>>();
         final var finder = new RadioSourceNoMeanKNearestFinder<>(fingerprints);
 
@@ -112,7 +112,7 @@ class RadioSourceNoMeanKNearestFinderTest {
     }
 
     @Test
-    void testFindNearestTo() {
+    void findNearestTo_whenNoError_findsNearestFingerprint() {
         var numValid = 0;
         var avgValidSignalDistance = 0.0;
         var avgValidDistance = 0.0;
@@ -177,10 +177,10 @@ class RadioSourceNoMeanKNearestFinderTest {
             final var nearestSqrDistances = new ArrayList<Double>();
             finder.findKNearestTo(fingerprint, 1, closestFingerprints2, nearestSqrDistances);
 
-            final var closestFingerprint3 = closestFingerprints1.get(0);
-            final var closestFingerprint4 = closestFingerprints2.get(0);
+            final var closestFingerprint3 = closestFingerprints1.getFirst();
+            final var closestFingerprint4 = closestFingerprints2.getFirst();
 
-            avgSignalDistance += nearestSqrDistances.get(0);
+            avgSignalDistance += nearestSqrDistances.getFirst();
             avgDistance += closestFingerprint1.getPosition().distanceTo(position);
 
             final var nearestPosition = tree.nearestPoint(position);
@@ -191,9 +191,9 @@ class RadioSourceNoMeanKNearestFinderTest {
             assertTrue(nearestPosition.equals(closestFingerprint2.getPosition(), ABSOLUTE_ERROR));
             assertTrue(nearestPosition.equals(closestFingerprint3.getPosition(), ABSOLUTE_ERROR));
             assertTrue(nearestPosition.equals(closestFingerprint4.getPosition(), ABSOLUTE_ERROR));
-            assertTrue(nearestSqrDistances.get(0) >= 0.0);
+            assertTrue(nearestSqrDistances.getFirst() >= 0.0);
 
-            avgValidSignalDistance += nearestSqrDistances.get(0);
+            avgValidSignalDistance += nearestSqrDistances.getFirst();
             avgValidDistance += closestFingerprint1.getPosition().distanceTo(position);
             numValid++;
 
@@ -218,7 +218,7 @@ class RadioSourceNoMeanKNearestFinderTest {
     }
 
     @Test
-    void testFindKNearestTo() {
+    void findKNearestTo_whenSeveralNeighbours_returnsThemSortedByDistance() {
         var numValid = 0;
         for (var t = 0; t < TIMES; t++) {
             final var randomizer = new UniformRandomizer();
@@ -339,7 +339,7 @@ class RadioSourceNoMeanKNearestFinderTest {
     }
 
     @Test
-    void testFindKNearestToAll() {
+    void findKNearestTo_whenAllFingerprintsRequested_returnsThemSortedByDistance() {
         var numValid = 0;
         for (var t = 0; t < TIMES; t++) {
             final var randomizer = new UniformRandomizer();
@@ -403,7 +403,7 @@ class RadioSourceNoMeanKNearestFinderTest {
     }
 
     @Test
-    void testFindNearestToWithError() {
+    void findNearestTo_whenRssiError_findsNearestFingerprint() {
         var numValid = 0;
         var avgValidSignalDistance = 0.0;
         var avgValidDistance = 0.0;
@@ -471,10 +471,10 @@ class RadioSourceNoMeanKNearestFinderTest {
             final var nearestSqrDistances = new ArrayList<Double>();
             finder.findKNearestTo(fingerprint, 1, closestFingerprints2, nearestSqrDistances);
 
-            final var closestFingerprint3 = closestFingerprints1.get(0);
-            final var closestFingerprint4 = closestFingerprints2.get(0);
+            final var closestFingerprint3 = closestFingerprints1.getFirst();
+            final var closestFingerprint4 = closestFingerprints2.getFirst();
 
-            avgSignalDistance += nearestSqrDistances.get(0);
+            avgSignalDistance += nearestSqrDistances.getFirst();
             avgDistance += closestFingerprint1.getPosition().distanceTo(position);
 
             final var nearestPosition = tree.nearestPoint(position);
@@ -485,9 +485,9 @@ class RadioSourceNoMeanKNearestFinderTest {
             assertTrue(nearestPosition.equals(closestFingerprint2.getPosition(), ABSOLUTE_ERROR));
             assertTrue(nearestPosition.equals(closestFingerprint3.getPosition(), ABSOLUTE_ERROR));
             assertTrue(nearestPosition.equals(closestFingerprint4.getPosition(), ABSOLUTE_ERROR));
-            assertTrue(nearestSqrDistances.get(0) >= 0.0);
+            assertTrue(nearestSqrDistances.getFirst() >= 0.0);
 
-            avgValidSignalDistance += nearestSqrDistances.get(0);
+            avgValidSignalDistance += nearestSqrDistances.getFirst();
             avgValidDistance += closestFingerprint1.getPosition().distanceTo(position);
             numValid++;
         }
@@ -511,7 +511,7 @@ class RadioSourceNoMeanKNearestFinderTest {
     }
 
     @Test
-    void testFindBestK() {
+    void findKNearestTo_whenIncreasingK_findsNearestPosition() {
         var avgK = 0.0;
         for (var t = 0; t < TIMES; t++) {
             final var randomizer = new UniformRandomizer();
@@ -588,7 +588,7 @@ class RadioSourceNoMeanKNearestFinderTest {
     }
 
     @Test
-    void testFindBestKWithError() {
+    void findKNearestTo_whenRssiErrorAndIncreasingK_findsNearestPosition() {
         var avgK = 0.0;
         for (var t = 0; t < TIMES; t++) {
             final var errorRandomizer = new GaussianRandomizer(0.0, ERROR_STD);
@@ -668,7 +668,7 @@ class RadioSourceNoMeanKNearestFinderTest {
     }
 
     @Test
-    void testFindNearestToUniformFingerprints() {
+    void findNearestTo_whenUniformFingerprints_findsNearestFingerprint() {
         var avgSignalDistance = 0.0;
         var avgDistance = 0.0;
         for (var t = 0; t < TIMES; t++) {
@@ -724,9 +724,9 @@ class RadioSourceNoMeanKNearestFinderTest {
             final var nearestSqrDistances = new ArrayList<Double>();
             finder.findKNearestTo(fingerprint, 1, closestFingerprints, nearestSqrDistances);
 
-            final var closestFingerprint = closestFingerprints.get(0);
+            final var closestFingerprint = closestFingerprints.getFirst();
 
-            avgSignalDistance += nearestSqrDistances.get(0);
+            avgSignalDistance += nearestSqrDistances.getFirst();
             avgDistance += closestFingerprint.getPosition().distanceTo(position);
         }
 
@@ -740,7 +740,7 @@ class RadioSourceNoMeanKNearestFinderTest {
     }
 
     @Test
-    void testFindNearestToWithErrorUniformFingerprints() {
+    void findNearestTo_whenRssiErrorAndUniformFingerprints_findsNearestFingerprint() {
         var avgSignalDistance = 0.0;
         var avgDistance = 0.0;
         for (var t = 0; t < TIMES; t++) {
@@ -799,9 +799,9 @@ class RadioSourceNoMeanKNearestFinderTest {
             final var nearestSqrDistances = new ArrayList<Double>();
             finder.findKNearestTo(fingerprint, 1, closestFingerprints, nearestSqrDistances);
 
-            final var closestFingerprint = closestFingerprints.get(0);
+            final var closestFingerprint = closestFingerprints.getFirst();
 
-            avgSignalDistance += nearestSqrDistances.get(0);
+            avgSignalDistance += nearestSqrDistances.getFirst();
             avgDistance += closestFingerprint.getPosition().distanceTo(position);
         }
 
@@ -815,7 +815,7 @@ class RadioSourceNoMeanKNearestFinderTest {
     }
 
     @Test
-    void testFindBestKUniformFingerprints() {
+    void findKNearestTo_whenUniformFingerprintsAndIncreasingK_findsNearestPosition() {
         var avgK = 0.0;
         for (var t = 0; t < TIMES; t++) {
             final var randomizer = new UniformRandomizer();
@@ -898,7 +898,7 @@ class RadioSourceNoMeanKNearestFinderTest {
     }
 
     @Test
-    void testFindBestKWithErrorUniformFingerprints() {
+    void findKNearestTo_whenRssiErrorAndUniformFingerprintsAndIncreasingK_findsNearestPosition() {
         var avgK = 0.0;
         for (var t = 0; t < TIMES; t++) {
             final var errorRandomizer = new GaussianRandomizer(0.0, ERROR_STD);
@@ -957,8 +957,8 @@ class RadioSourceNoMeanKNearestFinderTest {
 
             final var nearestPosition = tree.nearestPoint(position);
 
-            var numFingerprints = fingerprints.size();
-            var maxK = Math.min(numFingerprints, MAX_K);
+            final var numFingerprints = fingerprints.size();
+            final var maxK = Math.min(numFingerprints, MAX_K);
             for (var k = 1; k < maxK; k++) {
                 final var nearestFingerprints = finder.findKNearestTo(fingerprint, k);
                 var found = false;

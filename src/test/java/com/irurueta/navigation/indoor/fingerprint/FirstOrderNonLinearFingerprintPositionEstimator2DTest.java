@@ -80,8 +80,20 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
     private int estimateStart;
     private int estimateEnd;
 
+    @Override
+    public void onEstimateStart(final FingerprintPositionEstimator<Point2D> estimator) {
+        estimateStart++;
+        checkLocked((FirstOrderNonLinearFingerprintPositionEstimator2D) estimator);
+    }
+
+    @Override
+    public void onEstimateEnd(final FingerprintPositionEstimator<Point2D> estimator) {
+        estimateEnd++;
+        checkLocked((FirstOrderNonLinearFingerprintPositionEstimator2D) estimator);
+    }
+
     @Test
-    void testConstructor() {
+    void constructor_whenCalled_setsExpectedValues() {
         //test empty constructor
         var estimator = new FirstOrderNonLinearFingerprintPositionEstimator2D();
 
@@ -273,7 +285,7 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
     }
 
     @Test
-    void testGetSetLocatedFingerprints() throws LockedException {
+    void setLocatedFingerprints_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new FirstOrderNonLinearFingerprintPositionEstimator2D();
 
         // check default value
@@ -310,7 +322,7 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
     }
 
     @Test
-    void testGetSetFingerprint() throws LockedException {
+    void setFingerprint_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new FirstOrderNonLinearFingerprintPositionEstimator2D();
 
         // check default value
@@ -339,7 +351,7 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
     }
 
     @Test
-    void testGetSetMinMaxNearestFingerprints() throws LockedException {
+    void setMinMaxNearestFingerprints_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new FirstOrderNonLinearFingerprintPositionEstimator2D();
 
         // check default values
@@ -359,7 +371,7 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
     }
 
     @Test
-    void testGetSetPathLossExponent() throws LockedException {
+    void setPathLossExponent_whenValid_getPathLossExponentReturnsSameValue() throws LockedException {
         final var estimator = new FirstOrderNonLinearFingerprintPositionEstimator2D();
 
         // check default value
@@ -376,7 +388,7 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
     }
 
     @Test
-    void testGetSetListener() throws LockedException {
+    void setListener_whenValid_getListenerReturnsSameValue() throws LockedException {
         final var estimator = new FirstOrderNonLinearFingerprintPositionEstimator2D();
 
         // check default value
@@ -390,7 +402,7 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
     }
 
     @Test
-    void testGetSetSources() throws LockedException {
+    void setSources_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new FirstOrderNonLinearFingerprintPositionEstimator2D();
 
         // check default values
@@ -408,7 +420,7 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
     }
 
     @Test
-    void testGetSetUseSourcesPathLossExponentWhenAvailable() throws LockedException {
+    void setUseSourcesPathLossExponentWhenAvailable_whenValid_updatesValue() throws LockedException {
         final var estimator = new FirstOrderNonLinearFingerprintPositionEstimator2D();
 
         // check default value
@@ -422,7 +434,7 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
     }
 
     @Test
-    void testGetSetUseNoMeanNearestFingerprintFinder() throws LockedException {
+    void setUseNoMeanNearestFingerprintFinder_whenValid_updatesValue() throws LockedException {
         final var estimator = new FirstOrderNonLinearFingerprintPositionEstimator2D();
 
         // check default value
@@ -436,7 +448,7 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
     }
 
     @Test
-    void testIsSetMeansFromFingerprintReadingsRemoved() throws LockedException {
+    void setMeansFromFingerprintReadingsRemoved_whenValid_updatesValue() throws LockedException {
         final var estimator = new FirstOrderNonLinearFingerprintPositionEstimator2D();
 
         // check default value
@@ -450,7 +462,7 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
     }
 
     @Test
-    void testGetSetInitialPosition() throws LockedException {
+    void setInitialPosition_whenValid_getInitialPositionReturnsSameValue() throws LockedException {
         final var estimator = new FirstOrderNonLinearFingerprintPositionEstimator2D();
 
         // check default value
@@ -465,7 +477,7 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
     }
 
     @Test
-    void testGetSetFallbackRssiStandardDeviation() throws LockedException {
+    void setFallbackRssiStandardDeviation_whenValid_updatesValue() throws LockedException {
         final var estimator = new FirstOrderNonLinearFingerprintPositionEstimator2D();
 
         // check default value
@@ -480,7 +492,7 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
     }
 
     @Test
-    void testIsSetFingerprintRssiStandardDeviationPropagated() throws LockedException {
+    void setFingerprintRssiStandardDeviationPropagated_whenValid_updatesValue() throws LockedException {
         final var estimator = new FirstOrderNonLinearFingerprintPositionEstimator2D();
 
         // check default value
@@ -494,7 +506,7 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
     }
 
     @Test
-    void testIsSetPathlossExponentStandardDeviationPropagated() throws LockedException {
+    void setPathlossExponentStandardDeviationPropagated_whenValid_updatesValue() throws LockedException {
         final var estimator = new FirstOrderNonLinearFingerprintPositionEstimator2D();
 
         // check default value
@@ -508,7 +520,7 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
     }
 
     @Test
-    void testIsSetFingerprintPositionCovariancePropagated() throws LockedException {
+    void setFingerprintPositionCovariancePropagated_whenValid_updatesValue() throws LockedException {
         final var estimator = new FirstOrderNonLinearFingerprintPositionEstimator2D();
 
         // check default value
@@ -522,7 +534,7 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
     }
 
     @Test
-    void testIsSetRadioSourcePositionCovariancePropagated() throws LockedException {
+    void setRadioSourcePositionCovariancePropagated_whenValid_updatesValue() throws LockedException {
         final var estimator = new FirstOrderNonLinearFingerprintPositionEstimator2D();
 
         // check default value
@@ -536,7 +548,7 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
     }
 
     @Test
-    void testEstimateWithoutErrorWithoutBiasAndWithoutInitialPosition() throws LockedException, NotReadyException,
+    void estimate_whenNoErrorAndWithoutInitialPosition_estimatesPosition() throws LockedException, NotReadyException,
             FingerprintEstimationException, NonSymmetricPositiveDefiniteMatrixException {
 
         var numBestIsNoMeanRssiPosition = 0;
@@ -823,7 +835,7 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
             // find minimum error
             var minError = Double.MAX_VALUE;
             var bestErrorPos = -1;
-            for (int i = 0; i < errors.length; i++) {
+            for (var i = 0; i < errors.length; i++) {
                 if (errors[i] < minError) {
                     minError = errors[i];
                     bestErrorPos = i;
@@ -831,26 +843,14 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
             }
 
             switch (bestErrorPos) {
-                case 0:
-                    numBestIsNoMeanRssiPosition++;
-                    break;
-                case 1:
-                    numBestIsRssiPosition++;
-                    break;
-                case 2:
-                    numBestIsNoMeansEstimatedPosition++;
-                    break;
-                case 3:
-                    numBestIsNoMeanFinderEstimatedPosition++;
-                    break;
-                case 4:
-                    numBestIsNoMeanReadingsEstimatedPosition++;
-                    break;
-                case 5:
-                    numBestIsEstimatedPosition++;
-                    break;
-                default:
-                    break;
+                case 0 -> numBestIsNoMeanRssiPosition++;
+                case 1 -> numBestIsRssiPosition++;
+                case 2 -> numBestIsNoMeansEstimatedPosition++;
+                case 3 -> numBestIsNoMeanFinderEstimatedPosition++;
+                case 4 -> numBestIsNoMeanReadingsEstimatedPosition++;
+                case 5 -> numBestIsEstimatedPosition++;
+                default -> {
+                }
             }
 
         }
@@ -913,7 +913,8 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
     }
 
     @Test
-    void testEstimateWithBiasAndWithoutInitialPosition() throws LockedException, NotReadyException,
+    void estimate_whenNoErrorWithBiasAndWithoutInitialPosition_estimatesPosition()
+            throws LockedException, NotReadyException,
             FingerprintEstimationException, NonSymmetricPositiveDefiniteMatrixException {
         var numBestIsNoMeanRssiPosition = 0;
         var numBestIsRssiPosition = 0;
@@ -1207,26 +1208,14 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
             }
 
             switch (bestErrorPos) {
-                case 0:
-                    numBestIsNoMeanRssiPosition++;
-                    break;
-                case 1:
-                    numBestIsRssiPosition++;
-                    break;
-                case 2:
-                    numBestIsNoMeansEstimatedPosition++;
-                    break;
-                case 3:
-                    numBestIsNoMeanFinderEstimatedPosition++;
-                    break;
-                case 4:
-                    numBestIsNoMeanReadingsEstimatedPosition++;
-                    break;
-                case 5:
-                    numBestIsEstimatedPosition++;
-                    break;
-                default:
-                    break;
+                case 0 -> numBestIsNoMeanRssiPosition++;
+                case 1 -> numBestIsRssiPosition++;
+                case 2 -> numBestIsNoMeansEstimatedPosition++;
+                case 3 -> numBestIsNoMeanFinderEstimatedPosition++;
+                case 4 -> numBestIsNoMeanReadingsEstimatedPosition++;
+                case 5 -> numBestIsEstimatedPosition++;
+                default -> {
+                }
             }
         }
 
@@ -1288,7 +1277,8 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
     }
 
     @Test
-    void testEstimateWithErrorWithoutInitialPosition() throws LockedException, NotReadyException,
+    void estimate_whenInlierErrorAndWithoutInitialPosition_estimatesPosition()
+            throws LockedException, NotReadyException,
             FingerprintEstimationException, NonSymmetricPositiveDefiniteMatrixException {
         var numBestIsNoMeanRssiPosition = 0;
         var numBestIsRssiPosition = 0;
@@ -1586,26 +1576,14 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
             }
 
             switch (bestErrorPos) {
-                case 0:
-                    numBestIsNoMeanRssiPosition++;
-                    break;
-                case 1:
-                    numBestIsRssiPosition++;
-                    break;
-                case 2:
-                    numBestIsNoMeansEstimatedPosition++;
-                    break;
-                case 3:
-                    numBestIsNoMeanFinderEstimatedPosition++;
-                    break;
-                case 4:
-                    numBestIsNoMeanReadingsEstimatedPosition++;
-                    break;
-                case 5:
-                    numBestIsEstimatedPosition++;
-                    break;
-                default:
-                    break;
+                case 0 -> numBestIsNoMeanRssiPosition++;
+                case 1 -> numBestIsRssiPosition++;
+                case 2 -> numBestIsNoMeansEstimatedPosition++;
+                case 3 -> numBestIsNoMeanFinderEstimatedPosition++;
+                case 4 -> numBestIsNoMeanReadingsEstimatedPosition++;
+                case 5 -> numBestIsEstimatedPosition++;
+                default -> {
+                }
             }
         }
 
@@ -1667,7 +1645,8 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
     }
 
     @Test
-    void testEstimateWithErrorWithBiasAndWithoutInitialPosition() throws LockedException, NotReadyException,
+    void estimate_whenInlierErrorWithBiasAndWithoutInitialPosition_estimatesPosition()
+            throws LockedException, NotReadyException,
             FingerprintEstimationException, NonSymmetricPositiveDefiniteMatrixException {
         var numBestIsNoMeanRssiPosition = 0;
         var numBestIsRssiPosition = 0;
@@ -1964,26 +1943,14 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
             }
 
             switch (bestErrorPos) {
-                case 0:
-                    numBestIsNoMeanRssiPosition++;
-                    break;
-                case 1:
-                    numBestIsRssiPosition++;
-                    break;
-                case 2:
-                    numBestIsNoMeansEstimatedPosition++;
-                    break;
-                case 3:
-                    numBestIsNoMeanFinderEstimatedPosition++;
-                    break;
-                case 4:
-                    numBestIsNoMeanReadingsEstimatedPosition++;
-                    break;
-                case 5:
-                    numBestIsEstimatedPosition++;
-                    break;
-                default:
-                    break;
+                case 0 -> numBestIsNoMeanRssiPosition++;
+                case 1 -> numBestIsRssiPosition++;
+                case 2 -> numBestIsNoMeansEstimatedPosition++;
+                case 3 -> numBestIsNoMeanFinderEstimatedPosition++;
+                case 4 -> numBestIsNoMeanReadingsEstimatedPosition++;
+                case 5 -> numBestIsEstimatedPosition++;
+                default -> {
+                }
             }
         }
 
@@ -2046,7 +2013,8 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
     }
 
     @Test
-    void testEstimateWithOtherPathlossWithoutInitialPosition() throws LockedException, NotReadyException,
+    void estimate_whenOtherPathLossAndWithoutInitialPosition_estimatesPosition()
+            throws LockedException, NotReadyException,
             FingerprintEstimationException, NonSymmetricPositiveDefiniteMatrixException {
         var numBestIsNoMeanRssiPosition = 0;
         var numBestIsRssiPosition = 0;
@@ -2352,26 +2320,14 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
             }
 
             switch (bestErrorPos) {
-                case 0:
-                    numBestIsNoMeanRssiPosition++;
-                    break;
-                case 1:
-                    numBestIsRssiPosition++;
-                    break;
-                case 2:
-                    numBestIsNoMeansEstimatedPosition++;
-                    break;
-                case 3:
-                    numBestIsNoMeanFinderEstimatedPosition++;
-                    break;
-                case 4:
-                    numBestIsNoMeanReadingsEstimatedPosition++;
-                    break;
-                case 5:
-                    numBestIsEstimatedPosition++;
-                    break;
-                default:
-                    break;
+                case 0 -> numBestIsNoMeanRssiPosition++;
+                case 1 -> numBestIsRssiPosition++;
+                case 2 -> numBestIsNoMeansEstimatedPosition++;
+                case 3 -> numBestIsNoMeanFinderEstimatedPosition++;
+                case 4 -> numBestIsNoMeanReadingsEstimatedPosition++;
+                case 5 -> numBestIsEstimatedPosition++;
+                default -> {
+                }
             }
 
         }
@@ -2434,7 +2390,7 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
     }
 
     @Test
-    void testEstimateWithoutErrorAndWithoutBiasOneRadioSourceWithoutInitialPosition() throws LockedException,
+    void estimate_whenNoErrorWithOneSourceAndWithoutInitialPosition_estimatesPosition() throws LockedException,
             NotReadyException, FingerprintEstimationException {
         var numBestIsNoMeanRssiPosition = 0;
         var numBestIsRssiPosition = 0;
@@ -2455,7 +2411,7 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
             final var randomizer = new UniformRandomizer();
 
             // build sources
-            var numSources = 1;
+            final var numSources = 1;
             final var sources = new ArrayList<RadioSourceLocated<Point2D>>();
             for (var i = 0; i < numSources; i++) {
                 final var x = randomizer.nextDouble(MIN_POS, MAX_POS);
@@ -2505,7 +2461,7 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
 
                 final var receivedRssi = Utils.powerTodBm(receivedPower(Utils.dBmToPower(transmittedPowerdBm),
                         distance, LinearFingerprintPositionEstimator2D.DEFAULT_PATH_LOSS_EXPONENT));
-                var reading = new RssiReading<>((RadioSource) source, receivedRssi);
+                final var reading = new RssiReading<>((RadioSource) source, receivedRssi);
                 readings.add(reading);
             }
 
@@ -2703,26 +2659,14 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
             }
 
             switch (bestErrorPos) {
-                case 0:
-                    numBestIsNoMeanRssiPosition++;
-                    break;
-                case 1:
-                    numBestIsRssiPosition++;
-                    break;
-                case 2:
-                    numBestIsNoMeansEstimatedPosition++;
-                    break;
-                case 3:
-                    numBestIsNoMeanFinderEstimatedPosition++;
-                    break;
-                case 4:
-                    numBestIsNoMeanReadingsEstimatedPosition++;
-                    break;
-                case 5:
-                    numBestIsEstimatedPosition++;
-                    break;
-                default:
-                    break;
+                case 0 -> numBestIsNoMeanRssiPosition++;
+                case 1 -> numBestIsRssiPosition++;
+                case 2 -> numBestIsNoMeansEstimatedPosition++;
+                case 3 -> numBestIsNoMeanFinderEstimatedPosition++;
+                case 4 -> numBestIsNoMeanReadingsEstimatedPosition++;
+                case 5 -> numBestIsEstimatedPosition++;
+                default -> {
+                }
             }
 
         }
@@ -2755,7 +2699,7 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
     }
 
     @Test
-    void testEstimateWithoutErrorWithoutBiasAndWithInitialPosition() throws LockedException, NotReadyException,
+    void estimate_whenNoErrorAndWithInitialPosition_estimatesPosition() throws LockedException, NotReadyException,
             FingerprintEstimationException, NonSymmetricPositiveDefiniteMatrixException {
 
         var numBestIsNoMeanRssiPosition = 0;
@@ -3085,26 +3029,14 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
             }
 
             switch (bestErrorPos) {
-                case 0:
-                    numBestIsNoMeanRssiPosition++;
-                    break;
-                case 1:
-                    numBestIsRssiPosition++;
-                    break;
-                case 2:
-                    numBestIsNoMeansEstimatedPosition++;
-                    break;
-                case 3:
-                    numBestIsNoMeanFinderEstimatedPosition++;
-                    break;
-                case 4:
-                    numBestIsNoMeanReadingsEstimatedPosition++;
-                    break;
-                case 5:
-                    numBestIsEstimatedPosition++;
-                    break;
-                default:
-                    break;
+                case 0 -> numBestIsNoMeanRssiPosition++;
+                case 1 -> numBestIsRssiPosition++;
+                case 2 -> numBestIsNoMeansEstimatedPosition++;
+                case 3 -> numBestIsNoMeanFinderEstimatedPosition++;
+                case 4 -> numBestIsNoMeanReadingsEstimatedPosition++;
+                case 5 -> numBestIsEstimatedPosition++;
+                default -> {
+                }
             }
         }
 
@@ -3167,7 +3099,8 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
     }
 
     @Test
-    void testEstimateWithBiasAndWithInitialPosition() throws LockedException, NotReadyException,
+    void estimate_whenNoErrorWithBiasAndWithInitialPosition_estimatesPosition()
+            throws LockedException, NotReadyException,
             FingerprintEstimationException, NonSymmetricPositiveDefiniteMatrixException {
         var numBestIsNoMeanRssiPosition = 0;
         var numBestIsRssiPosition = 0;
@@ -3289,7 +3222,7 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
             avgRssiDistance += rssiClosestDistance / TIMES;
 
             // create estimator with means removed on finder and fingerprints
-            LinearFingerprintPositionEstimator2D linearEstimator = new LinearFingerprintPositionEstimator2D(
+            var linearEstimator = new LinearFingerprintPositionEstimator2D(
                     locatedFingerprints, fingerprint, sources);
             linearEstimator.setUseNoMeanNearestFingerprintFinder(true);
             linearEstimator.setMeansFromFingerprintReadingsRemoved(true);
@@ -3498,26 +3431,14 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
             }
 
             switch (bestErrorPos) {
-                case 0:
-                    numBestIsNoMeanRssiPosition++;
-                    break;
-                case 1:
-                    numBestIsRssiPosition++;
-                    break;
-                case 2:
-                    numBestIsNoMeansEstimatedPosition++;
-                    break;
-                case 3:
-                    numBestIsNoMeanFinderEstimatedPosition++;
-                    break;
-                case 4:
-                    numBestIsNoMeanReadingsEstimatedPosition++;
-                    break;
-                case 5:
-                    numBestIsEstimatedPosition++;
-                    break;
-                default:
-                    break;
+                case 0 -> numBestIsNoMeanRssiPosition++;
+                case 1 -> numBestIsRssiPosition++;
+                case 2 -> numBestIsNoMeansEstimatedPosition++;
+                case 3 -> numBestIsNoMeanFinderEstimatedPosition++;
+                case 4 -> numBestIsNoMeanReadingsEstimatedPosition++;
+                case 5 -> numBestIsEstimatedPosition++;
+                default -> {
+                }
             }
 
         }
@@ -3580,7 +3501,7 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
     }
 
     @Test
-    void testEstimateWithErrorWithInitialPosition() throws LockedException, NotReadyException,
+    void estimate_whenInlierErrorAndWithInitialPosition_estimatesPosition() throws LockedException, NotReadyException,
             FingerprintEstimationException, NonSymmetricPositiveDefiniteMatrixException {
         var numBestIsNoMeanRssiPosition = 0;
         var numBestIsRssiPosition = 0;
@@ -3623,8 +3544,8 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
 
             // build located fingerprints
             final var numFingerprints = randomizer.nextInt(MIN_FINGERPRINTS, MAX_FINGERPRINTS);
-            final List<RssiFingerprintLocated2D<RadioSource, RssiReading<RadioSource>>> locatedFingerprints =
-                    new ArrayList<>();
+            final var locatedFingerprints =
+                    new ArrayList<RssiFingerprintLocated2D<RadioSource, RssiReading<RadioSource>>>();
             for (var j = 0; j < numFingerprints; j++) {
                 final var x = randomizer.nextDouble(MIN_POS, MAX_POS);
                 final var y = randomizer.nextDouble(MIN_POS, MAX_POS);
@@ -3914,26 +3835,14 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
             }
 
             switch (bestErrorPos) {
-                case 0:
-                    numBestIsNoMeanRssiPosition++;
-                    break;
-                case 1:
-                    numBestIsRssiPosition++;
-                    break;
-                case 2:
-                    numBestIsNoMeansEstimatedPosition++;
-                    break;
-                case 3:
-                    numBestIsNoMeanFinderEstimatedPosition++;
-                    break;
-                case 4:
-                    numBestIsNoMeanReadingsEstimatedPosition++;
-                    break;
-                case 5:
-                    numBestIsEstimatedPosition++;
-                    break;
-                default:
-                    break;
+                case 0 -> numBestIsNoMeanRssiPosition++;
+                case 1 -> numBestIsRssiPosition++;
+                case 2 -> numBestIsNoMeansEstimatedPosition++;
+                case 3 -> numBestIsNoMeanFinderEstimatedPosition++;
+                case 4 -> numBestIsNoMeanReadingsEstimatedPosition++;
+                case 5 -> numBestIsEstimatedPosition++;
+                default -> {
+                }
             }
 
         }
@@ -3996,7 +3905,8 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
     }
 
     @Test
-    void testEstimateWithErrorWithBiasAndWithInitialPosition() throws LockedException, NotReadyException,
+    void estimate_whenInlierErrorWithBiasAndWithInitialPosition_estimatesPosition()
+            throws LockedException, NotReadyException,
             FingerprintEstimationException, NonSymmetricPositiveDefiniteMatrixException {
         var numBestIsNoMeanRssiPosition = 0;
         var numBestIsRssiPosition = 0;
@@ -4080,8 +3990,8 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
                 readings.add(reading);
             }
 
-            final RssiFingerprint<RadioSource, RssiReading<RadioSource>> fingerprint =
-                    new RssiFingerprint<>(readings);
+            final var fingerprint =
+                    new RssiFingerprint<RadioSource, RssiReading<RadioSource>>(readings);
 
             // find real closest fingerprint based on location
             RssiFingerprintLocated2D<RadioSource, RssiReading<RadioSource>> closestFingerprint = null;
@@ -4331,26 +4241,14 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
             }
 
             switch (bestErrorPos) {
-                case 0:
-                    numBestIsNoMeanRssiPosition++;
-                    break;
-                case 1:
-                    numBestIsRssiPosition++;
-                    break;
-                case 2:
-                    numBestIsNoMeansEstimatedPosition++;
-                    break;
-                case 3:
-                    numBestIsNoMeanFinderEstimatedPosition++;
-                    break;
-                case 4:
-                    numBestIsNoMeanReadingsEstimatedPosition++;
-                    break;
-                case 5:
-                    numBestIsEstimatedPosition++;
-                    break;
-                default:
-                    break;
+                case 0 -> numBestIsNoMeanRssiPosition++;
+                case 1 -> numBestIsRssiPosition++;
+                case 2 -> numBestIsNoMeansEstimatedPosition++;
+                case 3 -> numBestIsNoMeanFinderEstimatedPosition++;
+                case 4 -> numBestIsNoMeanReadingsEstimatedPosition++;
+                case 5 -> numBestIsEstimatedPosition++;
+                default -> {
+                }
             }
         }
 
@@ -4413,7 +4311,7 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
     }
 
     @Test
-    void testEstimateWithOtherPathlossWithInitialPosition() throws LockedException, NotReadyException,
+    void estimate_whenOtherPathLossAndWithInitialPosition_estimatesPosition() throws LockedException, NotReadyException,
             FingerprintEstimationException, NonSymmetricPositiveDefiniteMatrixException {
         var numBestIsNoMeanRssiPosition = 0;
         var numBestIsRssiPosition = 0;
@@ -4503,7 +4401,7 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
             RssiFingerprintLocated2D<RadioSource, RssiReading<RadioSource>> closestFingerprint = null;
             Point2D closestPosition = null;
             var distance = Double.MAX_VALUE;
-            for (final RssiFingerprintLocated2D<RadioSource, RssiReading<RadioSource>> locatedFingerprint :
+            for (final var locatedFingerprint :
                     locatedFingerprints) {
                 final var fingerprintPosition = locatedFingerprint.getPosition();
                 final var dist = fingerprintPosition.distanceTo(position);
@@ -4545,7 +4443,7 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
 
             linearEstimator.estimate();
 
-            Point2D initialPosition = linearEstimator.getEstimatedPosition();
+            var initialPosition = linearEstimator.getEstimatedPosition();
 
             var nonLinearEstimator = new FirstOrderNonLinearFingerprintPositionEstimator2D(
                     locatedFingerprints, fingerprint, sources, this);
@@ -4756,26 +4654,14 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
             }
 
             switch (bestErrorPos) {
-                case 0:
-                    numBestIsNoMeanRssiPosition++;
-                    break;
-                case 1:
-                    numBestIsRssiPosition++;
-                    break;
-                case 2:
-                    numBestIsNoMeansEstimatedPosition++;
-                    break;
-                case 3:
-                    numBestIsNoMeanFinderEstimatedPosition++;
-                    break;
-                case 4:
-                    numBestIsNoMeanReadingsEstimatedPosition++;
-                    break;
-                case 5:
-                    numBestIsEstimatedPosition++;
-                    break;
-                default:
-                    break;
+                case 0 -> numBestIsNoMeanRssiPosition++;
+                case 1 -> numBestIsRssiPosition++;
+                case 2 -> numBestIsNoMeansEstimatedPosition++;
+                case 3 -> numBestIsNoMeanFinderEstimatedPosition++;
+                case 4 -> numBestIsNoMeanReadingsEstimatedPosition++;
+                case 5 -> numBestIsEstimatedPosition++;
+                default -> {
+                }
             }
 
         }
@@ -4838,7 +4724,7 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
     }
 
     @Test
-    void testEstimateWithoutErrorAndWithoutBiasOneRadioSourceWithInitialPosition() throws LockedException,
+    void estimate_whenNoErrorWithOneSourceAndWithInitialPosition_estimatesPosition() throws LockedException,
             NotReadyException, FingerprintEstimationException {
         var numBestIsNoMeanRssiPosition = 0;
         var numBestIsRssiPosition = 0;
@@ -4859,7 +4745,7 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
             final var randomizer = new UniformRandomizer();
 
             // build sources
-            var numSources = 1;
+            final var numSources = 1;
             final var sources = new ArrayList<RadioSourceLocated<Point2D>>();
             for (var i = 0; i < numSources; i++) {
                 final var x = randomizer.nextDouble(MIN_POS, MAX_POS);
@@ -5140,26 +5026,14 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
             }
 
             switch (bestErrorPos) {
-                case 0:
-                    numBestIsNoMeanRssiPosition++;
-                    break;
-                case 1:
-                    numBestIsRssiPosition++;
-                    break;
-                case 2:
-                    numBestIsNoMeansEstimatedPosition++;
-                    break;
-                case 3:
-                    numBestIsNoMeanFinderEstimatedPosition++;
-                    break;
-                case 4:
-                    numBestIsNoMeanReadingsEstimatedPosition++;
-                    break;
-                case 5:
-                    numBestIsEstimatedPosition++;
-                    break;
-                default:
-                    break;
+                case 0 -> numBestIsNoMeanRssiPosition++;
+                case 1 -> numBestIsRssiPosition++;
+                case 2 -> numBestIsNoMeansEstimatedPosition++;
+                case 3 -> numBestIsNoMeanFinderEstimatedPosition++;
+                case 4 -> numBestIsNoMeanReadingsEstimatedPosition++;
+                case 5 -> numBestIsEstimatedPosition++;
+                default -> {
+                }
             }
         }
 
@@ -5194,7 +5068,8 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
     }
 
     @Test
-    void testEstimateCompareInitialPosition() throws LockedException, NotReadyException, FingerprintEstimationException,
+    void estimate_whenExactInitialPosition_isNotLessAccurateThanLinearOne()
+            throws LockedException, NotReadyException, FingerprintEstimationException,
             NonSymmetricPositiveDefiniteMatrixException {
 
         var avgClosestDistance = 0.0;
@@ -5429,7 +5304,8 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
     }
 
     @Test
-    void testEstimateWithVariancePropagation() throws LockedException, NotReadyException,
+    void estimate_whenNoErrorWithVariancePropagation_estimatesPositionAndCovariance()
+            throws LockedException, NotReadyException,
             FingerprintEstimationException, NonSymmetricPositiveDefiniteMatrixException {
 
         var numBestIsNoMeanRssiPosition = 0;
@@ -5752,26 +5628,14 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
             }
 
             switch (bestErrorPos) {
-                case 0:
-                    numBestIsNoMeanRssiPosition++;
-                    break;
-                case 1:
-                    numBestIsRssiPosition++;
-                    break;
-                case 2:
-                    numBestIsNoMeansEstimatedPosition++;
-                    break;
-                case 3:
-                    numBestIsNoMeanFinderEstimatedPosition++;
-                    break;
-                case 4:
-                    numBestIsNoMeanReadingsEstimatedPosition++;
-                    break;
-                case 5:
-                    numBestIsEstimatedPosition++;
-                    break;
-                default:
-                    break;
+                case 0 -> numBestIsNoMeanRssiPosition++;
+                case 1 -> numBestIsRssiPosition++;
+                case 2 -> numBestIsNoMeansEstimatedPosition++;
+                case 3 -> numBestIsNoMeanFinderEstimatedPosition++;
+                case 4 -> numBestIsNoMeanReadingsEstimatedPosition++;
+                case 5 -> numBestIsEstimatedPosition++;
+                default -> {
+                }
             }
 
         }
@@ -5834,7 +5698,8 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
     }
 
     @Test
-    void testEstimateWithErrorWithBiasAndWithVariancePropagation() throws LockedException, NotReadyException,
+    void estimate_whenInlierErrorWithBiasAndVariancePropagation_estimatesPositionAndCovariance()
+            throws LockedException, NotReadyException,
             FingerprintEstimationException, NonSymmetricPositiveDefiniteMatrixException {
 
         var numBestIsNoMeanRssiPosition = 0;
@@ -6167,26 +6032,14 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
             }
 
             switch (bestErrorPos) {
-                case 0:
-                    numBestIsNoMeanRssiPosition++;
-                    break;
-                case 1:
-                    numBestIsRssiPosition++;
-                    break;
-                case 2:
-                    numBestIsNoMeansEstimatedPosition++;
-                    break;
-                case 3:
-                    numBestIsNoMeanFinderEstimatedPosition++;
-                    break;
-                case 4:
-                    numBestIsNoMeanReadingsEstimatedPosition++;
-                    break;
-                case 5:
-                    numBestIsEstimatedPosition++;
-                    break;
-                default:
-                    break;
+                case 0 -> numBestIsNoMeanRssiPosition++;
+                case 1 -> numBestIsRssiPosition++;
+                case 2 -> numBestIsNoMeansEstimatedPosition++;
+                case 3 -> numBestIsNoMeanFinderEstimatedPosition++;
+                case 4 -> numBestIsNoMeanReadingsEstimatedPosition++;
+                case 5 -> numBestIsEstimatedPosition++;
+                default -> {
+                }
             }
 
         }
@@ -6250,7 +6103,8 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
     }
 
     @Test
-    void testEstimateChiSqIsNotDividedByDegreesOfFreedom() throws LockedException, NotReadyException,
+    void estimate_whenMoreSamplesThanParameters_chiSqIsNotDividedByDegreesOfFreedom()
+            throws LockedException, NotReadyException,
             FingerprintEstimationException {
         final var random = new Random(1L);
 
@@ -6343,18 +6197,6 @@ class FirstOrderNonLinearFingerprintPositionEstimator2DTest implements
                     ERROR_STD));
         }
         return readings;
-    }
-
-    @Override
-    public void onEstimateStart(final FingerprintPositionEstimator<Point2D> estimator) {
-        estimateStart++;
-        checkLocked((FirstOrderNonLinearFingerprintPositionEstimator2D) estimator);
-    }
-
-    @Override
-    public void onEstimateEnd(final FingerprintPositionEstimator<Point2D> estimator) {
-        estimateEnd++;
-        checkLocked((FirstOrderNonLinearFingerprintPositionEstimator2D) estimator);
     }
 
     private void reset() {

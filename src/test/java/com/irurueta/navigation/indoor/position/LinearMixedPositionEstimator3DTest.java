@@ -63,8 +63,20 @@ class LinearMixedPositionEstimator3DTest implements MixedPositionEstimatorListen
     private int estimateStart;
     private int estimateEnd;
 
+    @Override
+    public void onEstimateStart(final MixedPositionEstimator<Point3D> estimator) {
+        estimateStart++;
+        checkLocked((LinearMixedPositionEstimator3D) estimator);
+    }
+
+    @Override
+    public void onEstimateEnd(final MixedPositionEstimator<Point3D> estimator) {
+        estimateEnd++;
+        checkLocked((LinearMixedPositionEstimator3D) estimator);
+    }
+
     @Test
-    void testConstructor() {
+    void constructor_whenCalled_setsExpectedValues() {
         // empty constructor
         var estimator = new LinearMixedPositionEstimator3D();
 
@@ -157,7 +169,7 @@ class LinearMixedPositionEstimator3DTest implements MixedPositionEstimatorListen
     }
 
     @Test
-    void testGetSetSources() throws LockedException {
+    void setSources_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new LinearMixedPositionEstimator3D();
 
         // check default value
@@ -181,7 +193,7 @@ class LinearMixedPositionEstimator3DTest implements MixedPositionEstimatorListen
     }
 
     @Test
-    void testGetSetFingerprint() throws LockedException {
+    void setFingerprint_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new LinearMixedPositionEstimator3D();
 
         // check default value
@@ -199,7 +211,7 @@ class LinearMixedPositionEstimator3DTest implements MixedPositionEstimatorListen
     }
 
     @Test
-    void testGetSetListener() throws LockedException {
+    void setListener_whenValid_getListenerReturnsSameValue() throws LockedException {
         final var estimator = new LinearMixedPositionEstimator3D();
 
         // check default size
@@ -213,7 +225,8 @@ class LinearMixedPositionEstimator3DTest implements MixedPositionEstimatorListen
     }
 
     @Test
-    void testEstimateRssiNoErrorHomogeneous() throws LockedException, NotReadyException, PositionEstimationException {
+    void estimate_whenNoErrorWithRssiReadingsUsingHomogeneousLinearSolver_estimatesPosition()
+            throws LockedException, NotReadyException, PositionEstimationException {
         final var randomizer = new UniformRandomizer();
 
         for (var t = 0; t < TIMES; t++) {
@@ -286,7 +299,8 @@ class LinearMixedPositionEstimator3DTest implements MixedPositionEstimatorListen
     }
 
     @Test
-    void testEstimateRssiWithErrorHomogeneous() throws LockedException, NotReadyException, PositionEstimationException {
+    void estimate_whenInlierErrorWithRssiReadingsUsingHomogeneousLinearSolver_estimatesPosition()
+            throws LockedException, NotReadyException, PositionEstimationException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, ERROR_STD);
 
@@ -370,7 +384,8 @@ class LinearMixedPositionEstimator3DTest implements MixedPositionEstimatorListen
     }
 
     @Test
-    void testEstimateRssiNoErrorInhomogeneous() throws LockedException, NotReadyException, PositionEstimationException {
+    void estimate_whenNoErrorWithRssiReadingsUsingInhomogeneousLinearSolver_estimatesPosition()
+            throws LockedException, NotReadyException, PositionEstimationException {
         final var randomizer = new UniformRandomizer();
 
         for (var t = 0; t < TIMES; t++) {
@@ -444,7 +459,8 @@ class LinearMixedPositionEstimator3DTest implements MixedPositionEstimatorListen
     }
 
     @Test
-    void testEstimateRssiWithErrorInhomogeneous() throws LockedException, NotReadyException,
+    void estimate_whenInlierErrorWithRssiReadingsUsingInhomogeneousLinearSolver_estimatesPosition()
+            throws LockedException, NotReadyException,
             PositionEstimationException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, ERROR_STD);
@@ -530,7 +546,8 @@ class LinearMixedPositionEstimator3DTest implements MixedPositionEstimatorListen
     }
 
     @Test
-    void testEstimateRangingNoErrorHomogeneous() throws LockedException, NotReadyException,
+    void estimate_whenNoErrorWithRangingReadingsUsingHomogeneousLinearSolver_estimatesPosition()
+            throws LockedException, NotReadyException,
             PositionEstimationException {
         final var randomizer = new UniformRandomizer();
 
@@ -591,7 +608,7 @@ class LinearMixedPositionEstimator3DTest implements MixedPositionEstimatorListen
             assertTrue(estimator.isReady());
             assertFalse(estimator.isLocked());
 
-            var estimatedPosition = estimator.getEstimatedPosition();
+            final var estimatedPosition = estimator.getEstimatedPosition();
             assertTrue(position.equals(estimatedPosition, ABSOLUTE_ERROR));
         }
 
@@ -601,7 +618,8 @@ class LinearMixedPositionEstimator3DTest implements MixedPositionEstimatorListen
     }
 
     @Test
-    void testEstimateRangingWithErrorHomogeneous() throws LockedException, NotReadyException,
+    void estimate_whenInlierErrorWithRangingReadingsUsingHomogeneousLinearSolver_estimatesPosition()
+            throws LockedException, NotReadyException,
             PositionEstimationException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, ERROR_STD);
@@ -684,7 +702,8 @@ class LinearMixedPositionEstimator3DTest implements MixedPositionEstimatorListen
     }
 
     @Test
-    void testEstimateRangingNoErrorInhomogeneous() throws LockedException, NotReadyException,
+    void estimate_whenNoErrorWithRangingReadingsUsingInhomogeneousLinearSolver_estimatesPosition()
+            throws LockedException, NotReadyException,
             PositionEstimationException {
         final var randomizer = new UniformRandomizer();
 
@@ -756,7 +775,8 @@ class LinearMixedPositionEstimator3DTest implements MixedPositionEstimatorListen
     }
 
     @Test
-    void testEstimateRangingWithErrorInhomogeneous() throws LockedException, NotReadyException,
+    void estimate_whenInlierErrorWithRangingReadingsUsingInhomogeneousLinearSolver_estimatesPosition()
+            throws LockedException, NotReadyException,
             PositionEstimationException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, ERROR_STD);
@@ -840,7 +860,8 @@ class LinearMixedPositionEstimator3DTest implements MixedPositionEstimatorListen
     }
 
     @Test
-    void testEstimateRangingAndRssiNoErrorHomogeneous() throws LockedException, NotReadyException,
+    void estimate_whenNoErrorWithRangingAndRssiReadingsUsingHomogeneousLinearSolver_estimatesPosition()
+            throws LockedException, NotReadyException,
             PositionEstimationException {
         final var randomizer = new UniformRandomizer();
 
@@ -915,7 +936,8 @@ class LinearMixedPositionEstimator3DTest implements MixedPositionEstimatorListen
     }
 
     @Test
-    void testEstimateRangingAndRssiWithErrorHomogeneous() throws LockedException, NotReadyException,
+    void estimate_whenInlierErrorWithRangingAndRssiReadingsUsingHomogeneousLinearSolver_estimatesPosition()
+            throws LockedException, NotReadyException,
             PositionEstimationException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, ERROR_STD);
@@ -1000,7 +1022,8 @@ class LinearMixedPositionEstimator3DTest implements MixedPositionEstimatorListen
     }
 
     @Test
-    void testEstimateRangingAndRssiNoErrorInhomogeneous() throws LockedException, NotReadyException,
+    void estimate_whenNoErrorWithRangingAndRssiReadingsUsingInhomogeneousLinearSolver_estimatesPosition()
+            throws LockedException, NotReadyException,
             PositionEstimationException {
         final var randomizer = new UniformRandomizer();
 
@@ -1075,7 +1098,8 @@ class LinearMixedPositionEstimator3DTest implements MixedPositionEstimatorListen
     }
 
     @Test
-    void testEstimateRangingAndRssiWithErrorInhomogeneous() throws LockedException, NotReadyException,
+    void estimate_whenInlierErrorWithRangingAndRssiReadingsUsingInhomogeneousLinearSolver_estimatesPosition()
+            throws LockedException, NotReadyException,
             PositionEstimationException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, ERROR_STD);
@@ -1161,7 +1185,8 @@ class LinearMixedPositionEstimator3DTest implements MixedPositionEstimatorListen
     }
 
     @Test
-    void testEstimateMixedNoErrorHomogeneous() throws LockedException, NotReadyException, PositionEstimationException {
+    void estimate_whenNoErrorWithMixedReadingsUsingHomogeneousLinearSolver_estimatesPosition()
+            throws LockedException, NotReadyException, PositionEstimationException {
         final var randomizer = new UniformRandomizer();
 
         for (var t = 0; t < TIMES; t++) {
@@ -1226,7 +1251,7 @@ class LinearMixedPositionEstimator3DTest implements MixedPositionEstimatorListen
             assertTrue(estimator.isReady());
             assertFalse(estimator.isLocked());
 
-            var estimatedPosition = estimator.getEstimatedPosition();
+            final var estimatedPosition = estimator.getEstimatedPosition();
             assertTrue(position.equals(estimatedPosition, ABSOLUTE_ERROR));
         }
 
@@ -1236,7 +1261,8 @@ class LinearMixedPositionEstimator3DTest implements MixedPositionEstimatorListen
     }
 
     @Test
-    void testEstimateMixedWithErrorHomogeneous() throws LockedException, NotReadyException,
+    void estimate_whenInlierErrorWithMixedReadingsUsingHomogeneousLinearSolver_estimatesPosition()
+            throws LockedException, NotReadyException,
             PositionEstimationException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, ERROR_STD);
@@ -1323,7 +1349,8 @@ class LinearMixedPositionEstimator3DTest implements MixedPositionEstimatorListen
     }
 
     @Test
-    void testEstimateMixedNoErrorInhomogeneous() throws LockedException, NotReadyException,
+    void estimate_whenNoErrorWithMixedReadingsUsingInhomogeneousLinearSolver_estimatesPosition()
+            throws LockedException, NotReadyException,
             PositionEstimationException {
         final var randomizer = new UniformRandomizer();
 
@@ -1390,7 +1417,7 @@ class LinearMixedPositionEstimator3DTest implements MixedPositionEstimatorListen
             assertTrue(estimator.isReady());
             assertFalse(estimator.isLocked());
 
-            var estimatedPosition = estimator.getEstimatedPosition();
+            final var estimatedPosition = estimator.getEstimatedPosition();
             assertTrue(position.equals(estimatedPosition, ABSOLUTE_ERROR));
         }
 
@@ -1400,7 +1427,8 @@ class LinearMixedPositionEstimator3DTest implements MixedPositionEstimatorListen
     }
 
     @Test
-    void testEstimateMixedWithErrorInhomogeneous() throws LockedException, NotReadyException,
+    void estimate_whenInlierErrorWithMixedReadingsUsingInhomogeneousLinearSolver_estimatesPosition()
+            throws LockedException, NotReadyException,
             PositionEstimationException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, ERROR_STD);
@@ -1485,18 +1513,6 @@ class LinearMixedPositionEstimator3DTest implements MixedPositionEstimatorListen
         // force NotReadyException
         final var estimator = new LinearMixedPositionEstimator3D();
         assertThrows(NotReadyException.class, estimator::estimate);
-    }
-
-    @Override
-    public void onEstimateStart(final MixedPositionEstimator<Point3D> estimator) {
-        estimateStart++;
-        checkLocked((LinearMixedPositionEstimator3D) estimator);
-    }
-
-    @Override
-    public void onEstimateEnd(final MixedPositionEstimator<Point3D> estimator) {
-        estimateEnd++;
-        checkLocked((LinearMixedPositionEstimator3D) estimator);
     }
 
     private void reset() {

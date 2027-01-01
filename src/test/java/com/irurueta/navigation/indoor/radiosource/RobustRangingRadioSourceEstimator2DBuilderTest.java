@@ -86,7 +86,7 @@ class RobustRangingRadioSourceEstimator2DBuilderTest {
      * every robust method.
      */
     @Test
-    void testBuildWithoutValues() {
+    void build_whenNoParameters_usesDefaultValues() {
         for (final var method : RobustEstimatorMethod.values()) {
             final var estimator = RobustRangingRadioSourceEstimator2D.<WifiAccessPoint>builder(method).build();
 
@@ -99,7 +99,7 @@ class RobustRangingRadioSourceEstimator2DBuilderTest {
      * Checks that the estimator of each robust method is created.
      */
     @Test
-    void testBuildReturnsClassOfMethod() {
+    void build_whenEachRobustMethod_returnsEstimatorOfThatMethod() {
         assertInstanceOf(RANSACRobustRangingRadioSourceEstimator2D.class,
                 RobustRangingRadioSourceEstimator2D.<WifiAccessPoint>builder(RobustEstimatorMethod.RANSAC).build());
         assertInstanceOf(LMedSRobustRangingRadioSourceEstimator2D.class,
@@ -116,7 +116,7 @@ class RobustRangingRadioSourceEstimator2DBuilderTest {
      * Checks that every setting shared by all robust methods reaches its getter.
      */
     @Test
-    void testBuildWithCommonValues() {
+    void build_whenCommonParametersSet_estimatorHasThoseValues() {
         final var readings = rangingReadings2D(NUMBER_OF_READINGS);
         final var listener = listener();
         final var initialPosition = sourcePosition2D();
@@ -154,7 +154,7 @@ class RobustRangingRadioSourceEstimator2DBuilderTest {
      * Checks the settings of the RANSAC method, and that the others are ignored.
      */
     @Test
-    void testBuildWithRANSACValues() {
+    void build_whenRansacMethod_appliesOnlySupportedParameters() {
         final var method = RobustEstimatorMethod.RANSAC;
         final var estimator = (RANSACRobustRangingRadioSourceEstimator2D<WifiAccessPoint>)
                 RobustRangingRadioSourceEstimator2D.<WifiAccessPoint>builder(method)
@@ -182,7 +182,7 @@ class RobustRangingRadioSourceEstimator2DBuilderTest {
      * Checks the settings of the LMedS method, and that the others are ignored.
      */
     @Test
-    void testBuildWithLMedSValues() {
+    void build_whenLmedsMethod_appliesOnlySupportedParameters() {
         final var method = RobustEstimatorMethod.LMEDS;
         final var estimator = (LMedSRobustRangingRadioSourceEstimator2D<WifiAccessPoint>)
                 RobustRangingRadioSourceEstimator2D.<WifiAccessPoint>builder(method)
@@ -206,7 +206,7 @@ class RobustRangingRadioSourceEstimator2DBuilderTest {
      * Checks the settings of the MSAC method, and that the others are ignored.
      */
     @Test
-    void testBuildWithMSACValues() {
+    void build_whenMsacMethod_appliesOnlySupportedParameters() {
         final var method = RobustEstimatorMethod.MSAC;
         final var estimator = (MSACRobustRangingRadioSourceEstimator2D<WifiAccessPoint>)
                 RobustRangingRadioSourceEstimator2D.<WifiAccessPoint>builder(method)
@@ -230,7 +230,7 @@ class RobustRangingRadioSourceEstimator2DBuilderTest {
      * Checks the settings of the PROSAC method, and that the others are ignored.
      */
     @Test
-    void testBuildWithPROSACValues() {
+    void build_whenProsacMethod_appliesOnlySupportedParameters() {
         final var qualityScores = scores(NUMBER_OF_READINGS);
         final var method = RobustEstimatorMethod.PROSAC;
         final var estimator = (PROSACRobustRangingRadioSourceEstimator2D<WifiAccessPoint>)
@@ -261,7 +261,7 @@ class RobustRangingRadioSourceEstimator2DBuilderTest {
      * Checks the settings of the PROMedS method, and that the others are ignored.
      */
     @Test
-    void testBuildWithPROMedSValues() {
+    void build_whenPromedsMethod_appliesOnlySupportedParameters() {
         final var qualityScores = scores(NUMBER_OF_READINGS);
         final var method = RobustEstimatorMethod.PROMEDS;
         final var estimator = (PROMedSRobustRangingRadioSourceEstimator2D<WifiAccessPoint>)
@@ -288,7 +288,7 @@ class RobustRangingRadioSourceEstimator2DBuilderTest {
      * Checks that invalid values of every validated setting are rejected when building.
      */
     @Test
-    void testBuildWithInvalidValues() {
+    void build_whenInvalidValues_throwsException() {
         final var fewReadings = rangingReadings2D(1).subList(0, 1);
         for (final var method : RobustEstimatorMethod.values()) {
             assertThrows(IllegalArgumentException.class,
@@ -334,13 +334,13 @@ class RobustRangingRadioSourceEstimator2DBuilderTest {
      * Checks that the order of the calls does not change the result.
      */
     @Test
-    void testBuildInAnyOrder() {
+    void build_whenParametersSetInAnyOrder_returnsEquivalentEstimators() {
         final var readings = rangingReadings2D(NUMBER_OF_READINGS);
         final var listener = listener();
         final var initialPosition = sourcePosition2D();
         final var qualityScores = scores(NUMBER_OF_READINGS);
-        final List<Consumer<RobustRangingRadioSourceEstimator2D.Builder<WifiAccessPoint>>> calls =
-                new ArrayList<>(List.of(
+        final var calls =
+                new ArrayList<Consumer<RobustRangingRadioSourceEstimator2D.Builder<WifiAccessPoint>>>(List.of(
                 b -> b.readings(readings),
                 b -> b.listener(listener),
                 b -> b.initialPosition(initialPosition),
@@ -372,7 +372,7 @@ class RobustRangingRadioSourceEstimator2DBuilderTest {
      * Checks that the default preliminary subset size is the minimum number of readings.
      */
     @Test
-    void testBuildWithDefaultSubsetSize() {
+    void build_whenPreliminarySubsetSizeNotSet_usesMinReadings() {
         for (final var method : RobustEstimatorMethod.values()) {
             final var estimator = RobustRangingRadioSourceEstimator2D.<WifiAccessPoint>builder(method).build();
 
@@ -384,7 +384,7 @@ class RobustRangingRadioSourceEstimator2DBuilderTest {
      * Checks that every call to build returns a new instance.
      */
     @Test
-    void testBuildReturnsNewInstances() {
+    void build_whenCalledTwice_returnsDifferentInstances() {
         for (final var method : RobustEstimatorMethod.values()) {
             final var builder = RobustRangingRadioSourceEstimator2D.<WifiAccessPoint>builder(method);
 
@@ -399,7 +399,7 @@ class RobustRangingRadioSourceEstimator2DBuilderTest {
      * @throws Exception if something fails.
      */
     @Test
-    void testEstimate() throws Exception {
+    void estimate_whenNoErrorAndBuiltWithBuilder_estimatesPosition() throws Exception {
         for (final var method : RobustEstimatorMethod.values()) {
             final var listener = listener();
             final var estimator = RobustRangingRadioSourceEstimator2D.<WifiAccessPoint>builder(method)

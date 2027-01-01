@@ -30,7 +30,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class BeaconWithPowerAndLocated3DTest {
 
     @Test
-    void testConstructor() throws AlgebraException {
+    void constructor_whenCalled_setsExpectedValues() throws AlgebraException {
         // test empty constructor
         var b = new BeaconWithPowerAndLocated3D();
 
@@ -141,7 +141,7 @@ class BeaconWithPowerAndLocated3DTest {
     }
 
     @Test
-    void testEquals() {
+    void equals_whenSameOrDifferentValues_returnsExpectedResult() {
         final var randomizer = new UniformRandomizer();
 
         final var value1 = randomizer.nextLong();
@@ -191,7 +191,8 @@ class BeaconWithPowerAndLocated3DTest {
     }
 
     @Test
-    void testSerializeDeserialize() throws WrongSizeException, IOException, ClassNotFoundException {
+    void serialize_whenDeserialized_returnsEqualInstance()
+            throws WrongSizeException, IOException, ClassNotFoundException {
         final var randomizer = new UniformRandomizer();
         final var value1 = randomizer.nextLong();
         final var id1 = BeaconIdentifier.fromLong(value1, Long.SIZE / Byte.SIZE);

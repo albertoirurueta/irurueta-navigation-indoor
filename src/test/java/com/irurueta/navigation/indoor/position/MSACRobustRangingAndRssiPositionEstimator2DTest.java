@@ -94,8 +94,34 @@ class MSACRobustRangingAndRssiPositionEstimator2DTest implements
     private int estimateNextIteration;
     private int estimateProgressChange;
 
+    @Override
+    public void onEstimateStart(final RobustRangingAndRssiPositionEstimator<Point2D> estimator) {
+        estimateStart++;
+        checkLocked((MSACRobustRangingAndRssiPositionEstimator2D) estimator);
+    }
+
+    @Override
+    public void onEstimateEnd(final RobustRangingAndRssiPositionEstimator<Point2D> estimator) {
+        estimateEnd++;
+        checkLocked((MSACRobustRangingAndRssiPositionEstimator2D) estimator);
+    }
+
+    @Override
+    public void onEstimateNextIteration(
+            final RobustRangingAndRssiPositionEstimator<Point2D> estimator, final int iteration) {
+        estimateNextIteration++;
+        checkLocked((MSACRobustRangingAndRssiPositionEstimator2D) estimator);
+    }
+
+    @Override
+    public void onEstimateProgressChange(
+            final RobustRangingAndRssiPositionEstimator<Point2D> estimator, final float progress) {
+        estimateProgressChange++;
+        checkLocked((MSACRobustRangingAndRssiPositionEstimator2D) estimator);
+    }
+
     @Test
-    void testConstructor() {
+    void constructor_whenCalled_setsExpectedValues() {
         // empty constructor
         var estimator = new MSACRobustRangingAndRssiPositionEstimator2D();
 
@@ -269,7 +295,7 @@ class MSACRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testGetSetThreshold() throws LockedException {
+    void setThreshold_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new MSACRobustRangingAndRssiPositionEstimator2D();
 
         // check default value
@@ -286,7 +312,7 @@ class MSACRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testGetSetSources() throws LockedException {
+    void setSources_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new MSACRobustRangingAndRssiPositionEstimator2D();
 
         // check default value
@@ -310,7 +336,7 @@ class MSACRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testGetSetFingerprint() throws LockedException {
+    void setFingerprint_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new MSACRobustRangingAndRssiPositionEstimator2D();
 
         // check default value
@@ -329,7 +355,7 @@ class MSACRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testGetSetListener() throws LockedException {
+    void setListener_whenValid_getListenerReturnsSameValue() throws LockedException {
         final var estimator = new MSACRobustRangingAndRssiPositionEstimator2D();
 
         // check default value
@@ -343,7 +369,7 @@ class MSACRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testGetSetInitialPosition() throws LockedException {
+    void setInitialPosition_whenValid_getInitialPositionReturnsSameValue() throws LockedException {
         final var estimator = new MSACRobustRangingAndRssiPositionEstimator2D();
 
         // check default value
@@ -358,7 +384,8 @@ class MSACRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testIsSetRadioSourcePositionCovarianceUsed() throws LockedException {
+    void setRadioSourcePositionCovarianceUsed_whenValid_isRadioSourcePositionCovarianceUsedReturnsSameValue()
+            throws LockedException {
         final var estimator = new MSACRobustRangingAndRssiPositionEstimator2D();
 
         // check default value
@@ -372,7 +399,8 @@ class MSACRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testGetSetFallbackDistanceStandardDeviation() throws LockedException {
+    void setFallbackDistanceStandardDeviation_whenValid_getFallbackDistanceStandardDeviationReturnsSameValue()
+            throws LockedException {
         final var estimator = new MSACRobustRangingAndRssiPositionEstimator2D();
 
         // check default value
@@ -387,7 +415,7 @@ class MSACRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testGetSetProgressDelta() throws LockedException {
+    void setProgressDelta_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new MSACRobustRangingAndRssiPositionEstimator2D();
 
         // check default value
@@ -404,7 +432,7 @@ class MSACRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testGetSetConfidence() throws LockedException {
+    void setConfidence_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new MSACRobustRangingAndRssiPositionEstimator2D();
 
         // check default value
@@ -422,7 +450,7 @@ class MSACRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testGetSetMaxIterations() throws LockedException {
+    void setMaxIterations_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new MSACRobustRangingAndRssiPositionEstimator2D();
 
         // check default value
@@ -439,7 +467,7 @@ class MSACRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testIsSetResultRefined() throws LockedException {
+    void setResultRefined_whenValid_isResultRefinedReturnsSameValue() throws LockedException {
         final var estimator = new MSACRobustRangingAndRssiPositionEstimator2D();
 
         // check default value
@@ -453,7 +481,7 @@ class MSACRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testIsSetCovarianceKept() throws LockedException {
+    void setCovarianceKept_whenValid_isCovarianceKeptReturnsSameValue() throws LockedException {
         final var estimator = new MSACRobustRangingAndRssiPositionEstimator2D();
 
         // check default value
@@ -467,7 +495,7 @@ class MSACRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testIsSetLinearSolverUsed() throws LockedException {
+    void setLinearSolverUsed_whenValid_isLinearSolverUsedReturnsSameValue() throws LockedException {
         final var estimator = new MSACRobustRangingAndRssiPositionEstimator2D();
 
         // check default value
@@ -481,7 +509,8 @@ class MSACRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testIsSetHomogeneousLinearSolverUsed() throws LockedException {
+    void setHomogeneousLinearSolverUsed_whenValid_isHomogeneousLinearSolverUsedReturnsSameValue()
+            throws LockedException {
         final var estimator = new MSACRobustRangingAndRssiPositionEstimator2D();
 
         // check default value
@@ -495,7 +524,7 @@ class MSACRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testIsSetPreliminarySolutionRefined() throws LockedException {
+    void setPreliminarySolutionRefined_whenValid_isPreliminarySolutionRefinedReturnsSameValue() throws LockedException {
         final var estimator = new MSACRobustRangingAndRssiPositionEstimator2D();
 
         // check default value
@@ -509,7 +538,7 @@ class MSACRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testGetSetSourceQualityScores() throws LockedException {
+    void setSourceQualityScores_whenNotSupported_ignoresValue() throws LockedException {
         final var estimator = new MSACRobustRangingAndRssiPositionEstimator2D();
 
         // check default value
@@ -524,7 +553,7 @@ class MSACRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testGetSetFingerprintReadingsQualityScores() throws LockedException {
+    void setFingerprintReadingsQualityScores_whenNotSupported_ignoresValue() throws LockedException {
         final var estimator = new MSACRobustRangingAndRssiPositionEstimator2D();
 
         // check default value
@@ -539,7 +568,7 @@ class MSACRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testGetSetEvenlyDistributeReadings() throws LockedException {
+    void setEvenlyDistributeReadings_whenValid_getEvenlyDistributeReadingsReturnsSameValue() throws LockedException {
         final var estimator = new MSACRobustRangingAndRssiPositionEstimator2D();
 
         // check default value
@@ -553,7 +582,7 @@ class MSACRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testGetSetPreliminarySubsetSize() throws LockedException {
+    void setPreliminarySubsetSize_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = spy(new MSACRobustRangingAndRssiPositionEstimator2D());
 
         // check default value
@@ -572,7 +601,8 @@ class MSACRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testEstimate() throws LockedException, RobustEstimatorException, NotReadyException,
+    void estimate_whenOutlierError_estimatesPosition()
+            throws LockedException, RobustEstimatorException, NotReadyException,
             NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -698,7 +728,8 @@ class MSACRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testEstimateWithInlierError() throws LockedException, RobustEstimatorException, NotReadyException,
+    void estimate_whenInlierAndOutlierError_estimatesPosition()
+            throws LockedException, RobustEstimatorException, NotReadyException,
             NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -840,7 +871,7 @@ class MSACRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testEstimateLinearSolverUsedHomogeneousAndPreliminaryRefined() throws LockedException,
+    void estimate_whenUsingHomogeneousLinearSolverWithPreliminaryRefinement_estimatesPosition() throws LockedException,
             RobustEstimatorException, NotReadyException, NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -965,7 +996,8 @@ class MSACRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testEstimateLinearSolverUsedInhomogeneousPreliminaryRefined() throws LockedException, RobustEstimatorException,
+    void estimate_whenUsingInhomogeneousLinearSolverWithPreliminaryRefinement_estimatesPosition()
+            throws LockedException, RobustEstimatorException,
             NotReadyException, NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -1090,7 +1122,8 @@ class MSACRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testEstimatePreliminaryNotRefined() throws LockedException, RobustEstimatorException, NotReadyException,
+    void estimate_whenUsingLinearSolverWithoutPreliminaryRefinement_estimatesPosition()
+            throws LockedException, RobustEstimatorException, NotReadyException,
             NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -1214,7 +1247,8 @@ class MSACRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testEstimateLinearDisabled() throws LockedException, RobustEstimatorException, NotReadyException,
+    void estimate_whenLinearSolverDisabled_estimatesPosition()
+            throws LockedException, RobustEstimatorException, NotReadyException,
             NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -1338,7 +1372,8 @@ class MSACRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testEstimateLinearDisabledAndNotPreliminaryRefined() throws LockedException, RobustEstimatorException,
+    void estimate_whenLinearSolverDisabledWithoutPreliminaryRefinement_estimatesPosition()
+            throws LockedException, RobustEstimatorException,
             NotReadyException, NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -1462,7 +1497,8 @@ class MSACRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testEstimateLinearDisabledWithInitialPosition() throws LockedException, RobustEstimatorException,
+    void estimate_whenLinearSolverDisabledWithInitialPosition_estimatesPosition()
+            throws LockedException, RobustEstimatorException,
             NotReadyException, NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -1587,7 +1623,8 @@ class MSACRobustRangingAndRssiPositionEstimator2DTest implements
     }
 
     @Test
-    void testEstimateLargerPreliminarySubsetSize() throws LockedException, RobustEstimatorException, NotReadyException,
+    void estimate_whenLargerPreliminarySubsetSize_estimatesPosition()
+            throws LockedException, RobustEstimatorException, NotReadyException,
             NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -1710,32 +1747,6 @@ class MSACRobustRangingAndRssiPositionEstimator2DTest implements
         // force NotReadyException
         final var estimator = new MSACRobustRangingAndRssiPositionEstimator2D();
         assertThrows(NotReadyException.class, estimator::estimate);
-    }
-
-    @Override
-    public void onEstimateStart(final RobustRangingAndRssiPositionEstimator<Point2D> estimator) {
-        estimateStart++;
-        checkLocked((MSACRobustRangingAndRssiPositionEstimator2D) estimator);
-    }
-
-    @Override
-    public void onEstimateEnd(final RobustRangingAndRssiPositionEstimator<Point2D> estimator) {
-        estimateEnd++;
-        checkLocked((MSACRobustRangingAndRssiPositionEstimator2D) estimator);
-    }
-
-    @Override
-    public void onEstimateNextIteration(
-            final RobustRangingAndRssiPositionEstimator<Point2D> estimator, final int iteration) {
-        estimateNextIteration++;
-        checkLocked((MSACRobustRangingAndRssiPositionEstimator2D) estimator);
-    }
-
-    @Override
-    public void onEstimateProgressChange(
-            final RobustRangingAndRssiPositionEstimator<Point2D> estimator, final float progress) {
-        estimateProgressChange++;
-        checkLocked((MSACRobustRangingAndRssiPositionEstimator2D) estimator);
     }
 
     private void reset() {

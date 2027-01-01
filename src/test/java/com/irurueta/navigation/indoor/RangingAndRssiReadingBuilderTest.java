@@ -63,7 +63,7 @@ class RangingAndRssiReadingBuilderTest {
      * Builds with required values only, which equals using the shortest constructor.
      */
     @Test
-    void testBuildWithRequiredValuesOnly() {
+    void build_whenOnlyMandatoryParameters_usesDefaultValues() {
         final var ap = new WifiAccessPoint("bssid", FREQUENCY);
 
         final var expected = new RangingAndRssiReading<>(ap, DISTANCE, RSSI);
@@ -83,7 +83,7 @@ class RangingAndRssiReadingBuilderTest {
      * Every value given to the builder reaches its getter.
      */
     @Test
-    void testBuildWithAllValues() {
+    void build_whenAllParametersSet_objectHasThoseValues() {
         final var ap = new WifiAccessPoint("bssid", FREQUENCY);
 
         final var reading = RangingAndRssiReading.builder(ap, DISTANCE, RSSI)
@@ -106,7 +106,7 @@ class RangingAndRssiReadingBuilderTest {
      * The order in which methods are called does not change the result.
      */
     @Test
-    void testBuildWhenMethodsCalledInReverseOrder() {
+    void builder_whenSettersCalledInReverseOrder_buildsExpectedValues() {
         final var ap = new WifiAccessPoint("bssid", FREQUENCY);
 
         final var builder = RangingAndRssiReading.builder(ap, DISTANCE, RSSI);
@@ -129,7 +129,7 @@ class RangingAndRssiReadingBuilderTest {
      * Each call to build returns a new instance.
      */
     @Test
-    void testBuildTwiceReturnsDifferentInstances() {
+    void build_whenCalledTwice_returnsDifferentInstances() {
         final var ap = new WifiAccessPoint("bssid", FREQUENCY);
 
         final var builder = RangingAndRssiReading.builder(ap, DISTANCE, RSSI);
@@ -143,7 +143,7 @@ class RangingAndRssiReadingBuilderTest {
      * Build returns an instance of the exact class.
      */
     @Test
-    void testBuildReturnsExactClass() {
+    void build_whenCalled_returnsExactClass() {
         final var ap = new WifiAccessPoint("bssid", FREQUENCY);
 
         final var reading = RangingAndRssiReading.builder(ap, DISTANCE, RSSI).build();
@@ -155,7 +155,7 @@ class RangingAndRssiReadingBuilderTest {
      * Invalid required values are rejected when building.
      */
     @Test
-    void testBuildWhenInvalidRequiredValues() {
+    void build_whenInvalidMandatoryValues_throwsException() {
         final var ap = new WifiAccessPoint("bssid", FREQUENCY);
 
         assertThrows(IllegalArgumentException.class,
@@ -167,7 +167,7 @@ class RangingAndRssiReadingBuilderTest {
      * Invalid optional values are rejected when building.
      */
     @Test
-    void testBuildWhenInvalidOptionalValues() {
+    void build_whenInvalidOptionalValues_throwsException() {
         final var ap = new WifiAccessPoint("bssid", FREQUENCY);
 
         assertThrows(IllegalArgumentException.class,

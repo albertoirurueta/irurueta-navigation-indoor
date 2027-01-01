@@ -50,8 +50,20 @@ class LinearRangingPositionEstimator2DTest implements RangingPositionEstimatorLi
     private int estimateStart;
     private int estimateEnd;
 
+    @Override
+    public void onEstimateStart(final RangingPositionEstimator<Point2D> estimator) {
+        estimateStart++;
+        checkLocked((LinearRangingPositionEstimator2D) estimator);
+    }
+
+    @Override
+    public void onEstimateEnd(final RangingPositionEstimator<Point2D> estimator) {
+        estimateEnd++;
+        checkLocked((LinearRangingPositionEstimator2D) estimator);
+    }
+
     @Test
-    void testConstructor() {
+    void constructor_whenCalled_setsExpectedValues() {
         // empty constructor
         var estimator = new LinearRangingPositionEstimator2D();
 
@@ -144,7 +156,7 @@ class LinearRangingPositionEstimator2DTest implements RangingPositionEstimatorLi
     }
 
     @Test
-    void testGetSetSources() throws LockedException {
+    void setSources_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new LinearRangingPositionEstimator2D();
 
         // check default value
@@ -168,7 +180,7 @@ class LinearRangingPositionEstimator2DTest implements RangingPositionEstimatorLi
     }
 
     @Test
-    void testGetSetFingerprint() throws LockedException {
+    void setFingerprint_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new LinearRangingPositionEstimator2D();
 
         // check default value
@@ -186,7 +198,7 @@ class LinearRangingPositionEstimator2DTest implements RangingPositionEstimatorLi
     }
 
     @Test
-    void testGetSetListener() throws LockedException {
+    void setListener_whenValid_getListenerReturnsSameValue() throws LockedException {
         final var estimator = new LinearRangingPositionEstimator2D();
 
         // check default size
@@ -200,7 +212,8 @@ class LinearRangingPositionEstimator2DTest implements RangingPositionEstimatorLi
     }
 
     @Test
-    void testEstimateNoErrorHomogeneous() throws LockedException, NotReadyException, PositionEstimationException {
+    void estimate_whenNoErrorUsingHomogeneousLinearSolver_estimatesPosition()
+            throws LockedException, NotReadyException, PositionEstimationException {
         final var randomizer = new UniformRandomizer();
 
         for (var t = 0; t < TIMES; t++) {
@@ -263,7 +276,8 @@ class LinearRangingPositionEstimator2DTest implements RangingPositionEstimatorLi
     }
 
     @Test
-    void testEstimateWithErrorHomogeneous() throws LockedException, NotReadyException, PositionEstimationException {
+    void estimate_whenInlierErrorUsingHomogeneousLinearSolver_estimatesPosition()
+            throws LockedException, NotReadyException, PositionEstimationException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, ERROR_STD);
 
@@ -338,7 +352,8 @@ class LinearRangingPositionEstimator2DTest implements RangingPositionEstimatorLi
     }
 
     @Test
-    void testEstimateNoErrorInhomogeneous() throws LockedException, NotReadyException, PositionEstimationException {
+    void estimate_whenNoErrorUsingInhomogeneousLinearSolver_estimatesPosition()
+            throws LockedException, NotReadyException, PositionEstimationException {
         final var randomizer = new UniformRandomizer();
 
         for (var t = 0; t < TIMES; t++) {
@@ -402,7 +417,8 @@ class LinearRangingPositionEstimator2DTest implements RangingPositionEstimatorLi
     }
 
     @Test
-    void testEstimateWithErrorInhomogeneous() throws LockedException, NotReadyException, PositionEstimationException {
+    void estimate_whenInlierErrorUsingInhomogeneousLinearSolver_estimatesPosition()
+            throws LockedException, NotReadyException, PositionEstimationException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, ERROR_STD);
 
@@ -475,18 +491,6 @@ class LinearRangingPositionEstimator2DTest implements RangingPositionEstimatorLi
         // force NotReadyException
         final var estimator = new LinearRangingPositionEstimator2D();
         assertThrows(NotReadyException.class, estimator::estimate);
-    }
-
-    @Override
-    public void onEstimateStart(final RangingPositionEstimator<Point2D> estimator) {
-        estimateStart++;
-        checkLocked((LinearRangingPositionEstimator2D) estimator);
-    }
-
-    @Override
-    public void onEstimateEnd(final RangingPositionEstimator<Point2D> estimator) {
-        estimateEnd++;
-        checkLocked((LinearRangingPositionEstimator2D) estimator);
     }
 
     private void reset() {

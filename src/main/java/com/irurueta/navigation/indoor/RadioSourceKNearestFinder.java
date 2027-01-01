@@ -61,6 +61,38 @@ public class RadioSourceKNearestFinder<P extends Point<?>, S extends RadioSource
     }
 
     /**
+     * Finds nearest fingerprint to provided one, in terms of signal Euclidean distances, within the collection of
+     * provided fingerprints.
+     *
+     * @param fingerprint  fingerprint to find the nearest to.
+     * @param fingerprints collection of fingerprints to make the search for the nearest one.
+     * @param <P>          a {@link Point} type.
+     * @param <S>          a {@link RadioSource} type.
+     * @return nearest fingerprint or null if none could be found.
+     * @throws IllegalArgumentException if either fingerprint or collection of fingerprints is null.
+     */
+    @SuppressWarnings("Duplicates")
+    public static <P extends Point<?>, S extends RadioSource> RssiFingerprintLocated<S, RssiReading<S>, P> findNearestTo(
+            final RssiFingerprint<S, RssiReading<S>> fingerprint,
+            final Collection<? extends RssiFingerprintLocated<S, RssiReading<S>, P>> fingerprints) {
+        if (fingerprint == null || fingerprints == null) {
+            throw new IllegalArgumentException();
+        }
+
+        var bestSqrDist = Double.MAX_VALUE;
+        RssiFingerprintLocated<S, RssiReading<S>, P> result = null;
+        for (final var f : fingerprints) {
+            final var sqrDist = f.sqrDistanceTo(fingerprint);
+            if (sqrDist < bestSqrDist) {
+                bestSqrDist = sqrDist;
+                result = f;
+            }
+        }
+
+        return result;
+    }
+
+    /**
      * Finds k-nearest fingerprints to provided one, in terms of signal Euclidean distances, within the collection
      * of provided fingerprints.
      *
@@ -91,48 +123,6 @@ public class RadioSourceKNearestFinder<P extends Point<?>, S extends RadioSource
             final List<RssiFingerprintLocated<S, RssiReading<S>, P>> nearestFingerprints,
             final List<Double> nearestSqrDistances) {
         findKNearestTo(fingerprint, fingerprints, k, nearestFingerprints, nearestSqrDistances);
-    }
-
-    /**
-     * Gets collection of fingerprints to match against.
-     *
-     * @return collection of fingerprints to match against.
-     */
-    public Collection<RssiFingerprintLocated<S, RssiReading<S>, P>> getFingerprints() {
-        //noinspection unchecked
-        return (Collection<RssiFingerprintLocated<S, RssiReading<S>,P>>) fingerprints;
-    }
-
-    /**
-     * Finds nearest fingerprint to provided one, in terms of signal Euclidean distances, within the collection of
-     * provided fingerprints.
-     *
-     * @param fingerprint  fingerprint to find the nearest to.
-     * @param fingerprints collection of fingerprints to make the search for the nearest one.
-     * @param <P>          a {@link Point} type.
-     * @param <S>          a {@link RadioSource} type.
-     * @return nearest fingerprint or null if none could be found.
-     * @throws IllegalArgumentException if either fingerprint or collection of fingerprints is null.
-     */
-    @SuppressWarnings("Duplicates")
-    public static <P extends Point<?>, S extends RadioSource> RssiFingerprintLocated<S, RssiReading<S>, P> findNearestTo(
-            final RssiFingerprint<S, RssiReading<S>> fingerprint,
-            final Collection<? extends RssiFingerprintLocated<S, RssiReading<S>, P>> fingerprints) {
-        if (fingerprint == null || fingerprints == null) {
-            throw new IllegalArgumentException();
-        }
-
-        var bestSqrDist = Double.MAX_VALUE;
-        RssiFingerprintLocated<S, RssiReading<S>, P> result = null;
-        for (final var f : fingerprints) {
-            final var sqrDist = f.sqrDistanceTo(fingerprint);
-            if (sqrDist < bestSqrDist) {
-                bestSqrDist = sqrDist;
-                result = f;
-            }
-        }
-
-        return result;
     }
 
     /**
@@ -223,8 +213,18 @@ public class RadioSourceKNearestFinder<P extends Point<?>, S extends RadioSource
                 }
 
                 // update maxSqrDist to the largest squared distance value contained in result list distances
-                maxSqrDist = nearestSqrDistances.get(nearestSqrDistances.size() - 1);
+                maxSqrDist = nearestSqrDistances.getLast();
             }
         }
+    }
+
+    /**
+     * Gets collection of fingerprints to match against.
+     *
+     * @return collection of fingerprints to match against.
+     */
+    public Collection<RssiFingerprintLocated<S, RssiReading<S>, P>> getFingerprints() {
+        //noinspection unchecked
+        return (Collection<RssiFingerprintLocated<S, RssiReading<S>,P>>) fingerprints;
     }
 }

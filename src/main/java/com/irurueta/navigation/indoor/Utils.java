@@ -26,6 +26,10 @@ import com.irurueta.numerical.MultiVariateFunctionEvaluatorListener;
 import com.irurueta.statistics.MultivariateNormalDist;
 import com.irurueta.statistics.StatisticsException;
 
+/**
+ * Radio propagation utilities, such as power unit conversions and propagation of variances between received power
+ * and distance.
+ */
 @SuppressWarnings("Duplicates")
 public class Utils {
 

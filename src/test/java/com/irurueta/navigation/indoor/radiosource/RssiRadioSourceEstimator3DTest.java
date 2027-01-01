@@ -78,8 +78,20 @@ class RssiRadioSourceEstimator3DTest implements RssiRadioSourceEstimatorListener
     private int estimateStart;
     private int estimateEnd;
 
+    @Override
+    public void onEstimateStart(final RssiRadioSourceEstimator<WifiAccessPoint, Point3D> estimator) {
+        estimateStart++;
+        checkLocked(estimator);
+    }
+
+    @Override
+    public void onEstimateEnd(final RssiRadioSourceEstimator<WifiAccessPoint, Point3D> estimator) {
+        estimateEnd++;
+        checkLocked(estimator);
+    }
+
     @Test
-    void testConstructor() {
+    void constructor_whenCalled_setsExpectedValues() {
         final var randomizer = new UniformRandomizer();
 
         // test empty constructor
@@ -230,7 +242,7 @@ class RssiRadioSourceEstimator3DTest implements RssiRadioSourceEstimatorListener
     }
 
     @Test
-    void testGetMinReadings() throws LockedException {
+    void getMinReadings_whenCalled_returnsExpectedValue() throws LockedException {
         final var estimator = new RssiRadioSourceEstimator3D<WifiAccessPoint>();
 
         // check default value
@@ -294,7 +306,8 @@ class RssiRadioSourceEstimator3DTest implements RssiRadioSourceEstimatorListener
     }
 
     @Test
-    void testGetSetInitialTransmittedPowerdBm() throws LockedException {
+    void setInitialTransmittedPowerdBm_whenValid_getInitialTransmittedPowerdBmReturnsSameValue()
+            throws LockedException {
         final var estimator = new RssiRadioSourceEstimator3D<WifiAccessPoint>();
 
         // check default value
@@ -310,7 +323,7 @@ class RssiRadioSourceEstimator3DTest implements RssiRadioSourceEstimatorListener
     }
 
     @Test
-    void testGetSetInitialTransmittedPower() throws LockedException {
+    void setInitialTransmittedPower_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new RssiRadioSourceEstimator3D<WifiAccessPoint>();
 
         // check default value
@@ -335,7 +348,7 @@ class RssiRadioSourceEstimator3DTest implements RssiRadioSourceEstimatorListener
     }
 
     @Test
-    void testGetSetInitialPosition() throws LockedException {
+    void setInitialPosition_whenValid_getInitialPositionReturnsSameValue() throws LockedException {
         final var estimator = new RssiRadioSourceEstimator3D<WifiAccessPoint>();
 
         // check default value
@@ -354,7 +367,7 @@ class RssiRadioSourceEstimator3DTest implements RssiRadioSourceEstimatorListener
     }
 
     @Test
-    void testGetSetInitialPathLossExponent() throws LockedException {
+    void setInitialPathLossExponent_whenValid_getInitialPathLossExponentReturnsSameValue() throws LockedException {
         final var estimator = new RssiRadioSourceEstimator3D<WifiAccessPoint>();
 
         // check default value
@@ -371,7 +384,8 @@ class RssiRadioSourceEstimator3DTest implements RssiRadioSourceEstimatorListener
     }
 
     @Test
-    void testIsSetTransmittedPowerEstimationEnabled() throws LockedException {
+    void setTransmittedPowerEstimationEnabled_whenValid_isTransmittedPowerEstimationEnabledReturnsSameValue()
+            throws LockedException {
         final var estimator = new RssiRadioSourceEstimator3D<WifiAccessPoint>();
 
         // check default value
@@ -385,7 +399,7 @@ class RssiRadioSourceEstimator3DTest implements RssiRadioSourceEstimatorListener
     }
 
     @Test
-    void testIsSetPositionEstimationEnabled() throws LockedException {
+    void setPositionEstimationEnabled_whenValid_isPositionEstimationEnabledReturnsSameValue() throws LockedException {
         final var estimator = new RssiRadioSourceEstimator3D<WifiAccessPoint>();
 
         // check default value
@@ -399,7 +413,7 @@ class RssiRadioSourceEstimator3DTest implements RssiRadioSourceEstimatorListener
     }
 
     @Test
-    void testIsSetPathLossEstimationEnabled() throws LockedException {
+    void setPathLossEstimationEnabled_whenValid_isPathLossEstimationEnabledReturnsSameValue() throws LockedException {
         final var estimator = new RssiRadioSourceEstimator3D<WifiAccessPoint>();
 
         // check default value
@@ -413,7 +427,7 @@ class RssiRadioSourceEstimator3DTest implements RssiRadioSourceEstimatorListener
     }
 
     @Test
-    void testAreValidReadings() throws LockedException {
+    void areValidReadings_whenDifferentReadings_returnsExpectedResult() throws LockedException {
         final var randomizer = new UniformRandomizer();
 
         final var readings = new ArrayList<RssiReadingLocated3D<WifiAccessPoint>>();
@@ -438,7 +452,7 @@ class RssiRadioSourceEstimator3DTest implements RssiRadioSourceEstimatorListener
     }
 
     @Test
-    void testGetSetReadings() throws LockedException {
+    void setReadings_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var randomizer = new UniformRandomizer();
 
         final var readings = new ArrayList<RssiReadingLocated3D<WifiAccessPoint>>();
@@ -474,7 +488,7 @@ class RssiRadioSourceEstimator3DTest implements RssiRadioSourceEstimatorListener
     }
 
     @Test
-    void testGetSetListener() throws LockedException {
+    void setListener_whenValid_getListenerReturnsSameValue() throws LockedException {
         final var estimator = new RssiRadioSourceEstimator3D<WifiAccessPoint>();
 
         // check default value
@@ -488,7 +502,7 @@ class RssiRadioSourceEstimator3DTest implements RssiRadioSourceEstimatorListener
     }
 
     @Test
-    void testEstimateWithoutInitialPositionAndInitialTransmittedPowerAndWithoutError() throws LockedException,
+    void estimate_whenNoErrorAndWithoutInitialValues_estimatesPositionAndPower() throws LockedException,
             NotReadyException, IndoorException, AlgebraException {
 
         var numValidPosition = 0;
@@ -633,7 +647,8 @@ class RssiRadioSourceEstimator3DTest implements RssiRadioSourceEstimatorListener
     }
 
     @Test
-    void testEstimateWithInitialPositionWithoutError() throws LockedException, NotReadyException, IndoorException,
+    void estimate_whenNoErrorAndWithInitialPosition_estimatesPositionAndPower()
+            throws LockedException, NotReadyException, IndoorException,
             AlgebraException {
 
         var numValidPosition = 0;
@@ -781,7 +796,7 @@ class RssiRadioSourceEstimator3DTest implements RssiRadioSourceEstimatorListener
     }
 
     @Test
-    void testEstimateWithInitialTransmittedPowerWithoutError() throws LockedException, NotReadyException,
+    void estimate_whenNoErrorAndWithInitialPower_estimatesPositionAndPower() throws LockedException, NotReadyException,
             IndoorException, AlgebraException {
 
         var numValidPosition = 0;
@@ -926,7 +941,7 @@ class RssiRadioSourceEstimator3DTest implements RssiRadioSourceEstimatorListener
     }
 
     @Test
-    void testEstimateWithInitialPositionAndInitialTransmittedPowerWithoutError() throws LockedException,
+    void estimate_whenNoErrorAndWithInitialPositionAndPower_estimatesPositionAndPower() throws LockedException,
             NotReadyException, IndoorException, AlgebraException {
 
         var numValidPosition = 0;
@@ -1076,7 +1091,7 @@ class RssiRadioSourceEstimator3DTest implements RssiRadioSourceEstimatorListener
     }
 
     @Test
-    void testEstimateWithoutInitialPositionAndInitialTransmittedPowerAndWithError() throws LockedException,
+    void estimate_whenInlierErrorAndWithoutInitialValues_estimatesPositionAndPower() throws LockedException,
             NotReadyException, IndoorException, AlgebraException {
 
         var numValidPosition = 0;
@@ -1218,7 +1233,8 @@ class RssiRadioSourceEstimator3DTest implements RssiRadioSourceEstimatorListener
     }
 
     @Test
-    void testEstimateWithInitialPositionAndWithError() throws LockedException, NotReadyException, IndoorException,
+    void estimate_whenInlierErrorAndWithInitialPosition_estimatesPositionAndPower()
+            throws LockedException, NotReadyException, IndoorException,
             AlgebraException {
 
         var numValidPosition = 0;
@@ -1366,7 +1382,8 @@ class RssiRadioSourceEstimator3DTest implements RssiRadioSourceEstimatorListener
     }
 
     @Test
-    void testEstimateWithInitialTransmittedPowerAndWithError() throws LockedException, NotReadyException,
+    void estimate_whenInlierErrorAndWithInitialPower_estimatesPositionAndPower()
+            throws LockedException, NotReadyException,
             IndoorException, AlgebraException {
 
         var numValidPosition = 0;
@@ -1511,7 +1528,7 @@ class RssiRadioSourceEstimator3DTest implements RssiRadioSourceEstimatorListener
     }
 
     @Test
-    void testEstimateWithInitialPositionAndInitialTransmittedPowerAndWithError() throws LockedException,
+    void estimate_whenInlierErrorAndWithInitialPositionAndPower_estimatesPositionAndPower() throws LockedException,
             NotReadyException, IndoorException, AlgebraException {
 
         var numValidPosition = 0;
@@ -1661,7 +1678,8 @@ class RssiRadioSourceEstimator3DTest implements RssiRadioSourceEstimatorListener
     }
 
     @Test
-    void testEstimatePositionTransmittedPowerAndPathLossEstimationEnabled() throws LockedException, NotReadyException,
+    void estimate_whenPathLossEstimationEnabled_estimatesPositionPowerAndPathLoss()
+            throws LockedException, NotReadyException,
             IndoorException, AlgebraException {
 
         var numValidPosition = 0;
@@ -1828,7 +1846,8 @@ class RssiRadioSourceEstimator3DTest implements RssiRadioSourceEstimatorListener
     }
 
     @Test
-    void testEstimatePositionTransmittedPowerAndPathLossEstimationEnabledWithInitialValues() throws LockedException,
+    void estimate_whenPathLossEstimationEnabledAndWithInitialValues_estimatesPositionPowerAndPathLoss()
+            throws LockedException,
             NotReadyException, IndoorException, AlgebraException {
 
         var numValidPosition = 0;
@@ -1998,7 +2017,8 @@ class RssiRadioSourceEstimator3DTest implements RssiRadioSourceEstimatorListener
     }
 
     @Test
-    void testEstimateWithInitialPathLoss() throws LockedException, NotReadyException, IndoorException,
+    void estimate_whenNoErrorAndWithInitialPathLossExponent_estimatesPositionAndPower()
+            throws LockedException, NotReadyException, IndoorException,
             AlgebraException {
 
         var numValidPosition = 0;
@@ -2142,7 +2162,8 @@ class RssiRadioSourceEstimator3DTest implements RssiRadioSourceEstimatorListener
     }
 
     @Test
-    void testEstimateBeacon() throws LockedException, NotReadyException, IndoorException, AlgebraException {
+    void estimate_whenBeaconSource_estimatesPositionAndPower()
+            throws LockedException, NotReadyException, IndoorException, AlgebraException {
 
         var numValidPosition = 0;
         var numValidPower = 0;
@@ -2277,7 +2298,8 @@ class RssiRadioSourceEstimator3DTest implements RssiRadioSourceEstimatorListener
     }
 
     @Test
-    void testEstimatePositionOnly() throws LockedException, NotReadyException, IndoorException, AlgebraException {
+    void estimate_whenOnlyPositionEstimationEnabled_estimatesPosition()
+            throws LockedException, NotReadyException, IndoorException, AlgebraException {
 
         var numValidPosition = 0;
         var positionError = 0.0;
@@ -2406,7 +2428,8 @@ class RssiRadioSourceEstimator3DTest implements RssiRadioSourceEstimatorListener
     }
 
     @Test
-    void testEstimatePositionOnlyWithInitialPosition() throws LockedException, NotReadyException, IndoorException,
+    void estimate_whenOnlyPositionEstimationEnabledAndWithInitialPosition_estimatesPosition()
+            throws LockedException, NotReadyException, IndoorException,
             AlgebraException {
 
         var numValidPosition = 0;
@@ -2537,7 +2560,8 @@ class RssiRadioSourceEstimator3DTest implements RssiRadioSourceEstimatorListener
     }
 
     @Test
-    void testEstimatePositionOnlyRepeated() throws LockedException, NotReadyException, IndoorException,
+    void estimate_whenOnlyPositionEstimationEnabledAndCalledTwice_estimatesPosition()
+            throws LockedException, NotReadyException, IndoorException,
             AlgebraException {
 
         var numValidPosition = 0;
@@ -2670,7 +2694,8 @@ class RssiRadioSourceEstimator3DTest implements RssiRadioSourceEstimatorListener
     }
 
     @Test
-    void testEstimateTransmittedPowerOnly() throws LockedException, NotReadyException, IndoorException {
+    void estimate_whenOnlyPowerEstimationEnabled_estimatesPower()
+            throws LockedException, NotReadyException, IndoorException {
         var numValidPower = 0;
         var powerError = 0.0;
         var powerStd = 0.0;
@@ -2781,7 +2806,8 @@ class RssiRadioSourceEstimator3DTest implements RssiRadioSourceEstimatorListener
     }
 
     @Test
-    void testEstimateTransmittedPowerOnlyWithInitialTransmittedPower() throws LockedException, NotReadyException,
+    void estimate_whenOnlyPowerEstimationEnabledAndWithInitialPower_estimatesPower()
+            throws LockedException, NotReadyException,
             IndoorException {
         var numValidPower = 0;
         var powerError = 0.0;
@@ -2894,7 +2920,8 @@ class RssiRadioSourceEstimator3DTest implements RssiRadioSourceEstimatorListener
     }
 
     @Test
-    void testEstimatePathlossOnly() throws LockedException, NotReadyException, IndoorException {
+    void estimate_whenOnlyPathLossEstimationEnabled_estimatesPathLoss()
+            throws LockedException, NotReadyException, IndoorException {
         var numValidPathLoss = 0;
         var pathLossError = 0.0;
         var pathLossStd = 0.0;
@@ -3003,7 +3030,8 @@ class RssiRadioSourceEstimator3DTest implements RssiRadioSourceEstimatorListener
     }
 
     @Test
-    void testEstimatePathlossOnlyWithInitialPathloss() throws LockedException, NotReadyException, IndoorException {
+    void estimate_whenOnlyPathLossEstimationEnabledAndWithInitialPathLoss_estimatesPathLoss()
+            throws LockedException, NotReadyException, IndoorException {
         var numValidPathLoss = 0;
         var pathLossError = 0.0;
         var pathLossStd = 0.0;
@@ -3113,7 +3141,8 @@ class RssiRadioSourceEstimator3DTest implements RssiRadioSourceEstimatorListener
     }
 
     @Test
-    void testEstimatePositionAndPathloss() throws LockedException, NotReadyException, IndoorException,
+    void estimate_whenPositionAndPathLossEstimationEnabled_estimatesPositionAndPathLoss()
+            throws LockedException, NotReadyException, IndoorException,
             AlgebraException {
 
         var numValidPosition = 0;
@@ -3259,7 +3288,8 @@ class RssiRadioSourceEstimator3DTest implements RssiRadioSourceEstimatorListener
     }
 
     @Test
-    void testEstimatePositionAndPathlossWithInitialValues() throws LockedException, NotReadyException, IndoorException,
+    void estimate_whenPositionAndPathLossEnabledWithInitialValues_estimatesPositionAndPathLoss()
+            throws LockedException, NotReadyException, IndoorException,
             AlgebraException {
 
         var numValidPosition = 0;
@@ -3407,7 +3437,8 @@ class RssiRadioSourceEstimator3DTest implements RssiRadioSourceEstimatorListener
     }
 
     @Test
-    void testEstimateTransmittedPowerAndPathLoss() throws LockedException, NotReadyException, IndoorException {
+    void estimate_whenPowerAndPathLossEstimationEnabled_estimatesPowerAndPathLoss()
+            throws LockedException, NotReadyException, IndoorException {
 
         var numValidPower = 0;
         var numValidPathLoss = 0;
@@ -3538,7 +3569,8 @@ class RssiRadioSourceEstimator3DTest implements RssiRadioSourceEstimatorListener
     }
 
     @Test
-    void testEstimateTransmittedPowerAndPathLossWithInitialValues() throws LockedException, NotReadyException,
+    void estimate_whenPowerAndPathLossEnabledWithInitialValues_estimatesPowerAndPathLoss()
+            throws LockedException, NotReadyException,
             IndoorException {
 
         var numValidPower = 0;
@@ -3672,7 +3704,7 @@ class RssiRadioSourceEstimator3DTest implements RssiRadioSourceEstimatorListener
     }
 
     @Test
-    void testEstimateFingerprintingException() {
+    void estimate_whenReadingsAtSamePosition_throwsIndoorException() {
 
         final var randomizer = new UniformRandomizer();
 
@@ -3700,18 +3732,6 @@ class RssiRadioSourceEstimator3DTest implements RssiRadioSourceEstimatorListener
         assertEquals(0, estimateEnd);
 
         assertThrows(IndoorException.class, estimator::estimate);
-    }
-
-    @Override
-    public void onEstimateStart(final RssiRadioSourceEstimator<WifiAccessPoint, Point3D> estimator) {
-        estimateStart++;
-        checkLocked(estimator);
-    }
-
-    @Override
-    public void onEstimateEnd(final RssiRadioSourceEstimator<WifiAccessPoint, Point3D> estimator) {
-        estimateEnd++;
-        checkLocked(estimator);
     }
 
     private void reset() {

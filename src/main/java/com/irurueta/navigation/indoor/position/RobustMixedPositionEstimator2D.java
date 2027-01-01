@@ -81,6 +81,15 @@ public abstract class RobustMixedPositionEstimator2D extends RobustMixedPosition
     }
 
     /**
+     * Creates a robust 2D position estimator.
+     *
+     * @return a robust 2D position estimator.
+     */
+    public static RobustMixedPositionEstimator2D create() {
+        return create(DEFAULT_ROBUST_METHOD);
+    }
+
+    /**
      * Creates a builder of {@link RobustMixedPositionEstimator2D} instances using provided robust method.
      *
      * @param method robust estimator method.
@@ -88,15 +97,6 @@ public abstract class RobustMixedPositionEstimator2D extends RobustMixedPosition
      */
     public static Builder builder(final RobustEstimatorMethod method) {
         return new Builder(method);
-    }
-
-    /**
-     * Creates a robust 2D position estimator.
-     *
-     * @return a robust 2D position estimator.
-     */
-    public static RobustMixedPositionEstimator2D create() {
-        return create(DEFAULT_ROBUST_METHOD);
     }
 
     /**
@@ -111,7 +111,7 @@ public abstract class RobustMixedPositionEstimator2D extends RobustMixedPosition
      */
     @Override
     protected void setPositionsDistancesDistanceStandardDeviationsAndQualityScores(
-            final List<Point2D> positions, List<Double> distances, final List<Double> distanceStandardDeviations,
+            final List<Point2D> positions, final List<Double> distances, final List<Double> distanceStandardDeviations,
             final List<Double> distanceQualityScores) {
         final var size = positions.size();
         Point2D[] positionsArray = new InhomogeneousPoint2D[size];

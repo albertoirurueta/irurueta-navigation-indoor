@@ -35,7 +35,7 @@ class WifiAccessPointWithPowerTest {
     private static final double MAX_PATH_LOSS_EXPONENT = 2.0;
 
     @Test
-    void testConstructor() {
+    void constructor_whenCalled_setsExpectedValues() {
         // test empty constructor
         var ap = new WifiAccessPointWithPower();
 
@@ -99,7 +99,7 @@ class WifiAccessPointWithPowerTest {
     }
 
     @Test
-    void testEquals() {
+    void equals_whenSameOrDifferentValues_returnsExpectedResult() {
         final var ap1 = new WifiAccessPointWithPower("bssid1", FREQUENCY, TRANSMITTED_POWER);
         final var ap2 = new WifiAccessPointWithPower("bssid1", FREQUENCY, TRANSMITTED_POWER);
         final var ap3 = new WifiAccessPointWithPower("bssid2", FREQUENCY, TRANSMITTED_POWER);
@@ -112,7 +112,7 @@ class WifiAccessPointWithPowerTest {
     }
 
     @Test
-    void testHashCode() {
+    void hashCode_whenEqualInstances_returnsSameValue() {
         final var ap1 = new WifiAccessPointWithPower("bssid1", FREQUENCY, TRANSMITTED_POWER);
         final var ap2 = new WifiAccessPointWithPower("bssid1", FREQUENCY, TRANSMITTED_POWER);
         final var ap3 = new WifiAccessPointWithPower("bssid2", FREQUENCY, TRANSMITTED_POWER);
@@ -123,7 +123,7 @@ class WifiAccessPointWithPowerTest {
     }
 
     @Test
-    void testSerializeDeserialize() throws IOException, ClassNotFoundException {
+    void serialize_whenDeserialized_returnsEqualInstance() throws IOException, ClassNotFoundException {
         final var randomizer = new UniformRandomizer();
         final var pathLossExponent = randomizer.nextDouble(MIN_PATH_LOSS_EXPONENT, MAX_PATH_LOSS_EXPONENT);
 

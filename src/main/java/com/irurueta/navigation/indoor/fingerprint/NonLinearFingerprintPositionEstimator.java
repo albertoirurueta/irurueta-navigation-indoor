@@ -103,7 +103,7 @@ public abstract class NonLinearFingerprintPositionEstimator<P extends Point<?>> 
      * If no value is provided, the average position among all selected nearest
      * located fingerprints will be used.
      */
-    private P mInitialPosition;
+    private P initialPosition;
 
     /**
      * RSSI standard deviation fallback value to use when none can be
@@ -111,51 +111,51 @@ public abstract class NonLinearFingerprintPositionEstimator<P extends Point<?>> 
      * no variance is propagated or the resulting value is too small to allow
      * convergence to a solution.
      */
-    private double mFallbackRssiStandardDeviation =
+    private double fallbackRssiStandardDeviation =
             FALLBACK_RSSI_STANDARD_DEVIATION;
 
     /**
      * Indicates whether measured RSSI standard deviation of closest fingerprint must
      * be propagated into measured RSSI reading variance at unknown location.
      */
-    private boolean mPropagateFingerprintRssiStandardDeviation =
+    private boolean propagateFingerprintRssiStandardDeviation =
             DEFAULT_PROPAGATE_FINGERPRINT_RSSI_STANDARD_DEVIATION;
 
     /**
      * Indicates whether path-loss exponent standard deviation of radio source must
      * be propagated into measured RSSI reading variance at unknown location.
      */
-    private boolean mPropagatePathlossExponentStandardDeviation =
+    private boolean propagatePathlossExponentStandardDeviation =
             DEFAULT_PROPAGATE_PATHLOSS_EXPONENT_STANDARD_DEVIATION;
 
     /**
      * Indicates whether covariance of closest fingerprint position must be
      * propagated into measured RSSI reading variance at unknown location.
      */
-    private boolean mPropagateFingerprintPositionCovariance =
+    private boolean propagateFingerprintPositionCovariance =
             DEFAULT_PROPAGATE_FINGERPRINT_POSITION_COVARIANCE;
 
     /**
      * Indicates whether covariance of radio source position must be propagated
      * into measured RSSI reading variance at unknown location.
      */
-    private boolean mPropagateRadioSourcePositionCovariance =
+    private boolean propagateRadioSourcePositionCovariance =
             DEFAULT_PROPAGATE_RADIO_SOURCE_POSITION_COVARIANCE;
 
     /**
      * Levenberg-Marquardt fitter to find a non-linear solution.
      */
-    private final LevenbergMarquardtMultiDimensionFitter mFitter = new LevenbergMarquardtMultiDimensionFitter();
+    private final LevenbergMarquardtMultiDimensionFitter fitter = new LevenbergMarquardtMultiDimensionFitter();
 
     /**
      * Estimated covariance matrix for estimated position.
      */
-    private Matrix mCovariance;
+    private Matrix covariance;
 
     /**
      * Estimated chi square value.
      */
-    private double mChiSq;
+    private double chiSq;
 
     /**
      * Constructor.
@@ -232,7 +232,7 @@ public abstract class NonLinearFingerprintPositionEstimator<P extends Point<?>> 
      * @return initial position to start the solving algorithm or null.
      */
     public P getInitialPosition() {
-        return mInitialPosition;
+        return initialPosition;
     }
 
     /**
@@ -249,7 +249,7 @@ public abstract class NonLinearFingerprintPositionEstimator<P extends Point<?>> 
             throw new LockedException();
         }
 
-        mInitialPosition = initialPosition;
+        this.initialPosition = initialPosition;
     }
 
     /**
@@ -259,7 +259,7 @@ public abstract class NonLinearFingerprintPositionEstimator<P extends Point<?>> 
      * @return RSSI standard deviation fallback.
      */
     public double getFallbackRssiStandardDeviation() {
-        return mFallbackRssiStandardDeviation;
+        return fallbackRssiStandardDeviation;
     }
 
     /**
@@ -279,7 +279,7 @@ public abstract class NonLinearFingerprintPositionEstimator<P extends Point<?>> 
         if (fallbackRssiStandardDeviation < TINY_RSSI_STD) {
             throw new IllegalArgumentException();
         }
-        mFallbackRssiStandardDeviation = fallbackRssiStandardDeviation;
+        this.fallbackRssiStandardDeviation = fallbackRssiStandardDeviation;
     }
 
     /**
@@ -290,7 +290,7 @@ public abstract class NonLinearFingerprintPositionEstimator<P extends Point<?>> 
      * false otherwise.
      */
     public boolean isFingerprintRssiStandardDeviationPropagated() {
-        return mPropagateFingerprintRssiStandardDeviation;
+        return propagateFingerprintRssiStandardDeviation;
     }
 
     /**
@@ -307,7 +307,7 @@ public abstract class NonLinearFingerprintPositionEstimator<P extends Point<?>> 
         if (isLocked()) {
             throw new LockedException();
         }
-        mPropagateFingerprintRssiStandardDeviation =
+        this.propagateFingerprintRssiStandardDeviation =
                 propagateFingerprintRssiStandardDeviation;
     }
 
@@ -319,7 +319,7 @@ public abstract class NonLinearFingerprintPositionEstimator<P extends Point<?>> 
      * false otherwise.
      */
     public boolean isPathlossExponentStandardDeviationPropagated() {
-        return mPropagatePathlossExponentStandardDeviation;
+        return propagatePathlossExponentStandardDeviation;
     }
 
     /**
@@ -336,7 +336,7 @@ public abstract class NonLinearFingerprintPositionEstimator<P extends Point<?>> 
         if (isLocked()) {
             throw new LockedException();
         }
-        mPropagatePathlossExponentStandardDeviation =
+        this.propagatePathlossExponentStandardDeviation =
                 propagatePathlossExponentStandardDeviation;
     }
 
@@ -347,7 +347,7 @@ public abstract class NonLinearFingerprintPositionEstimator<P extends Point<?>> 
      * @return true to propagate fingerprint position covariance, false otherwise.
      */
     public boolean isFingerprintPositionCovariancePropagated() {
-        return mPropagateFingerprintPositionCovariance;
+        return propagateFingerprintPositionCovariance;
     }
 
     /**
@@ -363,7 +363,7 @@ public abstract class NonLinearFingerprintPositionEstimator<P extends Point<?>> 
         if (isLocked()) {
             throw new LockedException();
         }
-        mPropagateFingerprintPositionCovariance =
+        this.propagateFingerprintPositionCovariance =
                 propagateFingerprintPositionCovariance;
     }
 
@@ -374,7 +374,7 @@ public abstract class NonLinearFingerprintPositionEstimator<P extends Point<?>> 
      * @return true to propagate radio source position covariance, false otherwise.
      */
     public boolean isRadioSourcePositionCovariancePropagated() {
-        return mPropagateRadioSourcePositionCovariance;
+        return propagateRadioSourcePositionCovariance;
     }
 
     /**
@@ -390,7 +390,7 @@ public abstract class NonLinearFingerprintPositionEstimator<P extends Point<?>> 
         if (isLocked()) {
             throw new LockedException();
         }
-        mPropagateRadioSourcePositionCovariance =
+        this.propagateRadioSourcePositionCovariance =
                 propagateRadioSourcePositionCovariance;
     }
 
@@ -400,7 +400,7 @@ public abstract class NonLinearFingerprintPositionEstimator<P extends Point<?>> 
      * @return estimated covariance matrix for estimated position.
      */
     public Matrix getCovariance() {
-        return mCovariance;
+        return covariance;
     }
 
     /**
@@ -411,7 +411,7 @@ public abstract class NonLinearFingerprintPositionEstimator<P extends Point<?>> 
      * @return estimated chi square value.
      */
     public double getChiSq() {
-        return mChiSq;
+        return chiSq;
     }
 
     /**
@@ -456,13 +456,13 @@ public abstract class NonLinearFingerprintPositionEstimator<P extends Point<?>> 
             }
 
             estimatedPositionCoordinates = null;
-            mCovariance = null;
+            covariance = null;
             nearestFingerprints = null;
 
-            final int max = maxNearestFingerprints < 0 ?
+            final var max = maxNearestFingerprints < 0 ?
                     locatedFingerprints.size() :
                     Math.min(maxNearestFingerprints, locatedFingerprints.size());
-            for (int k = minNearestFingerprints; k <= max; k++) {
+            for (var k = minNearestFingerprints; k <= max; k++) {
                 if (noMeanFinder != null) {
                     //noinspection unchecked
                     nearestFingerprints = noMeanFinder.findKNearestTo(
@@ -741,12 +741,12 @@ public abstract class NonLinearFingerprintPositionEstimator<P extends Point<?>> 
                 try {
                     setupFitter();
 
-                    mFitter.fit();
+                    fitter.fit();
 
                     // estimated position
-                    estimatedPositionCoordinates = mFitter.getA();
-                    mCovariance = mFitter.getCovar();
-                    mChiSq = mFitter.getChisq();
+                    estimatedPositionCoordinates = fitter.getA();
+                    covariance = fitter.getCovar();
+                    chiSq = fitter.getChisq();
 
                     // a solution was found so we exit loop
                     break;
@@ -754,7 +754,7 @@ public abstract class NonLinearFingerprintPositionEstimator<P extends Point<?>> 
                     // solution could not be found with current data
                     // Iterate to use additional nearby fingerprints
                     estimatedPositionCoordinates = null;
-                    mCovariance = null;
+                    covariance = null;
                     nearestFingerprints = null;
                 }
             }
@@ -901,18 +901,18 @@ public abstract class NonLinearFingerprintPositionEstimator<P extends Point<?>> 
                     rssi -= meanRssi;
 
                     Double standardDeviation = null;
-                    if (mPropagateFingerprintRssiStandardDeviation || mPropagatePathlossExponentStandardDeviation
-                            || mPropagateFingerprintPositionCovariance || mPropagateRadioSourcePositionCovariance) {
+                    if (propagateFingerprintRssiStandardDeviation || propagatePathlossExponentStandardDeviation
+                            || propagateFingerprintPositionCovariance || propagateRadioSourcePositionCovariance) {
 
                         // compute initial position
-                        final var initialPosition = mInitialPosition != null ? mInitialPosition : fingerprintPosition;
+                        final var startPosition = initialPosition != null ? initialPosition : fingerprintPosition;
 
                         final var variance = propagateVariances(locatedRssi, pathLossExponent, fingerprintPosition,
-                                sourcePosition, initialPosition,
-                                mPropagateFingerprintRssiStandardDeviation ? locatedRssiVariance : null,
-                                mPropagatePathlossExponentStandardDeviation ? pathLossExponentVariance : null,
-                                mPropagateFingerprintPositionCovariance ? fingerprintPositionCovariance : null,
-                                mPropagateRadioSourcePositionCovariance ? sourcePositionCovariance : null);
+                                sourcePosition, startPosition,
+                                propagateFingerprintRssiStandardDeviation ? locatedRssiVariance : null,
+                                propagatePathlossExponentStandardDeviation ? pathLossExponentVariance : null,
+                                propagateFingerprintPositionCovariance ? fingerprintPositionCovariance : null,
+                                propagateRadioSourcePositionCovariance ? sourcePositionCovariance : null);
                         if (variance != null) {
                             standardDeviation = Math.sqrt(variance);
                         }
@@ -929,7 +929,7 @@ public abstract class NonLinearFingerprintPositionEstimator<P extends Point<?>> 
                     }
 
                     if (standardDeviation == null || standardDeviation < TINY_RSSI_STD) {
-                        standardDeviation = mFallbackRssiStandardDeviation;
+                        standardDeviation = fallbackRssiStandardDeviation;
                     }
 
                     allReceivedPower.add(rssi);
@@ -964,7 +964,7 @@ public abstract class NonLinearFingerprintPositionEstimator<P extends Point<?>> 
         final var dims = getNumberOfDimensions();
         final var n = 2 + 2 * dims;
 
-        mFitter.setFunctionEvaluator(new LevenbergMarquardtMultiDimensionFunctionEvaluator() {
+        fitter.setFunctionEvaluator(new LevenbergMarquardtMultiDimensionFunctionEvaluator() {
             @Override
             public int getNumberOfDimensions() {
                 return n;
@@ -975,7 +975,7 @@ public abstract class NonLinearFingerprintPositionEstimator<P extends Point<?>> 
 
                 final var initial = new double[dims];
 
-                if (mInitialPosition == null) {
+                if (initialPosition == null) {
                     // use centroid of nearest fingerprints as initial value
                     var num = 0;
                     for (var fingerprint : nearestFingerprints) {
@@ -998,7 +998,7 @@ public abstract class NonLinearFingerprintPositionEstimator<P extends Point<?>> 
                 } else {
                     // use provided initial position
                     for (var i = 0; i < dims; i++) {
-                        initial[i] = mInitialPosition.getInhomogeneousCoordinate(i);
+                        initial[i] = initialPosition.getInhomogeneousCoordinate(i);
                     }
                 }
                 return initial;
@@ -1029,7 +1029,7 @@ public abstract class NonLinearFingerprintPositionEstimator<P extends Point<?>> 
                 standardDeviations[i] = allStandardDeviations.get(i);
             }
 
-            mFitter.setInputData(x, y, standardDeviations);
+            fitter.setInputData(x, y, standardDeviations);
         } catch (final AlgebraException e) {
             throw new FittingException(e);
         }

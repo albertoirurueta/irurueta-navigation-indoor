@@ -261,6 +261,9 @@ public class ReadingSorter<P extends Point<?>, R extends Reading<? extends Radio
          */
         int position;
 
+        /**
+         * Readings of the radio source along with their quality scores.
+         */
         List<ReadingWithQualityScore<R>> readingsWithQualityScores;
     }
 
@@ -286,26 +289,15 @@ public class ReadingSorter<P extends Point<?>, R extends Reading<? extends Radio
             // Take reading type into account so that ranging readings go first,
             // then ranging+RSSI and finally RSSI readings.
             if (o1.reading.getType() != o2.reading.getType()) {
-                switch (o1.reading.getType()) {
-                    case RANGING_READING:
-                        // o1 goes first (o2 last)
-                        return -1;
-
-                    case RANGING_AND_RSSI_READING:
-                        if (o2.reading.getType() == ReadingType.RANGING_READING) {
-                            // RANGING_READING
-                            // o2 goes first (o1 last)
-                            return 1;
-                        } else {
-                            // RSSI_READING
-                            // o1 goes first (o2 last)
-                            return -1;
-                        }
-                    case RSSI_READING:
-                    default:
-                        // o2 goes first (o1 last)
-                        return 1;
-                }
+                return switch (o1.reading.getType()) {
+                    // o1 goes first (o2 last)
+                    case RANGING_READING -> -1;
+                    // when o2 is RANGING_READING, it goes first (o1 last), otherwise o2 is RSSI_READING
+                    // and o1 goes first (o2 last)
+                    case RANGING_AND_RSSI_READING -> o2.reading.getType() == ReadingType.RANGING_READING ? 1 : -1;
+                    // RSSI_READING: o2 goes first (o1 last)
+                    default -> 1;
+                };
             }
 
             // same reading type

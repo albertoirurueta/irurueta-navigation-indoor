@@ -122,7 +122,7 @@ class SequentialRobustMixedRadioSourceEstimator2DBuilderTest {
      * arguments.
      */
     @Test
-    void testBuildWithoutValues() {
+    void build_whenNoParameters_usesDefaultValues() {
         assertSameState(new SequentialRobustMixedRadioSourceEstimator2D<WifiAccessPoint>(),
                 SequentialRobustMixedRadioSourceEstimator2D.<WifiAccessPoint>builder().build());
     }
@@ -131,7 +131,7 @@ class SequentialRobustMixedRadioSourceEstimator2DBuilderTest {
      * Checks that every builder method reaches its getter.
      */
     @Test
-    void testBuildWithAllValues() {
+    void build_whenAllParametersSet_estimatorHasThoseValues() {
         final var defaults = new SequentialRobustMixedRadioSourceEstimator2D<WifiAccessPoint>();
         final var readings = mixedReadings2D(NUMBER_OF_READINGS);
         final var listener = listener();
@@ -199,7 +199,7 @@ class SequentialRobustMixedRadioSourceEstimator2DBuilderTest {
      * Checks that invalid values of every validated setting are rejected when building.
      */
     @Test
-    void testBuildWithInvalidValues() {
+    void build_whenInvalidValues_throwsException() {
         final var fewReadings = mixedReadings2D(1).subList(0, 1);
         assertThrows(IllegalArgumentException.class,
                 () -> SequentialRobustMixedRadioSourceEstimator2D.<WifiAccessPoint>builder().readings(null).build());
@@ -245,13 +245,13 @@ class SequentialRobustMixedRadioSourceEstimator2DBuilderTest {
      * Checks that the order of the calls does not change the result.
      */
     @Test
-    void testBuildInAnyOrder() {
+    void build_whenParametersSetInAnyOrder_returnsEquivalentEstimators() {
         final var readings = mixedReadings2D(NUMBER_OF_READINGS);
         final var listener = listener();
         final var initialPosition = sourcePosition2D();
         final var qualityScores = scores(readings.size());
-        final List<Consumer<SequentialRobustMixedRadioSourceEstimator2D.Builder<WifiAccessPoint>>> calls =
-                new ArrayList<>(List.of(
+        final var calls =
+                new ArrayList<Consumer<SequentialRobustMixedRadioSourceEstimator2D.Builder<WifiAccessPoint>>>(List.of(
                 b -> b.readings(readings),
                 b -> b.listener(listener),
                 b -> b.qualityScores(qualityScores),
@@ -289,7 +289,7 @@ class SequentialRobustMixedRadioSourceEstimator2DBuilderTest {
      * flags are accepted regardless of the order of the calls.
      */
     @Test
-    void testBuildWithFlagsBeforeAndAfterValues() {
+    void build_whenFlagsSetBeforeOrAfterReadings_returnsEquivalentEstimators() {
         final var readings = new ArrayList<ReadingLocated<Point2D>>(rangingAndRssiReadings2D(3));
         final var qualityScores = scores(readings.size());
 
@@ -324,7 +324,7 @@ class SequentialRobustMixedRadioSourceEstimator2DBuilderTest {
      * Checks that the default preliminary subset sizes are the minimum number of readings.
      */
     @Test
-    void testBuildWithDefaultSubsetSizes() {
+    void build_whenPreliminarySubsetSizesNotSet_usesMinReadings() {
         for (var combination = 0; combination < 4; combination++) {
             final var estimator = SequentialRobustMixedRadioSourceEstimator2D.<WifiAccessPoint>builder()
                     .transmittedPowerEstimationEnabled((combination & 1) != 0)
@@ -340,7 +340,7 @@ class SequentialRobustMixedRadioSourceEstimator2DBuilderTest {
      * Checks that the last given initial transmitted power is the one used.
      */
     @Test
-    void testLastTransmittedPowerWins() {
+    void builder_whenTransmittedPowerSetTwice_keepsLastValue() {
         final var last = SequentialRobustMixedRadioSourceEstimator2D.<WifiAccessPoint>builder()
                 .initialTransmittedPower(-1.0)
                 .initialTransmittedPowerdBm(TRANSMITTED_POWER_DBM)
@@ -358,7 +358,7 @@ class SequentialRobustMixedRadioSourceEstimator2DBuilderTest {
      * Checks that every call to build returns a new instance.
      */
     @Test
-    void testBuildReturnsNewInstances() {
+    void build_whenCalledTwice_returnsDifferentInstances() {
         final var builder = SequentialRobustMixedRadioSourceEstimator2D.<WifiAccessPoint>builder();
 
         assertNotSame(builder.build(), builder.build());
@@ -370,7 +370,7 @@ class SequentialRobustMixedRadioSourceEstimator2DBuilderTest {
      * @throws Exception if something fails.
      */
     @Test
-    void testEstimate() throws Exception {
+    void estimate_whenNoErrorAndBuiltWithBuilder_estimatesPosition() throws Exception {
         final var listener = listener();
         final var readings = mixedReadings2D(NUMBER_OF_READINGS);
         final var estimator = SequentialRobustMixedRadioSourceEstimator2D.<WifiAccessPoint>builder()

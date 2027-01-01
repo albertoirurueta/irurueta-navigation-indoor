@@ -28,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class RssiFingerprintLocated3DTest {
 
     @Test
-    void testConstructor() throws WrongSizeException {
+    void constructor_whenCalled_setsExpectedValues() throws WrongSizeException {
         // test empty constructor
         var f = new RssiFingerprintLocated3D<WifiAccessPoint, RssiReading<WifiAccessPoint>>();
 
@@ -69,7 +69,7 @@ class RssiFingerprintLocated3DTest {
     }
 
     @Test
-    void testSerializeDeserialize() throws IOException, ClassNotFoundException {
+    void serialize_whenDeserialized_returnsEqualInstance() throws IOException, ClassNotFoundException {
         final var readings = new ArrayList<RssiReading<WifiAccessPoint>>();
         final var position = new InhomogeneousPoint3D();
         final var f1 = new RssiFingerprintLocated3D<>(readings, position);

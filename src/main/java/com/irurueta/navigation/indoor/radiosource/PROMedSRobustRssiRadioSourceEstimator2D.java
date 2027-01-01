@@ -316,7 +316,7 @@ public class PROMedSRobustRssiRadioSourceEstimator2D<S extends RadioSource> exte
                     }
 
                     @Override
-                    public double computeResidual(final Solution<Point2D> currentEstimation, int i) {
+                    public double computeResidual(final Solution<Point2D> currentEstimation, final int i) {
                         return residual(currentEstimation, i);
                     }
 

@@ -339,7 +339,7 @@ public abstract class NonLinearRangingAndRssiPositionEstimator<P extends Point<?
             return;
         }
 
-        final int min = getMinRequiredSources();
+        final var min = getMinRequiredSources();
         if (sources == null || fingerprint == null || sources.size() < min || fingerprint.getReadings() == null
                 || fingerprint.getReadings().size() < min) {
             return;

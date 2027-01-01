@@ -23,8 +23,28 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class RobustRssiPositionEstimator3DTest implements RobustRssiPositionEstimatorListener<Point3D> {
 
+    @Override
+    public void onEstimateStart(final RobustRssiPositionEstimator<Point3D> estimator) {
+        // no action needed
+    }
+
+    @Override
+    public void onEstimateEnd(final RobustRssiPositionEstimator<Point3D> estimator) {
+        // no action needed
+    }
+
+    @Override
+    public void onEstimateNextIteration(final RobustRssiPositionEstimator<Point3D> estimator, final int iteration) {
+        // no action needed
+    }
+
+    @Override
+    public void onEstimateProgressChange(final RobustRssiPositionEstimator<Point3D> estimator, final float progress) {
+        // no action needed
+    }
+
     @Test
-    void testCreate() {
+    void create_whenCalledWithOrWithoutMethod_returnsExpectedEstimator() {
         // create with method
 
         // RANSAC
@@ -62,25 +82,5 @@ class RobustRssiPositionEstimator3DTest implements RobustRssiPositionEstimatorLi
 
         // check
         assertInstanceOf(PROMedSRobustRssiPositionEstimator3D.class, estimator);
-    }
-
-    @Override
-    public void onEstimateStart(final RobustRssiPositionEstimator<Point3D> estimator) {
-        // no action needed
-    }
-
-    @Override
-    public void onEstimateEnd(final RobustRssiPositionEstimator<Point3D> estimator) {
-        // no action needed
-    }
-
-    @Override
-    public void onEstimateNextIteration(final RobustRssiPositionEstimator<Point3D> estimator, final int iteration) {
-        // no action needed
-    }
-
-    @Override
-    public void onEstimateProgressChange(final RobustRssiPositionEstimator<Point3D> estimator, final float progress) {
-        // no action needed
     }
 }
