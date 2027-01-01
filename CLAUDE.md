@@ -71,7 +71,7 @@ Declared in `pom.xml`:
   speed, acceleration, angle, angular speed and acceleration, time, frequency, magnetic flux density, temperature,
   pressure, weight, force, energy and power.
 
-Transitive, through `irurueta-numerical`:
+Transitive, through the libraries above:
 
 - `com.irurueta:irurueta-statistics`: randomizers (`UniformRandomizer` and `GaussianRandomizer` are used in the tests),
   probability distributions (normal, chi-square, Student's t, gamma...) and their estimators, `Erf`, `Gamma` and
