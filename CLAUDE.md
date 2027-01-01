@@ -7,6 +7,48 @@ positions, and of positions together with radio sources, from RSSI fingerprints)
 robust position estimators from ranging and RSSI readings) and `radiosource` (estimators of radio sources from located
 readings).
 
+## Coding conventions
+
+- **Order members by visibility**, in main and test code: within each kind of member (fields, constructors, methods and
+  nested types), declare `public` first, then `protected`, then package-private, then `private`. For example, in tests
+  the `public` listener callbacks go before the package-private `setUp` and `@Test` methods. Checkstyle enforces it for
+  methods, constructors and nested types (`MethodVisibilityOrder`, `ConstructorVisibilityOrder` and
+  `NestedTypeVisibilityOrder`) and for fields (`DeclarationOrder`), in `checkstyle.xml` and `checkstyle-test.xml`. In
+  main code, nested types also go after the other members (`InnerTypeLast`, in `checkstyle.xml`).
+- **Declare the overloads of a method next to each other**, in main and test code. Ordering by visibility still applies,
+  so keep overloads in the same visibility band. Checkstyle enforces contiguity (`OverloadMethodsDeclarationOrder` in
+  `checkstyle.xml` and `checkstyle-test.xml`).
+- **Use type inference for local variables**, as `final var` when they are never reassigned. Keep the explicit type for
+  declarations without initializer or initialized to `null`, array initializers (`{...}`), several variables in one
+  declaration, a required type other than the inferred one (a supertype or a different numeric width), and right-hand
+  sides that do not convey the type (including raw generic arrays and generic mocks, where `var` would infer a raw
+  type). With a diamond, move the type arguments to the right-hand side. Not enforced by Checkstyle.
+- **Declare parameters and never reassigned local variables `final`.** Checkstyle enforces it for parameters
+  (`FinalParameters` in `checkstyle.xml` and `checkstyle-test.xml`), but not for local variables.
+- **No Hungarian notation:** never prefix fields with `m` (use `listener`, not `mListener`). Checkstyle enforces it
+  (`MemberName` in `checkstyle.xml` and `checkstyle-test.xml`).
+- **Name test methods `methodBeingTested_whenCondition_expectedResult`**, each part in `lowerCamelCase`, e.g.
+  `findNearestTo_whenNoError_findsNearestFingerprint`. Use `constructor` as the first part for constructor tests,
+  `constants` for constant checks and `serialization` for Java serialization round trips, and name getter and setter
+  tests after the setter. Tell apart similar tests with a more precise condition, never a numeric suffix. Test methods
+  are package-private. Checkstyle enforces the pattern and the visibility on annotated test methods only (`@Test`,
+  `@ParameterizedTest`, `@RepeatedTest`, `@TestFactory` and `@TestTemplate`), with `TestMethodName` and
+  `TestMethodVisibility` in `checkstyle-test.xml`; `setUp`, helpers and callbacks keep plain `camelCase` names. Main
+  method names are checked by `MethodName` in `checkstyle.xml`.
+- **Give new optional inputs to the builder, not to new constructors** or `create(...)` overloads, in the classes that
+  have a `Builder`. Builder methods only store values. In estimators, `build()` creates the instance with `create(...)`
+  or the no-argument constructor and calls the setters, so validation stays in the setters; give them a setter too.
+  Radio sources and readings have no setters: their `build()` passes the values to the constructor. Not enforced by
+  Checkstyle.
+- **Use `getFirst()` and `getLast()`** instead of `get(0)` and `get(size() - 1)`, where the list is known not to be
+  empty (on an empty list they throw `NoSuchElementException` instead of `IndexOutOfBoundsException`). Not enforced by
+  Checkstyle.
+- **Use arrow `switch`** statements or expressions (`case X ->`), not `case X:` labels. Not enforced by Checkstyle.
+
+Checkstyle runs at `mvn verify`, on main sources with `checkstyle.xml` and on test sources with `checkstyle-test.xml`,
+and fails the build on violations of the rules above. The other rules of `checkstyle.xml` only warn. PMD, CPD and
+SpotBugs are only site reports and do not run at `verify`. `-Dquality.skip=true` skips both Checkstyle checks.
+
 ## irurueta dependencies
 
 This library depends on other `com.irurueta` libraries. Their classes must be reused whenever possible, never

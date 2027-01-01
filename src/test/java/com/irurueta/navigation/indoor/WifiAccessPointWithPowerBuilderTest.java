@@ -68,7 +68,7 @@ class WifiAccessPointWithPowerBuilderTest {
      * Checks that only giving the required values is equivalent to the shortest constructor.
      */
     @Test
-    void testBuildWithRequiredValuesOnly() {
+    void build_whenOnlyMandatoryParameters_usesDefaultValues() {
         final var result = WifiAccessPointWithPower.builder(BSSID, FREQUENCY, TRANSMITTED_POWER)
                 .build();
         final var expected = new WifiAccessPointWithPower(BSSID, FREQUENCY, TRANSMITTED_POWER);
@@ -82,7 +82,7 @@ class WifiAccessPointWithPowerBuilderTest {
      * Checks that every builder method reaches its getter.
      */
     @Test
-    void testBuildWithAllValues() {
+    void build_whenAllParametersSet_objectHasThoseValues() {
         final var result = WifiAccessPointWithPower.builder(BSSID, FREQUENCY, TRANSMITTED_POWER)
                 .ssid(SSID)
                 .pathLossExponent(PATH_LOSS_EXPONENT)
@@ -103,7 +103,7 @@ class WifiAccessPointWithPowerBuilderTest {
      * Checks that values rejected by the constructor are rejected when building.
      */
     @Test
-    void testBuildWithInvalidValues() {
+    void build_whenInvalidValues_throwsException() {
         assertThrows(IllegalArgumentException.class,
                 () -> WifiAccessPointWithPower.builder(null, FREQUENCY, TRANSMITTED_POWER).build());
         assertThrows(IllegalArgumentException.class,
@@ -120,7 +120,7 @@ class WifiAccessPointWithPowerBuilderTest {
      * Checks that the order of the calls does not change the result.
      */
     @Test
-    void testBuildDoesNotDependOnCallOrder() {
+    void builder_whenSettersCalledInDifferentOrder_buildsSameValues() {
         final var result1 = WifiAccessPointWithPower.builder(BSSID, FREQUENCY, TRANSMITTED_POWER)
                 .ssid(SSID)
                 .pathLossExponent(PATH_LOSS_EXPONENT)
@@ -141,7 +141,7 @@ class WifiAccessPointWithPowerBuilderTest {
      * Checks that every call to build creates a new instance.
      */
     @Test
-    void testBuildReturnsDifferentInstances() {
+    void build_whenCalledTwice_returnsDifferentInstances() {
         final var builder = WifiAccessPointWithPower.builder(BSSID, FREQUENCY, TRANSMITTED_POWER);
 
         assertNotSame(builder.build(), builder.build());
@@ -151,7 +151,7 @@ class WifiAccessPointWithPowerBuilderTest {
      * Checks that the built instance has the exact expected class.
      */
     @Test
-    void testBuildReturnsExactClass() {
+    void build_whenRequiredValuesProvided_returnsExactClass() {
         final var result = WifiAccessPointWithPower.builder(BSSID, FREQUENCY, TRANSMITTED_POWER).build();
 
         assertEquals(WifiAccessPointWithPower.class, result.getClass());

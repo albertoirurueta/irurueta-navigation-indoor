@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 class BuildInfoTest {
 
     @Test
-    void testGetInstance() {
+    void getInstance_whenCalledTwice_returnsSameInstance() {
         final var info1 = BuildInfo.getInstance();
         final var info2 = BuildInfo.getInstance();
 
@@ -35,7 +35,7 @@ class BuildInfoTest {
     }
 
     @Test
-    void testGetters() {
+    void getInstance_whenBuildInfoLoaded_returnsBuildInformation() {
         final var info = BuildInfo.getInstance();
 
         final var buildNumber = info.getBuildNumber();

@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class FingerprintTest {
 
     @Test
-    void testConstructor() {
+    void constructor_whenValidAndInvalidArguments_setsValuesOrThrows() {
         // empty constructor
         var fingerprint = new Fingerprint<>();
 
@@ -46,7 +46,7 @@ class FingerprintTest {
     }
 
     @Test
-    void testGetSetReadings() {
+    void setReadings_whenValidAndInvalidValues_updatesOnlyWithValidOnes() {
         final var fingerprint = new Fingerprint<>();
 
         // check
@@ -66,7 +66,7 @@ class FingerprintTest {
     }
 
     @Test
-    void testSerializeDeserialize() throws IOException, ClassNotFoundException {
+    void serialization_whenSerializedAndDeserialized_returnsEqualInstance() throws IOException, ClassNotFoundException {
         final var readings = new ArrayList<Reading<RadioSource>>();
         final var fingerprint1 = new Fingerprint<>(readings);
 

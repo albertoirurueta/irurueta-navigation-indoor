@@ -26,7 +26,7 @@ class RangingAndRssiReadingTest {
     private static final double FREQUENCY = 2.4e9;
 
     @Test
-    void testConstructor() {
+    void constructor_whenValidAndInvalidArguments_setsValuesOrThrows() {
         // test empty constructor
         var reading = new RangingAndRssiReading<WifiAccessPoint>();
 
@@ -143,7 +143,7 @@ class RangingAndRssiReadingTest {
     }
 
     @Test
-    void testHasSameAccessPoint() {
+    void hasSameSource_whenSameOrDifferentSource_returnsExpectedResult() {
         final var ap1 = new WifiAccessPoint("bssid1", FREQUENCY);
         final var ap2 = new WifiAccessPoint("bssid2", FREQUENCY);
 
@@ -158,7 +158,7 @@ class RangingAndRssiReadingTest {
     }
 
     @Test
-    void testSerializeDeserialize() throws IOException, ClassNotFoundException {
+    void serialization_whenSerializedAndDeserialized_returnsEqualInstance() throws IOException, ClassNotFoundException {
         final var ap = new WifiAccessPoint("bssid", FREQUENCY);
         final var reading1 = new RangingAndRssiReading<>(ap, 1.5, -50.0, 0.1,
                 5.5, 8, 7);

@@ -24,8 +24,30 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class RobustRangingAndRssiPositionEstimator2DTest implements RobustRangingAndRssiPositionEstimatorListener<Point2D> {
 
+    @Override
+    public void onEstimateStart(final RobustRangingAndRssiPositionEstimator<Point2D> estimator) {
+        // no action needed
+    }
+
+    @Override
+    public void onEstimateEnd(final RobustRangingAndRssiPositionEstimator<Point2D> estimator) {
+        // no action needed
+    }
+
+    @Override
+    public void onEstimateNextIteration(final RobustRangingAndRssiPositionEstimator<Point2D> estimator,
+                                        final int iteration) {
+        // no action needed
+    }
+
+    @Override
+    public void onEstimateProgressChange(final RobustRangingAndRssiPositionEstimator<Point2D> estimator,
+                                         final float progress) {
+        // no action needed
+    }
+
     @Test
-    void testCreate() {
+    void create_whenCalledWithOrWithoutMethod_returnsExpectedEstimator() {
         // create with method
 
         // RANSAC
@@ -63,27 +85,5 @@ class RobustRangingAndRssiPositionEstimator2DTest implements RobustRangingAndRss
 
         // check
         assertInstanceOf(PROMedSRobustRangingAndRssiPositionEstimator2D.class, estimator);
-    }
-
-    @Override
-    public void onEstimateStart(final RobustRangingAndRssiPositionEstimator<Point2D> estimator) {
-        // no action needed
-    }
-
-    @Override
-    public void onEstimateEnd(final RobustRangingAndRssiPositionEstimator<Point2D> estimator) {
-        // no action needed
-    }
-
-    @Override
-    public void onEstimateNextIteration(final RobustRangingAndRssiPositionEstimator<Point2D> estimator,
-                                        final int iteration) {
-        // no action needed
-    }
-
-    @Override
-    public void onEstimateProgressChange(final RobustRangingAndRssiPositionEstimator<Point2D> estimator,
-                                         final float progress) {
-        // no action needed
     }
 }

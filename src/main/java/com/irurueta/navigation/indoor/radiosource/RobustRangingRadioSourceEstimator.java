@@ -139,7 +139,7 @@ public abstract class RobustRangingRadioSourceEstimator<S extends RadioSource, P
      *                                      otherwise.
      * @throws LockedException if estimator is locked.
      */
-    public void setUseReadingPositionCovariances(boolean useReadingPositionCovariances) throws LockedException {
+    public void setUseReadingPositionCovariances(final boolean useReadingPositionCovariances) throws LockedException {
         if (isLocked()) {
             throw new LockedException();
         }
@@ -211,37 +211,6 @@ public abstract class RobustRangingRadioSourceEstimator<S extends RadioSource, P
     }
 
     /**
-     * Contains a solution obtained during robust estimation for a subset of
-     * samples.
-     *
-     * @param <P> a {@link Point} type.
-     */
-    protected static class Solution<P extends Point<?>> {
-        /**
-         * Estimated position for a subset of samples.
-         */
-        private final P mEstimatedPosition;
-
-        /**
-         * Constructor.
-         *
-         * @param estimatedPosition estimated position for a subset of samples.
-         */
-        public Solution(final P estimatedPosition) {
-            mEstimatedPosition = estimatedPosition;
-        }
-
-        /**
-         * Gets estimated position for a subset of samples.
-         *
-         * @return estimated position for a subset of samples.
-         */
-        public P getEstimatedPosition() {
-            return mEstimatedPosition;
-        }
-    }
-
-    /**
      * Base builder of {@link RobustRangingRadioSourceEstimator} instances.
      *
      * @param <S> a {@link RadioSource} type.
@@ -281,6 +250,37 @@ public abstract class RobustRangingRadioSourceEstimator<S extends RadioSource, P
         public B useReadingPositionCovariances(final boolean useReadingPositionCovariances) {
             return set(Setting.USE_READING_POSITION_COVARIANCES,
                     estimator -> estimator.setUseReadingPositionCovariances(useReadingPositionCovariances));
+        }
+    }
+
+    /**
+     * Contains a solution obtained during robust estimation for a subset of
+     * samples.
+     *
+     * @param <P> a {@link Point} type.
+     */
+    protected static class Solution<P extends Point<?>> {
+        /**
+         * Estimated position for a subset of samples.
+         */
+        private final P estimatedPosition;
+
+        /**
+         * Constructor.
+         *
+         * @param estimatedPosition estimated position for a subset of samples.
+         */
+        public Solution(final P estimatedPosition) {
+            this.estimatedPosition = estimatedPosition;
+        }
+
+        /**
+         * Gets estimated position for a subset of samples.
+         *
+         * @return estimated position for a subset of samples.
+         */
+        public P getEstimatedPosition() {
+            return estimatedPosition;
         }
     }
 }

@@ -88,24 +88,6 @@ public abstract class RobustPositionEstimator<P extends Point<?>,
     protected Fingerprint<? extends RadioSource, ? extends R> fingerprint;
 
     /**
-     * Indicates whether located radio source position covariances must be taken into
-     * account (if available) to determine distance standard deviation.
-     */
-    private boolean useRadioSourcePositionCovariance = DEFAULT_USE_RADIO_SOURCE_POSITION_COVARIANCE;
-
-    /**
-     * Indicates whether readings are evenly distributed among radio sources
-     * taking into account quality scores of both radio sources and readings.
-     */
-    private boolean evenlyDistributeReadings = DEFAULT_EVENLY_DISTRIBUTE_READINGS;
-
-    /**
-     * Distance standard deviation fallback value to use when none can be determined
-     * from provided radio sources and fingerprint readings.
-     */
-    private double fallbackDistanceStandardDeviation = FALLBACK_DISTANCE_STANDARD_DEVIATION;
-
-    /**
      * Listener to be notified of events raised by this instance.
      */
     protected L listener;
@@ -124,6 +106,24 @@ public abstract class RobustPositionEstimator<P extends Point<?>,
      * Size of subsets to be checked during robust estimation.
      */
     protected int preliminarySubsetSize;
+
+    /**
+     * Indicates whether located radio source position covariances must be taken into
+     * account (if available) to determine distance standard deviation.
+     */
+    private boolean useRadioSourcePositionCovariance = DEFAULT_USE_RADIO_SOURCE_POSITION_COVARIANCE;
+
+    /**
+     * Indicates whether readings are evenly distributed among radio sources
+     * taking into account quality scores of both radio sources and readings.
+     */
+    private boolean evenlyDistributeReadings = DEFAULT_EVENLY_DISTRIBUTE_READINGS;
+
+    /**
+     * Distance standard deviation fallback value to use when none can be determined
+     * from provided radio sources and fingerprint readings.
+     */
+    private double fallbackDistanceStandardDeviation = FALLBACK_DISTANCE_STANDARD_DEVIATION;
 
     /**
      * Constructor.
@@ -637,54 +637,6 @@ public abstract class RobustPositionEstimator<P extends Point<?>,
     }
 
     /**
-     * Sets threshold to determine whether samples are inliers.
-     * This setting is only used by RANSAC, MSAC and PROSAC estimators, which override this method.
-     * It does nothing otherwise.
-     *
-     * @param threshold threshold to determine whether samples are inliers.
-     * @throws LockedException if estimator is locked.
-     */
-    void setThreshold(final double threshold) throws LockedException {
-        // setting not supported by the robust method
-    }
-
-    /**
-     * Sets threshold to stop the algorithm.
-     * This setting is only used by LMedS and PROMedS estimators, which override this method.
-     * It does nothing otherwise.
-     *
-     * @param stopThreshold threshold to stop the algorithm.
-     * @throws LockedException if estimator is locked.
-     */
-    void setStopThreshold(final double stopThreshold) throws LockedException {
-        // setting not supported by the robust method
-    }
-
-    /**
-     * Sets whether inliers are computed and kept.
-     * This setting is only used by RANSAC and PROSAC estimators, which override this method.
-     * It does nothing otherwise.
-     *
-     * @param computeAndKeepInliers whether inliers are computed and kept.
-     * @throws LockedException if estimator is locked.
-     */
-    void setComputeAndKeepInliersEnabled(final boolean computeAndKeepInliers) throws LockedException {
-        // setting not supported by the robust method
-    }
-
-    /**
-     * Sets whether residuals are computed and kept.
-     * This setting is only used by RANSAC and PROSAC estimators, which override this method.
-     * It does nothing otherwise.
-     *
-     * @param computeAndKeepResiduals whether residuals are computed and kept.
-     * @throws LockedException if estimator is locked.
-     */
-    void setComputeAndKeepResidualsEnabled(final boolean computeAndKeepResiduals) throws LockedException {
-        // setting not supported by the robust method
-    }
-
-    /**
      * Gets size of subsets to be checked during robust estimation.
      * This has to be at least {@link #getMinRequiredSources()}.
      *
@@ -876,7 +828,7 @@ public abstract class RobustPositionEstimator<P extends Point<?>,
                     final var sortedReadings = sortedSource.readingsWithQualityScores;
                     if (k < sortedReadings.size()) {
                         finished = false;
-                        ReadingSorter.ReadingWithQualityScore<R> sortedReading = sortedReadings.get(k);
+                        final var sortedReading = sortedReadings.get(k);
 
                         fingerprintReadingsQualityScores[sortedReading.position] = j;
                         j--;
@@ -897,6 +849,54 @@ public abstract class RobustPositionEstimator<P extends Point<?>,
 
         setPositionsDistancesDistanceStandardDeviationsAndQualityScores(positions, distances,
                 distanceStandardDeviations, distanceQualityScores);
+    }
+
+    /**
+     * Sets threshold to determine whether samples are inliers.
+     * This setting is only used by RANSAC, MSAC and PROSAC estimators, which override this method.
+     * It does nothing otherwise.
+     *
+     * @param threshold threshold to determine whether samples are inliers.
+     * @throws LockedException if estimator is locked.
+     */
+    void setThreshold(final double threshold) throws LockedException {
+        // setting not supported by the robust method
+    }
+
+    /**
+     * Sets threshold to stop the algorithm.
+     * This setting is only used by LMedS and PROMedS estimators, which override this method.
+     * It does nothing otherwise.
+     *
+     * @param stopThreshold threshold to stop the algorithm.
+     * @throws LockedException if estimator is locked.
+     */
+    void setStopThreshold(final double stopThreshold) throws LockedException {
+        // setting not supported by the robust method
+    }
+
+    /**
+     * Sets whether inliers are computed and kept.
+     * This setting is only used by RANSAC and PROSAC estimators, which override this method.
+     * It does nothing otherwise.
+     *
+     * @param computeAndKeepInliers whether inliers are computed and kept.
+     * @throws LockedException if estimator is locked.
+     */
+    void setComputeAndKeepInliersEnabled(final boolean computeAndKeepInliers) throws LockedException {
+        // setting not supported by the robust method
+    }
+
+    /**
+     * Sets whether residuals are computed and kept.
+     * This setting is only used by RANSAC and PROSAC estimators, which override this method.
+     * It does nothing otherwise.
+     *
+     * @param computeAndKeepResiduals whether residuals are computed and kept.
+     * @throws LockedException if estimator is locked.
+     */
+    void setComputeAndKeepResidualsEnabled(final boolean computeAndKeepResiduals) throws LockedException {
+        // setting not supported by the robust method
     }
 
     /**

@@ -42,7 +42,7 @@ class WifiAccessPointWithPowerAndLocated2DTest {
     private static final double MAX_PATH_LOSS_EXPONENT = 2.0;
 
     @Test
-    void testConstructor() throws AlgebraException {
+    void constructor_whenValidAndInvalidArguments_setsValuesOrThrows() throws AlgebraException {
         // test empty constructor
         var ap = new WifiAccessPointWithPowerAndLocated2D();
 
@@ -87,7 +87,7 @@ class WifiAccessPointWithPowerAndLocated2DTest {
         // force IllegalArgumentException
 
         // test with bssid, frequency, transmitted power, position and position covariance
-        final Matrix cov = new Matrix(Point2D.POINT2D_INHOMOGENEOUS_COORDINATES_LENGTH,
+        final var cov = new Matrix(Point2D.POINT2D_INHOMOGENEOUS_COORDINATES_LENGTH,
                 Point2D.POINT2D_INHOMOGENEOUS_COORDINATES_LENGTH);
         final var m = new Matrix(1, 1);
 
@@ -143,7 +143,7 @@ class WifiAccessPointWithPowerAndLocated2DTest {
     }
 
     @Test
-    void testEquals() {
+    void equals_whenSameOrDifferentValues_returnsExpectedResult() {
         final var randomizer = new UniformRandomizer();
         final var position = new InhomogeneousPoint2D(
                 randomizer.nextDouble(MIN_POS, MAX_POS), randomizer.nextDouble(MIN_POS, MAX_POS));
@@ -162,7 +162,7 @@ class WifiAccessPointWithPowerAndLocated2DTest {
     }
 
     @Test
-    void testHashCode() {
+    void hashCode_whenEqualInstances_returnsSameValue() {
         final var randomizer = new UniformRandomizer();
         final var position = new InhomogeneousPoint2D(
                 randomizer.nextDouble(MIN_POS, MAX_POS), randomizer.nextDouble(MIN_POS, MAX_POS));
@@ -179,7 +179,8 @@ class WifiAccessPointWithPowerAndLocated2DTest {
     }
 
     @Test
-    void testSerializeDeserialize() throws WrongSizeException, IOException, ClassNotFoundException {
+    void serialization_whenSerializedAndDeserialized_returnsEqualInstance()
+            throws WrongSizeException, IOException, ClassNotFoundException {
         final var randomizer = new UniformRandomizer();
         final var position = new InhomogeneousPoint2D(
                 randomizer.nextDouble(MIN_POS, MAX_POS), randomizer.nextDouble(MIN_POS, MAX_POS));

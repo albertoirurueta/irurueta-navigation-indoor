@@ -115,7 +115,7 @@ public class MixedRadioSourceEstimator2D<S extends RadioSource> extends MixedRad
         }
 
         final S source;
-        final var reading = readings.get(0);
+        final var reading = readings.getFirst();
         if (reading instanceof RangingReadingLocated) {
             source = ((RangingReadingLocated<S, Point2D>) reading).getSource();
         } else if (reading instanceof RssiReadingLocated) {
@@ -184,6 +184,16 @@ public class MixedRadioSourceEstimator2D<S extends RadioSource> extends MixedRad
     }
 
     /**
+     * Creates a builder of {@link MixedRadioSourceEstimator2D} instances.
+     *
+     * @param <S> a {@link RadioSource} type.
+     * @return a new builder.
+     */
+    public static <S extends RadioSource> Builder<S> builder() {
+        return new Builder<>();
+    }
+
+    /**
      * Creates inner estimators if needed.
      */
     @Override
@@ -195,16 +205,6 @@ public class MixedRadioSourceEstimator2D<S extends RadioSource> extends MixedRad
         if (rssiInnerEstimator == null && (transmittedPowerEstimationEnabled || pathLossEstimationEnabled)) {
             rssiInnerEstimator = new RssiRadioSourceEstimator2D<>();
         }
-    }
-
-    /**
-     * Creates a builder of {@link MixedRadioSourceEstimator2D} instances.
-     *
-     * @param <S> a {@link RadioSource} type.
-     * @return a new builder.
-     */
-    public static <S extends RadioSource> Builder<S> builder() {
-        return new Builder<>();
     }
 
     /**

@@ -157,22 +157,15 @@ public class SequentialRobustMixedPositionEstimator2D extends SequentialRobustMi
         super.setupRangingEstimator();
         if (rangingThreshold != null) {
             switch (rangingRobustMethod) {
-                case RANSAC:
-                    ((RANSACRobustRangingPositionEstimator2D) rangingEstimator).setThreshold(rangingThreshold);
-                    break;
-                case LMEDS:
-                    ((LMedSRobustRangingPositionEstimator2D) rangingEstimator).setStopThreshold(rangingThreshold);
-                    break;
-                case MSAC:
-                    ((MSACRobustRangingPositionEstimator2D) rangingEstimator).setThreshold(rangingThreshold);
-                    break;
-                case PROSAC:
-                    ((PROSACRobustRangingPositionEstimator2D) rangingEstimator).setThreshold(rangingThreshold);
-                    break;
-                case PROMEDS:
-                default:
-                    ((PROMedSRobustRangingPositionEstimator2D) rangingEstimator).setStopThreshold(rangingThreshold);
-                    break;
+                case RANSAC ->
+                        ((RANSACRobustRangingPositionEstimator2D) rangingEstimator).setThreshold(rangingThreshold);
+                case LMEDS ->
+                        ((LMedSRobustRangingPositionEstimator2D) rangingEstimator).setStopThreshold(rangingThreshold);
+                case MSAC -> ((MSACRobustRangingPositionEstimator2D) rangingEstimator).setThreshold(rangingThreshold);
+                case PROSAC ->
+                        ((PROSACRobustRangingPositionEstimator2D) rangingEstimator).setThreshold(rangingThreshold);
+                default ->
+                        ((PROMedSRobustRangingPositionEstimator2D) rangingEstimator).setStopThreshold(rangingThreshold);
             }
         }
     }
@@ -187,22 +180,11 @@ public class SequentialRobustMixedPositionEstimator2D extends SequentialRobustMi
         super.setupRssiEstimator();
         if (rssiThreshold != null) {
             switch (rssiRobustMethod) {
-                case RANSAC:
-                    ((RANSACRobustRssiPositionEstimator2D) rssiEstimator).setThreshold(rssiThreshold);
-                    break;
-                case LMEDS:
-                    ((LMedSRobustRssiPositionEstimator2D) rssiEstimator).setStopThreshold(rssiThreshold);
-                    break;
-                case MSAC:
-                    ((MSACRobustRssiPositionEstimator2D) rssiEstimator).setThreshold(rssiThreshold);
-                    break;
-                case PROSAC:
-                    ((PROSACRobustRssiPositionEstimator2D) rssiEstimator).setThreshold(rssiThreshold);
-                    break;
-                case PROMEDS:
-                default:
-                    ((PROMedSRobustRssiPositionEstimator2D) rssiEstimator).setStopThreshold(rssiThreshold);
-                    break;
+                case RANSAC -> ((RANSACRobustRssiPositionEstimator2D) rssiEstimator).setThreshold(rssiThreshold);
+                case LMEDS -> ((LMedSRobustRssiPositionEstimator2D) rssiEstimator).setStopThreshold(rssiThreshold);
+                case MSAC -> ((MSACRobustRssiPositionEstimator2D) rssiEstimator).setThreshold(rssiThreshold);
+                case PROSAC -> ((PROSACRobustRssiPositionEstimator2D) rssiEstimator).setThreshold(rssiThreshold);
+                default -> ((PROMedSRobustRssiPositionEstimator2D) rssiEstimator).setStopThreshold(rssiThreshold);
             }
         }
     }

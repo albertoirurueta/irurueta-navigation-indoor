@@ -159,7 +159,7 @@ public class SequentialRobustRangingAndRssiRadioSourceEstimator2D<S extends Radi
         if (readings == null || readings.isEmpty()) {
             return null;
         }
-        final var source = readings.get(0).getSource();
+        final var source = readings.getFirst().getSource();
 
         final var estimatedPosition = getEstimatedPosition();
         if (estimatedPosition == null) {
@@ -205,6 +205,16 @@ public class SequentialRobustRangingAndRssiRadioSourceEstimator2D<S extends Radi
     }
 
     /**
+     * Creates a builder of {@link SequentialRobustRangingAndRssiRadioSourceEstimator2D} instances.
+     *
+     * @param <S> a {@link RadioSource} type.
+     * @return a new builder.
+     */
+    public static <S extends RadioSource> Builder<S> builder() {
+        return new Builder<>();
+    }
+
+    /**
      * Builds ranging estimator.
      */
     @Override
@@ -241,33 +251,29 @@ public class SequentialRobustRangingAndRssiRadioSourceEstimator2D<S extends Radi
         super.setupRangingEstimator();
 
         switch (rangingRobustMethod) {
-            case RANSAC:
+            case RANSAC ->
                 ((RANSACRobustRangingRadioSourceEstimator2D<S>) rangingEstimator).setThreshold(
                         rangingThreshold != null ? rangingThreshold
                                 : RANSACRobustRangingRadioSourceEstimator2D.DEFAULT_THRESHOLD);
-                break;
-            case LMEDS:
+            case LMEDS ->
                 ((LMedSRobustRangingRadioSourceEstimator2D<S>) rangingEstimator).setStopThreshold(
                         rangingThreshold != null ? rangingThreshold
                                 : LMedSRobustRangingRadioSourceEstimator2D.DEFAULT_STOP_THRESHOLD);
-                break;
-            case MSAC:
+            case MSAC ->
                 ((MSACRobustRangingRadioSourceEstimator2D<S>) rangingEstimator).setThreshold(
                         rangingThreshold != null ? rangingThreshold
                                 : MSACRobustRangingRadioSourceEstimator2D.DEFAULT_THRESHOLD);
-                break;
-            case PROSAC:
+            case PROSAC ->
                 ((PROSACRobustRangingRadioSourceEstimator2D<S>) rangingEstimator).setThreshold(
                         rangingThreshold != null ? rangingThreshold
                                 : PROSACRobustRangingRadioSourceEstimator2D.DEFAULT_THRESHOLD);
-                break;
-            case PROMEDS:
+            case PROMEDS ->
                 ((PROMedSRobustRangingRadioSourceEstimator2D<S>) rangingEstimator).setStopThreshold(
                         rangingThreshold != null ? rangingThreshold
                                 : PROMedSRobustRangingRadioSourceEstimator2D.DEFAULT_STOP_THRESHOLD);
-                break;
-            default:
-                break;
+            default -> {
+                // nothing to be set up
+            }
         }
     }
 
@@ -281,43 +287,29 @@ public class SequentialRobustRangingAndRssiRadioSourceEstimator2D<S extends Radi
         super.setupRssiEstimator();
 
         switch (rssiRobustMethod) {
-            case RANSAC:
+            case RANSAC ->
                 ((RANSACRobustRssiRadioSourceEstimator2D<S>) rssiEstimator).setThreshold(
                         rssiThreshold != null ? rssiThreshold
                                 : RANSACRobustRssiRadioSourceEstimator2D.DEFAULT_THRESHOLD);
-                break;
-            case LMEDS:
+            case LMEDS ->
                 ((LMedSRobustRssiRadioSourceEstimator2D<S>) rssiEstimator).setStopThreshold(
                         rssiThreshold != null ? rssiThreshold
                                 : LMedSRobustRssiRadioSourceEstimator2D.DEFAULT_STOP_THRESHOLD);
-                break;
-            case MSAC:
+            case MSAC ->
                 ((MSACRobustRssiRadioSourceEstimator2D<S>) rssiEstimator).setThreshold(
                         rssiThreshold != null ? rssiThreshold : MSACRobustRssiRadioSourceEstimator2D.DEFAULT_THRESHOLD);
-                break;
-            case PROSAC:
+            case PROSAC ->
                 ((PROSACRobustRssiRadioSourceEstimator2D<S>) rssiEstimator).setThreshold(
                         rssiThreshold != null ? rssiThreshold
                                 : PROSACRobustRssiRadioSourceEstimator2D.DEFAULT_THRESHOLD);
-                break;
-            case PROMEDS:
+            case PROMEDS ->
                 ((PROMedSRobustRssiRadioSourceEstimator2D<S>) rssiEstimator).setStopThreshold(
                         rssiThreshold != null ? rssiThreshold
                                 : PROMedSRobustRssiRadioSourceEstimator2D.DEFAULT_STOP_THRESHOLD);
-                break;
-            default:
-                break;
+            default -> {
+                // nothing to be set up
+            }
         }
-    }
-
-    /**
-     * Creates a builder of {@link SequentialRobustRangingAndRssiRadioSourceEstimator2D} instances.
-     *
-     * @param <S> a {@link RadioSource} type.
-     * @return a new builder.
-     */
-    public static <S extends RadioSource> Builder<S> builder() {
-        return new Builder<>();
     }
 
     /**

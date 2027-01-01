@@ -9,6 +9,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- The protected field `mInitialLocatedSources` of `NonLinearFingerprintPositionAndRadioSourceEstimator` is now
+  `initialLocatedSources`.
 - Upgraded internal dependencies to snapshot versions: `irurueta-numerical` from 1.7.1 to 1.9.0-SNAPSHOT,
   `irurueta-geometry` from 1.6.2 to 1.7.0-SNAPSHOT, `irurueta-units` from 1.4.1 to 1.5.0-SNAPSHOT,
   `irurueta-algebra` from 1.4.1 to 1.8.0-SNAPSHOT, and `irurueta-navigation` from 1.8.3 to 1.9.0-SNAPSHOT.

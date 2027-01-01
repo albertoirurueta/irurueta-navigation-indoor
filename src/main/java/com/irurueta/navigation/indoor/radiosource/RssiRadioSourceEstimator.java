@@ -688,7 +688,7 @@ public abstract class RssiRadioSourceEstimator<S extends RadioSource, P extends 
     private void setupFitterPosition() throws FittingException {
         // because all readings must belong to the same radio source, we
         // obtain the frequency of the first radio source on the first reading
-        var reading = readings.get(0);
+        var reading = readings.getFirst();
         final var frequency = reading.getSource().getFrequency();
 
         // n = 2.0, is the path loss exponent (which is typically 2.0)
@@ -732,7 +732,7 @@ public abstract class RssiRadioSourceEstimator<S extends RadioSource, P extends 
                     final var diff = params[j] - point[j];
                     sqrDistance += diff * diff;
 
-                    // n is mInitialPathLossExponent, which is typically 2.0
+                    // n is initialPathLossExponent, which is typically 2.0
                     derivatives[j] = -10.0 * initialPathLossExponent * diff;
                 }
 
@@ -796,7 +796,7 @@ public abstract class RssiRadioSourceEstimator<S extends RadioSource, P extends 
     private void setupFitterTransmittedPower() throws FittingException {
         // because all readings must belong to the same radio source, we
         // obtain the frequency of the first radio source on the first reading
-        var reading = readings.get(0);
+        var reading = readings.getFirst();
         final var frequency = reading.getSource().getFrequency();
 
         // n = 2.0, is the path loss exponent (which is typically 2.0)
@@ -886,7 +886,7 @@ public abstract class RssiRadioSourceEstimator<S extends RadioSource, P extends 
     private void setupFitterPathLossExponent() throws FittingException {
         // because all readings must belong to the same radio source, we
         // obtain the frequency of the first radio source on the first reading
-        var reading = readings.get(0);
+        var reading = readings.getFirst();
         final var frequency = reading.getSource().getFrequency();
 
         // n = 2.0, is the path loss exponent
@@ -978,7 +978,7 @@ public abstract class RssiRadioSourceEstimator<S extends RadioSource, P extends 
     private void setupFitterPositionAndTransmittedPower() throws FittingException {
         // because all readings must belong to the same radio source, we
         // obtain the frequency of the first radio source on the first reading
-        var reading = readings.get(0);
+        var reading = readings.getFirst();
         final var frequency = reading.getSource().getFrequency();
 
         // n = 2.0, is the path loss exponent (which is typically 2.0)
@@ -1031,7 +1031,7 @@ public abstract class RssiRadioSourceEstimator<S extends RadioSource, P extends 
                     final var diff = params[j] - point[j];
                     sqrDistance += diff * diff;
 
-                    // n is mInitialPathLossExponent, which is typically 2.0
+                    // n is initialPathLossExponent, which is typically 2.0
                     derivatives[j] = -10.0 * initialPathLossExponent * diff;
                 }
 
@@ -1101,7 +1101,7 @@ public abstract class RssiRadioSourceEstimator<S extends RadioSource, P extends 
     private void setupFitterPositionAndPathLossExponent() throws FittingException {
         // because all readings must belong to the same radio source, we
         // obtain the frequency of the first radio source on the first reading
-        var reading = readings.get(0);
+        var reading = readings.getFirst();
         final var frequency = reading.getSource().getFrequency();
 
         // n = 2.0, is the path loss exponent (which is typically 2.0)
@@ -1153,7 +1153,7 @@ public abstract class RssiRadioSourceEstimator<S extends RadioSource, P extends 
                     final var diff = params[j] - point[j];
                     sqrDistance += diff * diff;
 
-                    // n is mInitialPathLossExponent, which is typically 2.0
+                    // n is initialPathLossExponent, which is typically 2.0
                     derivatives[j] = -10.0 * pathLossExponent * diff;
                 }
 
@@ -1225,7 +1225,7 @@ public abstract class RssiRadioSourceEstimator<S extends RadioSource, P extends 
     private void setupFitterTransmittedPowerAndPathLossExponent() throws FittingException {
         // because all readings must belong to the same radio source, we
         // obtain the frequency of the first radio source on the first reading
-        var reading = readings.get(0);
+        var reading = readings.getFirst();
         final var frequency = reading.getSource().getFrequency();
 
         // n = 2.0, is the path loss exponent
@@ -1330,7 +1330,7 @@ public abstract class RssiRadioSourceEstimator<S extends RadioSource, P extends 
     private void setupFitterPositionTransmittedPowerAndPathLossExponent() throws FittingException {
         // because all readings must belong to the same radio source, we
         // obtain the frequency of the first radio source on the first reading
-        var reading = readings.get(0);
+        var reading = readings.getFirst();
         final var frequency = reading.getSource().getFrequency();
 
         // n = 2.0, is the path loss exponent
@@ -1387,7 +1387,7 @@ public abstract class RssiRadioSourceEstimator<S extends RadioSource, P extends 
                     final var diff = params[j] - point[j];
                     sqrDistance += diff * diff;
 
-                    // n is mInitialPathLossExponent, which is typically 2.0
+                    // n is initialPathLossExponent, which is typically 2.0
                     derivatives[j] = -10.0 * pathLossExponent * diff;
                 }
 

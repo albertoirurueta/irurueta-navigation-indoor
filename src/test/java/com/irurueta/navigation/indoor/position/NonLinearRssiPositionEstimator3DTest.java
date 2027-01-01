@@ -56,8 +56,20 @@ class NonLinearRssiPositionEstimator3DTest implements RssiPositionEstimatorListe
     private int estimateStart;
     private int estimateEnd;
 
+    @Override
+    public void onEstimateStart(final RssiPositionEstimator<Point3D> estimator) {
+        estimateStart++;
+        checkLocked((NonLinearRssiPositionEstimator3D) estimator);
+    }
+
+    @Override
+    public void onEstimateEnd(final RssiPositionEstimator<Point3D> estimator) {
+        estimateEnd++;
+        checkLocked((NonLinearRssiPositionEstimator3D) estimator);
+    }
+
     @Test
-    void testConstructor() {
+    void constructor_whenValidAndInvalidArguments_setsValuesOrThrows() {
         // empty constructor
         var estimator = new NonLinearRssiPositionEstimator3D();
 
@@ -170,7 +182,7 @@ class NonLinearRssiPositionEstimator3DTest implements RssiPositionEstimatorListe
     }
 
     @Test
-    void testGetSetInitialPosition() throws LockedException {
+    void setInitialPosition_whenValid_getInitialPositionReturnsSameValue() throws LockedException {
         final var estimator = new NonLinearRssiPositionEstimator3D();
 
         // check default value
@@ -185,7 +197,8 @@ class NonLinearRssiPositionEstimator3DTest implements RssiPositionEstimatorListe
     }
 
     @Test
-    void testIsSetRadioSourcePositionCovarianceUsed() throws LockedException {
+    void setRadioSourcePositionCovarianceUsed_whenValid_isRadioSourcePositionCovarianceUsedReturnsSameValue()
+            throws LockedException {
         final var estimator = new NonLinearRssiPositionEstimator3D();
 
         // check default value
@@ -199,7 +212,8 @@ class NonLinearRssiPositionEstimator3DTest implements RssiPositionEstimatorListe
     }
 
     @Test
-    void testGetSetFallbackDistanceStandardDeviation() throws LockedException {
+    void setFallbackDistanceStandardDeviation_whenValid_getFallbackDistanceStandardDeviationReturnsSameValue()
+            throws LockedException {
         final var estimator = new NonLinearRssiPositionEstimator3D();
 
         // check default value
@@ -214,7 +228,7 @@ class NonLinearRssiPositionEstimator3DTest implements RssiPositionEstimatorListe
     }
 
     @Test
-    void testGetSetSources() throws LockedException {
+    void setSources_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new NonLinearRssiPositionEstimator3D();
 
         // check default value
@@ -238,7 +252,7 @@ class NonLinearRssiPositionEstimator3DTest implements RssiPositionEstimatorListe
     }
 
     @Test
-    void testGetSetFingerprint() throws LockedException {
+    void setFingerprint_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new NonLinearRssiPositionEstimator3D();
 
         // check default value
@@ -256,7 +270,7 @@ class NonLinearRssiPositionEstimator3DTest implements RssiPositionEstimatorListe
     }
 
     @Test
-    void testGetSetListener() throws LockedException {
+    void setListener_whenValid_getListenerReturnsSameValue() throws LockedException {
         final var estimator = new NonLinearRssiPositionEstimator3D();
 
         // check default size
@@ -270,7 +284,8 @@ class NonLinearRssiPositionEstimator3DTest implements RssiPositionEstimatorListe
     }
 
     @Test
-    void testEstimateNoError() throws LockedException, NotReadyException, PositionEstimationException {
+    void estimate_whenNoError_estimatesPosition()
+            throws LockedException, NotReadyException, PositionEstimationException {
         final var randomizer = new UniformRandomizer();
 
         var numValid = 0;
@@ -354,7 +369,7 @@ class NonLinearRssiPositionEstimator3DTest implements RssiPositionEstimatorListe
     }
 
     @Test
-    void testEstimateNoErrorWithInitialPosition() throws LockedException, NotReadyException,
+    void estimate_whenNoErrorWithInitialPosition_estimatesPosition() throws LockedException, NotReadyException,
             PositionEstimationException {
         final var randomizer = new UniformRandomizer();
 
@@ -437,18 +452,6 @@ class NonLinearRssiPositionEstimator3DTest implements RssiPositionEstimatorListe
         // force NotReadyException
         final var estimator = new NonLinearRssiPositionEstimator2D();
         assertThrows(NotReadyException.class, estimator::estimate);
-    }
-
-    @Override
-    public void onEstimateStart(final RssiPositionEstimator<Point3D> estimator) {
-        estimateStart++;
-        checkLocked((NonLinearRssiPositionEstimator3D) estimator);
-    }
-
-    @Override
-    public void onEstimateEnd(final RssiPositionEstimator<Point3D> estimator) {
-        estimateEnd++;
-        checkLocked((NonLinearRssiPositionEstimator3D) estimator);
     }
 
     private void reset() {

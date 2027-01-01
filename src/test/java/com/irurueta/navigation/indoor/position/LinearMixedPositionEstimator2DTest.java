@@ -63,8 +63,20 @@ class LinearMixedPositionEstimator2DTest implements MixedPositionEstimatorListen
     private int estimateStart;
     private int estimateEnd;
 
+    @Override
+    public void onEstimateStart(final MixedPositionEstimator<Point2D> estimator) {
+        estimateStart++;
+        checkLocked((LinearMixedPositionEstimator2D) estimator);
+    }
+
+    @Override
+    public void onEstimateEnd(final MixedPositionEstimator<Point2D> estimator) {
+        estimateEnd++;
+        checkLocked((LinearMixedPositionEstimator2D) estimator);
+    }
+
     @Test
-    void testConstructor() {
+    void constructor_whenValidAndInvalidArguments_setsValuesOrThrows() {
         // empty constructor
         var estimator = new LinearMixedPositionEstimator2D();
 
@@ -157,7 +169,7 @@ class LinearMixedPositionEstimator2DTest implements MixedPositionEstimatorListen
     }
 
     @Test
-    void testGetSetSources() throws LockedException {
+    void setSources_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new LinearMixedPositionEstimator2D();
 
         // check default value
@@ -181,7 +193,7 @@ class LinearMixedPositionEstimator2DTest implements MixedPositionEstimatorListen
     }
 
     @Test
-    void testGetSetFingerprint() throws LockedException {
+    void setFingerprint_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new LinearMixedPositionEstimator2D();
 
         // check default value
@@ -199,7 +211,7 @@ class LinearMixedPositionEstimator2DTest implements MixedPositionEstimatorListen
     }
 
     @Test
-    void testGetSetListener() throws LockedException {
+    void setListener_whenValid_getListenerReturnsSameValue() throws LockedException {
         final var estimator = new LinearMixedPositionEstimator2D();
 
         // check default size
@@ -213,7 +225,8 @@ class LinearMixedPositionEstimator2DTest implements MixedPositionEstimatorListen
     }
 
     @Test
-    void testEstimateRssiNoErrorHomogeneous() throws LockedException, NotReadyException, PositionEstimationException {
+    void estimate_whenNoErrorWithRssiReadingsUsingHomogeneousLinearSolver_estimatesPosition()
+            throws LockedException, NotReadyException, PositionEstimationException {
         final var randomizer = new UniformRandomizer();
 
         for (var t = 0; t < TIMES; t++) {
@@ -272,7 +285,7 @@ class LinearMixedPositionEstimator2DTest implements MixedPositionEstimatorListen
             assertTrue(estimator.isReady());
             assertFalse(estimator.isLocked());
 
-            var estimatedPosition = estimator.getEstimatedPosition();
+            final var estimatedPosition = estimator.getEstimatedPosition();
             assertTrue(position.equals(estimatedPosition, ABSOLUTE_ERROR));
         }
 
@@ -282,7 +295,8 @@ class LinearMixedPositionEstimator2DTest implements MixedPositionEstimatorListen
     }
 
     @Test
-    void testEstimateRssiWithErrorHomogeneous() throws LockedException, NotReadyException, PositionEstimationException {
+    void estimate_whenInlierErrorWithRssiReadingsUsingHomogeneousLinearSolver_estimatesPosition()
+            throws LockedException, NotReadyException, PositionEstimationException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, ERROR_STD);
 
@@ -362,7 +376,8 @@ class LinearMixedPositionEstimator2DTest implements MixedPositionEstimatorListen
     }
 
     @Test
-    void testEstimateRssiNoErrorInhomogeneous() throws LockedException, NotReadyException, PositionEstimationException {
+    void estimate_whenNoErrorWithRssiReadingsUsingInhomogeneousLinearSolver_estimatesPosition()
+            throws LockedException, NotReadyException, PositionEstimationException {
         final var randomizer = new UniformRandomizer();
 
         for (var t = 0; t < TIMES; t++) {
@@ -432,7 +447,8 @@ class LinearMixedPositionEstimator2DTest implements MixedPositionEstimatorListen
     }
 
     @Test
-    void testEstimateRssiWithErrorInhomogeneous() throws LockedException, NotReadyException,
+    void estimate_whenInlierErrorWithRssiReadingsUsingInhomogeneousLinearSolver_estimatesPosition()
+            throws LockedException, NotReadyException,
             PositionEstimationException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, ERROR_STD);
@@ -514,7 +530,8 @@ class LinearMixedPositionEstimator2DTest implements MixedPositionEstimatorListen
     }
 
     @Test
-    void testEstimateRangingNoErrorHomogeneous() throws LockedException, NotReadyException,
+    void estimate_whenNoErrorWithRangingReadingsUsingHomogeneousLinearSolver_estimatesPosition()
+            throws LockedException, NotReadyException,
             PositionEstimationException {
         final var randomizer = new UniformRandomizer();
 
@@ -581,10 +598,11 @@ class LinearMixedPositionEstimator2DTest implements MixedPositionEstimatorListen
     }
 
     @Test
-    void testEstimateRangingWithErrorHomogeneous() throws LockedException, NotReadyException,
+    void estimate_whenInlierErrorWithRangingReadingsUsingHomogeneousLinearSolver_estimatesPosition()
+            throws LockedException, NotReadyException,
             PositionEstimationException {
-        var randomizer = new UniformRandomizer();
-        var errorRandomizer = new GaussianRandomizer(0.0, ERROR_STD);
+        final var randomizer = new UniformRandomizer();
+        final var errorRandomizer = new GaussianRandomizer(0.0, ERROR_STD);
 
         var numValid = 0;
         for (var t = 0; t < TIMES; t++) {
@@ -660,11 +678,12 @@ class LinearMixedPositionEstimator2DTest implements MixedPositionEstimatorListen
     }
 
     @Test
-    void testEstimateRangingNoErrorInhomogeneous() throws LockedException, NotReadyException,
+    void estimate_whenNoErrorWithRangingReadingsUsingInhomogeneousLinearSolver_estimatesPosition()
+            throws LockedException, NotReadyException,
             PositionEstimationException {
         final var randomizer = new UniformRandomizer();
 
-        for (int t = 0; t < TIMES; t++) {
+        for (var t = 0; t < TIMES; t++) {
             final var numSources = randomizer.nextInt(MIN_SOURCES, MAX_SOURCES);
 
             final var position = new InhomogeneousPoint2D(
@@ -728,7 +747,8 @@ class LinearMixedPositionEstimator2DTest implements MixedPositionEstimatorListen
     }
 
     @Test
-    void testEstimateRangingWithErrorInhomogeneous() throws LockedException, NotReadyException,
+    void estimate_whenInlierErrorWithRangingReadingsUsingInhomogeneousLinearSolver_estimatesPosition()
+            throws LockedException, NotReadyException,
             PositionEstimationException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, ERROR_STD);
@@ -791,7 +811,7 @@ class LinearMixedPositionEstimator2DTest implements MixedPositionEstimatorListen
             assertFalse(estimator.isLocked());
 
             final var estimatedPosition = estimator.getEstimatedPosition();
-            var distance = position.distanceTo(estimatedPosition);
+            final var distance = position.distanceTo(estimatedPosition);
             if (distance >= LARGE_ABSOLUTE_ERROR) {
                 continue;
             }
@@ -808,7 +828,8 @@ class LinearMixedPositionEstimator2DTest implements MixedPositionEstimatorListen
     }
 
     @Test
-    void testEstimateRangingAndRssiNoErrorHomogeneous() throws LockedException, NotReadyException,
+    void estimate_whenNoErrorWithRangingAndRssiReadingsUsingHomogeneousLinearSolver_estimatesPosition()
+            throws LockedException, NotReadyException,
             PositionEstimationException {
         final var randomizer = new UniformRandomizer();
 
@@ -878,7 +899,8 @@ class LinearMixedPositionEstimator2DTest implements MixedPositionEstimatorListen
     }
 
     @Test
-    void testEstimateRangingAndRssiWithErrorHomogeneous() throws LockedException, NotReadyException,
+    void estimate_whenInlierErrorWithRangingAndRssiReadingsUsingHomogeneousLinearSolver_estimatesPosition()
+            throws LockedException, NotReadyException,
             PositionEstimationException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, ERROR_STD);
@@ -959,7 +981,8 @@ class LinearMixedPositionEstimator2DTest implements MixedPositionEstimatorListen
     }
 
     @Test
-    void testEstimateRangingAndRssiNoErrorInhomogeneous() throws LockedException, NotReadyException,
+    void estimate_whenNoErrorWithRangingAndRssiReadingsUsingInhomogeneousLinearSolver_estimatesPosition()
+            throws LockedException, NotReadyException,
             PositionEstimationException {
         final var randomizer = new UniformRandomizer();
 
@@ -1030,7 +1053,8 @@ class LinearMixedPositionEstimator2DTest implements MixedPositionEstimatorListen
     }
 
     @Test
-    void testEstimateRangingAndRssiWithErrorInhomogeneous() throws LockedException, NotReadyException,
+    void estimate_whenInlierErrorWithRangingAndRssiReadingsUsingInhomogeneousLinearSolver_estimatesPosition()
+            throws LockedException, NotReadyException,
             PositionEstimationException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, ERROR_STD);
@@ -1112,7 +1136,8 @@ class LinearMixedPositionEstimator2DTest implements MixedPositionEstimatorListen
     }
 
     @Test
-    void testEstimateMixedNoErrorHomogeneous() throws LockedException, NotReadyException, PositionEstimationException {
+    void estimate_whenNoErrorWithMixedReadingsUsingHomogeneousLinearSolver_estimatesPosition()
+            throws LockedException, NotReadyException, PositionEstimationException {
         final var randomizer = new UniformRandomizer();
 
         for (var t = 0; t < TIMES; t++) {
@@ -1183,163 +1208,8 @@ class LinearMixedPositionEstimator2DTest implements MixedPositionEstimatorListen
     }
 
     @Test
-    void testEstimateMixedWithErrorHomogeneous() throws LockedException, NotReadyException,
-            PositionEstimationException {
-        final var randomizer = new UniformRandomizer();
-        final var errorRandomizer = new GaussianRandomizer(0.0, ERROR_STD);
-
-        var numValid = 0;
-        for (var t = 0; t < TIMES; t++) {
-            final var numSources = randomizer.nextInt(MIN_SOURCES, MAX_SOURCES);
-
-            final var position = new InhomogeneousPoint2D(
-                    randomizer.nextDouble(MIN_POS, MAX_POS), randomizer.nextDouble(MIN_POS, MAX_POS));
-            final var pathLossExponent = randomizer.nextDouble(MIN_PATH_LOSS_EXPONENT, MAX_PATH_LOSS_EXPONENT);
-
-            final var sources = new ArrayList<WifiAccessPointWithPowerAndLocated2D>();
-            final var readings = new ArrayList<Reading<WifiAccessPoint>>();
-            for (var i = 0; i < numSources; i++) {
-                final var accessPointPosition = new InhomogeneousPoint2D(
-                        randomizer.nextDouble(MIN_POS, MAX_POS), randomizer.nextDouble(MIN_POS, MAX_POS));
-
-                final var transmittedPowerdBm = randomizer.nextDouble(MIN_RSSI, MAX_RSSI);
-                final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
-                final var bssid = String.valueOf(i);
-
-                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated2D.builder(bssid, FREQUENCY,
-                                transmittedPowerdBm, accessPointPosition)
-                        .pathLossExponent(pathLossExponent)
-                        .build();
-                sources.add(locatedAccessPoint);
-
-                final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
-
-                final var distance = position.distanceTo(accessPointPosition);
-
-                final var error = errorRandomizer.nextDouble();
-                final var rssi = Utils.powerTodBm(receivedPower(transmittedPower, distance, pathLossExponent)) + error;
-
-                readings.add(new RssiReading<>(accessPoint, rssi));
-                readings.add(new RangingReading<>(accessPoint, distance + error));
-                readings.add(new RangingAndRssiReading<>(accessPoint, distance + error, rssi));
-            }
-
-            final var fingerprint = new Fingerprint<>(readings);
-
-            final var estimator = new LinearMixedPositionEstimator2D(sources, fingerprint, this);
-
-            reset();
-
-            // check initial state
-            assertTrue(estimator.isHomogeneousLinearSolverUsed());
-            assertTrue(estimator.isReady());
-            assertFalse(estimator.isLocked());
-            assertNull(estimator.getEstimatedPosition());
-            assertNull(estimator.getEstimatedPositionCoordinates());
-            assertNotNull(estimator.getPositions());
-            assertNotNull(estimator.getDistances());
-            assertEquals(0, estimateStart);
-            assertEquals(0, estimateEnd);
-
-            estimator.estimate();
-
-            assertEquals(1, estimateStart);
-            assertEquals(1, estimateEnd);
-            assertTrue(estimator.isReady());
-            assertFalse(estimator.isLocked());
-
-            final var estimatedPosition = estimator.getEstimatedPosition();
-            final var distance = position.distanceTo(estimatedPosition);
-            if (distance >= LARGE_ABSOLUTE_ERROR) {
-                continue;
-            }
-            numValid++;
-            assertTrue(position.equals(estimatedPosition, LARGE_ABSOLUTE_ERROR));
-            break;
-        }
-
-        assertTrue(numValid > 0);
-
-        // force NotReadyException
-        final var estimator = new LinearMixedPositionEstimator2D();
-        assertThrows(NotReadyException.class, estimator::estimate);
-    }
-
-    @Test
-    void testEstimateMixedNoErrorInhomogeneous() throws LockedException, NotReadyException,
-            PositionEstimationException {
-        final var randomizer = new UniformRandomizer();
-
-        for (var t = 0; t < TIMES; t++) {
-            final var numSources = randomizer.nextInt(MIN_SOURCES, MAX_SOURCES);
-
-            final var position = new InhomogeneousPoint2D(
-                    randomizer.nextDouble(MIN_POS, MAX_POS), randomizer.nextDouble(MIN_POS, MAX_POS));
-            final var pathLossExponent = randomizer.nextDouble(MIN_PATH_LOSS_EXPONENT, MAX_PATH_LOSS_EXPONENT);
-
-            final var sources = new ArrayList<WifiAccessPointWithPowerAndLocated2D>();
-            final var readings = new ArrayList<Reading<WifiAccessPoint>>();
-            for (var i = 0; i < numSources; i++) {
-                final var accessPointPosition = new InhomogeneousPoint2D(
-                        randomizer.nextDouble(MIN_POS, MAX_POS), randomizer.nextDouble(MIN_POS, MAX_POS));
-
-                final var transmittedPowerdBm = randomizer.nextDouble(MIN_RSSI, MAX_RSSI);
-                final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
-                final var bssid = String.valueOf(i);
-
-                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated2D.builder(bssid, FREQUENCY,
-                                transmittedPowerdBm, accessPointPosition)
-                        .pathLossExponent(pathLossExponent)
-                        .build();
-                sources.add(locatedAccessPoint);
-
-                final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
-
-                final var distance = position.distanceTo(accessPointPosition);
-
-                final var rssi = Utils.powerTodBm(receivedPower(transmittedPower, distance, pathLossExponent));
-
-                readings.add(new RssiReading<>(accessPoint, rssi));
-                readings.add(new RangingReading<>(accessPoint, distance));
-                readings.add(new RangingAndRssiReading<>(accessPoint, distance, rssi));
-            }
-
-            final var fingerprint = new Fingerprint<>(readings);
-
-            final var estimator = new LinearMixedPositionEstimator2D(sources, fingerprint, this);
-            estimator.setHomogeneousLinearSolverUsed(false);
-
-            reset();
-
-            // check initial state
-            assertFalse(estimator.isHomogeneousLinearSolverUsed());
-            assertTrue(estimator.isReady());
-            assertFalse(estimator.isLocked());
-            assertNull(estimator.getEstimatedPosition());
-            assertNull(estimator.getEstimatedPositionCoordinates());
-            assertNotNull(estimator.getPositions());
-            assertNotNull(estimator.getDistances());
-            assertEquals(0, estimateStart);
-            assertEquals(0, estimateEnd);
-
-            estimator.estimate();
-
-            assertEquals(1, estimateStart);
-            assertEquals(1, estimateEnd);
-            assertTrue(estimator.isReady());
-            assertFalse(estimator.isLocked());
-
-            final var estimatedPosition = estimator.getEstimatedPosition();
-            assertTrue(position.equals(estimatedPosition, ABSOLUTE_ERROR));
-        }
-
-        // force NotReadyException
-        final var estimator = new LinearMixedPositionEstimator2D();
-        assertThrows(NotReadyException.class, estimator::estimate);
-    }
-
-    @Test
-    void testEstimateMixedWithErrorInhomogeneous() throws LockedException, NotReadyException,
+    void estimate_whenInlierErrorWithMixedReadingsUsingHomogeneousLinearSolver_estimatesPosition()
+            throws LockedException, NotReadyException,
             PositionEstimationException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, ERROR_STD);
@@ -1383,6 +1253,164 @@ class LinearMixedPositionEstimator2DTest implements MixedPositionEstimatorListen
             final var fingerprint = new Fingerprint<>(readings);
 
             final var estimator = new LinearMixedPositionEstimator2D(sources, fingerprint, this);
+
+            reset();
+
+            // check initial state
+            assertTrue(estimator.isHomogeneousLinearSolverUsed());
+            assertTrue(estimator.isReady());
+            assertFalse(estimator.isLocked());
+            assertNull(estimator.getEstimatedPosition());
+            assertNull(estimator.getEstimatedPositionCoordinates());
+            assertNotNull(estimator.getPositions());
+            assertNotNull(estimator.getDistances());
+            assertEquals(0, estimateStart);
+            assertEquals(0, estimateEnd);
+
+            estimator.estimate();
+
+            assertEquals(1, estimateStart);
+            assertEquals(1, estimateEnd);
+            assertTrue(estimator.isReady());
+            assertFalse(estimator.isLocked());
+
+            final var estimatedPosition = estimator.getEstimatedPosition();
+            final var distance = position.distanceTo(estimatedPosition);
+            if (distance >= LARGE_ABSOLUTE_ERROR) {
+                continue;
+            }
+            numValid++;
+            assertTrue(position.equals(estimatedPosition, LARGE_ABSOLUTE_ERROR));
+            break;
+        }
+
+        assertTrue(numValid > 0);
+
+        // force NotReadyException
+        final var estimator = new LinearMixedPositionEstimator2D();
+        assertThrows(NotReadyException.class, estimator::estimate);
+    }
+
+    @Test
+    void estimate_whenNoErrorWithMixedReadingsUsingInhomogeneousLinearSolver_estimatesPosition()
+            throws LockedException, NotReadyException,
+            PositionEstimationException {
+        final var randomizer = new UniformRandomizer();
+
+        for (var t = 0; t < TIMES; t++) {
+            final var numSources = randomizer.nextInt(MIN_SOURCES, MAX_SOURCES);
+
+            final var position = new InhomogeneousPoint2D(
+                    randomizer.nextDouble(MIN_POS, MAX_POS), randomizer.nextDouble(MIN_POS, MAX_POS));
+            final var pathLossExponent = randomizer.nextDouble(MIN_PATH_LOSS_EXPONENT, MAX_PATH_LOSS_EXPONENT);
+
+            final var sources = new ArrayList<WifiAccessPointWithPowerAndLocated2D>();
+            final var readings = new ArrayList<Reading<WifiAccessPoint>>();
+            for (var i = 0; i < numSources; i++) {
+                final var accessPointPosition = new InhomogeneousPoint2D(
+                        randomizer.nextDouble(MIN_POS, MAX_POS), randomizer.nextDouble(MIN_POS, MAX_POS));
+
+                final var transmittedPowerdBm = randomizer.nextDouble(MIN_RSSI, MAX_RSSI);
+                final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
+                final var bssid = String.valueOf(i);
+
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated2D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .pathLossExponent(pathLossExponent)
+                        .build();
+                sources.add(locatedAccessPoint);
+
+                final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
+
+                final var distance = position.distanceTo(accessPointPosition);
+
+                final var rssi = Utils.powerTodBm(receivedPower(transmittedPower, distance, pathLossExponent));
+
+                readings.add(new RssiReading<>(accessPoint, rssi));
+                readings.add(new RangingReading<>(accessPoint, distance));
+                readings.add(new RangingAndRssiReading<>(accessPoint, distance, rssi));
+            }
+
+            final var fingerprint = new Fingerprint<>(readings);
+
+            final var estimator = new LinearMixedPositionEstimator2D(sources, fingerprint, this);
+            estimator.setHomogeneousLinearSolverUsed(false);
+
+            reset();
+
+            // check initial state
+            assertFalse(estimator.isHomogeneousLinearSolverUsed());
+            assertTrue(estimator.isReady());
+            assertFalse(estimator.isLocked());
+            assertNull(estimator.getEstimatedPosition());
+            assertNull(estimator.getEstimatedPositionCoordinates());
+            assertNotNull(estimator.getPositions());
+            assertNotNull(estimator.getDistances());
+            assertEquals(0, estimateStart);
+            assertEquals(0, estimateEnd);
+
+            estimator.estimate();
+
+            assertEquals(1, estimateStart);
+            assertEquals(1, estimateEnd);
+            assertTrue(estimator.isReady());
+            assertFalse(estimator.isLocked());
+
+            final var estimatedPosition = estimator.getEstimatedPosition();
+            assertTrue(position.equals(estimatedPosition, ABSOLUTE_ERROR));
+        }
+
+        // force NotReadyException
+        final var estimator = new LinearMixedPositionEstimator2D();
+        assertThrows(NotReadyException.class, estimator::estimate);
+    }
+
+    @Test
+    void estimate_whenInlierErrorWithMixedReadingsUsingInhomogeneousLinearSolver_estimatesPosition()
+            throws LockedException, NotReadyException,
+            PositionEstimationException {
+        final var randomizer = new UniformRandomizer();
+        final var errorRandomizer = new GaussianRandomizer(0.0, ERROR_STD);
+
+        var numValid = 0;
+        for (var t = 0; t < TIMES; t++) {
+            final var numSources = randomizer.nextInt(MIN_SOURCES, MAX_SOURCES);
+
+            final var position = new InhomogeneousPoint2D(
+                    randomizer.nextDouble(MIN_POS, MAX_POS), randomizer.nextDouble(MIN_POS, MAX_POS));
+            final var pathLossExponent = randomizer.nextDouble(MIN_PATH_LOSS_EXPONENT, MAX_PATH_LOSS_EXPONENT);
+
+            final var sources = new ArrayList<WifiAccessPointWithPowerAndLocated2D>();
+            final var readings = new ArrayList<Reading<WifiAccessPoint>>();
+            for (var i = 0; i < numSources; i++) {
+                final var accessPointPosition = new InhomogeneousPoint2D(
+                        randomizer.nextDouble(MIN_POS, MAX_POS), randomizer.nextDouble(MIN_POS, MAX_POS));
+
+                final var transmittedPowerdBm = randomizer.nextDouble(MIN_RSSI, MAX_RSSI);
+                final var transmittedPower = Utils.dBmToPower(transmittedPowerdBm);
+                final var bssid = String.valueOf(i);
+
+                final var locatedAccessPoint = WifiAccessPointWithPowerAndLocated2D.builder(bssid, FREQUENCY,
+                                transmittedPowerdBm, accessPointPosition)
+                        .pathLossExponent(pathLossExponent)
+                        .build();
+                sources.add(locatedAccessPoint);
+
+                final var accessPoint = new WifiAccessPoint(bssid, FREQUENCY);
+
+                final var distance = position.distanceTo(accessPointPosition);
+
+                final var error = errorRandomizer.nextDouble();
+                final var rssi = Utils.powerTodBm(receivedPower(transmittedPower, distance, pathLossExponent)) + error;
+
+                readings.add(new RssiReading<>(accessPoint, rssi));
+                readings.add(new RangingReading<>(accessPoint, distance + error));
+                readings.add(new RangingAndRssiReading<>(accessPoint, distance + error, rssi));
+            }
+
+            final var fingerprint = new Fingerprint<>(readings);
+
+            final var estimator = new LinearMixedPositionEstimator2D(sources, fingerprint, this);
             estimator.setHomogeneousLinearSolverUsed(false);
 
             reset();
@@ -1420,18 +1448,6 @@ class LinearMixedPositionEstimator2DTest implements MixedPositionEstimatorListen
         // force NotReadyException
         final var estimator = new LinearMixedPositionEstimator2D();
         assertThrows(NotReadyException.class, estimator::estimate);
-    }
-
-    @Override
-    public void onEstimateStart(final MixedPositionEstimator<Point2D> estimator) {
-        estimateStart++;
-        checkLocked((LinearMixedPositionEstimator2D) estimator);
-    }
-
-    @Override
-    public void onEstimateEnd(final MixedPositionEstimator<Point2D> estimator) {
-        estimateEnd++;
-        checkLocked((LinearMixedPositionEstimator2D) estimator);
     }
 
     private void reset() {

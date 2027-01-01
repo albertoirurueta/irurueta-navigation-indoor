@@ -83,8 +83,20 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
     private int estimateStart;
     private int estimateEnd;
 
+    @Override
+    public void onEstimateStart(final FingerprintPositionAndRadioSourceEstimator<Point3D> estimator) {
+        estimateStart++;
+        checkLocked((NonLinearFingerprintPositionAndRadioSourceEstimator3D) estimator);
+    }
+
+    @Override
+    public void onEstimateEnd(final FingerprintPositionAndRadioSourceEstimator<Point3D> estimator) {
+        estimateEnd++;
+        checkLocked((NonLinearFingerprintPositionAndRadioSourceEstimator3D) estimator);
+    }
+
     @Test
-    void testConstructor() {
+    void constructor_whenValidAndInvalidArguments_setsValuesOrThrows() {
         // test empty constructor
         var estimator = new NonLinearFingerprintPositionAndRadioSourceEstimator3D();
 
@@ -242,7 +254,7 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
     }
 
     @Test
-    void testGetSetLocatedFingerprints() throws LockedException {
+    void setLocatedFingerprints_whenValid_getLocatedFingerprintsReturnsSameValue() throws LockedException {
         final var estimator = new NonLinearFingerprintPositionAndRadioSourceEstimator3D();
 
         // check default value
@@ -258,7 +270,7 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
     }
 
     @Test
-    void testGetSetFingerprint() throws LockedException {
+    void setFingerprint_whenValid_getFingerprintReturnsSameValue() throws LockedException {
         final var estimator = new NonLinearFingerprintPositionAndRadioSourceEstimator3D();
 
         // check default value
@@ -273,7 +285,7 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
     }
 
     @Test
-    void testGetSetMinMaxNearestFingerprints() throws LockedException {
+    void setMinMaxNearestFingerprints_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new NonLinearFingerprintPositionAndRadioSourceEstimator3D();
 
         // check default values
@@ -294,7 +306,7 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
     }
 
     @Test
-    void testGetSetPathLossExponent() throws LockedException {
+    void setPathLossExponent_whenValid_getPathLossExponentReturnsSameValue() throws LockedException {
         final var estimator = new NonLinearFingerprintPositionAndRadioSourceEstimator3D();
 
         // check default value
@@ -311,7 +323,7 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
     }
 
     @Test
-    void testGetSetListener() throws LockedException {
+    void setListener_whenValid_getListenerReturnsSameValue() throws LockedException {
         final var estimator = new NonLinearFingerprintPositionAndRadioSourceEstimator3D();
 
         // check default value
@@ -325,7 +337,7 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
     }
 
     @Test
-    void testGetSetUseNoMeanNearestFingerprintFinder() throws LockedException {
+    void setUseNoMeanNearestFingerprintFinder_whenValid_updatesValue() throws LockedException {
         final var estimator = new NonLinearFingerprintPositionAndRadioSourceEstimator3D();
 
         // check default value
@@ -339,7 +351,7 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
     }
 
     @Test
-    void testGetSetInitialLocatedSources() throws LockedException {
+    void setInitialLocatedSources_whenValid_getInitialLocatedSourcesReturnsSameValue() throws LockedException {
         final var estimator = new NonLinearFingerprintPositionAndRadioSourceEstimator3D();
 
         // check default value
@@ -354,7 +366,7 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
     }
 
     @Test
-    void testGetSetInitialPosition() throws LockedException {
+    void setInitialPosition_whenValid_getInitialPositionReturnsSameValue() throws LockedException {
         final var estimator = new NonLinearFingerprintPositionAndRadioSourceEstimator3D();
 
         // check default value
@@ -369,7 +381,7 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
     }
 
     @Test
-    void testGetSetUseSourcesPathLossExponentWhenAvailable() throws LockedException {
+    void setUseSourcesPathLossExponentWhenAvailable_whenValid_updatesValue() throws LockedException {
         final var estimator = new NonLinearFingerprintPositionAndRadioSourceEstimator3D();
 
         // check default value
@@ -383,7 +395,7 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
     }
 
     @Test
-    void testGetSetFallbackRssiStandardDeviation() throws LockedException {
+    void setFallbackRssiStandardDeviation_whenValid_updatesValue() throws LockedException {
         final var estimator = new NonLinearFingerprintPositionAndRadioSourceEstimator3D();
 
         // check default value
@@ -398,7 +410,7 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
     }
 
     @Test
-    void testIsSetFingerprintRssiStandardDeviationPropagated() throws LockedException {
+    void setFingerprintRssiStandardDeviationPropagated_whenValid_updatesValue() throws LockedException {
         final var estimator = new NonLinearFingerprintPositionAndRadioSourceEstimator3D();
 
         // check default value
@@ -412,7 +424,7 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
     }
 
     @Test
-    void testIsSetPathlossExponentStandardDeviationPropagated() throws LockedException {
+    void setPathlossExponentStandardDeviationPropagated_whenValid_updatesValue() throws LockedException {
         final var estimator = new NonLinearFingerprintPositionAndRadioSourceEstimator3D();
 
         // check default value
@@ -426,7 +438,7 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
     }
 
     @Test
-    void testIsSetFingerprintPositionCovariancePropagated() throws LockedException {
+    void setFingerprintPositionCovariancePropagated_whenValid_updatesValue() throws LockedException {
         final var estimator = new NonLinearFingerprintPositionAndRadioSourceEstimator3D();
 
         // check default value
@@ -440,7 +452,7 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
     }
 
     @Test
-    void testIsSetRadioSourcePositionCovariancePropagated() throws LockedException {
+    void setRadioSourcePositionCovariancePropagated_whenValid_updatesValue() throws LockedException {
         final var estimator = new NonLinearFingerprintPositionAndRadioSourceEstimator3D();
 
         // check default value
@@ -454,7 +466,8 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
     }
 
     @Test
-    void testEstimateOneRadioSourceWithoutInitialValues() throws LockedException, FingerprintEstimationException,
+    void estimate_whenNoErrorWithOneSourceWithoutInitialValues_estimatesPositionAndSources()
+            throws LockedException, FingerprintEstimationException,
             NotReadyException {
 
         final var accuracy = new Accuracy3D();
@@ -627,7 +640,8 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
     }
 
     @Test
-    void testEstimateOneRadioSourceWithExactInitialValues() throws LockedException, FingerprintEstimationException,
+    void estimate_whenNoErrorWithOneSourceAndExactInitialValues_estimatesPositionAndSources()
+            throws LockedException, FingerprintEstimationException,
             NotReadyException {
 
         final var accuracy = new Accuracy3D();
@@ -811,7 +825,8 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
     }
 
     @Test
-    void testEstimateOneRadioSourceWithApproximateInitialValues() throws LockedException,
+    void estimate_whenNoErrorWithOneSourceAndApproximateInitialValues_estimatesPositionAndSources()
+            throws LockedException,
             FingerprintEstimationException, NotReadyException {
 
         final var accuracy = new Accuracy3D();
@@ -1002,7 +1017,8 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
     }
 
     @Test
-    void testEstimateOneRadioSourceWithNonLocatedSources() throws LockedException, FingerprintEstimationException,
+    void estimate_whenNoErrorWithOneNonLocatedSource_estimatesPositionAndSources()
+            throws LockedException, FingerprintEstimationException,
             NotReadyException {
 
         final var accuracy = new Accuracy3D();
@@ -1199,7 +1215,8 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
     }
 
     @Test
-    void testEstimateOneRadioSourceWithRssiError() throws LockedException, FingerprintEstimationException,
+    void estimate_whenInlierErrorWithOneSource_estimatesPositionAndSources()
+            throws LockedException, FingerprintEstimationException,
             NotReadyException {
 
         final var accuracy = new Accuracy3D();
@@ -1378,7 +1395,8 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
     }
 
     @Test
-    void testEstimateOneRadioSourceWithBias() throws LockedException, FingerprintEstimationException,
+    void estimate_whenNoErrorWithOneSourceAndBias_estimatesPositionAndSources()
+            throws LockedException, FingerprintEstimationException,
             NotReadyException {
 
         final var accuracy = new Accuracy3D();
@@ -1562,7 +1580,8 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
     }
 
     @Test
-    void testEstimateOneRadioSourceWithRssiErrorAndBias() throws LockedException, FingerprintEstimationException,
+    void estimate_whenInlierErrorWithOneSourceAndBias_estimatesPositionAndSources()
+            throws LockedException, FingerprintEstimationException,
             NotReadyException {
 
         final var accuracy = new Accuracy3D();
@@ -1742,7 +1761,8 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
     }
 
     @Test
-    void testEstimateOneRadioSourceWithVariancePropagation() throws LockedException, FingerprintEstimationException,
+    void estimate_whenNoErrorWithOneSourceAndVariancePropagation_estimatesPositionAndSources()
+            throws LockedException, FingerprintEstimationException,
             NotReadyException {
 
         final var accuracy = new Accuracy3D();
@@ -1949,7 +1969,8 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
     }
 
     @Test
-    void testEstimateBeacon() throws LockedException, FingerprintEstimationException, NotReadyException {
+    void estimate_whenNoErrorWithOneBeacon_estimatesPositionAndSources()
+            throws LockedException, FingerprintEstimationException, NotReadyException {
 
         final var accuracy = new Accuracy3D();
 
@@ -2134,7 +2155,8 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
     }
 
     @Test
-    void testEstimateOneRadioSourceWithOtherPathLossExponent() throws LockedException, FingerprintEstimationException,
+    void estimate_whenNoErrorWithOneSourceAndOtherPathLoss_estimatesPositionAndSources()
+            throws LockedException, FingerprintEstimationException,
             NotReadyException {
 
         final var accuracy = new Accuracy3D();
@@ -2323,7 +2345,8 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
     }
 
     @Test
-    void testEstimateTwoRadioSourcesWithoutInitialValues() throws LockedException, FingerprintEstimationException,
+    void estimate_whenNoErrorWithTwoSourcesWithoutInitialValues_estimatesPositionAndSources()
+            throws LockedException, FingerprintEstimationException,
             NotReadyException {
 
         final var accuracy = new Accuracy3D();
@@ -2497,7 +2520,8 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
     }
 
     @Test
-    void testEstimateTwoRadioSourcesWithExactInitialValues() throws LockedException, FingerprintEstimationException,
+    void estimate_whenNoErrorWithTwoSourcesAndExactInitialValues_estimatesPositionAndSources()
+            throws LockedException, FingerprintEstimationException,
             NotReadyException {
 
         final var accuracy = new Accuracy3D();
@@ -2682,7 +2706,8 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
     }
 
     @Test
-    void testEstimateTwoRadioSourcesWithVariancePropagation() throws LockedException, FingerprintEstimationException,
+    void estimate_whenNoErrorWithTwoSourcesAndVariancePropagation_estimatesPositionAndSources()
+            throws LockedException, FingerprintEstimationException,
             NotReadyException {
 
         final var accuracy = new Accuracy3D();
@@ -2765,7 +2790,7 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
             final var z = randomizer.nextDouble(MIN_POS, MAX_POS);
             final var position = new InhomogeneousPoint3D(x, y, z);
 
-            final List<RssiReading<RadioSource>> readings = new ArrayList<>();
+            final var readings = new ArrayList<RssiReading<RadioSource>>();
             for (final var source : sources) {
                 final var distance = source.getPosition().distanceTo(position);
                 final var transmittedPowerdBm = ((WifiAccessPointWithPowerAndLocated3D) source).getTransmittedPower();
@@ -2889,7 +2914,7 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
     }
 
     @Test
-    void testEstimateWithoutEnoughFingerprintsForARadioSource() throws LockedException, NotReadyException {
+    void estimate_whenOneSourceHasTooFewReadings_estimatesRemainingSources() throws LockedException, NotReadyException {
 
         final var accuracy = new Accuracy3D();
 
@@ -2967,7 +2992,7 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
             final var minNearestFingerprints = 9;
             final var noMeanFinder = new RadioSourceNoMeanKNearestFinder<>(locatedFingerprints);
             final var nearestFingerprints = noMeanFinder.findKNearestTo(fingerprint, minNearestFingerprints);
-            final var lastSource = sources.get(sources.size() - 1);
+            final var lastSource = sources.getLast();
             var numReadingsLastSource = 0;
             locatedFingerprints.clear();
 
@@ -3109,7 +3134,8 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
     }
 
     @Test
-    void testEstimateMultipleRadioSourcesWithoutInitialValues() throws LockedException, FingerprintEstimationException,
+    void estimate_whenNoErrorWithMultipleSourcesWithoutInitialValues_estimatesPositionAndSources()
+            throws LockedException, FingerprintEstimationException,
             NotReadyException {
 
         final var accuracy = new Accuracy3D();
@@ -3132,7 +3158,7 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
                 final var transmittedPowerdBm = randomizer.nextDouble(MIN_RSSI, MAX_RSSI);
                 final var position = new InhomogeneousPoint3D(x, y, z);
 
-                final WifiAccessPointWithPowerAndLocated3D accessPoint =
+                final var accessPoint =
                         new WifiAccessPointWithPowerAndLocated3D("bssid" + i, FREQUENCY,
                                 transmittedPowerdBm, position);
                 sources.add(accessPoint);
@@ -3283,7 +3309,8 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
     }
 
     @Test
-    void testEstimateMultipleRadioSourcesWithExactInitialValues() throws LockedException,
+    void estimate_whenNoErrorWithMultipleSourcesAndExactInitialValues_estimatesPositionAndSources()
+            throws LockedException,
             FingerprintEstimationException, NotReadyException {
 
         final var accuracy = new Accuracy3D();
@@ -3468,7 +3495,8 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
     }
 
     @Test
-    void testEstimateMultipleRadioSourcesWithApproximateInitialValues() throws LockedException,
+    void estimate_whenNoErrorWithMultipleSourcesAndApproximateInitialValues_estimatesPositionAndSources()
+            throws LockedException,
             FingerprintEstimationException, NotReadyException {
 
         final var accuracy = new Accuracy3D();
@@ -3656,18 +3684,6 @@ class NonLinearFingerprintPositionAndRadioSourceEstimator3DTest implements
         LOGGER.log(Level.INFO, "Avg. source accuracy: {0} m", avgSourceAccuracy);
 
         assertTrue(numValid > 0);
-    }
-
-    @Override
-    public void onEstimateStart(final FingerprintPositionAndRadioSourceEstimator<Point3D> estimator) {
-        estimateStart++;
-        checkLocked((NonLinearFingerprintPositionAndRadioSourceEstimator3D) estimator);
-    }
-
-    @Override
-    public void onEstimateEnd(final FingerprintPositionAndRadioSourceEstimator<Point3D> estimator) {
-        estimateEnd++;
-        checkLocked((NonLinearFingerprintPositionAndRadioSourceEstimator3D) estimator);
     }
 
     private void reset() {

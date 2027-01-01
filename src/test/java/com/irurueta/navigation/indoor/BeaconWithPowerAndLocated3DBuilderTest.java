@@ -88,7 +88,7 @@ class BeaconWithPowerAndLocated3DBuilderTest {
      * Checks that only giving the required values is equivalent to the shortest constructor.
      */
     @Test
-    void testBuildWithRequiredValuesOnly() {
+    void build_whenOnlyMandatoryParameters_usesDefaultValues() {
         final var identifiers = createIdentifiers();
         final var position = new InhomogeneousPoint3D(1.0, 2.0, 3.0);
 
@@ -107,7 +107,7 @@ class BeaconWithPowerAndLocated3DBuilderTest {
      * @throws WrongSizeException never expected.
      */
     @Test
-    void testBuildWithAllValues() throws WrongSizeException {
+    void build_whenAllParametersSet_objectHasThoseValues() throws WrongSizeException {
         final var identifiers = createIdentifiers();
         final var position = new InhomogeneousPoint3D(1.0, 2.0, 3.0);
         final var covariance = new Matrix(3, 3);
@@ -146,7 +146,7 @@ class BeaconWithPowerAndLocated3DBuilderTest {
      * @throws WrongSizeException never expected.
      */
     @Test
-    void testBuildWithInvalidValues() throws WrongSizeException {
+    void build_whenInvalidValues_throwsException() throws WrongSizeException {
         final var identifiers = createIdentifiers();
         final var position = new InhomogeneousPoint3D(1.0, 2.0, 3.0);
         final var badRows = new Matrix(4, 3);
@@ -179,7 +179,7 @@ class BeaconWithPowerAndLocated3DBuilderTest {
      * @throws WrongSizeException never expected.
      */
     @Test
-    void testBuildDoesNotDependOnCallOrder() throws WrongSizeException {
+    void builder_whenSettersCalledInDifferentOrder_buildsSameValues() throws WrongSizeException {
         final var identifiers = createIdentifiers();
         final var position = new InhomogeneousPoint3D(1.0, 2.0, 3.0);
         final var covariance = new Matrix(3, 3);
@@ -216,7 +216,7 @@ class BeaconWithPowerAndLocated3DBuilderTest {
      * Checks that every call to build creates a new instance.
      */
     @Test
-    void testBuildReturnsDifferentInstances() {
+    void build_whenCalledTwice_returnsDifferentInstances() {
         final var identifiers = createIdentifiers();
         final var position = new InhomogeneousPoint3D(1.0, 2.0, 3.0);
 
@@ -229,7 +229,7 @@ class BeaconWithPowerAndLocated3DBuilderTest {
      * Checks that the built instance has the exact expected class.
      */
     @Test
-    void testBuildReturnsExactClass() {
+    void build_whenRequiredValuesProvided_returnsExactClass() {
         final var identifiers = createIdentifiers();
         final var position = new InhomogeneousPoint3D(1.0, 2.0, 3.0);
 

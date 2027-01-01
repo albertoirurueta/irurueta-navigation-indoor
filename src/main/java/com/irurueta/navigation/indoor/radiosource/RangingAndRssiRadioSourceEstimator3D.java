@@ -124,7 +124,7 @@ public class RangingAndRssiRadioSourceEstimator3D<S extends RadioSource> extends
         if (readings == null || readings.isEmpty()) {
             return null;
         }
-        final var source = readings.get(0).getSource();
+        final var source = readings.getFirst().getSource();
 
         final var estimatedPosition = getEstimatedPosition();
         if (estimatedPosition == null) {
@@ -174,6 +174,16 @@ public class RangingAndRssiRadioSourceEstimator3D<S extends RadioSource> extends
     }
 
     /**
+     * Creates a builder of {@link RangingAndRssiRadioSourceEstimator3D} instances.
+     *
+     * @param <S> a {@link RadioSource} type.
+     * @return a new builder.
+     */
+    public static <S extends RadioSource> Builder<S> builder() {
+        return new Builder<>();
+    }
+
+    /**
      * Creates inner estimators if needed.
      */
     @Override
@@ -185,16 +195,6 @@ public class RangingAndRssiRadioSourceEstimator3D<S extends RadioSource> extends
         if (rssiInnerEstimator == null && (transmittedPowerEstimationEnabled || pathLossEstimationEnabled)) {
             rssiInnerEstimator = new RssiRadioSourceEstimator3D<>();
         }
-    }
-
-    /**
-     * Creates a builder of {@link RangingAndRssiRadioSourceEstimator3D} instances.
-     *
-     * @param <S> a {@link RadioSource} type.
-     * @return a new builder.
-     */
-    public static <S extends RadioSource> Builder<S> builder() {
-        return new Builder<>();
     }
 
     /**

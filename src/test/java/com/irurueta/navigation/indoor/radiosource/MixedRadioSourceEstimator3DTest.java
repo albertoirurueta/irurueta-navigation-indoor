@@ -72,8 +72,20 @@ class MixedRadioSourceEstimator3DTest implements MixedRadioSourceEstimatorListen
     private int estimateStart;
     private int estimateEnd;
 
+    @Override
+    public void onEstimateStart(final MixedRadioSourceEstimator<WifiAccessPoint, Point3D> estimator) {
+        estimateStart++;
+        checkLocked(estimator);
+    }
+
+    @Override
+    public void onEstimateEnd(final MixedRadioSourceEstimator<WifiAccessPoint, Point3D> estimator) {
+        estimateEnd++;
+        checkLocked(estimator);
+    }
+
     @Test
-    void testConstants() {
+    void constants_whenAccessed_haveExpectedValues() {
         assertEquals(299792458.0, MixedRadioSourceEstimator.SPEED_OF_LIGHT, 0.0);
         assertEquals(2.0, MixedRadioSourceEstimator.DEFAULT_PATH_LOSS_EXPONENT, 0.0);
         assertTrue(MixedRadioSourceEstimator.DEFAULT_TRANSMITTED_POWER_ESTIMATION_ENABLED);
@@ -82,7 +94,7 @@ class MixedRadioSourceEstimator3DTest implements MixedRadioSourceEstimatorListen
     }
 
     @Test
-    void testConstructor() {
+    void constructor_whenValidAndInvalidArguments_setsValuesOrThrows() {
         final var randomizer = new UniformRandomizer();
 
         // test empty constructor
@@ -249,7 +261,7 @@ class MixedRadioSourceEstimator3DTest implements MixedRadioSourceEstimatorListen
     }
 
     @Test
-    void testGetMinReadings() throws LockedException {
+    void getMinReadings_whenEstimatedParametersChange_returnsExpectedValue() throws LockedException {
         final var estimator = new MixedRadioSourceEstimator3D<WifiAccessPoint>();
 
         // check default value
@@ -285,7 +297,8 @@ class MixedRadioSourceEstimator3DTest implements MixedRadioSourceEstimatorListen
     }
 
     @Test
-    void testGetSetInitialTransmittedPowerdBm() throws LockedException {
+    void setInitialTransmittedPowerdBm_whenValid_getInitialTransmittedPowerdBmReturnsSameValue()
+            throws LockedException {
         final var estimator = new MixedRadioSourceEstimator3D<WifiAccessPoint>();
 
         // check default value
@@ -301,7 +314,7 @@ class MixedRadioSourceEstimator3DTest implements MixedRadioSourceEstimatorListen
     }
 
     @Test
-    void testGetSetInitialTransmittedPower() throws LockedException {
+    void setInitialTransmittedPower_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new MixedRadioSourceEstimator3D<WifiAccessPoint>();
 
         // check default value
@@ -326,7 +339,7 @@ class MixedRadioSourceEstimator3DTest implements MixedRadioSourceEstimatorListen
     }
 
     @Test
-    void testGetSetInitialPosition() throws LockedException {
+    void setInitialPosition_whenValid_getInitialPositionReturnsSameValue() throws LockedException {
         final var estimator = new MixedRadioSourceEstimator3D<WifiAccessPoint>();
 
         // check default value
@@ -345,7 +358,7 @@ class MixedRadioSourceEstimator3DTest implements MixedRadioSourceEstimatorListen
     }
 
     @Test
-    void testGetSetInitialPathLossExponent() throws LockedException {
+    void setInitialPathLossExponent_whenValid_getInitialPathLossExponentReturnsSameValue() throws LockedException {
         final var estimator = new MixedRadioSourceEstimator3D<WifiAccessPoint>();
 
         // check default value
@@ -362,7 +375,8 @@ class MixedRadioSourceEstimator3DTest implements MixedRadioSourceEstimatorListen
     }
 
     @Test
-    void testIsSetTransmittedPowerEstimationEnabled() throws LockedException {
+    void setTransmittedPowerEstimationEnabled_whenValid_isTransmittedPowerEstimationEnabledReturnsSameValue()
+            throws LockedException {
         final var estimator = new MixedRadioSourceEstimator3D<WifiAccessPoint>();
 
         // check default value
@@ -376,7 +390,7 @@ class MixedRadioSourceEstimator3DTest implements MixedRadioSourceEstimatorListen
     }
 
     @Test
-    void testIsSetPathLossEstimationEnabled() throws LockedException {
+    void setPathLossEstimationEnabled_whenValid_isPathLossEstimationEnabledReturnsSameValue() throws LockedException {
         final var estimator = new MixedRadioSourceEstimator3D<WifiAccessPoint>();
 
         // check default value
@@ -390,7 +404,8 @@ class MixedRadioSourceEstimator3DTest implements MixedRadioSourceEstimatorListen
     }
 
     @Test
-    void testGetSetUseReadingPositionCovariance() throws LockedException {
+    void setUseReadingPositionCovariances_whenValid_getUseReadingPositionCovarianceReturnsSameValue()
+            throws LockedException {
         final var estimator = new MixedRadioSourceEstimator3D<WifiAccessPoint>();
 
         // check default value
@@ -407,7 +422,8 @@ class MixedRadioSourceEstimator3DTest implements MixedRadioSourceEstimatorListen
     }
 
     @Test
-    void testIsSetHomogeneousRangingLinearSolverUsed() throws LockedException {
+    void setHomogeneousRangingLinearSolverUsed_whenValid_isHomogeneousRangingLinearSolverUsedReturnsSameValue()
+            throws LockedException {
         final var estimator = new MixedRadioSourceEstimator3D<WifiAccessPoint>();
 
         // check default value
@@ -421,12 +437,12 @@ class MixedRadioSourceEstimator3DTest implements MixedRadioSourceEstimatorListen
     }
 
     @Test
-    void testAreValidReadings() throws LockedException {
+    void areValidReadings_whenDifferentReadings_returnsExpectedResult() throws LockedException {
         final var randomizer = new UniformRandomizer();
 
         // test with enough ranging+rssi readings
         var readings = new ArrayList<ReadingLocated<Point3D>>();
-        final WifiAccessPoint accessPoint = new WifiAccessPoint("bssid", FREQUENCY);
+        final var accessPoint = new WifiAccessPoint("bssid", FREQUENCY);
         for (var i = 0; i < 6; i++) {
             final var position = new InhomogeneousPoint3D(
                     randomizer.nextDouble(MIN_POS, MAX_POS),
@@ -502,7 +518,7 @@ class MixedRadioSourceEstimator3DTest implements MixedRadioSourceEstimatorListen
     }
 
     @Test
-    void testGetSetReadings() throws LockedException {
+    void setReadings_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var randomizer = new UniformRandomizer();
 
         final var readings = new ArrayList<RangingAndRssiReadingLocated3D<WifiAccessPoint>>();
@@ -537,7 +553,7 @@ class MixedRadioSourceEstimator3DTest implements MixedRadioSourceEstimatorListen
     }
 
     @Test
-    void testGetSetListener() throws LockedException {
+    void setListener_whenValid_getListenerReturnsSameValue() throws LockedException {
         final var estimator = new MixedRadioSourceEstimator3D<WifiAccessPoint>();
 
         // check default value
@@ -551,7 +567,7 @@ class MixedRadioSourceEstimator3DTest implements MixedRadioSourceEstimatorListen
     }
 
     @Test
-    void testEstimateWithoutInitialPositionAndInitialTransmittedPowerAndWithoutError() throws LockedException,
+    void estimate_whenNoErrorAndWithoutInitialValues_estimatesPositionAndPower() throws LockedException,
             NotReadyException, IndoorException, AlgebraException {
 
         var numValidPosition = 0;
@@ -695,7 +711,8 @@ class MixedRadioSourceEstimator3DTest implements MixedRadioSourceEstimatorListen
     }
 
     @Test
-    void testEstimateWithInitialPositionWithoutError() throws LockedException, NotReadyException, IndoorException,
+    void estimate_whenNoErrorAndWithInitialPosition_estimatesPositionAndPower()
+            throws LockedException, NotReadyException, IndoorException,
             AlgebraException {
 
         var numValidPosition = 0;
@@ -843,7 +860,7 @@ class MixedRadioSourceEstimator3DTest implements MixedRadioSourceEstimatorListen
     }
 
     @Test
-    void testEstimateWithInitialTransmittedPowerWithoutError() throws LockedException, NotReadyException,
+    void estimate_whenNoErrorAndWithInitialPower_estimatesPositionAndPower() throws LockedException, NotReadyException,
             IndoorException, AlgebraException {
 
         var numValidPosition = 0;
@@ -987,7 +1004,7 @@ class MixedRadioSourceEstimator3DTest implements MixedRadioSourceEstimatorListen
     }
 
     @Test
-    void testEstimateWithInitialPositionAndInitialTransmittedPowerWithoutError() throws LockedException,
+    void estimate_whenNoErrorAndWithInitialPositionAndPower_estimatesPositionAndPower() throws LockedException,
             NotReadyException, IndoorException, AlgebraException {
 
         var numValidPosition = 0;
@@ -1136,7 +1153,7 @@ class MixedRadioSourceEstimator3DTest implements MixedRadioSourceEstimatorListen
     }
 
     @Test
-    void testEstimateWithoutInitialPositionAndInitialTransmittedPowerAndWithError() throws LockedException,
+    void estimate_whenInlierErrorAndWithoutInitialValues_estimatesPositionAndPower() throws LockedException,
             NotReadyException, IndoorException, AlgebraException {
 
         var numValidPosition = 0;
@@ -1280,7 +1297,8 @@ class MixedRadioSourceEstimator3DTest implements MixedRadioSourceEstimatorListen
     }
 
     @Test
-    void testEstimateWithInitialPositionAndWithError() throws LockedException, NotReadyException, IndoorException,
+    void estimate_whenInlierErrorAndWithInitialPosition_estimatesPositionAndPower()
+            throws LockedException, NotReadyException, IndoorException,
             AlgebraException {
 
         var numValidPosition = 0;
@@ -1430,7 +1448,8 @@ class MixedRadioSourceEstimator3DTest implements MixedRadioSourceEstimatorListen
     }
 
     @Test
-    void testEstimateWithInitialTransmittedPowerAndWithError() throws LockedException, NotReadyException,
+    void estimate_whenInlierErrorAndWithInitialPower_estimatesPositionAndPower()
+            throws LockedException, NotReadyException,
             IndoorException, AlgebraException {
 
         var numValidPosition = 0;
@@ -1577,7 +1596,7 @@ class MixedRadioSourceEstimator3DTest implements MixedRadioSourceEstimatorListen
     }
 
     @Test
-    void testEstimateWithInitialPositionAndInitialTransmittedPowerAndWithError() throws LockedException,
+    void estimate_whenInlierErrorAndWithInitialPositionAndPower_estimatesPositionAndPower() throws LockedException,
             NotReadyException, IndoorException, AlgebraException {
 
         var numValidPosition = 0;
@@ -1729,7 +1748,8 @@ class MixedRadioSourceEstimator3DTest implements MixedRadioSourceEstimatorListen
     }
 
     @Test
-    void testEstimatePositionTransmittedPowerAndPathLossEstimationEnabled() throws LockedException, NotReadyException,
+    void estimate_whenPathLossEstimationEnabled_estimatesPositionPowerAndPathLoss()
+            throws LockedException, NotReadyException,
             IndoorException, AlgebraException {
 
         var numValidPosition = 0;
@@ -1895,7 +1915,8 @@ class MixedRadioSourceEstimator3DTest implements MixedRadioSourceEstimatorListen
     }
 
     @Test
-    void testEstimatePositionTransmittedPowerAndPathLossEstimationEnabledWithInitialValues() throws LockedException,
+    void estimate_whenPathLossEstimationEnabledAndWithInitialValues_estimatesPositionPowerAndPathLoss()
+            throws LockedException,
             NotReadyException, IndoorException, AlgebraException {
 
         var numValidPosition = 0;
@@ -2067,7 +2088,8 @@ class MixedRadioSourceEstimator3DTest implements MixedRadioSourceEstimatorListen
     }
 
     @Test
-    void testEstimateWithInitialPathLoss() throws LockedException, NotReadyException, IndoorException,
+    void estimate_whenNoErrorAndWithInitialPathLossExponent_estimatesPositionAndPower()
+            throws LockedException, NotReadyException, IndoorException,
             AlgebraException {
 
         var numValidPosition = 0;
@@ -2210,7 +2232,8 @@ class MixedRadioSourceEstimator3DTest implements MixedRadioSourceEstimatorListen
     }
 
     @Test
-    void testEstimateBeacon() throws LockedException, NotReadyException, IndoorException, AlgebraException {
+    void estimate_whenBeaconSource_estimatesPositionAndPower()
+            throws LockedException, NotReadyException, IndoorException, AlgebraException {
 
         var numValidPosition = 0;
         var numValidPower = 0;
@@ -2346,7 +2369,8 @@ class MixedRadioSourceEstimator3DTest implements MixedRadioSourceEstimatorListen
     }
 
     @Test
-    void testEstimatePositionOnly() throws LockedException, NotReadyException, IndoorException, AlgebraException {
+    void estimate_whenOnlyPositionEstimationEnabled_estimatesPosition()
+            throws LockedException, NotReadyException, IndoorException, AlgebraException {
 
         var numValidPosition = 0;
         var positionError = 0.0;
@@ -2474,7 +2498,8 @@ class MixedRadioSourceEstimator3DTest implements MixedRadioSourceEstimatorListen
     }
 
     @Test
-    void testEstimatePositionOnlyWithInitialPosition() throws LockedException, NotReadyException, IndoorException,
+    void estimate_whenOnlyPositionEstimationEnabledAndWithInitialPosition_estimatesPosition()
+            throws LockedException, NotReadyException, IndoorException,
             AlgebraException {
 
         var numValidPosition = 0;
@@ -2607,7 +2632,8 @@ class MixedRadioSourceEstimator3DTest implements MixedRadioSourceEstimatorListen
     }
 
     @Test
-    void testEstimatePositionOnlyRepeated() throws LockedException, NotReadyException, IndoorException,
+    void estimate_whenOnlyPositionEstimationEnabledAndCalledTwice_estimatesPosition()
+            throws LockedException, NotReadyException, IndoorException,
             AlgebraException {
 
         var numValidPosition = 0;
@@ -2739,7 +2765,8 @@ class MixedRadioSourceEstimator3DTest implements MixedRadioSourceEstimatorListen
     }
 
     @Test
-    void testEstimatePositionAndPathloss() throws LockedException, NotReadyException, IndoorException,
+    void estimate_whenPositionAndPathLossEstimationEnabled_estimatesPositionAndPathLoss()
+            throws LockedException, NotReadyException, IndoorException,
             AlgebraException {
 
         var numValidPosition = 0;
@@ -2885,7 +2912,8 @@ class MixedRadioSourceEstimator3DTest implements MixedRadioSourceEstimatorListen
     }
 
     @Test
-    void testEstimatePositionAndPathlossWithInitialValues() throws LockedException, NotReadyException, IndoorException,
+    void estimate_whenPositionAndPathLossEnabledWithInitialValues_estimatesPositionAndPathLoss()
+            throws LockedException, NotReadyException, IndoorException,
             AlgebraException {
 
         var numValidPosition = 0;
@@ -3035,7 +3063,8 @@ class MixedRadioSourceEstimator3DTest implements MixedRadioSourceEstimatorListen
     }
 
     @Test
-    void testEstimateWithRangingStandardDeviations() throws LockedException, NotReadyException, IndoorException,
+    void estimate_whenInlierErrorAndWithRangingStandardDeviations_estimatesPositionAndPower()
+            throws LockedException, NotReadyException, IndoorException,
             AlgebraException {
 
         var numValidPosition = 0;
@@ -3186,7 +3215,8 @@ class MixedRadioSourceEstimator3DTest implements MixedRadioSourceEstimatorListen
     }
 
     @Test
-    void testEstimateWithRSSIStandardDeviations() throws LockedException, NotReadyException, IndoorException,
+    void estimate_whenInlierErrorAndWithRssiStandardDeviations_estimatesPositionAndPower()
+            throws LockedException, NotReadyException, IndoorException,
             AlgebraException {
 
         var numValidPosition = 0;
@@ -3337,7 +3367,8 @@ class MixedRadioSourceEstimator3DTest implements MixedRadioSourceEstimatorListen
     }
 
     @Test
-    void testEstimateWithPositionCovariance() throws LockedException, NotReadyException, IndoorException,
+    void estimate_whenInlierErrorAndWithReadingPositionCovariances_estimatesPositionAndPower()
+            throws LockedException, NotReadyException, IndoorException,
             AlgebraException {
 
         var numValidPosition = 0;
@@ -3497,7 +3528,8 @@ class MixedRadioSourceEstimator3DTest implements MixedRadioSourceEstimatorListen
     }
 
     @Test
-    void testEstimateWithRangingAndRSSIStandardDeviations() throws LockedException, NotReadyException, IndoorException,
+    void estimate_whenInlierErrorAndWithRangingAndRssiStandardDeviations_estimatesPositionAndPower()
+            throws LockedException, NotReadyException, IndoorException,
             AlgebraException {
 
         var numValidPosition = 0;
@@ -3650,7 +3682,8 @@ class MixedRadioSourceEstimator3DTest implements MixedRadioSourceEstimatorListen
     }
 
     @Test
-    void testEstimateWithRangingStandardDeviationsAndPositionCovariance() throws LockedException, NotReadyException,
+    void estimate_whenInlierErrorWithRangingStandardDeviationsAndPositionCovariances_estimatesPositionAndPower()
+            throws LockedException, NotReadyException,
             IndoorException, AlgebraException {
 
         var numValidPosition = 0;
@@ -3812,7 +3845,8 @@ class MixedRadioSourceEstimator3DTest implements MixedRadioSourceEstimatorListen
     }
 
     @Test
-    void testEstimateWithRSSIStandardDeviationsAndPositionCovariance() throws LockedException, NotReadyException,
+    void estimate_whenInlierErrorWithRssiStandardDeviationsAndPositionCovariances_estimatesPositionAndPower()
+            throws LockedException, NotReadyException,
             IndoorException, AlgebraException {
 
         var numValidPosition = 0;
@@ -3974,7 +4008,8 @@ class MixedRadioSourceEstimator3DTest implements MixedRadioSourceEstimatorListen
     }
 
     @Test
-    void testEstimateWithRangingAndRSSIStandardDeviationsAndPositionCovariance() throws LockedException,
+    void estimate_whenInlierErrorWithAllStandardDeviationsAndPositionCovariances_estimatesPositionAndPower()
+            throws LockedException,
             NotReadyException, IndoorException, AlgebraException {
 
         var numValidPosition = 0;
@@ -4138,7 +4173,8 @@ class MixedRadioSourceEstimator3DTest implements MixedRadioSourceEstimatorListen
     }
 
     @Test
-    void testEstimateWithMixedRangingAndRssiReadings() throws LockedException, NotReadyException, IndoorException,
+    void estimate_whenMixedReadingTypes_estimatesPositionAndPower()
+            throws LockedException, NotReadyException, IndoorException,
             AlgebraException {
 
         var numValidPosition = 0;
@@ -4284,7 +4320,8 @@ class MixedRadioSourceEstimator3DTest implements MixedRadioSourceEstimatorListen
     }
 
     @Test
-    void testEstimateWithOnlyRssiReadings() throws LockedException, NotReadyException, IndoorException,
+    void estimate_whenOnlyRssiReadings_estimatesPositionAndPower()
+            throws LockedException, NotReadyException, IndoorException,
             AlgebraException {
 
         var numValidPosition = 0;
@@ -4428,7 +4465,8 @@ class MixedRadioSourceEstimator3DTest implements MixedRadioSourceEstimatorListen
     }
 
     @Test
-    void testEstimateWithOnlyRangingReadings() throws LockedException, NotReadyException, IndoorException,
+    void estimate_whenOnlyRangingReadings_requiresPowerEstimationDisabled()
+            throws LockedException, NotReadyException, IndoorException,
             AlgebraException {
 
         var numValidPosition = 0;
@@ -4557,7 +4595,8 @@ class MixedRadioSourceEstimator3DTest implements MixedRadioSourceEstimatorListen
     }
 
     @Test
-    void testEstimateWithMixedRangingAndRssiReadingsAndHomogeneousRangingLinearSolver() throws LockedException,
+    void estimate_whenMixedReadingTypesUsingHomogeneousRangingLinearSolver_estimatesPositionAndPower()
+            throws LockedException,
             NotReadyException, AlgebraException {
 
         var numValidPosition = 0;
@@ -4700,7 +4739,8 @@ class MixedRadioSourceEstimator3DTest implements MixedRadioSourceEstimatorListen
     }
 
     @Test
-    void testEstimateWithMixedRangingAndRssiReadingsAndInhomogeneousRangingLinearSolver() throws LockedException,
+    void estimate_whenMixedReadingTypesUsingInhomogeneousRangingLinearSolver_estimatesPositionAndPower()
+            throws LockedException,
             NotReadyException, AlgebraException {
 
         var numValidPosition = 0;
@@ -4840,18 +4880,6 @@ class MixedRadioSourceEstimator3DTest implements MixedRadioSourceEstimatorListen
         LOGGER.log(Level.INFO, "Position error: {0} meters", positionError);
         LOGGER.log(Level.INFO, "Power error: {0} dB", powerError);
         LOGGER.log(Level.INFO, "Power standard deviation {0} dB", powerStd);
-    }
-
-    @Override
-    public void onEstimateStart(final MixedRadioSourceEstimator<WifiAccessPoint, Point3D> estimator) {
-        estimateStart++;
-        checkLocked(estimator);
-    }
-
-    @Override
-    public void onEstimateEnd(final MixedRadioSourceEstimator<WifiAccessPoint, Point3D> estimator) {
-        estimateEnd++;
-        checkLocked(estimator);
     }
 
     private void reset() {

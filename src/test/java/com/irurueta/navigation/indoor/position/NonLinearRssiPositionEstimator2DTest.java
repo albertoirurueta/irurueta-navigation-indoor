@@ -56,8 +56,20 @@ class NonLinearRssiPositionEstimator2DTest implements RssiPositionEstimatorListe
     private int estimateStart;
     private int estimateEnd;
 
+    @Override
+    public void onEstimateStart(final RssiPositionEstimator<Point2D> estimator) {
+        estimateStart++;
+        checkLocked((NonLinearRssiPositionEstimator2D) estimator);
+    }
+
+    @Override
+    public void onEstimateEnd(final RssiPositionEstimator<Point2D> estimator) {
+        estimateEnd++;
+        checkLocked((NonLinearRssiPositionEstimator2D) estimator);
+    }
+
     @Test
-    void testConstructor() {
+    void constructor_whenValidAndInvalidArguments_setsValuesOrThrows() {
         // empty constructor
         var estimator = new NonLinearRssiPositionEstimator2D();
 
@@ -170,7 +182,7 @@ class NonLinearRssiPositionEstimator2DTest implements RssiPositionEstimatorListe
     }
 
     @Test
-    void testGetSetInitialPosition() throws LockedException {
+    void setInitialPosition_whenValid_getInitialPositionReturnsSameValue() throws LockedException {
         final var estimator = new NonLinearRssiPositionEstimator2D();
 
         // check default value
@@ -185,7 +197,8 @@ class NonLinearRssiPositionEstimator2DTest implements RssiPositionEstimatorListe
     }
 
     @Test
-    void testIsSetRadioSourcePositionCovarianceUsed() throws LockedException {
+    void setRadioSourcePositionCovarianceUsed_whenValid_isRadioSourcePositionCovarianceUsedReturnsSameValue()
+            throws LockedException {
         final var estimator = new NonLinearRssiPositionEstimator2D();
 
         // check default value
@@ -199,7 +212,8 @@ class NonLinearRssiPositionEstimator2DTest implements RssiPositionEstimatorListe
     }
 
     @Test
-    void testGetSetFallbackDistanceStandardDeviation() throws LockedException {
+    void setFallbackDistanceStandardDeviation_whenValid_getFallbackDistanceStandardDeviationReturnsSameValue()
+            throws LockedException {
         final var estimator = new NonLinearRssiPositionEstimator2D();
 
         // check default value
@@ -214,7 +228,7 @@ class NonLinearRssiPositionEstimator2DTest implements RssiPositionEstimatorListe
     }
 
     @Test
-    void testGetSetSources() throws LockedException {
+    void setSources_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new NonLinearRssiPositionEstimator2D();
 
         // check default value
@@ -238,7 +252,7 @@ class NonLinearRssiPositionEstimator2DTest implements RssiPositionEstimatorListe
     }
 
     @Test
-    void testGetSetFingerprint() throws LockedException {
+    void setFingerprint_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new NonLinearRssiPositionEstimator2D();
 
         // check default value
@@ -256,7 +270,7 @@ class NonLinearRssiPositionEstimator2DTest implements RssiPositionEstimatorListe
     }
 
     @Test
-    void testGetSetListener() throws LockedException {
+    void setListener_whenValid_getListenerReturnsSameValue() throws LockedException {
         final var estimator = new NonLinearRssiPositionEstimator2D();
 
         // check default size
@@ -270,7 +284,8 @@ class NonLinearRssiPositionEstimator2DTest implements RssiPositionEstimatorListe
     }
 
     @Test
-    void testEstimateNoError() throws LockedException, NotReadyException, PositionEstimationException {
+    void estimate_whenNoError_estimatesPosition()
+            throws LockedException, NotReadyException, PositionEstimationException {
         final var randomizer = new UniformRandomizer();
 
         var numValid = 0;
@@ -283,7 +298,7 @@ class NonLinearRssiPositionEstimator2DTest implements RssiPositionEstimatorListe
 
             final var sources = new ArrayList<WifiAccessPointWithPowerAndLocated2D>();
             final var readings = new ArrayList<RssiReading<WifiAccessPoint>>();
-            for (int i = 0; i < numSources; i++) {
+            for (var i = 0; i < numSources; i++) {
                 final var accessPointPosition = new InhomogeneousPoint2D(
                         randomizer.nextDouble(MIN_POS, MAX_POS),
                         randomizer.nextDouble(MIN_POS, MAX_POS));
@@ -351,7 +366,7 @@ class NonLinearRssiPositionEstimator2DTest implements RssiPositionEstimatorListe
     }
 
     @Test
-    void testEstimateNoErrorWithInitialPosition() throws LockedException, NotReadyException,
+    void estimate_whenNoErrorWithInitialPosition_estimatesPosition() throws LockedException, NotReadyException,
             PositionEstimationException {
         final var randomizer = new UniformRandomizer();
 
@@ -431,18 +446,6 @@ class NonLinearRssiPositionEstimator2DTest implements RssiPositionEstimatorListe
         // force NotReadyException
         final var estimator = new NonLinearRssiPositionEstimator2D();
         assertThrows(NotReadyException.class, estimator::estimate);
-    }
-
-    @Override
-    public void onEstimateStart(final RssiPositionEstimator<Point2D> estimator) {
-        estimateStart++;
-        checkLocked((NonLinearRssiPositionEstimator2D) estimator);
-    }
-
-    @Override
-    public void onEstimateEnd(final RssiPositionEstimator<Point2D> estimator) {
-        estimateEnd++;
-        checkLocked((NonLinearRssiPositionEstimator2D) estimator);
     }
 
     private void reset() {

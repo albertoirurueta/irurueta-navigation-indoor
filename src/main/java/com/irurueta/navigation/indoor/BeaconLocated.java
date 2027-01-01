@@ -84,7 +84,7 @@ public class BeaconLocated<P extends Point<?>> extends Beacon implements RadioSo
             throw new IllegalArgumentException();
         }
         if (positionCovariance != null) {
-            var dims = position.getDimensions();
+            final var dims = position.getDimensions();
             if (positionCovariance.getRows() != dims || positionCovariance.getColumns() != dims) {
                 throw new IllegalArgumentException();
             }

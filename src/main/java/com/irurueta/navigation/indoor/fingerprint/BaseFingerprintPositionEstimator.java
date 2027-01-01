@@ -355,6 +355,13 @@ public abstract class BaseFingerprintPositionEstimator<P extends Point<?>,
     }
 
     /**
+     * Gets estimated position.
+     *
+     * @return estimated position.
+     */
+    public abstract P getEstimatedPosition();
+
+    /**
      * Gets nearest found located fingerprints based on their RSSI readings respect to provided fingerprint.
      * These are the fingerprints that are probably located close to the unknown location to be estimated,
      * however their location is approximate due to errors on RSSI readings.
@@ -398,13 +405,6 @@ public abstract class BaseFingerprintPositionEstimator<P extends Point<?>,
      * @throws FingerprintEstimationException if estimation fails for some other reason.
      */
     public abstract void estimate() throws LockedException, NotReadyException, FingerprintEstimationException;
-
-    /**
-     * Gets estimated position.
-     *
-     * @return estimated position.
-     */
-    public abstract P getEstimatedPosition();
 
     /**
      * Gets total number of readings contained within provided fingerprints.

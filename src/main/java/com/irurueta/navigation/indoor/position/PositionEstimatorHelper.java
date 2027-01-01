@@ -79,21 +79,21 @@ public class PositionEstimatorHelper {
                 Double distance1 = null;
                 Double distance2 = null;
                 switch (reading.getType()) {
-                    case RANGING_READING:
-                        distance1 = computeDistanceRanging((RangingReading<? extends RadioSource>) reading);
-                        break;
-                    case RSSI_READING:
-                        distance1 = computeDistanceRssi(locatedSource, (RssiReading<? extends RadioSource>) reading);
-                        break;
-                    case RANGING_AND_RSSI_READING:
+                    case RANGING_READING ->
+                            distance1 = computeDistanceRanging((RangingReading<? extends RadioSource>) reading);
+                    case RSSI_READING ->
+                            distance1 = computeDistanceRssi(locatedSource,
+                                    (RssiReading<? extends RadioSource>) reading);
+                    case RANGING_AND_RSSI_READING -> {
                         // in this case two positions and distance might be added to
                         // the lateration solver
                         distance1 = computeDistanceRanging((RangingAndRssiReading<? extends RadioSource>) reading);
                         distance2 = computeDistanceRssi(locatedSource,
                                 (RangingAndRssiReading<? extends RadioSource>) reading);
-                        break;
-                    default:
-                        break;
+                    }
+                    default -> {
+                        // no action needed
+                    }
                 }
 
                 if (position != null) {
@@ -272,24 +272,24 @@ public class PositionEstimatorHelper {
                 // compute distance and standard deviation
                 result1[0] = result1[1] = result2[0] = result2[1] = null;
                 switch (reading.getType()) {
-                    case RANGING_READING:
-                        computeDistanceAndStandardDeviationRanging(
-                                (RangingReading<? extends RadioSource>) reading, positionStandardDeviation, result1);
-                        break;
-                    case RSSI_READING:
-                        computeDistanceAndStandardDeviationRssi(locatedSource,
-                                (RssiReading<? extends RadioSource>) reading, positionStandardDeviation, result1);
-                        break;
-                    case RANGING_AND_RSSI_READING:
+                    case RANGING_READING ->
+                            computeDistanceAndStandardDeviationRanging(
+                                    (RangingReading<? extends RadioSource>) reading, positionStandardDeviation,
+                                    result1);
+                    case RSSI_READING ->
+                            computeDistanceAndStandardDeviationRssi(locatedSource,
+                                    (RssiReading<? extends RadioSource>) reading, positionStandardDeviation, result1);
+                    case RANGING_AND_RSSI_READING -> {
                         computeDistanceAndStandardDeviationRanging(
                                 (RangingAndRssiReading<? extends RadioSource>) reading, positionStandardDeviation,
                                 result1);
                         computeDistanceAndStandardDeviationRssi(locatedSource,
                                 (RangingAndRssiReading<? extends RadioSource>) reading, positionStandardDeviation,
                                 result2);
-                        break;
-                    default:
-                        break;
+                    }
+                    default -> {
+                        // no action needed
+                    }
                 }
 
                 if (position != null) {

@@ -198,11 +198,18 @@ public abstract class RadioSourceEstimator<P extends Point<?>, R extends Reading
      */
     public void getEstimatedPosition(final P estimatedPosition) {
         if (estimatedPositionCoordinates != null) {
-            for (int i = 0; i < estimatedPositionCoordinates.length; i++) {
+            for (var i = 0; i < estimatedPositionCoordinates.length; i++) {
                 estimatedPosition.setInhomogeneousCoordinate(i, estimatedPositionCoordinates[i]);
             }
         }
     }
+
+    /**
+     * Gets estimated radio source position.
+     *
+     * @return estimated radio source position.
+     */
+    public abstract P getEstimatedPosition();
 
     /**
      * Gets covariance for estimated position and power.
@@ -253,13 +260,6 @@ public abstract class RadioSourceEstimator<P extends Point<?>, R extends Reading
      * @return number of dimensions of position points.
      */
     public abstract int getNumberOfDimensions();
-
-    /**
-     * Gets estimated radio source position.
-     *
-     * @return estimated radio source position.
-     */
-    public abstract P getEstimatedPosition();
 
     /**
      * Gets estimated located radio source.

@@ -28,8 +28,30 @@ class RobustRangingRadioSourceEstimator2DTest implements
 
     private static final double FREQUENCY = 2.4e9; // (Hz)
 
+    @Override
+    public void onEstimateStart(final RobustRangingRadioSourceEstimator<WifiAccessPoint, Point2D> estimator) {
+        // no action needed
+    }
+
+    @Override
+    public void onEstimateEnd(final RobustRangingRadioSourceEstimator<WifiAccessPoint, Point2D> estimator) {
+        // no action needed
+    }
+
+    @Override
+    public void onEstimateNextIteration(final RobustRangingRadioSourceEstimator<WifiAccessPoint, Point2D> estimator,
+                                        final int iteration) {
+        // no action needed
+    }
+
+    @Override
+    public void onEstimateProgressChange(final RobustRangingRadioSourceEstimator<WifiAccessPoint, Point2D> estimator,
+                                         final float progress) {
+        // no action needed
+    }
+
     @Test
-    void testCreate() {
+    void create_whenCalledWithOrWithoutMethod_returnsExpectedEstimator() {
         // create with method
 
         // RANSAC
@@ -61,27 +83,5 @@ class RobustRangingRadioSourceEstimator2DTest implements
 
         // check
         assertInstanceOf(PROMedSRobustRangingRadioSourceEstimator2D.class, estimator);
-    }
-
-    @Override
-    public void onEstimateStart(final RobustRangingRadioSourceEstimator<WifiAccessPoint, Point2D> estimator) {
-        // no action needed
-    }
-
-    @Override
-    public void onEstimateEnd(final RobustRangingRadioSourceEstimator<WifiAccessPoint, Point2D> estimator) {
-        // no action needed
-    }
-
-    @Override
-    public void onEstimateNextIteration(final RobustRangingRadioSourceEstimator<WifiAccessPoint, Point2D> estimator,
-                                        final int iteration) {
-        // no action needed
-    }
-
-    @Override
-    public void onEstimateProgressChange(final RobustRangingRadioSourceEstimator<WifiAccessPoint, Point2D> estimator,
-                                         final float progress) {
-        // no action needed
     }
 }

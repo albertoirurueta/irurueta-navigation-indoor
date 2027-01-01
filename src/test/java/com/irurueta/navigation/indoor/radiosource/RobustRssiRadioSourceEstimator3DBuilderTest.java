@@ -102,7 +102,7 @@ class RobustRssiRadioSourceEstimator3DBuilderTest {
      * every robust method.
      */
     @Test
-    void testBuildWithoutValues() {
+    void build_whenNoParameters_usesDefaultValues() {
         for (final var method : RobustEstimatorMethod.values()) {
             final var estimator = RobustRssiRadioSourceEstimator3D.<WifiAccessPoint>builder(method).build();
 
@@ -115,7 +115,7 @@ class RobustRssiRadioSourceEstimator3DBuilderTest {
      * Checks that the estimator of each robust method is created.
      */
     @Test
-    void testBuildReturnsClassOfMethod() {
+    void build_whenEachRobustMethod_returnsEstimatorOfThatMethod() {
         assertInstanceOf(RANSACRobustRssiRadioSourceEstimator3D.class,
                 RobustRssiRadioSourceEstimator3D.<WifiAccessPoint>builder(RobustEstimatorMethod.RANSAC).build());
         assertInstanceOf(LMedSRobustRssiRadioSourceEstimator3D.class,
@@ -132,7 +132,7 @@ class RobustRssiRadioSourceEstimator3DBuilderTest {
      * Checks that every setting shared by all robust methods reaches its getter.
      */
     @Test
-    void testBuildWithCommonValues() {
+    void build_whenCommonParametersSet_estimatorHasThoseValues() {
         final var readings = rssiReadings3D(NUMBER_OF_READINGS);
         final var listener = listener();
         final var initialPosition = sourcePosition3D();
@@ -182,7 +182,7 @@ class RobustRssiRadioSourceEstimator3DBuilderTest {
      * Checks the settings of the RANSAC method, and that the others are ignored.
      */
     @Test
-    void testBuildWithRANSACValues() {
+    void build_whenRansacMethod_appliesOnlySupportedParameters() {
         final var method = RobustEstimatorMethod.RANSAC;
         final var estimator = (RANSACRobustRssiRadioSourceEstimator3D<WifiAccessPoint>)
                 RobustRssiRadioSourceEstimator3D.<WifiAccessPoint>builder(method)
@@ -210,7 +210,7 @@ class RobustRssiRadioSourceEstimator3DBuilderTest {
      * Checks the settings of the LMedS method, and that the others are ignored.
      */
     @Test
-    void testBuildWithLMedSValues() {
+    void build_whenLmedsMethod_appliesOnlySupportedParameters() {
         final var method = RobustEstimatorMethod.LMEDS;
         final var estimator = (LMedSRobustRssiRadioSourceEstimator3D<WifiAccessPoint>)
                 RobustRssiRadioSourceEstimator3D.<WifiAccessPoint>builder(method)
@@ -234,7 +234,7 @@ class RobustRssiRadioSourceEstimator3DBuilderTest {
      * Checks the settings of the MSAC method, and that the others are ignored.
      */
     @Test
-    void testBuildWithMSACValues() {
+    void build_whenMsacMethod_appliesOnlySupportedParameters() {
         final var method = RobustEstimatorMethod.MSAC;
         final var estimator = (MSACRobustRssiRadioSourceEstimator3D<WifiAccessPoint>)
                 RobustRssiRadioSourceEstimator3D.<WifiAccessPoint>builder(method)
@@ -258,7 +258,7 @@ class RobustRssiRadioSourceEstimator3DBuilderTest {
      * Checks the settings of the PROSAC method, and that the others are ignored.
      */
     @Test
-    void testBuildWithPROSACValues() {
+    void build_whenProsacMethod_appliesOnlySupportedParameters() {
         final var qualityScores = scores(NUMBER_OF_READINGS);
         final var method = RobustEstimatorMethod.PROSAC;
         final var estimator = (PROSACRobustRssiRadioSourceEstimator3D<WifiAccessPoint>)
@@ -289,7 +289,7 @@ class RobustRssiRadioSourceEstimator3DBuilderTest {
      * Checks the settings of the PROMedS method, and that the others are ignored.
      */
     @Test
-    void testBuildWithPROMedSValues() {
+    void build_whenPromedsMethod_appliesOnlySupportedParameters() {
         final var qualityScores = scores(NUMBER_OF_READINGS);
         final var method = RobustEstimatorMethod.PROMEDS;
         final var estimator = (PROMedSRobustRssiRadioSourceEstimator3D<WifiAccessPoint>)
@@ -316,7 +316,7 @@ class RobustRssiRadioSourceEstimator3DBuilderTest {
      * Checks that invalid values of every validated setting are rejected when building.
      */
     @Test
-    void testBuildWithInvalidValues() {
+    void build_whenInvalidValues_throwsException() {
         final var fewReadings = rssiReadings3D(1).subList(0, 1);
         for (final var method : RobustEstimatorMethod.values()) {
             assertThrows(IllegalArgumentException.class,
@@ -363,12 +363,12 @@ class RobustRssiRadioSourceEstimator3DBuilderTest {
      * Checks that the order of the calls does not change the result.
      */
     @Test
-    void testBuildInAnyOrder() {
+    void build_whenParametersSetInAnyOrder_returnsEquivalentEstimators() {
         final var readings = rssiReadings3D(NUMBER_OF_READINGS);
         final var listener = listener();
         final var initialPosition = sourcePosition3D();
         final var qualityScores = scores(NUMBER_OF_READINGS);
-        final List<Consumer<RobustRssiRadioSourceEstimator3D.Builder<WifiAccessPoint>>> calls = new ArrayList<>(List.of(
+        final var calls = new ArrayList<Consumer<RobustRssiRadioSourceEstimator3D.Builder<WifiAccessPoint>>>(List.of(
                 b -> b.readings(readings),
                 b -> b.listener(listener),
                 b -> b.transmittedPowerEstimationEnabled(false),
@@ -404,7 +404,7 @@ class RobustRssiRadioSourceEstimator3DBuilderTest {
      * flags are accepted regardless of the order of the calls.
      */
     @Test
-    void testBuildWithFlagsBeforeAndAfterValues() {
+    void build_whenFlagsSetBeforeOrAfterReadings_returnsEquivalentEstimators() {
         final var readings = new ArrayList<RssiReadingLocated3D<WifiAccessPoint>>(rssiReadings3D(4));
         final var qualityScores = scores(readings.size());
         for (final var method : RobustEstimatorMethod.values()) {
@@ -436,7 +436,7 @@ class RobustRssiRadioSourceEstimator3DBuilderTest {
      * Checks that the last given initial transmitted power is the one used.
      */
     @Test
-    void testLastTransmittedPowerWins() {
+    void builder_whenTransmittedPowerSetTwice_keepsLastValue() {
         for (final var method : RobustEstimatorMethod.values()) {
             final var last = RobustRssiRadioSourceEstimator3D.<WifiAccessPoint>builder(method)
                     .initialTransmittedPower(-1.0)
@@ -456,7 +456,7 @@ class RobustRssiRadioSourceEstimator3DBuilderTest {
      * Checks that the default preliminary subset size is the minimum number of readings.
      */
     @Test
-    void testBuildWithDefaultSubsetSize() {
+    void build_whenPreliminarySubsetSizeNotSet_usesMinReadings() {
         for (var combination = 0; combination < 8; combination++) {
             for (final var method : RobustEstimatorMethod.values()) {
                 final var transmittedPowerEstimationEnabled = (combination & 1) != 0;
@@ -477,7 +477,7 @@ class RobustRssiRadioSourceEstimator3DBuilderTest {
      * Checks that every call to build returns a new instance.
      */
     @Test
-    void testBuildReturnsNewInstances() {
+    void build_whenCalledTwice_returnsDifferentInstances() {
         for (final var method : RobustEstimatorMethod.values()) {
             final var builder = RobustRssiRadioSourceEstimator3D.<WifiAccessPoint>builder(method);
 
@@ -492,7 +492,7 @@ class RobustRssiRadioSourceEstimator3DBuilderTest {
      * @throws Exception if something fails.
      */
     @Test
-    void testEstimate() throws Exception {
+    void estimate_whenNoErrorAndBuiltWithBuilder_estimatesPosition() throws Exception {
         for (final var method : RobustEstimatorMethod.values()) {
             final var listener = listener();
             final var estimator = RobustRssiRadioSourceEstimator3D.<WifiAccessPoint>builder(method)

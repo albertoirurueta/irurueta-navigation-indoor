@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class RangingAndRssiFingerprintLocated2DTest {
 
     @Test
-    void testConstructor() throws AlgebraException {
+    void constructor_whenValidAndInvalidArguments_setsValuesOrThrows() throws AlgebraException {
         // empty constructor
         var fingerprint = new RangingAndRssiFingerprintLocated2D<RadioSource, RangingAndRssiReading<RadioSource>>();
 
@@ -85,7 +85,8 @@ class RangingAndRssiFingerprintLocated2DTest {
     }
 
     @Test
-    void testSerializeDeserialize() throws WrongSizeException, IOException, ClassNotFoundException {
+    void serialization_whenSerializedAndDeserialized_returnsEqualInstance()
+            throws WrongSizeException, IOException, ClassNotFoundException {
         // constructor with readings and position
         final var readings = new ArrayList<RangingAndRssiReading<RadioSource>>();
         final var position = new InhomogeneousPoint2D();

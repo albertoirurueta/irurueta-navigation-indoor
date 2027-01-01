@@ -23,8 +23,29 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class RobustRangingPositionEstimator2DTest implements RobustRangingPositionEstimatorListener<Point2D> {
 
+    @Override
+    public void onEstimateStart(final RobustRangingPositionEstimator<Point2D> estimator) {
+        // no action needed
+    }
+
+    @Override
+    public void onEstimateEnd(final RobustRangingPositionEstimator<Point2D> estimator) {
+        // no action needed
+    }
+
+    @Override
+    public void onEstimateNextIteration(final RobustRangingPositionEstimator<Point2D> estimator, final int iteration) {
+        // no action needed
+    }
+
+    @Override
+    public void onEstimateProgressChange(final RobustRangingPositionEstimator<Point2D> estimator,
+                                         final float progress) {
+        // no action needed
+    }
+
     @Test
-    void testCreate() {
+    void create_whenCalledWithOrWithoutMethod_returnsExpectedEstimator() {
         // create with method
 
         // RANSAC
@@ -62,26 +83,5 @@ class RobustRangingPositionEstimator2DTest implements RobustRangingPositionEstim
 
         // check
         assertInstanceOf(PROMedSRobustRangingPositionEstimator2D.class, estimator);
-    }
-
-    @Override
-    public void onEstimateStart(final RobustRangingPositionEstimator<Point2D> estimator) {
-        // no action needed
-    }
-
-    @Override
-    public void onEstimateEnd(final RobustRangingPositionEstimator<Point2D> estimator) {
-        // no action needed
-    }
-
-    @Override
-    public void onEstimateNextIteration(final RobustRangingPositionEstimator<Point2D> estimator, final int iteration) {
-        // no action needed
-    }
-
-    @Override
-    public void onEstimateProgressChange(final RobustRangingPositionEstimator<Point2D> estimator,
-                                         final float progress) {
-        // no action needed
     }
 }

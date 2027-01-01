@@ -67,8 +67,20 @@ class RangingRadioSourceEstimator3DTest implements RangingRadioSourceEstimatorLi
     private int estimateStart;
     private int estimateEnd;
 
+    @Override
+    public void onEstimateStart(final RangingRadioSourceEstimator<WifiAccessPoint, Point3D> estimator) {
+        estimateStart++;
+        checkLocked(estimator);
+    }
+
+    @Override
+    public void onEstimateEnd(final RangingRadioSourceEstimator<WifiAccessPoint, Point3D> estimator) {
+        estimateEnd++;
+        checkLocked(estimator);
+    }
+
     @Test
-    void testConstructor() {
+    void constructor_whenValidAndInvalidArguments_setsValuesOrThrows() {
         final var randomizer = new UniformRandomizer();
 
         // test empty constructor
@@ -183,7 +195,7 @@ class RangingRadioSourceEstimator3DTest implements RangingRadioSourceEstimatorLi
     }
 
     @Test
-    void testGetSetInitialPosition() throws LockedException {
+    void setInitialPosition_whenValid_getInitialPositionReturnsSameValue() throws LockedException {
         final var estimator = new RangingRadioSourceEstimator3D<WifiAccessPoint>();
 
         // check default value
@@ -202,7 +214,7 @@ class RangingRadioSourceEstimator3DTest implements RangingRadioSourceEstimatorLi
     }
 
     @Test
-    void testIsSetNonLinearSolverEnabled() throws LockedException {
+    void setNonLinearSolverEnabled_whenValid_isNonLinearSolverEnabledReturnsSameValue() throws LockedException {
         final var estimator = new RangingRadioSourceEstimator3D<WifiAccessPoint>();
 
         // check default value
@@ -222,7 +234,8 @@ class RangingRadioSourceEstimator3DTest implements RangingRadioSourceEstimatorLi
     }
 
     @Test
-    void testIsSetHomogeneousLinearSolverUsed() throws LockedException {
+    void setHomogeneousLinearSolverUsed_whenValid_isHomogeneousLinearSolverUsedReturnsSameValue()
+            throws LockedException {
         final var estimator = new RangingRadioSourceEstimator3D<WifiAccessPoint>();
 
         // check default value
@@ -242,7 +255,8 @@ class RangingRadioSourceEstimator3DTest implements RangingRadioSourceEstimatorLi
     }
 
     @Test
-    void testGetSetUseReadingPositionCovariance() throws LockedException {
+    void setUseReadingPositionCovariances_whenValid_getUseReadingPositionCovarianceReturnsSameValue()
+            throws LockedException {
         final var estimator = new RangingRadioSourceEstimator3D<WifiAccessPoint>();
 
         // check default value
@@ -259,7 +273,7 @@ class RangingRadioSourceEstimator3DTest implements RangingRadioSourceEstimatorLi
     }
 
     @Test
-    void testAreValidReadings() {
+    void areValidReadings_whenDifferentReadings_returnsExpectedResult() {
         final var randomizer = new UniformRandomizer();
 
         final var readings = new ArrayList<RangingReadingLocated3D<WifiAccessPoint>>();
@@ -281,7 +295,7 @@ class RangingRadioSourceEstimator3DTest implements RangingRadioSourceEstimatorLi
     }
 
     @Test
-    void testGetSetReadings() throws LockedException {
+    void setReadings_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var randomizer = new UniformRandomizer();
 
         final var readings = new ArrayList<RangingReadingLocated3D<WifiAccessPoint>>();
@@ -312,7 +326,7 @@ class RangingRadioSourceEstimator3DTest implements RangingRadioSourceEstimatorLi
     }
 
     @Test
-    void testGetSetListener() throws LockedException {
+    void setListener_whenValid_getListenerReturnsSameValue() throws LockedException {
         final var estimator = new RangingRadioSourceEstimator3D<WifiAccessPoint>();
 
         // check default value
@@ -326,7 +340,7 @@ class RangingRadioSourceEstimator3DTest implements RangingRadioSourceEstimatorLi
     }
 
     @Test
-    void testEstimateWithoutInitialPositionAndWithoutError() throws LockedException, NotReadyException,
+    void estimate_whenNoErrorAndWithoutInitialPosition_estimatesPosition() throws LockedException, NotReadyException,
             AlgebraException, RadioSourceEstimationException {
 
         var numValidPosition = 0;
@@ -435,7 +449,8 @@ class RangingRadioSourceEstimator3DTest implements RangingRadioSourceEstimatorLi
     }
 
     @Test
-    void testEstimateWithInitialPositionAndWithoutError() throws LockedException, NotReadyException, AlgebraException,
+    void estimate_whenNoErrorAndWithInitialPosition_estimatesPosition()
+            throws LockedException, NotReadyException, AlgebraException,
             RadioSourceEstimationException {
 
         var numValidPosition = 0;
@@ -546,7 +561,8 @@ class RangingRadioSourceEstimator3DTest implements RangingRadioSourceEstimatorLi
     }
 
     @Test
-    void testEstimateWithoutInitialPositionAndDistanceErrors() throws LockedException, NotReadyException,
+    void estimate_whenInlierErrorAndWithoutInitialPosition_estimatesPosition()
+            throws LockedException, NotReadyException,
             AlgebraException {
 
         var numValidPosition = 0;
@@ -654,7 +670,7 @@ class RangingRadioSourceEstimator3DTest implements RangingRadioSourceEstimatorLi
     }
 
     @Test
-    void testEstimateWithInitialPositionAndDistanceErrors() throws LockedException, NotReadyException,
+    void estimate_whenInlierErrorAndWithInitialPosition_estimatesPosition() throws LockedException, NotReadyException,
             AlgebraException {
 
         var numValidPosition = 0;
@@ -763,7 +779,8 @@ class RangingRadioSourceEstimator3DTest implements RangingRadioSourceEstimatorLi
     }
 
     @Test
-    void testEstimateWithInitialPositionWithError() throws LockedException, NotReadyException, AlgebraException {
+    void estimate_whenNoErrorAndWithInaccurateInitialPosition_estimatesPosition()
+            throws LockedException, NotReadyException, AlgebraException {
 
         var numValidPosition = 0;
         var positionError = 0.0;
@@ -872,7 +889,8 @@ class RangingRadioSourceEstimator3DTest implements RangingRadioSourceEstimatorLi
     }
 
     @Test
-    void testEstimateWithInitialPositionWithPositionAndDistanceErrors() throws LockedException, NotReadyException,
+    void estimate_whenInlierErrorAndWithInaccurateInitialPosition_estimatesPosition()
+            throws LockedException, NotReadyException,
             AlgebraException {
 
         var numValidPosition = 0;
@@ -985,7 +1003,7 @@ class RangingRadioSourceEstimator3DTest implements RangingRadioSourceEstimatorLi
     }
 
     @Test
-    void testEstimateBeacon() throws LockedException, NotReadyException, AlgebraException,
+    void estimate_whenBeaconSource_estimatesPosition() throws LockedException, NotReadyException, AlgebraException,
             RadioSourceEstimationException {
 
         var numValidPosition = 0;
@@ -1091,7 +1109,8 @@ class RangingRadioSourceEstimator3DTest implements RangingRadioSourceEstimatorLi
     }
 
     @Test
-    void testEstimateWithNonLinearSolverDisabledAndWithoutInitialPosition() throws LockedException, NotReadyException {
+    void estimate_whenNonLinearSolverDisabledAndWithoutInitialPosition_estimatesPosition()
+            throws LockedException, NotReadyException {
 
         var numValidPosition = 0;
         var positionError = 0.0;
@@ -1169,7 +1188,8 @@ class RangingRadioSourceEstimator3DTest implements RangingRadioSourceEstimatorLi
     }
 
     @Test
-    void testEstimateWithNonLinearSolverDisabledAndWithInitialPosition() throws LockedException, NotReadyException {
+    void estimate_whenNonLinearSolverDisabledAndWithInitialPosition_estimatesPosition()
+            throws LockedException, NotReadyException {
 
         var numValidPosition = 0;
         var positionError = 0.0;
@@ -1251,7 +1271,8 @@ class RangingRadioSourceEstimator3DTest implements RangingRadioSourceEstimatorLi
     }
 
     @Test
-    void testEstimateWithRangingStandardDeviations() throws LockedException, NotReadyException, AlgebraException {
+    void estimate_whenInlierErrorAndWithRangingStandardDeviations_estimatesPosition()
+            throws LockedException, NotReadyException, AlgebraException {
 
         var numValidPosition = 0;
         var positionError = 0.0;
@@ -1359,7 +1380,8 @@ class RangingRadioSourceEstimator3DTest implements RangingRadioSourceEstimatorLi
     }
 
     @Test
-    void testEstimateWithReadingPositionCovariances() throws LockedException, NotReadyException, AlgebraException {
+    void estimate_whenInlierErrorAndWithReadingPositionCovariances_estimatesPosition()
+            throws LockedException, NotReadyException, AlgebraException {
 
         var numValidPosition = 0;
         var positionError = 0.0;
@@ -1475,7 +1497,8 @@ class RangingRadioSourceEstimator3DTest implements RangingRadioSourceEstimatorLi
     }
 
     @Test
-    void testEstimateWithRangingStandardDeviationsAndReadingPositionCovariances() throws LockedException,
+    void estimate_whenInlierErrorWithRangingStandardDeviationsAndPositionCovariances_estimatesPosition()
+            throws LockedException,
             NotReadyException, AlgebraException {
 
         var numValidPosition = 0;
@@ -1594,7 +1617,8 @@ class RangingRadioSourceEstimator3DTest implements RangingRadioSourceEstimatorLi
     }
 
     @Test
-    void testEstimateWithPositionCovariancesDisabled() throws LockedException, NotReadyException, AlgebraException {
+    void estimate_whenInlierErrorAndReadingPositionCovariancesDisabled_estimatesPosition()
+            throws LockedException, NotReadyException, AlgebraException {
 
         var numValidPosition = 0;
         var positionError = 0.0;
@@ -1712,7 +1736,8 @@ class RangingRadioSourceEstimator3DTest implements RangingRadioSourceEstimatorLi
     }
 
     @Test
-    void testEstimateInitialPositionHomogeneousSolver() throws LockedException, NotReadyException, AlgebraException {
+    void estimate_whenUsingHomogeneousLinearSolver_estimatesPosition()
+            throws LockedException, NotReadyException, AlgebraException {
 
         var numValidPosition = 0;
         var positionError = 0.0;
@@ -1818,7 +1843,8 @@ class RangingRadioSourceEstimator3DTest implements RangingRadioSourceEstimatorLi
     }
 
     @Test
-    void testEstimateInitialPositionInhomogeneousSolver() throws LockedException, NotReadyException, AlgebraException {
+    void estimate_whenUsingInhomogeneousLinearSolver_estimatesPosition()
+            throws LockedException, NotReadyException, AlgebraException {
 
         var numValidPosition = 0;
         var positionError = 0.0;
@@ -1924,7 +1950,8 @@ class RangingRadioSourceEstimator3DTest implements RangingRadioSourceEstimatorLi
     }
 
     @Test
-    void testEstimateNonLinearDisabledAndHomogeneousSolver() throws LockedException, NotReadyException {
+    void estimate_whenNonLinearSolverDisabledUsingHomogeneousLinearSolver_estimatesPosition()
+            throws LockedException, NotReadyException {
 
         var numValidPosition = 0;
         var positionError = 0.0;
@@ -2006,7 +2033,8 @@ class RangingRadioSourceEstimator3DTest implements RangingRadioSourceEstimatorLi
     }
 
     @Test
-    void testEstimateNonLinearDisableAndInhomogeneousSolver() throws LockedException, NotReadyException {
+    void estimate_whenNonLinearSolverDisabledUsingInhomogeneousLinearSolver_estimatesPosition()
+            throws LockedException, NotReadyException {
 
         var numValidPosition = 0;
         var positionError = 0.0;
@@ -2085,18 +2113,6 @@ class RangingRadioSourceEstimator3DTest implements RangingRadioSourceEstimatorLi
         assertTrue(numValidPosition > 0);
 
         LOGGER.log(Level.INFO, "Position error: {0} meters", positionError);
-    }
-
-    @Override
-    public void onEstimateStart(final RangingRadioSourceEstimator<WifiAccessPoint, Point3D> estimator) {
-        estimateStart++;
-        checkLocked(estimator);
-    }
-
-    @Override
-    public void onEstimateEnd(final RangingRadioSourceEstimator<WifiAccessPoint, Point3D> estimator) {
-        estimateEnd++;
-        checkLocked(estimator);
     }
 
     private void reset() {

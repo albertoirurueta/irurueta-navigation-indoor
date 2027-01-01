@@ -139,7 +139,7 @@ public class BeaconIdentifier implements Comparable<BeaconIdentifier>, Serializa
 
         if (DECIMAL_PATTERN.matcher(stringValue).matches()) {
             // parse decimal format
-            var value = Integer.parseInt(stringValue);
+            final var value = Integer.parseInt(stringValue);
             if (desiredByteLength <= 0 || desiredByteLength == 2) {
                 return fromInt(value);
             } else {
@@ -163,14 +163,15 @@ public class BeaconIdentifier implements Comparable<BeaconIdentifier>, Serializa
      * @return the parsed identifier.
      * @throws IllegalArgumentException if desired number of bytes is negative.
      */
-    public static BeaconIdentifier fromLong(long longValue, final int desiredByteLength) {
+    public static BeaconIdentifier fromLong(final long longValue, final int desiredByteLength) {
         if (desiredByteLength < 0) {
             throw new IllegalArgumentException("identifier length must be > 0");
         }
         final var newValue = new byte[desiredByteLength];
+        var remaining = longValue;
         for (var i = desiredByteLength - 1; i >= 0; i--) {
-            newValue[i] = (byte) (longValue & 0xff);
-            longValue = longValue >> 8;
+            newValue[i] = (byte) (remaining & 0xff);
+            remaining = remaining >> 8;
         }
         return new BeaconIdentifier(newValue);
     }

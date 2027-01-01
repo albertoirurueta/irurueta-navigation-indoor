@@ -38,7 +38,7 @@ public class RangingAndRssiFingerprintLocated2D<S extends RadioSource, R extends
      * @throws IllegalArgumentException if either readings or position are
      *                                  null.
      */
-    public RangingAndRssiFingerprintLocated2D(final List<R> readings, Point2D position) {
+    public RangingAndRssiFingerprintLocated2D(final List<R> readings, final Point2D position) {
         super(readings, position);
     }
 
@@ -54,7 +54,7 @@ public class RangingAndRssiFingerprintLocated2D<S extends RadioSource, R extends
      *                                  covariance has invalid size.
      */
     public RangingAndRssiFingerprintLocated2D(
-            final List<R> readings, Point2D position, final Matrix positionCovariance) {
+            final List<R> readings, final Point2D position, final Matrix positionCovariance) {
         super(readings, position, positionCovariance);
     }
 

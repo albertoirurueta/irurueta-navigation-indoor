@@ -76,7 +76,7 @@ class RssiRadioSourceEstimator2DBuilderTest {
      * arguments.
      */
     @Test
-    void testBuildWithoutValues() {
+    void build_whenNoParameters_usesDefaultValues() {
         assertSameState(new RssiRadioSourceEstimator2D<WifiAccessPoint>(),
                 RssiRadioSourceEstimator2D.<WifiAccessPoint>builder().build());
     }
@@ -85,7 +85,7 @@ class RssiRadioSourceEstimator2DBuilderTest {
      * Checks that every builder method reaches its getter.
      */
     @Test
-    void testBuildWithAllValues() {
+    void build_whenAllParametersSet_estimatorHasThoseValues() {
         final var defaults = new RssiRadioSourceEstimator2D<WifiAccessPoint>();
         final var readings = rssiReadings2D(NUMBER_OF_READINGS);
         final var listener = listener();
@@ -121,7 +121,7 @@ class RssiRadioSourceEstimator2DBuilderTest {
      * Checks that invalid values are rejected when building.
      */
     @Test
-    void testBuildWithInvalidValues() {
+    void build_whenInvalidValues_throwsException() {
         assertThrows(IllegalArgumentException.class,
                 () -> RssiRadioSourceEstimator2D.<WifiAccessPoint>builder().readings(null).build());
         final var fewReadings = rssiReadings2D(1).subList(0, 1);
@@ -135,11 +135,11 @@ class RssiRadioSourceEstimator2DBuilderTest {
      * Checks that the order of the calls does not change the result.
      */
     @Test
-    void testBuildInAnyOrder() {
+    void build_whenParametersSetInAnyOrder_returnsEquivalentEstimators() {
         final var readings = rssiReadings2D(NUMBER_OF_READINGS);
         final var listener = listener();
         final var initialPosition = sourcePosition2D();
-        final List<Consumer<RssiRadioSourceEstimator2D.Builder<WifiAccessPoint>>> calls = new ArrayList<>(List.of(
+        final var calls = new ArrayList<Consumer<RssiRadioSourceEstimator2D.Builder<WifiAccessPoint>>>(List.of(
                 b -> b.readings(readings),
                 b -> b.listener(listener),
                 b -> b.transmittedPowerEstimationEnabled(false),
@@ -162,7 +162,7 @@ class RssiRadioSourceEstimator2DBuilderTest {
      * order of the calls.
      */
     @Test
-    void testBuildWithFlagsBeforeAndAfterReadings() {
+    void build_whenFlagsSetBeforeOrAfterReadings_returnsEquivalentEstimators() {
         final var readings = new ArrayList<RssiReadingLocated2D<WifiAccessPoint>>(rssiReadings2D(3));
 
         assertThrows(IllegalArgumentException.class,
@@ -187,7 +187,7 @@ class RssiRadioSourceEstimator2DBuilderTest {
      * Checks that the last given initial transmitted power is the one used.
      */
     @Test
-    void testLastTransmittedPowerWins() {
+    void builder_whenTransmittedPowerSetTwice_keepsLastValue() {
         final var last = RssiRadioSourceEstimator2D.<WifiAccessPoint>builder()
                 .initialTransmittedPower(-1.0)
                 .initialTransmittedPowerdBm(TRANSMITTED_POWER_DBM)
@@ -205,7 +205,7 @@ class RssiRadioSourceEstimator2DBuilderTest {
      * Checks that every call to build returns a new instance.
      */
     @Test
-    void testBuildReturnsNewInstances() {
+    void build_whenCalledTwice_returnsDifferentInstances() {
         final var builder = RssiRadioSourceEstimator2D.<WifiAccessPoint>builder();
 
         assertNotSame(builder.build(), builder.build());
@@ -217,7 +217,7 @@ class RssiRadioSourceEstimator2DBuilderTest {
      * @throws Exception if something fails.
      */
     @Test
-    void testEstimate() throws Exception {
+    void estimate_whenNoErrorAndBuiltWithBuilder_estimatesPosition() throws Exception {
         final var listener = listener();
         final var estimator = RssiRadioSourceEstimator2D.<WifiAccessPoint>builder()
                 .readings(rssiReadings2D(NUMBER_OF_READINGS))

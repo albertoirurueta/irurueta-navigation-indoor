@@ -23,8 +23,28 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class RobustMixedPositionEstimator2DTest implements RobustMixedPositionEstimatorListener<Point2D> {
 
+    @Override
+    public void onEstimateStart(final RobustMixedPositionEstimator<Point2D> estimator) {
+        // no action needed
+    }
+
+    @Override
+    public void onEstimateEnd(final RobustMixedPositionEstimator<Point2D> estimator) {
+        // no action needed
+    }
+
+    @Override
+    public void onEstimateNextIteration(final RobustMixedPositionEstimator<Point2D> estimator, final int iteration) {
+        // no action needed
+    }
+
+    @Override
+    public void onEstimateProgressChange(final RobustMixedPositionEstimator<Point2D> estimator, final float progress) {
+        // no action needed
+    }
+
     @Test
-    void testCreate() {
+    void create_whenCalledWithOrWithoutMethod_returnsExpectedEstimator() {
         // create with method
 
         // RANSAC
@@ -62,25 +82,5 @@ class RobustMixedPositionEstimator2DTest implements RobustMixedPositionEstimator
 
         // check
         assertInstanceOf(PROMedSRobustMixedPositionEstimator2D.class, estimator);
-    }
-
-    @Override
-    public void onEstimateStart(final RobustMixedPositionEstimator<Point2D> estimator) {
-        // no action needed
-    }
-
-    @Override
-    public void onEstimateEnd(final RobustMixedPositionEstimator<Point2D> estimator) {
-        // no action needed
-    }
-
-    @Override
-    public void onEstimateNextIteration(final RobustMixedPositionEstimator<Point2D> estimator, final int iteration) {
-        // no action needed
-    }
-
-    @Override
-    public void onEstimateProgressChange(final RobustMixedPositionEstimator<Point2D> estimator, final float progress) {
-        // no action needed
     }
 }

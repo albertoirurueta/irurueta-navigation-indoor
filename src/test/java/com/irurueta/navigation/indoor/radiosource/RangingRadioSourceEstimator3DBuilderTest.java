@@ -61,7 +61,7 @@ class RangingRadioSourceEstimator3DBuilderTest {
      * arguments.
      */
     @Test
-    void testBuildWithoutValues() {
+    void build_whenNoParameters_usesDefaultValues() {
         assertSameState(new RangingRadioSourceEstimator3D<WifiAccessPoint>(),
                 RangingRadioSourceEstimator3D.<WifiAccessPoint>builder().build());
     }
@@ -70,7 +70,7 @@ class RangingRadioSourceEstimator3DBuilderTest {
      * Checks that every builder method reaches its getter.
      */
     @Test
-    void testBuildWithAllValues() {
+    void build_whenAllParametersSet_estimatorHasThoseValues() {
         final var defaults = new RangingRadioSourceEstimator3D<WifiAccessPoint>();
         final var readings = rangingReadings3D(NUMBER_OF_READINGS);
         final var listener = listener();
@@ -97,7 +97,7 @@ class RangingRadioSourceEstimator3DBuilderTest {
      * Checks that invalid values are rejected when building.
      */
     @Test
-    void testBuildWithInvalidValues() {
+    void build_whenInvalidValues_throwsException() {
         assertThrows(IllegalArgumentException.class,
                 () -> RangingRadioSourceEstimator3D.<WifiAccessPoint>builder().readings(null).build());
         final var fewReadings = rangingReadings3D(1).subList(0, 1);
@@ -109,11 +109,11 @@ class RangingRadioSourceEstimator3DBuilderTest {
      * Checks that the order of the calls does not change the result.
      */
     @Test
-    void testBuildInAnyOrder() {
+    void build_whenParametersSetInAnyOrder_returnsEquivalentEstimators() {
         final var readings = rangingReadings3D(NUMBER_OF_READINGS);
         final var listener = listener();
         final var initialPosition = sourcePosition3D();
-        final List<Consumer<RangingRadioSourceEstimator3D.Builder<WifiAccessPoint>>> calls = new ArrayList<>(List.of(
+        final var calls = new ArrayList<Consumer<RangingRadioSourceEstimator3D.Builder<WifiAccessPoint>>>(List.of(
                 b -> b.readings(readings),
                 b -> b.listener(listener),
                 b -> b.initialPosition(initialPosition),
@@ -133,7 +133,7 @@ class RangingRadioSourceEstimator3DBuilderTest {
      * Checks that every call to build returns a new instance.
      */
     @Test
-    void testBuildReturnsNewInstances() {
+    void build_whenCalledTwice_returnsDifferentInstances() {
         final var builder = RangingRadioSourceEstimator3D.<WifiAccessPoint>builder();
 
         assertNotSame(builder.build(), builder.build());
@@ -145,7 +145,7 @@ class RangingRadioSourceEstimator3DBuilderTest {
      * @throws Exception if something fails.
      */
     @Test
-    void testEstimate() throws Exception {
+    void estimate_whenNoErrorAndBuiltWithBuilder_estimatesPosition() throws Exception {
         final var listener = listener();
         final var estimator = RangingRadioSourceEstimator3D.<WifiAccessPoint>builder()
                 .readings(rangingReadings3D(NUMBER_OF_READINGS))

@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 class RadioSourceEstimationExceptionTest {
 
     @Test
-    void testConstructor() {
+    void constructor_whenEachOverloadIsUsed_createsInstance() {
         var ex = new RadioSourceEstimationException();
         assertNotNull(ex);
 

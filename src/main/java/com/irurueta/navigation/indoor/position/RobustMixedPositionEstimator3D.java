@@ -72,6 +72,15 @@ public abstract class RobustMixedPositionEstimator3D extends RobustMixedPosition
     }
 
     /**
+     * Creates a robust 3D position estimator.
+     *
+     * @return a robust 3D position estimator.
+     */
+    public static RobustMixedPositionEstimator3D create() {
+        return create(DEFAULT_ROBUST_METHOD);
+    }
+
+    /**
      * Creates a builder of {@link RobustMixedPositionEstimator3D} instances using provided robust method.
      *
      * @param method robust estimator method.
@@ -79,15 +88,6 @@ public abstract class RobustMixedPositionEstimator3D extends RobustMixedPosition
      */
     public static Builder builder(final RobustEstimatorMethod method) {
         return new Builder(method);
-    }
-
-    /**
-     * Creates a robust 3D position estimator.
-     *
-     * @return a robust 3D position estimator.
-     */
-    public static RobustMixedPositionEstimator3D create() {
-        return create(DEFAULT_ROBUST_METHOD);
     }
 
     /**

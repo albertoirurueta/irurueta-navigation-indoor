@@ -197,7 +197,7 @@ public abstract class RobustRssiRadioSourceEstimator3D<S extends RadioSource> ex
         if (readings == null || readings.isEmpty()) {
             return null;
         }
-        final var source = readings.get(0).getSource();
+        final var source = readings.getFirst().getSource();
 
         final var estimatedPosition = getEstimatedPosition();
         if (estimatedPosition == null) {
@@ -240,6 +240,17 @@ public abstract class RobustRssiRadioSourceEstimator3D<S extends RadioSource> ex
         } else {
             return null;
         }
+    }
+
+    /**
+     * Creates a builder of {@link RobustRssiRadioSourceEstimator3D} instances using provided robust method.
+     *
+     * @param <S> a {@link RadioSource} type.
+     * @param method robust estimator method.
+     * @return a new builder.
+     */
+    public static <S extends RadioSource> Builder<S> builder(final RobustEstimatorMethod method) {
+        return new Builder<>(method);
     }
 
     /**
@@ -387,17 +398,6 @@ public abstract class RobustRssiRadioSourceEstimator3D<S extends RadioSource> ex
             estimatedTransmittedPowerdBm = initialTransmittedPowerdBm;
             estimatedPathLossExponent = initialPathLossExponent;
         }
-    }
-
-    /**
-     * Creates a builder of {@link RobustRssiRadioSourceEstimator3D} instances using provided robust method.
-     *
-     * @param <S> a {@link RadioSource} type.
-     * @param method robust estimator method.
-     * @return a new builder.
-     */
-    public static <S extends RadioSource> Builder<S> builder(final RobustEstimatorMethod method) {
-        return new Builder<>(method);
     }
 
     /**

@@ -34,3 +34,6 @@ src/main/resources/com/irurueta/navigation/indoor/build-info.properties
 # Antora docs
 /docs/build/
 /docs/node_modules/
+
+# macOS Finder metadata
+.DS_Store

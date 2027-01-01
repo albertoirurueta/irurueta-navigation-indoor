@@ -29,7 +29,7 @@ class RangingReadingLocated3DTest {
     private static final double FREQUENCY = 2.4e9;
 
     @Test
-    void testConstructor() throws AlgebraException {
+    void constructor_whenValidAndInvalidArguments_setsValuesOrThrows() throws AlgebraException {
         // test empty constructor
         var reading = new RangingReadingLocated3D<WifiAccessPoint>();
 
@@ -104,7 +104,7 @@ class RangingReadingLocated3DTest {
     }
 
     @Test
-    void testHasSameAccessPoint() {
+    void hasSameSource_whenSameOrDifferentSource_returnsExpectedResult() {
         final var ap1 = new WifiAccessPoint("bssid1", FREQUENCY);
         final var ap2 = new WifiAccessPoint("bssid2", FREQUENCY);
         final var position = new InhomogeneousPoint3D();
@@ -120,7 +120,8 @@ class RangingReadingLocated3DTest {
     }
 
     @Test
-    void testSerializeDeserialize() throws WrongSizeException, IOException, ClassNotFoundException {
+    void serialization_whenSerializedAndDeserialized_returnsEqualInstance()
+            throws WrongSizeException, IOException, ClassNotFoundException {
         final var ap = new WifiAccessPoint("bssid", FREQUENCY);
         final var position = new InhomogeneousPoint3D();
         final var cov = new Matrix(3, 3);

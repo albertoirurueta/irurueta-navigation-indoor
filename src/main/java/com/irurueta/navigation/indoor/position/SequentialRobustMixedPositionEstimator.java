@@ -1590,12 +1590,12 @@ public abstract class SequentialRobustMixedPositionEstimator<P extends Point<?>>
                     //noinspection unchecked
                     rangingReadings.add(
                             (RangingReading<RadioSource>) reading);
-                    newFingerprintReadingsQualityScores[i] = this.fingerprintReadingsQualityScores[j];
+                    newFingerprintReadingsQualityScores[i] = fingerprintReadingsQualityScores[j];
                     i++;
                 } else if (reading instanceof RangingAndRssiReading) {
                     //noinspection unchecked
                     rangingReadings.add(createRangingReading((RangingAndRssiReading<RadioSource>) reading));
-                    newFingerprintReadingsQualityScores[i] = this.fingerprintReadingsQualityScores[j];
+                    newFingerprintReadingsQualityScores[i] = fingerprintReadingsQualityScores[j];
                     i++;
                 }
                 j++;
@@ -1670,12 +1670,12 @@ public abstract class SequentialRobustMixedPositionEstimator<P extends Point<?>>
                 if (reading instanceof RssiReading) {
                     //noinspection unchecked
                     rssiReadings.add((RssiReading<RadioSource>) reading);
-                    newFingerprintReadingsQualityScores[i] = this.fingerprintReadingsQualityScores[j];
+                    newFingerprintReadingsQualityScores[i] = fingerprintReadingsQualityScores[j];
                     i++;
                 } else if (reading instanceof RangingAndRssiReading) {
                     //noinspection unchecked
                     rssiReadings.add(createRssiReading((RangingAndRssiReading<RadioSource>) reading));
-                    newFingerprintReadingsQualityScores[i] = this.fingerprintReadingsQualityScores[j];
+                    newFingerprintReadingsQualityScores[i] = fingerprintReadingsQualityScores[j];
                     i++;
                 }
                 j++;

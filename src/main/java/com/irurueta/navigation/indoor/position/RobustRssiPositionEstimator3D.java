@@ -82,6 +82,15 @@ public abstract class RobustRssiPositionEstimator3D extends RobustRssiPositionEs
     }
 
     /**
+     * Creates a robust 3D position estimator.
+     *
+     * @return a robust 3D position estimator.
+     */
+    public static RobustRssiPositionEstimator3D create() {
+        return create(DEFAULT_ROBUST_METHOD);
+    }
+
+    /**
      * Creates a builder of {@link RobustRssiPositionEstimator3D} instances using provided robust method.
      *
      * @param method robust estimator method.
@@ -89,15 +98,6 @@ public abstract class RobustRssiPositionEstimator3D extends RobustRssiPositionEs
      */
     public static Builder builder(final RobustEstimatorMethod method) {
         return new Builder(method);
-    }
-
-    /**
-     * Creates a robust 3D position estimator.
-     *
-     * @return a robust 3D position estimator.
-     */
-    public static RobustRssiPositionEstimator3D create() {
-        return create(DEFAULT_ROBUST_METHOD);
     }
 
     /**
@@ -112,7 +112,7 @@ public abstract class RobustRssiPositionEstimator3D extends RobustRssiPositionEs
      */
     @Override
     protected void setPositionsDistancesDistanceStandardDeviationsAndQualityScores(
-            final List<Point3D> positions, List<Double> distances, final List<Double> distanceStandardDeviations,
+            final List<Point3D> positions, final List<Double> distances, final List<Double> distanceStandardDeviations,
             final List<Double> distanceQualityScores) {
         final var size = positions.size();
         Point3D[] positionsArray = new InhomogeneousPoint3D[size];

@@ -59,7 +59,7 @@ class LinearRangingPositionEstimator2DBuilderTest {
      * Checks that a builder without values creates the same estimator as the constructor without arguments.
      */
     @Test
-    void testBuildWithoutValues() {
+    void build_whenNoParameters_usesDefaultValues() {
         assertSameState(new LinearRangingPositionEstimator2D(), LinearRangingPositionEstimator2D.builder().build());
     }
 
@@ -69,7 +69,7 @@ class LinearRangingPositionEstimator2DBuilderTest {
      * @throws AlgebraException if covariance cannot be created.
      */
     @Test
-    void testBuildWithAllValues() throws AlgebraException {
+    void build_whenAllParametersSet_estimatorHasThoseValues() throws AlgebraException {
         final var sources = sources();
         final var fingerprint = fingerprint();
         final var listener = listener();
@@ -94,7 +94,7 @@ class LinearRangingPositionEstimator2DBuilderTest {
      * @throws AlgebraException if covariance cannot be created.
      */
     @Test
-    void testBuildWithInvalidValues() throws AlgebraException {
+    void build_whenInvalidValues_throwsException() throws AlgebraException {
         final var minSources = new LinearRangingPositionEstimator2D().getMinRequiredSources();
         final var tooFew = sources().subList(0, minSources - 1);
 
@@ -113,7 +113,7 @@ class LinearRangingPositionEstimator2DBuilderTest {
      * @throws LockedException  never happens.
      */
     @Test
-    void testBuildInAnyOrder() throws AlgebraException, LockedException {
+    void build_whenParametersSetInAnyOrder_buildsEquivalentEstimator() throws AlgebraException, LockedException {
         final var sources = sources();
         final var fingerprint = fingerprint();
         final var listener = listener();
@@ -146,7 +146,7 @@ class LinearRangingPositionEstimator2DBuilderTest {
      * @throws LockedException  never happens.
      */
     @Test
-    void testBuildValidatesSourcesAgainstSolverType() throws AlgebraException, LockedException {
+    void build_whenMinimumSourcesForSolverType_acceptsSources() throws AlgebraException, LockedException {
         final var reference = new LinearRangingPositionEstimator2D();
         reference.setHomogeneousLinearSolverUsed(false);
         final var sources = sources().subList(0, reference.getMinRequiredSources());
@@ -163,7 +163,7 @@ class LinearRangingPositionEstimator2DBuilderTest {
      * Checks that every call to build returns a new instance.
      */
     @Test
-    void testBuildReturnsNewInstances() {
+    void build_whenCalledTwice_returnsNewInstances() {
         final var builder = LinearRangingPositionEstimator2D.builder();
 
         assertNotSame(builder.build(), builder.build());
@@ -178,7 +178,7 @@ class LinearRangingPositionEstimator2DBuilderTest {
      * @throws PositionEstimationException if estimation fails.
      */
     @Test
-    void testBuiltEstimatorEstimates() throws AlgebraException, LockedException, NotReadyException,
+    void estimate_whenBuiltWithBuilder_estimatesPosition() throws AlgebraException, LockedException, NotReadyException,
             PositionEstimationException {
         final var listener = listener();
         final var estimator = LinearRangingPositionEstimator2D.builder()

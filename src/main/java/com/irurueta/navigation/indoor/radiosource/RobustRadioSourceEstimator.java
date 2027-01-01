@@ -576,6 +576,21 @@ public abstract class RobustRadioSourceEstimator<P extends Point<?>, R extends R
     public abstract <S extends RadioSourceLocated<P>> S getEstimatedRadioSource();
 
     /**
+     * Internally sets signal readings belonging to the same radio source.
+     *
+     * @param readings signal readings belonging to the same radio source.
+     * @throws IllegalArgumentException if readings are null, not enough readings
+     *                                  are available, or readings do not belong to the same access point.
+     */
+    protected void internalSetReadings(final List<? extends R> readings) {
+        if (!areValidReadings(readings)) {
+            throw new IllegalArgumentException();
+        }
+
+        this.readings = readings;
+    }
+
+    /**
      * Sets threshold to determine whether samples are inliers. It does nothing: the estimators of the robust
      * methods that support this setting override it. It is used by the builders.
      *
@@ -617,21 +632,6 @@ public abstract class RobustRadioSourceEstimator<P extends Point<?>, R extends R
      */
     void setComputeAndKeepResidualsEnabled(final boolean computeAndKeepResiduals) throws LockedException {
         // setting not supported by the robust method
-    }
-
-    /**
-     * Internally sets signal readings belonging to the same radio source.
-     *
-     * @param readings signal readings belonging to the same radio source.
-     * @throws IllegalArgumentException if readings are null, not enough readings
-     *                                  are available, or readings do not belong to the same access point.
-     */
-    protected void internalSetReadings(final List<? extends R> readings) {
-        if (!areValidReadings(readings)) {
-            throw new IllegalArgumentException();
-        }
-
-        this.readings = readings;
     }
 
     /**

@@ -163,13 +163,20 @@ public abstract class PositionEstimator<P extends Point<?>,
     }
 
     /**
+     * Gets estimated position.
+     *
+     * @return estimated position.
+     */
+    public abstract P getEstimatedPosition();
+
+    /**
      * Gets estimated position and stores result into provided instance.
      *
      * @param estimatedPosition instance where estimated position will be stored.
      */
     public void getEstimatedPosition(final P estimatedPosition) {
         if (estimatedPositionCoordinates != null) {
-            for (int i = 0; i < estimatedPositionCoordinates.length; i++) {
+            for (var i = 0; i < estimatedPositionCoordinates.length; i++) {
                 estimatedPosition.setInhomogeneousCoordinate(i, estimatedPositionCoordinates[i]);
             }
         }
@@ -207,13 +214,6 @@ public abstract class PositionEstimator<P extends Point<?>,
      * @throws PositionEstimationException if estimation fails for some other reason.
      */
     public abstract void estimate() throws LockedException, NotReadyException, PositionEstimationException;
-
-    /**
-     * Gets estimated position.
-     *
-     * @return estimated position.
-     */
-    public abstract P getEstimatedPosition();
 
     /**
      * Gets known positions of radio sources used internally to solve lateration.

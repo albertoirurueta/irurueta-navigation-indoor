@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class BeaconIdentifierTest {
 
     @Test
-    void testConstructor() {
+    void constructor_whenValidAndInvalidArguments_setsValuesOrThrows() {
         // test empty constructor
         var id = new BeaconIdentifier();
 
@@ -60,7 +60,7 @@ class BeaconIdentifierTest {
         assertEquals(value.length, id.getByteCount());
 
         assertNotNull(id.toHexString());
-        BeaconIdentifier id2 = BeaconIdentifier.parse(id.toHexString());
+        var id2 = BeaconIdentifier.parse(id.toHexString());
         assertArrayEquals(id.toByteArray(), id2.toByteArray());
         assertEquals(id, id2);
         assertEquals(id.hashCode(), id2.hashCode());
@@ -82,7 +82,7 @@ class BeaconIdentifierTest {
     }
 
     @Test
-    void testParseFromLong() {
+    void parse_whenStringOfLongIdentifier_returnsEqualIdentifier() {
         // create identifier
         final var randomizer = new UniformRandomizer();
 
@@ -108,7 +108,7 @@ class BeaconIdentifierTest {
     }
 
     @Test
-    void testParseFromInt() {
+    void parse_whenStringOfIntIdentifier_returnsEqualIdentifier() {
         // create identifier
         final var randomizer = new UniformRandomizer();
 
@@ -133,7 +133,7 @@ class BeaconIdentifierTest {
     }
 
     @Test
-    void testParseFromBytes() {
+    void fromBytes_whenValidAndInvalidArguments_returnsIdentifierOrThrows() {
         final var randomizer = new UniformRandomizer();
         final var value = randomizer.nextLong();
         final var id = BeaconIdentifier.fromLong(value, Long.SIZE / Byte.SIZE);
@@ -167,7 +167,7 @@ class BeaconIdentifierTest {
     }
 
     @Test
-    void testFromUuid() {
+    void fromUuid_whenUuidOfIdentifier_returnsEqualIdentifier() {
         final var value = new byte[16];
 
         final var r = new Random();
@@ -175,14 +175,14 @@ class BeaconIdentifierTest {
         final var id = new BeaconIdentifier(value);
 
         final var uuid = id.toUuid();
-        BeaconIdentifier id2 = BeaconIdentifier.fromUuid(uuid);
+        final var id2 = BeaconIdentifier.fromUuid(uuid);
 
         // check
         assertEquals(id, id2);
     }
 
     @Test
-    void testToString() {
+    void toString_whenParsedBack_returnsEqualIdentifier() {
         final var r = new Random();
         final var bytes = new byte[16];
         r.nextBytes(bytes);
@@ -197,7 +197,7 @@ class BeaconIdentifierTest {
     }
 
     @Test
-    void testParseHexNoPrefix() {
+    void parse_whenHexWithoutPrefix_returnsExpectedIdentifier() {
         final var r = new Random();
         final var bytes = new byte[32];
         r.nextBytes(bytes);
@@ -220,7 +220,7 @@ class BeaconIdentifierTest {
     }
 
     @Test
-    void testParseLongDecimal() {
+    void parse_whenDecimalAboveTwoBytes_returnsEqualIdentifier() {
         final var value = 65536;
         final var id = BeaconIdentifier.fromLong(value, 4);
 
@@ -229,7 +229,7 @@ class BeaconIdentifierTest {
     }
 
     @Test
-    void testToInt() {
+    void toInt_whenValueFitsTwoBytesOrNot_returnsValueOrThrows() {
         final var randomizer = new UniformRandomizer();
         var value = randomizer.nextInt(0, 65535);
         var id = BeaconIdentifier.fromInt(value);
@@ -243,7 +243,7 @@ class BeaconIdentifierTest {
     }
 
     @Test
-    void testEqualsAndCompareTo() {
+    void compareTo_whenSameOrDifferentIdentifiers_returnsExpectedOrder() {
         final var randomizer = new UniformRandomizer();
         final var value = randomizer.nextInt(2, 65535);
         final var id = BeaconIdentifier.fromInt(value);
@@ -265,7 +265,7 @@ class BeaconIdentifierTest {
     }
 
     @Test
-    void testCompareToTreatsBytesAsUnsigned() {
+    void compareTo_whenHighBitSet_treatsBytesAsUnsigned() {
         // values whose bytes are 0x80 or above are negative as signed Java bytes,
         // so they must still compare by their unsigned numeric value
         final int[][] pairs = {
@@ -289,7 +289,7 @@ class BeaconIdentifierTest {
     }
 
     @Test
-    void testCompareToMatchesNumericOrderForAllTwoByteValues() {
+    void compareTo_whenAnyTwoByteValue_followsNumericOrder() {
         for (var value = 1; value <= 65535; value++) {
             final var id = BeaconIdentifier.fromInt(value);
             final var previous = BeaconIdentifier.fromInt(value - 1);
@@ -299,7 +299,7 @@ class BeaconIdentifierTest {
     }
 
     @Test
-    void testSerializeDeserialize() throws IOException, ClassNotFoundException {
+    void serialization_whenSerializedAndDeserialized_returnsEqualInstance() throws IOException, ClassNotFoundException {
         final var r = new Random();
 
         final var value = new byte[2];

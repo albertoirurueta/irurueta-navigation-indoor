@@ -28,7 +28,7 @@ class WifiAccessPointTest {
     private static final double FREQUENCY = 2.4e9;
 
     @Test
-    void testConstructor() {
+    void constructor_whenValidAndInvalidArguments_setsValuesOrThrows() {
         // test empty constructor
         var ap = new WifiAccessPoint();
 
@@ -66,7 +66,7 @@ class WifiAccessPointTest {
     }
 
     @Test
-    void testEquals() {
+    void equals_whenSameOrDifferentValues_returnsExpectedResult() {
         final var ap1 = new WifiAccessPoint("bssid1", FREQUENCY);
         final var ap2 = new WifiAccessPoint("bssid1", FREQUENCY);
         final var ap3 = new WifiAccessPoint("bssid2", FREQUENCY);
@@ -82,10 +82,10 @@ class WifiAccessPointTest {
     }
 
     @Test
-    void testHashCode() {
-        final WifiAccessPoint ap1 = new WifiAccessPoint("bssid1", FREQUENCY);
-        final WifiAccessPoint ap2 = new WifiAccessPoint("bssid1", FREQUENCY);
-        final WifiAccessPoint ap3 = new WifiAccessPoint("bssid2", FREQUENCY);
+    void hashCode_whenEqualInstances_returnsSameValue() {
+        final var ap1 = new WifiAccessPoint("bssid1", FREQUENCY);
+        final var ap2 = new WifiAccessPoint("bssid1", FREQUENCY);
+        final var ap3 = new WifiAccessPoint("bssid2", FREQUENCY);
 
         // check
         assertEquals(ap1.hashCode(), ap2.hashCode());
@@ -93,7 +93,7 @@ class WifiAccessPointTest {
     }
 
     @Test
-    void testSerializeDeserialize() throws IOException, ClassNotFoundException {
+    void serialization_whenSerializedAndDeserialized_returnsEqualInstance() throws IOException, ClassNotFoundException {
         // test constructor with BSSID and SSID
         final var ap1 = new WifiAccessPoint(BSSID, FREQUENCY, SSID);
 

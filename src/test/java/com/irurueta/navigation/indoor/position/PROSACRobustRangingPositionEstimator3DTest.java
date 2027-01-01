@@ -80,8 +80,33 @@ class PROSACRobustRangingPositionEstimator3DTest implements RobustRangingPositio
     private int estimateNextIteration;
     private int estimateProgressChange;
 
+    @Override
+    public void onEstimateStart(final RobustRangingPositionEstimator<Point3D> estimator) {
+        estimateStart++;
+        checkLocked((PROSACRobustRangingPositionEstimator3D) estimator);
+    }
+
+    @Override
+    public void onEstimateEnd(final RobustRangingPositionEstimator<Point3D> estimator) {
+        estimateEnd++;
+        checkLocked((PROSACRobustRangingPositionEstimator3D) estimator);
+    }
+
+    @Override
+    public void onEstimateNextIteration(final RobustRangingPositionEstimator<Point3D> estimator, final int iteration) {
+        estimateNextIteration++;
+        checkLocked((PROSACRobustRangingPositionEstimator3D) estimator);
+    }
+
+    @Override
+    public void onEstimateProgressChange(final RobustRangingPositionEstimator<Point3D> estimator,
+                                         final float progress) {
+        estimateProgressChange++;
+        checkLocked((PROSACRobustRangingPositionEstimator3D) estimator);
+    }
+
     @Test
-    void testConstructor() {
+    void constructor_whenValidAndInvalidArguments_setsValuesOrThrows() {
         // empty constructor
         var estimator = new PROSACRobustRangingPositionEstimator3D();
 
@@ -128,7 +153,7 @@ class PROSACRobustRangingPositionEstimator3DTest implements RobustRangingPositio
         final var wrongSources = new ArrayList<WifiAccessPointLocated3D>();
 
         // fingerprint
-        var fingerprint = new RangingFingerprint<>();
+        final var fingerprint = new RangingFingerprint<>();
 
         // constructor with listener
         estimator = new PROSACRobustRangingPositionEstimator3D(this);
@@ -285,7 +310,7 @@ class PROSACRobustRangingPositionEstimator3DTest implements RobustRangingPositio
     }
 
     @Test
-    void testGetSetStopThreshold() throws LockedException {
+    void setThreshold_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new PROSACRobustRangingPositionEstimator3D();
 
         // check default value
@@ -302,7 +327,8 @@ class PROSACRobustRangingPositionEstimator3DTest implements RobustRangingPositio
     }
 
     @Test
-    void testIsSetComputeAndKeepInliersEnabled() throws LockedException {
+    void setComputeAndKeepInliersEnabled_whenValid_isComputeAndKeepInliersEnabledReturnsSameValue()
+            throws LockedException {
         final var estimator = new PROSACRobustRangingPositionEstimator3D();
 
         // check default value
@@ -316,7 +342,8 @@ class PROSACRobustRangingPositionEstimator3DTest implements RobustRangingPositio
     }
 
     @Test
-    void testIsComputeAndKeepResidualsEnabled() throws LockedException {
+    void setComputeAndKeepResidualsEnabled_whenValid_isComputeAndKeepResidualsEnabledReturnsSameValue()
+            throws LockedException {
         final var estimator = new PROSACRobustRangingPositionEstimator3D();
 
         // check default value
@@ -330,7 +357,7 @@ class PROSACRobustRangingPositionEstimator3DTest implements RobustRangingPositio
     }
 
     @Test
-    void testGetSetSources() throws LockedException {
+    void setSources_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new PROSACRobustRangingPositionEstimator3D();
 
         // check default value
@@ -354,7 +381,7 @@ class PROSACRobustRangingPositionEstimator3DTest implements RobustRangingPositio
     }
 
     @Test
-    void testGetSetFingerprint() throws LockedException {
+    void setFingerprint_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new PROSACRobustRangingPositionEstimator3D();
 
         // check default value
@@ -372,7 +399,7 @@ class PROSACRobustRangingPositionEstimator3DTest implements RobustRangingPositio
     }
 
     @Test
-    void testGetSetListener() throws LockedException {
+    void setListener_whenValid_getListenerReturnsSameValue() throws LockedException {
         final var estimator = new PROSACRobustRangingPositionEstimator3D();
 
         // check default value
@@ -386,7 +413,7 @@ class PROSACRobustRangingPositionEstimator3DTest implements RobustRangingPositio
     }
 
     @Test
-    void testGetSetInitialPosition() throws LockedException {
+    void setInitialPosition_whenValid_getInitialPositionReturnsSameValue() throws LockedException {
         final var solver = new PROSACRobustRangingPositionEstimator3D();
 
         // check default value
@@ -401,7 +428,8 @@ class PROSACRobustRangingPositionEstimator3DTest implements RobustRangingPositio
     }
 
     @Test
-    void testIsSetRadioSourcePositionCovarianceUsed() throws LockedException {
+    void setRadioSourcePositionCovarianceUsed_whenValid_isRadioSourcePositionCovarianceUsedReturnsSameValue()
+            throws LockedException {
         final var estimator = new PROSACRobustRangingPositionEstimator3D();
 
         // check default value
@@ -415,7 +443,8 @@ class PROSACRobustRangingPositionEstimator3DTest implements RobustRangingPositio
     }
 
     @Test
-    void testGetSetFallbackDistanceStandardDeviation() throws LockedException {
+    void setFallbackDistanceStandardDeviation_whenValid_getFallbackDistanceStandardDeviationReturnsSameValue()
+            throws LockedException {
         final var estimator = new PROSACRobustRangingPositionEstimator3D();
 
         // check default value
@@ -430,7 +459,7 @@ class PROSACRobustRangingPositionEstimator3DTest implements RobustRangingPositio
     }
 
     @Test
-    void testGetSetProgressDelta() throws LockedException {
+    void setProgressDelta_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new PROSACRobustRangingPositionEstimator3D();
 
         // check default value
@@ -447,7 +476,7 @@ class PROSACRobustRangingPositionEstimator3DTest implements RobustRangingPositio
     }
 
     @Test
-    void testGetSetConfidence() throws LockedException {
+    void setConfidence_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new PROSACRobustRangingPositionEstimator3D();
 
         // check default value
@@ -465,7 +494,7 @@ class PROSACRobustRangingPositionEstimator3DTest implements RobustRangingPositio
     }
 
     @Test
-    void testGetSetMaxIterations() throws LockedException {
+    void setMaxIterations_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new PROSACRobustRangingPositionEstimator3D();
 
         // check default value
@@ -482,7 +511,7 @@ class PROSACRobustRangingPositionEstimator3DTest implements RobustRangingPositio
     }
 
     @Test
-    void testIsSetResultRefined() throws LockedException {
+    void setResultRefined_whenValid_isResultRefinedReturnsSameValue() throws LockedException {
         final var estimator = new PROSACRobustRangingPositionEstimator3D();
 
         // check default value
@@ -496,7 +525,7 @@ class PROSACRobustRangingPositionEstimator3DTest implements RobustRangingPositio
     }
 
     @Test
-    void testIsSetCovarianceKept() throws LockedException {
+    void setCovarianceKept_whenValid_isCovarianceKeptReturnsSameValue() throws LockedException {
         final var estimator = new PROSACRobustRangingPositionEstimator3D();
 
         // check default value
@@ -510,7 +539,7 @@ class PROSACRobustRangingPositionEstimator3DTest implements RobustRangingPositio
     }
 
     @Test
-    void testIsSetLinearSolverUsed() throws LockedException {
+    void setLinearSolverUsed_whenValid_isLinearSolverUsedReturnsSameValue() throws LockedException {
         final var estimator = new PROSACRobustRangingPositionEstimator3D();
 
         // check default value
@@ -524,7 +553,8 @@ class PROSACRobustRangingPositionEstimator3DTest implements RobustRangingPositio
     }
 
     @Test
-    void testIsSetHomogeneousLinearSolverUsed() throws LockedException {
+    void setHomogeneousLinearSolverUsed_whenValid_isHomogeneousLinearSolverUsedReturnsSameValue()
+            throws LockedException {
         final var estimator = new PROSACRobustRangingPositionEstimator3D();
 
         // check default value
@@ -538,7 +568,7 @@ class PROSACRobustRangingPositionEstimator3DTest implements RobustRangingPositio
     }
 
     @Test
-    void testIsSetPreliminarySolutionRefined() throws LockedException {
+    void setPreliminarySolutionRefined_whenValid_isPreliminarySolutionRefinedReturnsSameValue() throws LockedException {
         final var estimator = new PROSACRobustRangingPositionEstimator3D();
 
         // check default value
@@ -552,7 +582,7 @@ class PROSACRobustRangingPositionEstimator3DTest implements RobustRangingPositio
     }
 
     @Test
-    void testGetSetSourceQualityScores() throws LockedException {
+    void setSourceQualityScores_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new PROSACRobustRangingPositionEstimator3D();
 
         // check default value
@@ -571,7 +601,8 @@ class PROSACRobustRangingPositionEstimator3DTest implements RobustRangingPositio
     }
 
     @Test
-    void testGetSetFingerprintReadingsQualityScores() throws LockedException {
+    void setFingerprintReadingsQualityScores_whenValidAndInvalidValues_updatesOnlyWithValidOnes()
+            throws LockedException {
         final var estimator = new PROSACRobustRangingPositionEstimator3D();
 
         // check default value
@@ -591,7 +622,7 @@ class PROSACRobustRangingPositionEstimator3DTest implements RobustRangingPositio
     }
 
     @Test
-    void testGetSetEvenlyDistributeReadings() throws LockedException {
+    void setEvenlyDistributeReadings_whenValid_getEvenlyDistributeReadingsReturnsSameValue() throws LockedException {
         final var estimator = new PROSACRobustRangingPositionEstimator3D();
 
         // check default value
@@ -605,7 +636,7 @@ class PROSACRobustRangingPositionEstimator3DTest implements RobustRangingPositio
     }
 
     @Test
-    void testGetSetPreliminarySubsetSize() throws LockedException {
+    void setPreliminarySubsetSize_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = spy(new PROSACRobustRangingPositionEstimator3D());
 
         // check default value
@@ -624,7 +655,8 @@ class PROSACRobustRangingPositionEstimator3DTest implements RobustRangingPositio
     }
 
     @Test
-    void testEstimate() throws LockedException, RobustEstimatorException, NotReadyException,
+    void estimate_whenOutlierError_estimatesPosition()
+            throws LockedException, RobustEstimatorException, NotReadyException,
             NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -749,7 +781,8 @@ class PROSACRobustRangingPositionEstimator3DTest implements RobustRangingPositio
     }
 
     @Test
-    void testEstimateMultipleReadingsPerSource() throws LockedException, RobustEstimatorException, NotReadyException,
+    void estimate_whenOutlierErrorAndMultipleReadingsPerSource_estimatesPosition()
+            throws LockedException, RobustEstimatorException, NotReadyException,
             NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -882,7 +915,8 @@ class PROSACRobustRangingPositionEstimator3DTest implements RobustRangingPositio
     }
 
     @Test
-    void testEstimateWithInlierError() throws LockedException, RobustEstimatorException, NotReadyException,
+    void estimate_whenInlierAndOutlierError_estimatesPosition()
+            throws LockedException, RobustEstimatorException, NotReadyException,
             NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -1012,7 +1046,8 @@ class PROSACRobustRangingPositionEstimator3DTest implements RobustRangingPositio
     }
 
     @Test
-    void testEstimateMultipleReadingsPerSourceWithInlierError() throws LockedException, RobustEstimatorException,
+    void estimate_whenInlierAndOutlierErrorAndMultipleReadingsPerSource_estimatesPosition()
+            throws LockedException, RobustEstimatorException,
             NotReadyException, NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -1149,7 +1184,7 @@ class PROSACRobustRangingPositionEstimator3DTest implements RobustRangingPositio
     }
 
     @Test
-    void testEstimateLinearSolverUsedHomogeneousAndPreliminaryRefined() throws LockedException,
+    void estimate_whenUsingHomogeneousLinearSolverWithPreliminaryRefinement_estimatesPosition() throws LockedException,
             RobustEstimatorException, NotReadyException, NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -1273,7 +1308,8 @@ class PROSACRobustRangingPositionEstimator3DTest implements RobustRangingPositio
     }
 
     @Test
-    void testEstimateLinearSolverUsedInhomogeneousAndPreliminaryRefined() throws LockedException,
+    void estimate_whenUsingInhomogeneousLinearSolverWithPreliminaryRefinement_estimatesPosition()
+            throws LockedException,
             RobustEstimatorException, NotReadyException, NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -1397,7 +1433,8 @@ class PROSACRobustRangingPositionEstimator3DTest implements RobustRangingPositio
     }
 
     @Test
-    void testEstimatePreliminaryNotRefined() throws LockedException, RobustEstimatorException, NotReadyException,
+    void estimate_whenUsingLinearSolverWithoutPreliminaryRefinement_estimatesPosition()
+            throws LockedException, RobustEstimatorException, NotReadyException,
             NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -1520,7 +1557,8 @@ class PROSACRobustRangingPositionEstimator3DTest implements RobustRangingPositio
     }
 
     @Test
-    void testEstimateLinearDisabled() throws LockedException, RobustEstimatorException, NotReadyException,
+    void estimate_whenLinearSolverDisabled_estimatesPosition()
+            throws LockedException, RobustEstimatorException, NotReadyException,
             NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -1643,7 +1681,8 @@ class PROSACRobustRangingPositionEstimator3DTest implements RobustRangingPositio
     }
 
     @Test
-    void testEstimateLinearDisabledAndNotPreliminaryRefined() throws LockedException, RobustEstimatorException,
+    void estimate_whenLinearSolverDisabledWithoutPreliminaryRefinement_estimatesPosition()
+            throws LockedException, RobustEstimatorException,
             NotReadyException, NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -1766,7 +1805,8 @@ class PROSACRobustRangingPositionEstimator3DTest implements RobustRangingPositio
     }
 
     @Test
-    void testEstimateLinearDisabledWithInitialPosition() throws LockedException, RobustEstimatorException,
+    void estimate_whenLinearSolverDisabledWithInitialPosition_estimatesPosition()
+            throws LockedException, RobustEstimatorException,
             NotReadyException, NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -1890,7 +1930,8 @@ class PROSACRobustRangingPositionEstimator3DTest implements RobustRangingPositio
     }
 
     @Test
-    void testEstimateLargerPreliminarySubsetSize() throws LockedException, RobustEstimatorException, NotReadyException,
+    void estimate_whenLargerPreliminarySubsetSize_estimatesPosition()
+            throws LockedException, RobustEstimatorException, NotReadyException,
             NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -2013,31 +2054,6 @@ class PROSACRobustRangingPositionEstimator3DTest implements RobustRangingPositio
         // force NotReadyException
         final var estimator = new PROSACRobustRangingPositionEstimator3D();
         assertThrows(NotReadyException.class, estimator::estimate);
-    }
-
-    @Override
-    public void onEstimateStart(final RobustRangingPositionEstimator<Point3D> estimator) {
-        estimateStart++;
-        checkLocked((PROSACRobustRangingPositionEstimator3D) estimator);
-    }
-
-    @Override
-    public void onEstimateEnd(final RobustRangingPositionEstimator<Point3D> estimator) {
-        estimateEnd++;
-        checkLocked((PROSACRobustRangingPositionEstimator3D) estimator);
-    }
-
-    @Override
-    public void onEstimateNextIteration(final RobustRangingPositionEstimator<Point3D> estimator, final int iteration) {
-        estimateNextIteration++;
-        checkLocked((PROSACRobustRangingPositionEstimator3D) estimator);
-    }
-
-    @Override
-    public void onEstimateProgressChange(final RobustRangingPositionEstimator<Point3D> estimator,
-                                         final float progress) {
-        estimateProgressChange++;
-        checkLocked((PROSACRobustRangingPositionEstimator3D) estimator);
     }
 
     private void reset() {

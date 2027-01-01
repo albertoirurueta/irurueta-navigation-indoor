@@ -88,8 +88,32 @@ class LMedSRobustRssiPositionEstimator3DTest implements RobustRssiPositionEstima
     private int estimateNextIteration;
     private int estimateProgressChange;
 
+    @Override
+    public void onEstimateStart(final RobustRssiPositionEstimator<Point3D> estimator) {
+        estimateStart++;
+        checkLocked((LMedSRobustRssiPositionEstimator3D) estimator);
+    }
+
+    @Override
+    public void onEstimateEnd(final RobustRssiPositionEstimator<Point3D> estimator) {
+        estimateEnd++;
+        checkLocked((LMedSRobustRssiPositionEstimator3D) estimator);
+    }
+
+    @Override
+    public void onEstimateNextIteration(final RobustRssiPositionEstimator<Point3D> estimator, final int iteration) {
+        estimateNextIteration++;
+        checkLocked((LMedSRobustRssiPositionEstimator3D) estimator);
+    }
+
+    @Override
+    public void onEstimateProgressChange(final RobustRssiPositionEstimator<Point3D> estimator, final float progress) {
+        estimateProgressChange++;
+        checkLocked((LMedSRobustRssiPositionEstimator3D) estimator);
+    }
+
     @Test
-    void testConstructor() {
+    void constructor_whenValidAndInvalidArguments_setsValuesOrThrows() {
         // empty constructor
         var estimator = new LMedSRobustRssiPositionEstimator3D();
 
@@ -262,7 +286,7 @@ class LMedSRobustRssiPositionEstimator3DTest implements RobustRssiPositionEstima
     }
 
     @Test
-    void testGetSetStopThreshold() throws LockedException {
+    void setStopThreshold_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new LMedSRobustRssiPositionEstimator3D();
 
         // check default value
@@ -279,7 +303,7 @@ class LMedSRobustRssiPositionEstimator3DTest implements RobustRssiPositionEstima
     }
 
     @Test
-    void testGetSetSources() throws LockedException {
+    void setSources_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new LMedSRobustRssiPositionEstimator3D();
 
         // check default value
@@ -303,7 +327,7 @@ class LMedSRobustRssiPositionEstimator3DTest implements RobustRssiPositionEstima
     }
 
     @Test
-    void testGetSetFingerprint() throws LockedException {
+    void setFingerprint_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new LMedSRobustRssiPositionEstimator3D();
 
         // check default value
@@ -321,7 +345,7 @@ class LMedSRobustRssiPositionEstimator3DTest implements RobustRssiPositionEstima
     }
 
     @Test
-    void testGetSetListener() throws LockedException {
+    void setListener_whenValid_getListenerReturnsSameValue() throws LockedException {
         final var estimator = new LMedSRobustRssiPositionEstimator3D();
 
         // check default value
@@ -335,7 +359,7 @@ class LMedSRobustRssiPositionEstimator3DTest implements RobustRssiPositionEstima
     }
 
     @Test
-    void testGetSetInitialPosition() throws LockedException {
+    void setInitialPosition_whenValid_getInitialPositionReturnsSameValue() throws LockedException {
         final var estimator = new LMedSRobustRssiPositionEstimator3D();
 
         // check default value
@@ -350,7 +374,8 @@ class LMedSRobustRssiPositionEstimator3DTest implements RobustRssiPositionEstima
     }
 
     @Test
-    void testIsSetRadioSourcePositionCovarianceUsed() throws LockedException {
+    void setRadioSourcePositionCovarianceUsed_whenValid_isRadioSourcePositionCovarianceUsedReturnsSameValue()
+            throws LockedException {
         final var estimator = new LMedSRobustRssiPositionEstimator3D();
 
         // check default value
@@ -364,7 +389,8 @@ class LMedSRobustRssiPositionEstimator3DTest implements RobustRssiPositionEstima
     }
 
     @Test
-    void testGetSetFallbackDistanceStandardDeviation() throws LockedException {
+    void setFallbackDistanceStandardDeviation_whenValid_getFallbackDistanceStandardDeviationReturnsSameValue()
+            throws LockedException {
         final var estimator = new LMedSRobustRssiPositionEstimator3D();
 
         // check default value
@@ -379,7 +405,7 @@ class LMedSRobustRssiPositionEstimator3DTest implements RobustRssiPositionEstima
     }
 
     @Test
-    void testGetSetProgressDelta() throws LockedException {
+    void setProgressDelta_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new LMedSRobustRssiPositionEstimator3D();
 
         // check default value
@@ -396,7 +422,7 @@ class LMedSRobustRssiPositionEstimator3DTest implements RobustRssiPositionEstima
     }
 
     @Test
-    void testGetSetConfidence() throws LockedException {
+    void setConfidence_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new LMedSRobustRssiPositionEstimator3D();
 
         // check default value
@@ -414,7 +440,7 @@ class LMedSRobustRssiPositionEstimator3DTest implements RobustRssiPositionEstima
     }
 
     @Test
-    void testGetSetMaxIterations() throws LockedException {
+    void setMaxIterations_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new LMedSRobustRssiPositionEstimator3D();
 
         // check default value
@@ -431,7 +457,7 @@ class LMedSRobustRssiPositionEstimator3DTest implements RobustRssiPositionEstima
     }
 
     @Test
-    void testIsSetResultRefined() throws LockedException {
+    void setResultRefined_whenValid_isResultRefinedReturnsSameValue() throws LockedException {
         final var estimator = new LMedSRobustRssiPositionEstimator3D();
 
         // check default value
@@ -445,7 +471,7 @@ class LMedSRobustRssiPositionEstimator3DTest implements RobustRssiPositionEstima
     }
 
     @Test
-    void testIsSetCovarianceKept() throws LockedException {
+    void setCovarianceKept_whenValid_isCovarianceKeptReturnsSameValue() throws LockedException {
         final var estimator = new LMedSRobustRssiPositionEstimator3D();
 
         // check default value
@@ -459,7 +485,7 @@ class LMedSRobustRssiPositionEstimator3DTest implements RobustRssiPositionEstima
     }
 
     @Test
-    void testIsSetLinearSolverUsed() throws LockedException {
+    void setLinearSolverUsed_whenValid_isLinearSolverUsedReturnsSameValue() throws LockedException {
         final var estimator = new LMedSRobustRssiPositionEstimator3D();
 
         // check default value
@@ -473,7 +499,8 @@ class LMedSRobustRssiPositionEstimator3DTest implements RobustRssiPositionEstima
     }
 
     @Test
-    void testIsSetHomogeneousLinearSolverUsed() throws LockedException {
+    void setHomogeneousLinearSolverUsed_whenValid_isHomogeneousLinearSolverUsedReturnsSameValue()
+            throws LockedException {
         final var estimator = new LMedSRobustRssiPositionEstimator3D();
 
         // check default value
@@ -487,7 +514,7 @@ class LMedSRobustRssiPositionEstimator3DTest implements RobustRssiPositionEstima
     }
 
     @Test
-    void testIsSetPreliminarySolutionRefined() throws LockedException {
+    void setPreliminarySolutionRefined_whenValid_isPreliminarySolutionRefinedReturnsSameValue() throws LockedException {
         final var estimator = new LMedSRobustRssiPositionEstimator3D();
 
         // check default value
@@ -501,7 +528,7 @@ class LMedSRobustRssiPositionEstimator3DTest implements RobustRssiPositionEstima
     }
 
     @Test
-    void testGetSetSourceQualityScores() throws LockedException {
+    void setSourceQualityScores_whenNotSupported_ignoresValue() throws LockedException {
         final var estimator = new LMedSRobustRssiPositionEstimator3D();
 
         // check default value
@@ -516,7 +543,7 @@ class LMedSRobustRssiPositionEstimator3DTest implements RobustRssiPositionEstima
     }
 
     @Test
-    void testGetSetFingerprintReadingsQualityScores() throws LockedException {
+    void setFingerprintReadingsQualityScores_whenNotSupported_ignoresValue() throws LockedException {
         final var estimator = new LMedSRobustRssiPositionEstimator3D();
 
         // check default value
@@ -531,7 +558,7 @@ class LMedSRobustRssiPositionEstimator3DTest implements RobustRssiPositionEstima
     }
 
     @Test
-    void testGetSetEvenlyDistributeReadings() throws LockedException {
+    void setEvenlyDistributeReadings_whenValid_getEvenlyDistributeReadingsReturnsSameValue() throws LockedException {
         final var estimator = new LMedSRobustRssiPositionEstimator3D();
 
         // check default value
@@ -545,7 +572,7 @@ class LMedSRobustRssiPositionEstimator3DTest implements RobustRssiPositionEstima
     }
 
     @Test
-    void testGetSetPreliminarySubsetSize() throws LockedException {
+    void setPreliminarySubsetSize_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = spy(new LMedSRobustRssiPositionEstimator3D());
 
         // check default value
@@ -564,7 +591,8 @@ class LMedSRobustRssiPositionEstimator3DTest implements RobustRssiPositionEstima
     }
 
     @Test
-    void testEstimate() throws LockedException, RobustEstimatorException, NotReadyException,
+    void estimate_whenOutlierError_estimatesPosition()
+            throws LockedException, RobustEstimatorException, NotReadyException,
             NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -689,7 +717,8 @@ class LMedSRobustRssiPositionEstimator3DTest implements RobustRssiPositionEstima
     }
 
     @Test
-    void testEstimateWithInlierError() throws LockedException, NotReadyException, RobustEstimatorException,
+    void estimate_whenInlierAndOutlierError_estimatesPosition()
+            throws LockedException, NotReadyException, RobustEstimatorException,
             AlgebraException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -818,7 +847,7 @@ class LMedSRobustRssiPositionEstimator3DTest implements RobustRssiPositionEstima
     }
 
     @Test
-    void testEstimateLinearSolverUsedHomogeneousAndPreliminaryRefined()
+    void estimate_whenUsingHomogeneousLinearSolverWithPreliminaryRefinement_estimatesPosition()
             throws NonSymmetricPositiveDefiniteMatrixException, LockedException, NotReadyException,
             RobustEstimatorException {
         final var randomizer = new UniformRandomizer();
@@ -944,7 +973,7 @@ class LMedSRobustRssiPositionEstimator3DTest implements RobustRssiPositionEstima
     }
 
     @Test
-    void testEstimateLinearSolverUsedInhomogeneousPreliminaryRefined()
+    void estimate_whenUsingInhomogeneousLinearSolverWithPreliminaryRefinement_estimatesPosition()
             throws NonSymmetricPositiveDefiniteMatrixException, LockedException, NotReadyException,
             RobustEstimatorException {
         final var randomizer = new UniformRandomizer();
@@ -1070,7 +1099,8 @@ class LMedSRobustRssiPositionEstimator3DTest implements RobustRssiPositionEstima
     }
 
     @Test
-    void testEstimatePreliminaryNotRefined() throws LockedException, NotReadyException, RobustEstimatorException,
+    void estimate_whenUsingLinearSolverWithoutPreliminaryRefinement_estimatesPosition()
+            throws LockedException, NotReadyException, RobustEstimatorException,
             NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -1194,7 +1224,8 @@ class LMedSRobustRssiPositionEstimator3DTest implements RobustRssiPositionEstima
     }
 
     @Test
-    void testEstimateLinearDisabled() throws LockedException, NotReadyException, RobustEstimatorException,
+    void estimate_whenLinearSolverDisabled_estimatesPosition()
+            throws LockedException, NotReadyException, RobustEstimatorException,
             NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -1318,7 +1349,8 @@ class LMedSRobustRssiPositionEstimator3DTest implements RobustRssiPositionEstima
     }
 
     @Test
-    void testEstimateLinearDisabledAndNotPreliminaryRefined() throws LockedException, NotReadyException,
+    void estimate_whenLinearSolverDisabledWithoutPreliminaryRefinement_estimatesPosition()
+            throws LockedException, NotReadyException,
             RobustEstimatorException, NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -1442,7 +1474,8 @@ class LMedSRobustRssiPositionEstimator3DTest implements RobustRssiPositionEstima
     }
 
     @Test
-    void testEstimateLinearDisabledWithInitialPosition() throws LockedException, NotReadyException,
+    void estimate_whenLinearSolverDisabledWithInitialPosition_estimatesPosition()
+            throws LockedException, NotReadyException,
             RobustEstimatorException, NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -1544,7 +1577,7 @@ class LMedSRobustRssiPositionEstimator3DTest implements RobustRssiPositionEstima
             positionAccuracy = accuracy.getAverageAccuracy();
             positionAccuracyConfidence = accuracy.getConfidence();
 
-            var positionDistance = position.distanceTo(estimatedPosition);
+            final var positionDistance = position.distanceTo(estimatedPosition);
             if (positionDistance > ABSOLUTE_ERROR) {
                 continue;
             }
@@ -1567,7 +1600,8 @@ class LMedSRobustRssiPositionEstimator3DTest implements RobustRssiPositionEstima
     }
 
     @Test
-    void testEstimateLargerPreliminarySubsetSize() throws LockedException, RobustEstimatorException, NotReadyException,
+    void estimate_whenLargerPreliminarySubsetSize_estimatesPosition()
+            throws LockedException, RobustEstimatorException, NotReadyException,
             NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -1690,30 +1724,6 @@ class LMedSRobustRssiPositionEstimator3DTest implements RobustRssiPositionEstima
         // force NotReadyException
         final var estimator = new LMedSRobustRssiPositionEstimator3D();
         assertThrows(NotReadyException.class, estimator::estimate);
-    }
-
-    @Override
-    public void onEstimateStart(final RobustRssiPositionEstimator<Point3D> estimator) {
-        estimateStart++;
-        checkLocked((LMedSRobustRssiPositionEstimator3D) estimator);
-    }
-
-    @Override
-    public void onEstimateEnd(final RobustRssiPositionEstimator<Point3D> estimator) {
-        estimateEnd++;
-        checkLocked((LMedSRobustRssiPositionEstimator3D) estimator);
-    }
-
-    @Override
-    public void onEstimateNextIteration(final RobustRssiPositionEstimator<Point3D> estimator, final int iteration) {
-        estimateNextIteration++;
-        checkLocked((LMedSRobustRssiPositionEstimator3D) estimator);
-    }
-
-    @Override
-    public void onEstimateProgressChange(final RobustRssiPositionEstimator<Point3D> estimator, final float progress) {
-        estimateProgressChange++;
-        checkLocked((LMedSRobustRssiPositionEstimator3D) estimator);
     }
 
     private void reset() {

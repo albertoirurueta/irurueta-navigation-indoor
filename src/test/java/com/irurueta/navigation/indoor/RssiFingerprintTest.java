@@ -36,7 +36,7 @@ class RssiFingerprintTest {
     private static final double FREQUENCY = 2.4e9;
 
     @Test
-    void testConstructor() {
+    void constructor_whenValidAndInvalidArguments_setsValuesOrThrows() {
         // test empty constructor
         var f = new RssiFingerprint<WifiAccessPoint, RssiReading<WifiAccessPoint>>();
 
@@ -56,7 +56,7 @@ class RssiFingerprintTest {
     }
 
     @Test
-    void testGetSetReadings() {
+    void setReadings_whenValidAndInvalidValues_updatesOnlyWithValidOnes() {
         final var f = new RssiFingerprint<WifiAccessPoint, RssiReading<WifiAccessPoint>>();
 
         // check default value
@@ -75,7 +75,7 @@ class RssiFingerprintTest {
     }
 
     @Test
-    void testDistanceToAndSqrDistanceTo() {
+    void distanceTo_whenSameShiftedOrExtraReadings_returnsExpectedDistance() {
         final var randomizer = new UniformRandomizer();
 
         // test fingerprint with empty readings
@@ -136,7 +136,7 @@ class RssiFingerprintTest {
     }
 
     @Test
-    void testGetMeanRssi() {
+    void getMeanRssi_whenReadingsAvailable_returnsMeanOfReadings() {
         final var randomizer = new UniformRandomizer();
 
         final var numReadings = randomizer.nextInt(MIN_READINGS, MAX_READINGS);
@@ -156,11 +156,11 @@ class RssiFingerprintTest {
     }
 
     @Test
-    void testNoMeanDistanceToAndSqrDistanceTo() {
+    void noMeanDistanceTo_whenSameShiftedOrExtraReadings_returnsZero() {
         final var randomizer = new UniformRandomizer();
 
         // test fingerprint with empty readings
-        RssiFingerprint<WifiAccessPoint, RssiReading<WifiAccessPoint>> f = new RssiFingerprint<>();
+        var f = new RssiFingerprint<WifiAccessPoint, RssiReading<WifiAccessPoint>>();
 
         assertEquals(Double.MAX_VALUE, f.noMeanSqrDistanceTo(f), 0.0);
 
@@ -217,7 +217,7 @@ class RssiFingerprintTest {
     }
 
     @Test
-    void testSerializeDeserialize() throws IOException, ClassNotFoundException {
+    void serialization_whenSerializedAndDeserialized_returnsEqualInstance() throws IOException, ClassNotFoundException {
         final var readings = new ArrayList<RssiReading<WifiAccessPoint>>();
         final var f1 = new RssiFingerprint<>(readings);
 

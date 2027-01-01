@@ -56,8 +56,20 @@ class LinearRangingAndRssiPositionEstimator3DTest implements RangingAndRssiPosit
     private int estimateStart;
     private int estimateEnd;
 
+    @Override
+    public void onEstimateStart(final RangingAndRssiPositionEstimator<Point3D> estimator) {
+        estimateStart++;
+        checkLocked((LinearRangingAndRssiPositionEstimator3D) estimator);
+    }
+
+    @Override
+    public void onEstimateEnd(final RangingAndRssiPositionEstimator<Point3D> estimator) {
+        estimateEnd++;
+        checkLocked((LinearRangingAndRssiPositionEstimator3D) estimator);
+    }
+
     @Test
-    void testConstructor() {
+    void constructor_whenValidAndInvalidArguments_setsValuesOrThrows() {
         // empty constructor
         var estimator = new LinearRangingAndRssiPositionEstimator3D();
 
@@ -150,7 +162,7 @@ class LinearRangingAndRssiPositionEstimator3DTest implements RangingAndRssiPosit
     }
 
     @Test
-    void testGetSetSources() throws LockedException {
+    void setSources_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new LinearRangingAndRssiPositionEstimator3D();
 
         // check default value
@@ -174,7 +186,7 @@ class LinearRangingAndRssiPositionEstimator3DTest implements RangingAndRssiPosit
     }
 
     @Test
-    void testGetSetFingerprint() throws LockedException {
+    void setFingerprint_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new LinearRangingAndRssiPositionEstimator3D();
 
         // check default value
@@ -192,7 +204,7 @@ class LinearRangingAndRssiPositionEstimator3DTest implements RangingAndRssiPosit
     }
 
     @Test
-    void testGetSetListener() throws LockedException {
+    void setListener_whenValid_getListenerReturnsSameValue() throws LockedException {
         final var estimator = new LinearRangingAndRssiPositionEstimator3D();
 
         // check default size
@@ -206,7 +218,8 @@ class LinearRangingAndRssiPositionEstimator3DTest implements RangingAndRssiPosit
     }
 
     @Test
-    void testEstimateNoErrorHomogeneous() throws LockedException, NotReadyException, PositionEstimationException {
+    void estimate_whenNoErrorUsingHomogeneousLinearSolver_estimatesPosition()
+            throws LockedException, NotReadyException, PositionEstimationException {
         final var randomizer = new UniformRandomizer();
 
         for (var t = 0; t < TIMES; t++) {
@@ -279,7 +292,8 @@ class LinearRangingAndRssiPositionEstimator3DTest implements RangingAndRssiPosit
     }
 
     @Test
-    void testEstimateWithErrorHomogeneous() throws LockedException, NotReadyException, PositionEstimationException {
+    void estimate_whenInlierErrorUsingHomogeneousLinearSolver_estimatesPosition()
+            throws LockedException, NotReadyException, PositionEstimationException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, ERROR_STD);
 
@@ -363,7 +377,8 @@ class LinearRangingAndRssiPositionEstimator3DTest implements RangingAndRssiPosit
     }
 
     @Test
-    void testEstimateNoErrorInhomogeneous() throws LockedException, NotReadyException, PositionEstimationException {
+    void estimate_whenNoErrorUsingInhomogeneousLinearSolver_estimatesPosition()
+            throws LockedException, NotReadyException, PositionEstimationException {
         final var randomizer = new UniformRandomizer();
 
         for (var t = 0; t < TIMES; t++) {
@@ -437,7 +452,8 @@ class LinearRangingAndRssiPositionEstimator3DTest implements RangingAndRssiPosit
     }
 
     @Test
-    void testEstimateWithErrorInhomogeneous() throws LockedException, NotReadyException, PositionEstimationException {
+    void estimate_whenInlierErrorUsingInhomogeneousLinearSolver_estimatesPosition()
+            throws LockedException, NotReadyException, PositionEstimationException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, ERROR_STD);
 
@@ -519,18 +535,6 @@ class LinearRangingAndRssiPositionEstimator3DTest implements RangingAndRssiPosit
         // force NotReadyException
         final var estimator = new LinearRangingAndRssiPositionEstimator3D();
         assertThrows(NotReadyException.class, estimator::estimate);
-    }
-
-    @Override
-    public void onEstimateStart(final RangingAndRssiPositionEstimator<Point3D> estimator) {
-        estimateStart++;
-        checkLocked((LinearRangingAndRssiPositionEstimator3D) estimator);
-    }
-
-    @Override
-    public void onEstimateEnd(final RangingAndRssiPositionEstimator<Point3D> estimator) {
-        estimateEnd++;
-        checkLocked((LinearRangingAndRssiPositionEstimator3D) estimator);
     }
 
     private void reset() {

@@ -99,21 +99,6 @@ final class BuilderTestData {
     }
 
     /**
-     * Creates positions where readings are taken.
-     *
-     * @param count number of positions.
-     * @return positions.
-     */
-    private static List<Point2D> positions2D(final int count) {
-        final var random = new Random(1L);
-        final var result = new ArrayList<Point2D>();
-        for (var i = 0; i < count; i++) {
-            result.add(new InhomogeneousPoint2D(coordinate(random), coordinate(random)));
-        }
-        return result;
-    }
-
-    /**
      * Creates RSSI readings in 2D.
      *
      * @param count number of readings.
@@ -168,21 +153,6 @@ final class BuilderTestData {
         result.addAll(rangingAndRssiReadings2D(count));
         result.addAll(rangingReadings2D(count));
         result.addAll(rssiReadings2D(count));
-        return result;
-    }
-
-    /**
-     * Creates positions where readings are taken.
-     *
-     * @param count number of positions.
-     * @return positions.
-     */
-    private static List<Point3D> positions3D(final int count) {
-        final var random = new Random(1L);
-        final var result = new ArrayList<Point3D>();
-        for (var i = 0; i < count; i++) {
-            result.add(new InhomogeneousPoint3D(coordinate(random), coordinate(random), coordinate(random)));
-        }
         return result;
     }
 
@@ -275,6 +245,36 @@ final class BuilderTestData {
             }
         }
         assertTrue(checked > 0);
+    }
+
+    /**
+     * Creates positions where readings are taken.
+     *
+     * @param count number of positions.
+     * @return positions.
+     */
+    private static List<Point2D> positions2D(final int count) {
+        final var random = new Random(1L);
+        final var result = new ArrayList<Point2D>();
+        for (var i = 0; i < count; i++) {
+            result.add(new InhomogeneousPoint2D(coordinate(random), coordinate(random)));
+        }
+        return result;
+    }
+
+    /**
+     * Creates positions where readings are taken.
+     *
+     * @param count number of positions.
+     * @return positions.
+     */
+    private static List<Point3D> positions3D(final int count) {
+        final var random = new Random(1L);
+        final var result = new ArrayList<Point3D>();
+        for (var i = 0; i < count; i++) {
+            result.add(new InhomogeneousPoint3D(coordinate(random), coordinate(random), coordinate(random)));
+        }
+        return result;
     }
 
     /**

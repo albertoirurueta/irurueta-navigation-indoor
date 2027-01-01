@@ -52,7 +52,7 @@ class AltBeaconUtilsTest {
     private static final double ABSOLUTE_ERROR = 1e-6;
 
     @Test
-    void testGetK() {
+    void getK_whenInvertedWithGetFrequency_returnsOriginalFrequency() {
         final var randomizer = new UniformRandomizer();
 
         final var frequency = randomizer.nextDouble(MIN_FREQUENCY, MAX_FREQUENCY);
@@ -63,7 +63,7 @@ class AltBeaconUtilsTest {
     }
 
     @Test
-    void testGetKWithCoefficients() {
+    void getK_whenComputedFromCoefficients_matchesOriginalFrequency() {
         final var randomizer = new UniformRandomizer();
 
         final var frequency = randomizer.nextDouble(MIN_FREQUENCY, MAX_FREQUENCY);
@@ -78,7 +78,7 @@ class AltBeaconUtilsTest {
     }
 
     @Test
-    void testGetFrequency() {
+    void getFrequency_whenInvertedWithGetK_returnsOriginalK() {
         final var randomizer = new UniformRandomizer();
 
         final var k = randomizer.nextDouble(MIN_K, MAX_K);
@@ -89,7 +89,7 @@ class AltBeaconUtilsTest {
     }
 
     @Test
-    void testGetFrequencyWithCoefficients() {
+    void getFrequency_whenComputedFromCoefficients_isConsistentWithThem() {
         final var randomizer = new UniformRandomizer();
 
         final var c1 = randomizer.nextDouble(MIN_C1, MAX_C1);
@@ -103,7 +103,7 @@ class AltBeaconUtilsTest {
     }
 
     @Test
-    void testGetPathLossExponent() {
+    void getPathLossExponent_whenInvertedWithGetCoefficient2_returnsOriginalValue() {
         final var randomizer = new UniformRandomizer();
 
         final var c2 = randomizer.nextDouble(MIN_C2, MAX_C2);
@@ -114,7 +114,7 @@ class AltBeaconUtilsTest {
     }
 
     @Test
-    void testGetDistance() {
+    void getDistance_whenRatioGiven_returnsExpectedDistance() {
         final var randomizer = new UniformRandomizer();
 
         final var c1 = randomizer.nextDouble(MIN_C1, MAX_C1);
@@ -130,7 +130,7 @@ class AltBeaconUtilsTest {
     }
 
     @Test
-    void testGetDistanceWithPower() {
+    void getDistance_whenPowersGiven_returnsExpectedDistance() {
         final var randomizer = new UniformRandomizer();
 
         final var c1 = randomizer.nextDouble(MIN_C1, MAX_C1);
@@ -149,7 +149,7 @@ class AltBeaconUtilsTest {
     }
 
     @Test
-    void testGetRatio() {
+    void getRatio_whenDistanceGiven_isInverseOfGetDistance() {
         final var randomizer = new UniformRandomizer();
 
         final var c1 = randomizer.nextDouble(MIN_C1, MAX_C1);
@@ -164,7 +164,7 @@ class AltBeaconUtilsTest {
     }
 
     @Test
-    void testGetRatioWithPower() {
+    void getRatio_whenPowersGiven_returnsTheirQuotient() {
         final var randomizer = new UniformRandomizer();
 
         final var receivedPower = randomizer.nextDouble(MIN_POWER, MAX_POWER);
@@ -177,7 +177,7 @@ class AltBeaconUtilsTest {
     }
 
     @Test
-    void testGetReceivedPower() {
+    void getReceivedPower_whenRatioGiven_returnsOriginalReceivedPower() {
         final var randomizer = new UniformRandomizer();
 
         final var receivedPower = randomizer.nextDouble(MIN_POWER, MAX_POWER);
@@ -189,7 +189,7 @@ class AltBeaconUtilsTest {
     }
 
     @Test
-    void testGetReceivedPowerWithCoefficients() {
+    void getReceivedPower_whenDistanceAndCoefficientsGiven_matchesDistance() {
         final var randomizer = new UniformRandomizer();
 
         final var c1 = randomizer.nextDouble(MIN_C1, MAX_C1);
@@ -205,7 +205,7 @@ class AltBeaconUtilsTest {
     }
 
     @Test
-    void testGetTransmittedPower() {
+    void getTransmittedPower_whenRatioGiven_returnsOriginalTransmittedPower() {
         final var randomizer = new UniformRandomizer();
 
         final var receivedPower = randomizer.nextDouble(MIN_POWER, MAX_POWER);
@@ -217,7 +217,7 @@ class AltBeaconUtilsTest {
     }
 
     @Test
-    void testGetTransmittedPowerWithCoefficients() {
+    void getTransmittedPower_whenDistanceAndCoefficientsGiven_matchesDistance() {
         final var randomizer = new UniformRandomizer();
 
         final var c1 = randomizer.nextDouble(MIN_C1, MAX_C1);
@@ -233,7 +233,7 @@ class AltBeaconUtilsTest {
     }
 
     @Test
-    void testGetCoefficient1() {
+    void getCoefficient1_whenKComputedFromCoefficients_returnsOriginalCoefficient() {
         final var randomizer = new UniformRandomizer();
 
         final var frequency = randomizer.nextDouble(MIN_FREQUENCY, MAX_FREQUENCY);
@@ -248,7 +248,7 @@ class AltBeaconUtilsTest {
     }
 
     @Test
-    void testGetCoefficient1WithFrequency() {
+    void getCoefficient1WithFrequency_whenInverted_returnsOriginalFrequency() {
         final var randomizer = new UniformRandomizer();
 
         final var frequency = randomizer.nextDouble(MIN_FREQUENCY, MAX_FREQUENCY);
@@ -261,7 +261,7 @@ class AltBeaconUtilsTest {
     }
 
     @Test
-    void testGetCoefficient2() {
+    void getCoefficient2_whenInverted_returnsOriginalPathLossExponent() {
         final var randomizer = new UniformRandomizer();
 
         final var pathLossExponent = randomizer.nextDouble(MIN_PATH_LOSS, MAX_PATH_LOSS);

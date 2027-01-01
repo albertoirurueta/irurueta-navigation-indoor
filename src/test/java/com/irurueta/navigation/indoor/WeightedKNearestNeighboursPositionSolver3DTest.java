@@ -69,8 +69,20 @@ class WeightedKNearestNeighboursPositionSolver3DTest implements
     private int solveStart;
     private int solveEnd;
 
+    @Override
+    public void onSolveStart(final WeightedKNearestNeighboursPositionSolver<Point3D> solver) {
+        solveStart++;
+        checkLocked((WeightedKNearestNeighboursPositionSolver3D) solver);
+    }
+
+    @Override
+    public void onSolveEnd(final WeightedKNearestNeighboursPositionSolver<Point3D> solver) {
+        solveEnd++;
+        checkLocked((WeightedKNearestNeighboursPositionSolver3D) solver);
+    }
+
     @Test
-    void testConstructor() {
+    void constructor_whenValidAndInvalidArguments_setsValuesOrThrows() {
         // test empty constructor
         var solver = new WeightedKNearestNeighboursPositionSolver3D();
 
@@ -155,7 +167,7 @@ class WeightedKNearestNeighboursPositionSolver3DTest implements
     }
 
     @Test
-    void testGetSetListener() throws LockedException {
+    void setListener_whenValid_getListenerReturnsSameValue() throws LockedException {
         final var solver = new WeightedKNearestNeighboursPositionSolver3D();
 
         // check default value
@@ -169,7 +181,7 @@ class WeightedKNearestNeighboursPositionSolver3DTest implements
     }
 
     @Test
-    void testSetFingerprintsAndDistances() throws LockedException {
+    void setFingerprintsAndDistances_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var solver = new WeightedKNearestNeighboursPositionSolver3D();
 
         // check default values
@@ -200,7 +212,7 @@ class WeightedKNearestNeighboursPositionSolver3DTest implements
     }
 
     @Test
-    void testGetSetEpsilon() throws LockedException {
+    void setEpsilon_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var solver = new WeightedKNearestNeighboursPositionSolver3D();
 
         // check default value
@@ -217,7 +229,7 @@ class WeightedKNearestNeighboursPositionSolver3DTest implements
     }
 
     @Test
-    void testSolve1Fingerprint() throws NotReadyException, LockedException {
+    void solve_whenSingleNeighbour_estimatesNearestFingerprintPosition() throws NotReadyException, LockedException {
         var numValid = 0;
         for (var t = 0; t < TIMES; t++) {
             final var randomizer = new UniformRandomizer();
@@ -243,7 +255,7 @@ class WeightedKNearestNeighboursPositionSolver3DTest implements
                         randomizer.nextDouble(MIN_POS, MAX_POS),
                         randomizer.nextDouble(MIN_POS, MAX_POS),
                         randomizer.nextDouble(MIN_POS, MAX_POS));
-                var readings = new ArrayList<RssiReading<WifiAccessPoint>>();
+                final var readings = new ArrayList<RssiReading<WifiAccessPoint>>();
                 for (var j = 0; j < numAccessPoints; j++) {
                     final var distance = fingerprintsPositions[i].distanceTo(accessPointPositions[j]);
                     final var rssi = powerTodBm(receivedPower(transmittedPower[j], distance,
@@ -274,7 +286,7 @@ class WeightedKNearestNeighboursPositionSolver3DTest implements
             final var fingerprint = new RssiFingerprint<>(readings);
 
             // find nearest fingerprint
-            var k = 1;
+            final var k = 1;
             final var nearestFingerprintsList =
                     new ArrayList<RssiFingerprintLocated<WifiAccessPoint, RssiReading<WifiAccessPoint>, Point3D>>();
             final var nearestDistancesList = new ArrayList<Double>();
@@ -327,63 +339,51 @@ class WeightedKNearestNeighboursPositionSolver3DTest implements
     }
 
     @Test
-    void testSolveKFingerprints() throws NotReadyException, LockedException {
+    void solve_whenSeveralNeighbours_estimatesPosition() throws NotReadyException, LockedException {
         for (var k = 2; k < MAX_K; k++) {
             solveKFingerprints(k, 0.0);
         }
     }
 
     @Test
-    void testSolveKFingerprintsWithError() throws NotReadyException, LockedException {
+    void solve_whenRssiErrorAndSeveralNeighbours_estimatesPosition() throws NotReadyException, LockedException {
         for (var k = 2; k < MAX_K; k++) {
             solveKFingerprints(k, ERROR_STD);
         }
     }
 
     @Test
-    void testFindBestK() throws NotReadyException, LockedException {
+    void solve_whenVaryingK_findsBestK() throws NotReadyException, LockedException {
         findBestK(0.0);
     }
 
     @Test
-    void testFindBestKWithError() throws NotReadyException, LockedException {
+    void solve_whenRssiErrorAndVaryingK_findsBestK() throws NotReadyException, LockedException {
         findBestK(ERROR_STD);
     }
 
     @Test
-    void testSolveKFingerprintsUniformFingerprints() throws NotReadyException, LockedException {
+    void solve_whenUniformFingerprints_estimatesPosition() throws NotReadyException, LockedException {
         for (var k = 2; k < MAX_K; k++) {
             solveKFingerprintsUniformFingerprints(k, 0.0);
         }
     }
 
     @Test
-    void testSolveKFingerprintsWithErrorUniformFingerprints() throws NotReadyException, LockedException {
+    void solve_whenRssiErrorAndUniformFingerprints_estimatesPosition() throws NotReadyException, LockedException {
         for (var k = 2; k < MAX_K; k++) {
             solveKFingerprintsUniformFingerprints(k, ERROR_STD);
         }
     }
 
     @Test
-    void testFindBestKUniformFingerprints() throws NotReadyException, LockedException {
+    void solve_whenUniformFingerprintsAndVaryingK_findsBestK() throws NotReadyException, LockedException {
         findBestKUniformFingerprints(0.0);
     }
 
     @Test
-    void testFindBestKWithErrorUniformFingerprints() throws NotReadyException, LockedException {
+    void solve_whenRssiErrorAndUniformFingerprintsAndVaryingK_findsBestK() throws NotReadyException, LockedException {
         findBestKUniformFingerprints(ERROR_STD);
-    }
-
-    @Override
-    public void onSolveStart(final WeightedKNearestNeighboursPositionSolver<Point3D> solver) {
-        solveStart++;
-        checkLocked((WeightedKNearestNeighboursPositionSolver3D) solver);
-    }
-
-    @Override
-    public void onSolveEnd(final WeightedKNearestNeighboursPositionSolver<Point3D> solver) {
-        solveEnd++;
-        checkLocked((WeightedKNearestNeighboursPositionSolver3D) solver);
     }
 
     private void solveKFingerprints(final int k, final double errorStd) throws NotReadyException, LockedException {
@@ -811,8 +811,8 @@ class WeightedKNearestNeighboursPositionSolver3DTest implements
 
             var bestK = 0;
             var bestDistance = Double.MAX_VALUE;
-            var numFingerprints = fingerprints.size();
-            var maxK = Math.min(numFingerprints, MAX_K);
+            final var numFingerprints = fingerprints.size();
+            final var maxK = Math.min(numFingerprints, MAX_K);
             for (var k = 1; k < maxK; k++) {
                 final var nearestFingerprintsList =
                         new ArrayList<RssiFingerprintLocated<WifiAccessPoint, RssiReading<WifiAccessPoint>, Point3D>>();

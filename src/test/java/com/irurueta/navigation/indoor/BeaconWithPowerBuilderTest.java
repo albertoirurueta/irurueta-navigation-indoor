@@ -85,7 +85,7 @@ class BeaconWithPowerBuilderTest {
      * Checks that only giving the required values is equivalent to the shortest constructor.
      */
     @Test
-    void testBuildWithRequiredValuesOnly() {
+    void build_whenOnlyMandatoryParameters_usesDefaultValues() {
         final var identifiers = createIdentifiers();
 
         final var result = BeaconWithPower.builder(identifiers, TRANSMITTED_POWER)
@@ -101,7 +101,7 @@ class BeaconWithPowerBuilderTest {
      * Checks that every builder method reaches its getter.
      */
     @Test
-    void testBuildWithAllValues() {
+    void build_whenAllParametersSet_objectHasThoseValues() {
         final var identifiers = createIdentifiers();
 
         final var result = BeaconWithPower.builder(identifiers, TRANSMITTED_POWER)
@@ -133,7 +133,7 @@ class BeaconWithPowerBuilderTest {
      * Checks that values rejected by the constructor are rejected when building.
      */
     @Test
-    void testBuildWithInvalidValues() {
+    void build_whenInvalidValues_throwsException() {
         final var identifiers = createIdentifiers();
 
         assertThrows(IllegalArgumentException.class,
@@ -153,7 +153,7 @@ class BeaconWithPowerBuilderTest {
      * Checks that the order of the calls does not change the result.
      */
     @Test
-    void testBuildDoesNotDependOnCallOrder() {
+    void builder_whenSettersCalledInDifferentOrder_buildsSameValues() {
         final var identifiers = createIdentifiers();
 
         final var result1 = BeaconWithPower.builder(identifiers, TRANSMITTED_POWER)
@@ -186,7 +186,7 @@ class BeaconWithPowerBuilderTest {
      * Checks that every call to build creates a new instance.
      */
     @Test
-    void testBuildReturnsDifferentInstances() {
+    void build_whenCalledTwice_returnsDifferentInstances() {
         final var identifiers = createIdentifiers();
 
         final var builder = BeaconWithPower.builder(identifiers, TRANSMITTED_POWER);
@@ -198,7 +198,7 @@ class BeaconWithPowerBuilderTest {
      * Checks that the built instance has the exact expected class.
      */
     @Test
-    void testBuildReturnsExactClass() {
+    void build_whenRequiredValuesProvided_returnsExactClass() {
         final var identifiers = createIdentifiers();
 
         assertEquals(BeaconWithPower.class, BeaconWithPower.builder(identifiers, TRANSMITTED_POWER).build().getClass());

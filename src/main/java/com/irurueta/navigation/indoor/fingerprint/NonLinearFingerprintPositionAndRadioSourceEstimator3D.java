@@ -89,6 +89,25 @@ public class NonLinearFingerprintPositionAndRadioSourceEstimator3D extends
     }
 
     /**
+     * Gets number of dimensions of points.
+     *
+     * @return number of dimensions of points.
+     */
+    @Override
+    public int getNumberOfDimensions() {
+        return Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH;
+    }
+
+    /**
+     * Creates a builder of {@link NonLinearFingerprintPositionAndRadioSourceEstimator3D} instances.
+     *
+     * @return a new builder.
+     */
+    public static Builder builder() {
+        return new Builder();
+    }
+
+    /**
      * Propagates provided variances into RSSI differences.
      *
      * @param pathlossExponent              path-loss exponent.
@@ -130,16 +149,6 @@ public class NonLinearFingerprintPositionAndRadioSourceEstimator3D extends
     }
 
     /**
-     * Gets number of dimensions of points.
-     *
-     * @return number of dimensions of points.
-     */
-    @Override
-    public int getNumberOfDimensions() {
-        return Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH;
-    }
-
-    /**
      * Create a point.
      *
      * @return point to be created.
@@ -147,15 +156,6 @@ public class NonLinearFingerprintPositionAndRadioSourceEstimator3D extends
     @Override
     protected Point3D createPoint() {
         return new InhomogeneousPoint3D();
-    }
-
-    /**
-     * Creates a builder of {@link NonLinearFingerprintPositionAndRadioSourceEstimator3D} instances.
-     *
-     * @return a new builder.
-     */
-    public static Builder builder() {
-        return new Builder();
     }
 
     /**

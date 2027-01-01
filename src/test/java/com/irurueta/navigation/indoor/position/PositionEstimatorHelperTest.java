@@ -67,7 +67,7 @@ class PositionEstimatorHelperTest {
     private static final double POSITION_VARIANCE = 0.01;
 
     @Test
-    void testBuildPositionsAndDistancesRssiReadings() {
+    void buildPositionsAndDistances_whenRssiReadings_buildsPositionsAndDistances() {
         final var randomizer = new UniformRandomizer();
 
         for (var t = 0; t < TIMES; t++) {
@@ -124,7 +124,7 @@ class PositionEstimatorHelperTest {
     }
 
     @Test
-    void testBuildPositionsAndDistancesRangingReadings() {
+    void buildPositionsAndDistances_whenRangingReadings_buildsPositionsAndDistances() {
         final var randomizer = new UniformRandomizer();
 
         for (var t = 0; t < TIMES; t++) {
@@ -178,7 +178,7 @@ class PositionEstimatorHelperTest {
     }
 
     @Test
-    void testBuildPositionsAndDistancesRangingAndRssiReadings() {
+    void buildPositionsAndDistances_whenRangingAndRssiReadings_buildsTwoEntriesPerReading() {
         final var randomizer = new UniformRandomizer();
 
         for (var t = 0; t < TIMES; t++) {
@@ -238,7 +238,7 @@ class PositionEstimatorHelperTest {
     }
 
     @Test
-    void testBuildPositionsAndDistancesNonRadioSourceWithPower() {
+    void buildPositionsAndDistances_whenSourcesWithoutPower_buildsNothing() {
         final var randomizer = new UniformRandomizer();
 
         for (var t = 0; t < TIMES; t++) {
@@ -283,7 +283,7 @@ class PositionEstimatorHelperTest {
     }
 
     @Test
-    void testBuildPositionsDistancesAndDistancesStandardDeviationsRssiReadings() {
+    void buildPositionsDistancesAndDistanceStandardDeviations_whenRssiReadings_buildsStandardDeviations() {
         final var randomizer = new UniformRandomizer();
 
         for (var t = 0; t < TIMES; t++) {
@@ -349,7 +349,7 @@ class PositionEstimatorHelperTest {
     }
 
     @Test
-    void testBuildPositionsDistancesAndDistancesStandardDeviationsRangingReadings() {
+    void buildPositionsDistancesAndDistanceStandardDeviations_whenRangingReadings_buildsStandardDeviations() {
         final var randomizer = new UniformRandomizer();
 
         for (var t = 0; t < TIMES; t++) {
@@ -412,7 +412,7 @@ class PositionEstimatorHelperTest {
     }
 
     @Test
-    void testBuildPositionsDistancesAndDistancesStandardDeviationsRangingAndRssiReadings() {
+    void buildPositionsDistancesAndDistanceStandardDeviations_whenRangingAndRssiReadings_buildsTwoEntriesPerReading() {
         final var randomizer = new UniformRandomizer();
 
         for (var t = 0; t < TIMES; t++) {
@@ -484,7 +484,7 @@ class PositionEstimatorHelperTest {
     }
 
     @Test
-    void testBuildPositionsDistancesAndDistancesStandardDeviationsNoRadioSourceWithPower() {
+    void buildPositionsDistancesAndDistanceStandardDeviations_whenSourcesWithoutPower_buildsNothing() {
         final var randomizer = new UniformRandomizer();
 
         for (var t = 0; t < TIMES; t++) {
@@ -533,7 +533,7 @@ class PositionEstimatorHelperTest {
     }
 
     @Test
-    void testBuildPositionsDistancesAndDistancesStandardDeviationsForceIllegalArgumentException() {
+    void buildPositionsDistancesAndDistanceStandardDeviations_whenNegativeFallbackDeviation_throwsException() {
         final var randomizer = new UniformRandomizer();
 
         final var numSources = randomizer.nextInt(MIN_SOURCES, MAX_SOURCES);
@@ -581,7 +581,7 @@ class PositionEstimatorHelperTest {
     }
 
     @Test
-    void testBuildPositionsDistancesAndDistancesStandardDeviationsRssiReadingsWithPositionCovariance() {
+    void buildPositionsDistancesAndDistanceStandardDeviations_whenRssiWithPositionCovariance_buildsDeviations() {
         final var randomizer = new UniformRandomizer();
 
         for (var t = 0; t < TIMES; t++) {
@@ -649,7 +649,7 @@ class PositionEstimatorHelperTest {
     }
 
     @Test
-    void testBuildPositionsDistancesAndDistancesStandardDeviationsRangingReadingsWithPositionCovariance() {
+    void buildPositionsDistancesAndDistanceStandardDeviations_whenRangingWithPositionCovariance_buildsDeviations() {
         final var randomizer = new UniformRandomizer();
 
         for (var t = 0; t < TIMES; t++) {
@@ -714,7 +714,7 @@ class PositionEstimatorHelperTest {
     }
 
     @Test
-    void testBuildPositionsDistancesAndDistancesStandardDeviationsRssiReadingsNoVariances() {
+    void buildPositionsDistancesAndDistanceStandardDeviations_whenRssiReadingsWithoutVariances_usesFallback() {
         final var randomizer = new UniformRandomizer();
 
         for (var t = 0; t < TIMES; t++) {
@@ -778,7 +778,7 @@ class PositionEstimatorHelperTest {
     }
 
     @Test
-    void testBuildPositionsDistancesAndDistancesStandardDeviationsRangingReadingsNoVariances() {
+    void buildPositionsDistancesAndDistanceStandardDeviations_whenRangingReadingsWithoutVariances_usesFallback() {
         final var randomizer = new UniformRandomizer();
 
         for (var t = 0; t < TIMES; t++) {
@@ -839,7 +839,7 @@ class PositionEstimatorHelperTest {
     }
 
     @Test
-    void testBuildPositionsDistancesAndDistancesStandardDeviationsInvalidPositionCovariance() {
+    void buildPositionsDistancesAndDistanceStandardDeviations_whenInvalidPositionCovariance_buildsStandardDeviations() {
         final var randomizer = new UniformRandomizer();
 
         for (var t = 0; t < TIMES; t++) {
@@ -907,7 +907,7 @@ class PositionEstimatorHelperTest {
     }
 
     @Test
-    void testBuildPositionsDistancesDistanceStandardDeviationsAndSourcesQualityScoresReadings() {
+    void buildPositionsDistancesDistanceStandardDeviationsAndQualityScores_whenSourceScores_usesThem() {
         final var randomizer = new UniformRandomizer();
 
         for (var t = 0; t < TIMES; t++) {
@@ -1004,7 +1004,7 @@ class PositionEstimatorHelperTest {
     }
 
     @Test
-    void testBuildPositionsDistancesDistanceStandardDeviationsAndReadingsQualityScoresReadings() {
+    void buildPositionsDistancesDistanceStandardDeviationsAndQualityScores_whenReadingScores_usesThem() {
         final var randomizer = new UniformRandomizer();
 
         for (var t = 0; t < TIMES; t++) {
@@ -1103,7 +1103,7 @@ class PositionEstimatorHelperTest {
     }
 
     @Test
-    void testBuildPositionsDistancesDistanceStandardDeviationsSourcesAndReadingsQualityScoresReadings() {
+    void buildPositionsDistancesDistanceStandardDeviationsAndQualityScores_whenBothScores_addsThem() {
         final var randomizer = new UniformRandomizer();
 
         for (var t = 0; t < TIMES; t++) {

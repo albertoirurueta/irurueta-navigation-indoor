@@ -83,6 +83,15 @@ public abstract class RobustRangingPositionEstimator2D extends
     }
 
     /**
+     * Creates a robust 2D position estimator.
+     *
+     * @return a robust 2D position estimator.
+     */
+    public static RobustRangingPositionEstimator2D create() {
+        return create(DEFAULT_ROBUST_METHOD);
+    }
+
+    /**
      * Creates a builder of {@link RobustRangingPositionEstimator2D} instances using provided robust method.
      *
      * @param method robust estimator method.
@@ -90,15 +99,6 @@ public abstract class RobustRangingPositionEstimator2D extends
      */
     public static Builder builder(final RobustEstimatorMethod method) {
         return new Builder(method);
-    }
-
-    /**
-     * Creates a robust 2D position estimator.
-     *
-     * @return a robust 2D position estimator.
-     */
-    public static RobustRangingPositionEstimator2D create() {
-        return create(DEFAULT_ROBUST_METHOD);
     }
 
     /**
@@ -113,7 +113,7 @@ public abstract class RobustRangingPositionEstimator2D extends
      */
     @Override
     protected void setPositionsDistancesDistanceStandardDeviationsAndQualityScores(
-            final List<Point2D> positions, List<Double> distances, final List<Double> distanceStandardDeviations,
+            final List<Point2D> positions, final List<Double> distances, final List<Double> distanceStandardDeviations,
             final List<Double> distanceQualityScores) {
         final var size = positions.size();
         Point2D[] positionsArray = new InhomogeneousPoint2D[size];

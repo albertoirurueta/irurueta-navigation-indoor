@@ -61,7 +61,7 @@ class UtilsTest {
     private static final int TIMES = 50;
 
     @Test
-    void testdBmToPowerAndPowerTodBm() {
+    void dBmToPower_whenInvertedWithPowerTodBm_returnsOriginalValue() {
         final var randomizer = new UniformRandomizer();
 
         final var value = randomizer.nextDouble();
@@ -71,7 +71,7 @@ class UtilsTest {
     }
 
     @Test
-    void testPropagatePowerVarianceToDistanceVariance() throws EvaluationException {
+    void propagatePowerVarianceToDistanceVariance_whenVarianceOrNull_returnsValue() throws EvaluationException {
         final var randomizer = new UniformRandomizer();
 
         var minDistanceVariance = Double.MAX_VALUE;
@@ -132,7 +132,8 @@ class UtilsTest {
     }
 
     @Test
-    void testPropagateVariancesToDistanceVariance() throws IndoorException, EvaluationException {
+    void propagateVariancesToDistanceVariance_whenVariancesOrNulls_returnsResult()
+            throws IndoorException, EvaluationException {
         final var randomizer = new UniformRandomizer();
 
         var minDistanceVariance = Double.MAX_VALUE;
@@ -211,7 +212,7 @@ class UtilsTest {
     }
 
     @Test
-    void testPropagateTxPowerVarianceToDistanceVariance() throws IndoorException {
+    void propagateVariancesToDistanceVariance_whenOnlyTxPowerVariance_returnsPositiveVariance() throws IndoorException {
         final var randomizer = new UniformRandomizer();
 
         var minDistanceVariance = Double.MAX_VALUE;
@@ -249,7 +250,7 @@ class UtilsTest {
     }
 
     @Test
-    void testPropagateRxPowerVarianceToDistanceVariance() throws IndoorException {
+    void propagateVariancesToDistanceVariance_whenOnlyRxPowerVariance_returnsPositiveVariance() throws IndoorException {
         final var randomizer = new UniformRandomizer();
 
         var minDistanceVariance = Double.MAX_VALUE;
@@ -291,7 +292,7 @@ class UtilsTest {
     }
 
     @Test
-    void testPropagatePathlossExponentVarianceToDistanceVariance() throws IndoorException {
+    void propagateVariancesToDistanceVariance_whenOnlyExponentVariance_isPositive() throws IndoorException {
         final var randomizer = new UniformRandomizer();
 
         var minDistanceVariance = Double.MAX_VALUE;
@@ -329,7 +330,7 @@ class UtilsTest {
     }
 
     @Test
-    void testPropagateNoVarianceToDistanceVariance() throws IndoorException {
+    void propagateVariancesToDistanceVariance_whenZeroVariances_returnsZeroVariance() throws IndoorException {
         final var randomizer = new UniformRandomizer();
 
         for (var t = 0; t < TIMES; t++) {
@@ -352,7 +353,8 @@ class UtilsTest {
     }
 
     @Test
-    void testPropagateVariancesToRssiVarianceFirstOrderNonLinear2D() throws IndoorException, AlgebraException {
+    void propagateVariancesToRssiVarianceFirstOrderNonLinear2D_whenNoUncertainty_returnsRssi()
+            throws IndoorException, AlgebraException {
         final var randomizer = new UniformRandomizer();
 
         for (var t = 0; t < TIMES; t++) {
@@ -422,7 +424,8 @@ class UtilsTest {
     }
 
     @Test
-    void testPropagateVariancesToRssiVarianceFirstOrderNonLinear3D() throws IndoorException, AlgebraException {
+    void propagateVariancesToRssiVarianceFirstOrderNonLinear3D_whenNoUncertainty_returnsRssi()
+            throws IndoorException, AlgebraException {
         final var randomizer = new UniformRandomizer();
 
         for (var t = 0; t < TIMES; t++) {
@@ -499,7 +502,8 @@ class UtilsTest {
     }
 
     @Test
-    void testPropagateVariancesToRssiVarianceSecondOrderNonLinear2D() throws IndoorException, AlgebraException {
+    void propagateVariancesToRssiVarianceSecondOrderNonLinear2D_whenNoUncertainty_returnsRssi()
+            throws IndoorException, AlgebraException {
         final var randomizer = new UniformRandomizer();
 
         for (var t = 0; t < TIMES; t++) {
@@ -576,7 +580,8 @@ class UtilsTest {
     }
 
     @Test
-    void testPropagateVariancesToRssiVarianceSecondOrderNonLinear3D() throws IndoorException, AlgebraException {
+    void propagateVariancesToRssiVarianceSecondOrderNonLinear3D_whenNoUncertainty_returnsRssi()
+            throws IndoorException, AlgebraException {
         final var randomizer = new UniformRandomizer();
 
         for (var t = 0; t < TIMES; t++) {
@@ -665,7 +670,8 @@ class UtilsTest {
     }
 
     @Test
-    void testPropagateVariancesToRssiVarianceThirdOrderNonLinear2D() throws IndoorException, AlgebraException {
+    void propagateVariancesToRssiVarianceThirdOrderNonLinear2D_whenNoUncertainty_returnsRssi()
+            throws IndoorException, AlgebraException {
         final var randomizer = new UniformRandomizer();
 
         for (var t = 0; t < TIMES; t++) {
@@ -752,7 +758,8 @@ class UtilsTest {
     }
 
     @Test
-    void testPropagateVariancesToRssiVarianceThirdOrderNonLinear3D() throws IndoorException, AlgebraException {
+    void propagateVariancesToRssiVarianceThirdOrderNonLinear3D_whenNoUncertainty_returnsRssi()
+            throws IndoorException, AlgebraException {
         final var randomizer = new UniformRandomizer();
 
         for (var t = 0; t < TIMES; t++) {
@@ -886,7 +893,8 @@ class UtilsTest {
     }
 
     @Test
-    void testPropagateVariancesToRssiDifferenceVariance2D() throws IndoorException, AlgebraException {
+    void propagateVariancesToRssiDifferenceVariance2D_whenNoUncertainty_returnsExpectedValue()
+            throws IndoorException, AlgebraException {
         final var randomizer = new UniformRandomizer();
 
         for (var t = 0; t < TIMES; t++) {
@@ -953,7 +961,8 @@ class UtilsTest {
     }
 
     @Test
-    void testPropagateVariancesToRssiDifferenceVariance3D() throws IndoorException, AlgebraException {
+    void propagateVariancesToRssiDifferenceVariance3D_whenNoUncertainty_returnsExpectedValue()
+            throws IndoorException, AlgebraException {
         final var randomizer = new UniformRandomizer();
 
         for (var t = 0; t < TIMES; t++) {

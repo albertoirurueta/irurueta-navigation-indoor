@@ -84,8 +84,27 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     private int estimateEnd;
     private int estimateProgressChange;
 
+    @Override
+    public void onEstimateStart(final SequentialRobustMixedPositionEstimator<Point3D> estimator) {
+        estimateStart++;
+        checkLocked((SequentialRobustMixedPositionEstimator3D) estimator);
+    }
+
+    @Override
+    public void onEstimateEnd(final SequentialRobustMixedPositionEstimator<Point3D> estimator) {
+        estimateEnd++;
+        checkLocked((SequentialRobustMixedPositionEstimator3D) estimator);
+    }
+
+    @Override
+    public void onEstimateProgressChange(final SequentialRobustMixedPositionEstimator<Point3D> estimator,
+                                         final float progress) {
+        estimateProgressChange++;
+        checkLocked((SequentialRobustMixedPositionEstimator3D) estimator);
+    }
+
     @Test
-    void testConstructor() {
+    void constructor_whenValidAndInvalidArguments_setsValuesOrThrows() {
         // empty constructor
         var estimator = new SequentialRobustMixedPositionEstimator3D();
 
@@ -418,7 +437,7 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testGetSetRangingRobustMethod() throws LockedException {
+    void setRangingRobustMethod_whenValid_getRangingRobustMethodReturnsSameValue() throws LockedException {
         final var estimator = new SequentialRobustMixedPositionEstimator3D();
 
         // check default value
@@ -433,7 +452,7 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testGetSetRssiRobustMethod() throws LockedException {
+    void setRssiRobustMethod_whenValid_getRssiRobustMethodReturnsSameValue() throws LockedException {
         final var estimator = new SequentialRobustMixedPositionEstimator3D();
 
         // check default value
@@ -448,7 +467,7 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testIsSetRangingRadioSourcePositionCovarianceUsed() throws LockedException {
+    void setRangingRadioSourcePositionCovarianceUsed_whenValid_updatesValue() throws LockedException {
         final var estimator = new SequentialRobustMixedPositionEstimator3D();
 
         // check default value
@@ -465,7 +484,8 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testIsSetRssiRadioSourcePositionCovarianceUsed() throws LockedException {
+    void setRssiRadioSourcePositionCovarianceUsed_whenValid_isRssiRadioSourcePositionCovarianceUsedReturnsSameValue()
+            throws LockedException {
 
         final var estimator = new SequentialRobustMixedPositionEstimator3D();
 
@@ -482,7 +502,8 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testIsSetRangingReadingEvenlyDistributed() throws LockedException {
+    void setRangingReadingsEvenlyDistributed_whenValid_isRangingReadingsEvenlyDistributedReturnsSameValue()
+            throws LockedException {
         final var estimator = new SequentialRobustMixedPositionEstimator3D();
 
         // check default value
@@ -498,7 +519,8 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testGetSetRssiFallbackDistanceStandardDeviation() throws LockedException {
+    void setRssiFallbackDistanceStandardDeviation_whenValid_getRssiFallbackDistanceStandardDeviationReturnsSameValue()
+            throws LockedException {
         final var estimator = new SequentialRobustMixedPositionEstimator3D();
 
         // check default value
@@ -514,7 +536,7 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testGetSetRangingFallbackDistanceStandardDeviation() throws LockedException {
+    void setRangingFallbackDistanceStandardDeviation_whenValid_updatesValue() throws LockedException {
         final var estimator = new SequentialRobustMixedPositionEstimator3D();
 
         // check default value
@@ -530,7 +552,8 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testIsSetRssiReadingsEvenlyDistributed() throws LockedException {
+    void setRssiReadingsEvenlyDistributed_whenValid_isRssiReadingsEvenlyDistributedReturnsSameValue()
+            throws LockedException {
         final var estimator = new SequentialRobustMixedPositionEstimator3D();
 
         // check default value
@@ -546,7 +569,7 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testGetSetProgressDelta() throws LockedException {
+    void setProgressDelta_whenValid_getProgressDeltaReturnsSameValue() throws LockedException {
         final var estimator = new SequentialRobustMixedPositionEstimator3D();
 
         // check default value
@@ -561,7 +584,7 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testGetSetRangingConfidence() throws LockedException {
+    void setRangingConfidence_whenValid_getRangingConfidenceReturnsSameValue() throws LockedException {
         final var estimator = new SequentialRobustMixedPositionEstimator3D();
 
         // check default value
@@ -576,7 +599,7 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testGetSetRssiConfidence() throws LockedException {
+    void setRssiConfidence_whenValid_getRssiConfidenceReturnsSameValue() throws LockedException {
         final var estimator = new SequentialRobustMixedPositionEstimator3D();
 
         // check default value
@@ -591,7 +614,7 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testGetSetRangingMaxIterations() throws LockedException {
+    void setRangingMaxIterations_whenValid_getRangingMaxIterationsReturnsSameValue() throws LockedException {
         final var estimator = new SequentialRobustMixedPositionEstimator3D();
 
         // check default value
@@ -606,7 +629,7 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testGetSetRssiMaxIterations() throws LockedException {
+    void setRssiMaxIterations_whenValid_getRssiMaxIterationsReturnsSameValue() throws LockedException {
         final var estimator = new SequentialRobustMixedPositionEstimator3D();
 
         // check default value
@@ -621,8 +644,8 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testIsSetResultRefined() throws LockedException {
-        final SequentialRobustMixedPositionEstimator3D estimator = new SequentialRobustMixedPositionEstimator3D();
+    void setResultRefined_whenValid_isResultRefinedReturnsSameValue() throws LockedException {
+        final var estimator = new SequentialRobustMixedPositionEstimator3D();
 
         // check default value
         assertEquals(SequentialRobustRangingAndRssiPositionEstimator.DEFAULT_REFINE_RESULT,
@@ -637,7 +660,7 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testIsSetCovarianceKept() throws LockedException {
+    void setCovarianceKept_whenValid_isCovarianceKeptReturnsSameValue() throws LockedException {
         final var estimator = new SequentialRobustMixedPositionEstimator3D();
 
         // check default value
@@ -653,7 +676,7 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testIsSetRangingLinearSolverUsed() throws LockedException {
+    void setRangingLinearSolverUsed_whenValid_isRangingLinearSolverUsedReturnsSameValue() throws LockedException {
         final var estimator = new SequentialRobustMixedPositionEstimator3D();
 
         // check default value
@@ -669,7 +692,7 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testIsSetRssiLinearSolverUsed() throws LockedException {
+    void setRssiLinearSolverUsed_whenValid_isRssiLinearSolverUsedReturnsSameValue() throws LockedException {
         final var estimator = new SequentialRobustMixedPositionEstimator3D();
 
         // check default value
@@ -685,7 +708,8 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testIsSetRangingHomogeneousLinearSolverUsed() throws LockedException {
+    void setRangingHomogeneousLinearSolverUsed_whenValid_isRangingHomogeneousLinearSolverUsedReturnsSameValue()
+            throws LockedException {
         final var estimator = new SequentialRobustMixedPositionEstimator3D();
 
         // check default value
@@ -701,7 +725,8 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testIsSetRssiHomogeneousLinearSolverUsed() throws LockedException {
+    void setRssiHomogeneousLinearSolverUsed_whenValid_isRssiHomogeneousLinearSolverUsedReturnsSameValue()
+            throws LockedException {
         final var estimator = new SequentialRobustMixedPositionEstimator3D();
 
         // check default value
@@ -717,7 +742,8 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testIsSetRangingPreliminarySolutionRefined() throws LockedException {
+    void setRangingPreliminarySolutionRefined_whenValid_isRangingPreliminarySolutionRefinedReturnsSameValue()
+            throws LockedException {
         final var estimator = new SequentialRobustMixedPositionEstimator3D();
 
         // check default value
@@ -733,7 +759,8 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testIsSetRssiPreliminarySolutionRefined() throws LockedException {
+    void setRssiPreliminarySolutionRefined_whenValid_isRssiPreliminarySolutionRefinedReturnsSameValue()
+            throws LockedException {
         final var estimator = new SequentialRobustMixedPositionEstimator3D();
 
         // check default value
@@ -749,7 +776,7 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testGetSetRangingPreliminarySubsetSize() throws LockedException {
+    void setRangingPreliminarySubsetSize_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new SequentialRobustMixedPositionEstimator3D();
 
         assertEquals(Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH + 1,
@@ -766,7 +793,7 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testGetSetRssiPreliminarySubsetSize() throws LockedException {
+    void setRssiPreliminarySubsetSize_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new SequentialRobustMixedPositionEstimator3D();
 
         assertEquals(Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH + 1,
@@ -783,7 +810,7 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testGetSetRangingThreshold() throws LockedException {
+    void setRangingThreshold_whenValid_getRangingThresholdReturnsSameValue() throws LockedException {
         final var estimator = new SequentialRobustMixedPositionEstimator3D();
 
         // check default value
@@ -798,7 +825,7 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testGetSetRangingThresholdRANSAC() throws LockedException {
+    void setRangingThreshold_whenRansacMethod_setsInternalEstimatorThreshold() throws LockedException {
         final var estimator = new SequentialRobustMixedPositionEstimator3D();
         estimator.setRangingRobustMethod(RobustEstimatorMethod.RANSAC);
 
@@ -833,7 +860,7 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testGetSetRangingThresholdLMedS() throws LockedException {
+    void setRangingThreshold_whenLMedSMethod_setsInternalEstimatorStopThreshold() throws LockedException {
         final var estimator = new SequentialRobustMixedPositionEstimator3D();
         estimator.setRangingRobustMethod(RobustEstimatorMethod.LMEDS);
 
@@ -868,7 +895,7 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testGetSetRangingThresholdMSAC() throws LockedException {
+    void setRangingThreshold_whenMsacMethod_setsInternalEstimatorThreshold() throws LockedException {
         final var estimator = new SequentialRobustMixedPositionEstimator3D();
         estimator.setRangingRobustMethod(RobustEstimatorMethod.MSAC);
 
@@ -903,8 +930,8 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testGetSetRangingThresholdPROMedS() throws LockedException {
-        var estimator = new SequentialRobustMixedPositionEstimator3D();
+    void setRangingThreshold_whenPromedsMethod_setsInternalEstimatorStopThreshold() throws LockedException {
+        final var estimator = new SequentialRobustMixedPositionEstimator3D();
         estimator.setRangingRobustMethod(RobustEstimatorMethod.PROMEDS);
 
         // check default value
@@ -938,7 +965,7 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testGetSetRangingThresholdPROSAC() throws LockedException {
+    void setRangingThreshold_whenProsacMethod_setsInternalEstimatorThreshold() throws LockedException {
         final var estimator = new SequentialRobustMixedPositionEstimator3D();
         estimator.setRangingRobustMethod(RobustEstimatorMethod.PROSAC);
 
@@ -973,7 +1000,7 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testGetSetRssiThreshold() throws LockedException {
+    void setRssiThreshold_whenValid_getRssiThresholdReturnsSameValue() throws LockedException {
         final var estimator = new SequentialRobustMixedPositionEstimator3D();
 
         // check default value
@@ -988,7 +1015,7 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testGetSetRssiThresholdRANSAC() throws LockedException {
+    void setRssiThreshold_whenRansacMethod_setsInternalEstimatorThreshold() throws LockedException {
         final var estimator = new SequentialRobustMixedPositionEstimator3D();
         estimator.setRssiRobustMethod(RobustEstimatorMethod.RANSAC);
 
@@ -1022,7 +1049,7 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testGetSetRssiThresholdLMedS() throws LockedException {
+    void setRssiThreshold_whenLMedSMethod_setsInternalEstimatorStopThreshold() throws LockedException {
         final var estimator = new SequentialRobustMixedPositionEstimator3D();
         estimator.setRssiRobustMethod(RobustEstimatorMethod.LMEDS);
 
@@ -1057,7 +1084,7 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testGetSetRssiThresholdMSAC() throws LockedException {
+    void setRssiThreshold_whenMsacMethod_setsInternalEstimatorThreshold() throws LockedException {
         final var estimator = new SequentialRobustMixedPositionEstimator3D();
         estimator.setRssiRobustMethod(RobustEstimatorMethod.MSAC);
 
@@ -1091,7 +1118,7 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testGetSetRssiThresholdPROMedS() throws LockedException {
+    void setRssiThreshold_whenPromedsMethod_setsInternalEstimatorStopThreshold() throws LockedException {
         final var estimator = new SequentialRobustMixedPositionEstimator3D();
         estimator.setRssiRobustMethod(RobustEstimatorMethod.PROMEDS);
 
@@ -1126,7 +1153,7 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testGetSetRssiThresholdPROSAC() throws LockedException {
+    void setRssiThreshold_whenProsacMethod_setsInternalEstimatorThreshold() throws LockedException {
         final var estimator = new SequentialRobustMixedPositionEstimator3D();
         estimator.setRssiRobustMethod(RobustEstimatorMethod.PROSAC);
 
@@ -1160,7 +1187,7 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testGetSetSources() throws LockedException {
+    void setSources_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new SequentialRobustMixedPositionEstimator3D();
 
         // check default value
@@ -1183,7 +1210,7 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testGetSetFingerprint() throws LockedException {
+    void setFingerprint_whenValid_getFingerprintReturnsSameValue() throws LockedException {
         final var estimator = new SequentialRobustMixedPositionEstimator3D();
 
         // check default value
@@ -1199,7 +1226,7 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testGetSetSourceQualityScores() throws LockedException {
+    void setSourceQualityScores_whenValidAndInvalidValues_updatesOnlyWithValidOnes() throws LockedException {
         final var estimator = new SequentialRobustMixedPositionEstimator3D();
 
         // check default value
@@ -1217,7 +1244,8 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testGetSetFingerprintReadingsQualityScores() throws LockedException {
+    void setFingerprintReadingsQualityScores_whenValidAndInvalidValues_updatesOnlyWithValidOnes()
+            throws LockedException {
         final var estimator = new SequentialRobustMixedPositionEstimator3D();
 
         // check default value
@@ -1236,7 +1264,7 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testGetSetListener() throws LockedException {
+    void setListener_whenValid_getListenerReturnsSameValue() throws LockedException {
         final var estimator = new SequentialRobustMixedPositionEstimator3D();
 
         // check default value
@@ -1250,7 +1278,7 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testGetSetInitialPosition() throws LockedException {
+    void setInitialPosition_whenValid_getInitialPositionReturnsSameValue() throws LockedException {
         final var estimator = new SequentialRobustMixedPositionEstimator3D();
 
         // check default value
@@ -1265,7 +1293,8 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testEstimateRanging() throws LockedException, NotReadyException, RobustEstimatorException,
+    void estimate_whenRangingReadingsWithOutlierError_estimatesPosition()
+            throws LockedException, NotReadyException, RobustEstimatorException,
             NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -1393,7 +1422,8 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testEstimateRssi() throws LockedException, NotReadyException, RobustEstimatorException,
+    void estimate_whenRssiReadingsWithOutlierError_estimatesPosition()
+            throws LockedException, NotReadyException, RobustEstimatorException,
             NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -1531,7 +1561,8 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testEstimateRangingAndRssi() throws LockedException, NotReadyException, RobustEstimatorException,
+    void estimate_whenRangingAndRssiReadingsWithOutlierError_estimatesPosition()
+            throws LockedException, NotReadyException, RobustEstimatorException,
             NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -1676,7 +1707,8 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testEstimateMixed() throws LockedException, NotReadyException, RobustEstimatorException,
+    void estimate_whenMixedReadingsWithOutlierError_estimatesPosition()
+            throws LockedException, NotReadyException, RobustEstimatorException,
             NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -1828,7 +1860,8 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testEstimateRangingMultipleReadingsPerSource() throws LockedException, NotReadyException,
+    void estimate_whenMultipleRangingReadingsPerSourceWithOutlierError_estimatesPosition()
+            throws LockedException, NotReadyException,
             RobustEstimatorException, NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -1963,7 +1996,8 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testEstimateRssiMultipleReadingsPerSource() throws LockedException, NotReadyException,
+    void estimate_whenMultipleRssiReadingsPerSourceWithOutlierError_estimatesPosition()
+            throws LockedException, NotReadyException,
             RobustEstimatorException, NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -2107,7 +2141,8 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testEstimateRangingAndRssiMultipleReadingsPerSource() throws LockedException, NotReadyException,
+    void estimate_whenMultipleRangingAndRssiReadingsPerSourceWithOutlierError_estimatesPosition()
+            throws LockedException, NotReadyException,
             RobustEstimatorException, NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -2259,7 +2294,8 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testEstimateMixedMultipleReadingsPerSource() throws LockedException, NotReadyException,
+    void estimate_whenMultipleMixedReadingsPerSourceWithOutlierError_estimatesPosition()
+            throws LockedException, NotReadyException,
             RobustEstimatorException, NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -2418,7 +2454,8 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testEstimateRangingWithInlierError() throws LockedException, NotReadyException, RobustEstimatorException,
+    void estimate_whenRangingReadingsWithInlierAndOutlierError_estimatesPosition()
+            throws LockedException, NotReadyException, RobustEstimatorException,
             NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -2549,7 +2586,8 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testEstimateRssiWithInlierError() throws LockedException, NotReadyException, RobustEstimatorException,
+    void estimate_whenRssiReadingsWithInlierAndOutlierError_estimatesPosition()
+            throws LockedException, NotReadyException, RobustEstimatorException,
             NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -2690,7 +2728,8 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testEstimateRangingAndRssiWithInlierError() throws LockedException, NotReadyException,
+    void estimate_whenRangingAndRssiReadingsWithInlierAndOutlierError_estimatesPosition()
+            throws LockedException, NotReadyException,
             RobustEstimatorException, NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -2838,7 +2877,8 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testEstimateMixedWithInlierError() throws LockedException, NotReadyException, RobustEstimatorException,
+    void estimate_whenMixedReadingsWithInlierAndOutlierError_estimatesPosition()
+            throws LockedException, NotReadyException, RobustEstimatorException,
             NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -2992,7 +3032,8 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testEstimateRangingMultipleReadingsPerSourceWithInlierError() throws LockedException, NotReadyException,
+    void estimate_whenMultipleRangingReadingsPerSourceWithInlierAndOutlierError_estimatesPosition()
+            throws LockedException, NotReadyException,
             RobustEstimatorException, NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -3131,7 +3172,8 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testEstimateRssiMultipleReadingsPerSourceWithInlierError() throws LockedException, NotReadyException,
+    void estimate_whenMultipleRssiReadingsPerSourceWithInlierAndOutlierError_estimatesPosition()
+            throws LockedException, NotReadyException,
             RobustEstimatorException, NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -3279,7 +3321,8 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testEstimateRangingAndRssiMultipleReadingsPerSourceWithInlierError() throws LockedException, NotReadyException,
+    void estimate_whenMultipleRangingAndRssiReadingsPerSourceWithInlierAndOutlierError_estimatesPosition()
+            throws LockedException, NotReadyException,
             RobustEstimatorException, NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -3436,7 +3479,8 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testEstimateMixedMultipleReadingsPerSourceWithInlierError() throws LockedException, NotReadyException,
+    void estimate_whenMultipleMixedReadingsPerSourceWithInlierAndOutlierError_estimatesPosition()
+            throws LockedException, NotReadyException,
             RobustEstimatorException, NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -3599,7 +3643,8 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testEstimateRangingLinearSolverUsedHomogeneousAndPreliminaryRefined() throws LockedException,
+    void estimate_whenRangingReadingsAndHomogeneousLinearSolverWithPreliminaryRefinement_estimatesPosition()
+            throws LockedException,
             NotReadyException, RobustEstimatorException, NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -3728,7 +3773,8 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testEstimateRssiLinearSolverUsedHomogeneousAndPreliminaryRefined() throws LockedException, NotReadyException,
+    void estimate_whenRssiReadingsAndHomogeneousLinearSolverWithPreliminaryRefinement_estimatesPosition()
+            throws LockedException, NotReadyException,
             RobustEstimatorException, NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -3867,7 +3913,8 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testEstimateRangingAndRssiLinearSolverUsedHomogeneousAndPreliminaryRefined() throws LockedException,
+    void estimate_whenRangingAndRssiReadingsAndHomogeneousLinearSolverWithPreliminaryRefinement_estimatesPosition()
+            throws LockedException,
             NotReadyException, RobustEstimatorException, NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -4013,7 +4060,8 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testEstimateMixedLinearSolverUsedHomogeneousAndPreliminaryRefined() throws LockedException,
+    void estimate_whenMixedReadingsAndHomogeneousLinearSolverWithPreliminaryRefinement_estimatesPosition()
+            throws LockedException,
             NotReadyException, RobustEstimatorException, NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -4166,7 +4214,8 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testEstimateRangingLinearSolverUsedInhomogeneousAndPreliminaryRefined() throws LockedException,
+    void estimate_whenRangingReadingsAndInhomogeneousLinearSolverWithPreliminaryRefinement_estimatesPosition()
+            throws LockedException,
             NotReadyException, RobustEstimatorException, NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -4295,7 +4344,8 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testEstimateRssiLinearSolverUsedInhomogeneousAndPreliminaryRefined() throws LockedException,
+    void estimate_whenRssiReadingsAndInhomogeneousLinearSolverWithPreliminaryRefinement_estimatesPosition()
+            throws LockedException,
             NotReadyException, RobustEstimatorException, NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -4434,7 +4484,8 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testEstimateRangingAndRssiLinearSolverUsedInhomogeneousAndPreliminaryRefined() throws LockedException,
+    void estimate_whenRangingAndRssiReadingsAndInhomogeneousLinearSolverWithPreliminaryRefinement_estimatesPosition()
+            throws LockedException,
             NotReadyException, RobustEstimatorException, NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -4580,7 +4631,8 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testEstimateMixedLinearSolverUsedInhomogeneousAndPreliminaryRefined() throws LockedException,
+    void estimate_whenMixedReadingsAndInhomogeneousLinearSolverWithPreliminaryRefinement_estimatesPosition()
+            throws LockedException,
             NotReadyException, RobustEstimatorException, NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -4733,7 +4785,8 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testEstimateRangingPreliminaryNotRefined() throws LockedException, NotReadyException, RobustEstimatorException,
+    void estimate_whenRangingReadingsAndLinearSolverWithoutPreliminaryRefinement_estimatesPosition()
+            throws LockedException, NotReadyException, RobustEstimatorException,
             NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -4860,7 +4913,8 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testEstimateRssiPreliminaryNotRefined() throws LockedException, NotReadyException, RobustEstimatorException,
+    void estimate_whenRssiReadingsAndLinearSolverWithoutPreliminaryRefinement_estimatesPosition()
+            throws LockedException, NotReadyException, RobustEstimatorException,
             NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -4997,7 +5051,8 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testEstimateRangingAndRssiPreliminaryNotRefined() throws LockedException, NotReadyException,
+    void estimate_whenRangingAndRssiReadingsAndLinearSolverWithoutPreliminaryRefinement_estimatesPosition()
+            throws LockedException, NotReadyException,
             RobustEstimatorException, NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -5141,7 +5196,8 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testEstimateMixedPreliminaryNotRefined() throws LockedException, NotReadyException, RobustEstimatorException,
+    void estimate_whenMixedReadingsAndLinearSolverWithoutPreliminaryRefinement_estimatesPosition()
+            throws LockedException, NotReadyException, RobustEstimatorException,
             NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -5292,7 +5348,8 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testEstimateRangingLinearDisabled() throws LockedException, NotReadyException, RobustEstimatorException,
+    void estimate_whenRangingReadingsAndLinearSolverDisabled_estimatesPosition()
+            throws LockedException, NotReadyException, RobustEstimatorException,
             NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -5419,7 +5476,8 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testEstimateRssiLinearDisabled() throws LockedException, NotReadyException, RobustEstimatorException,
+    void estimate_whenRssiReadingsAndLinearSolverDisabled_estimatesPosition()
+            throws LockedException, NotReadyException, RobustEstimatorException,
             NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -5556,7 +5614,8 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testEstimateRangingAndRssiLinearDisabled() throws LockedException, NotReadyException, RobustEstimatorException,
+    void estimate_whenRangingAndRssiReadingsAndLinearSolverDisabled_estimatesPosition()
+            throws LockedException, NotReadyException, RobustEstimatorException,
             NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -5700,7 +5759,8 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testEstimateMixedLinearDisabled() throws LockedException, NotReadyException, RobustEstimatorException,
+    void estimate_whenMixedReadingsAndLinearSolverDisabled_estimatesPosition()
+            throws LockedException, NotReadyException, RobustEstimatorException,
             NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -5851,7 +5911,8 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testEstimateRangingLinearDisabledAndNotPreliminaryRefined() throws LockedException, NotReadyException,
+    void estimate_whenRangingReadingsAndLinearSolverDisabledWithoutPreliminaryRefinement_estimatesPosition()
+            throws LockedException, NotReadyException,
             RobustEstimatorException, NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -5978,7 +6039,8 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testEstimateRssiLinearDisabledAndNotPreliminaryRefined() throws LockedException, NotReadyException,
+    void estimate_whenRssiReadingsAndLinearSolverDisabledWithoutPreliminaryRefinement_estimatesPosition()
+            throws LockedException, NotReadyException,
             RobustEstimatorException, NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -6115,7 +6177,8 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testEstimateRangingAndRssiLinearDisabledAndNotPreliminaryRefined() throws LockedException, NotReadyException,
+    void estimate_whenRangingAndRssiReadingsAndLinearSolverDisabledWithoutPreliminaryRefinement_estimatesPosition()
+            throws LockedException, NotReadyException,
             RobustEstimatorException, NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -6259,7 +6322,8 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testEstimateMixedLinearDisabledAndNotPreliminaryRefined() throws LockedException, NotReadyException,
+    void estimate_whenMixedReadingsAndLinearSolverDisabledWithoutPreliminaryRefinement_estimatesPosition()
+            throws LockedException, NotReadyException,
             RobustEstimatorException, NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -6410,7 +6474,8 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testEstimateRangingLinearDisabledWithInitialPosition() throws LockedException, NotReadyException,
+    void estimate_whenRangingReadingsAndLinearSolverDisabledWithInitialPosition_estimatesPosition()
+            throws LockedException, NotReadyException,
             RobustEstimatorException, NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -6538,7 +6603,8 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testEstimateRssiLinearDisabledWithInitialPosition() throws LockedException, NotReadyException,
+    void estimate_whenRssiReadingsAndLinearSolverDisabledWithInitialPosition_estimatesPosition()
+            throws LockedException, NotReadyException,
             RobustEstimatorException, NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -6676,7 +6742,8 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testEstimateRangingAndRssiLinearDisabledWithInitialPosition() throws LockedException, NotReadyException,
+    void estimate_whenRangingAndRssiReadingsAndLinearSolverDisabledWithInitialPosition_estimatesPosition()
+            throws LockedException, NotReadyException,
             RobustEstimatorException, NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -6821,7 +6888,8 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testEstimateMixedLinearDisabledWithInitialPosition() throws LockedException, NotReadyException,
+    void estimate_whenMixedReadingsAndLinearSolverDisabledWithInitialPosition_estimatesPosition()
+            throws LockedException, NotReadyException,
             RobustEstimatorException, NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -6973,7 +7041,8 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
     }
 
     @Test
-    void testEstimateLargerPreliminarySubsetSize() throws LockedException, NotReadyException, RobustEstimatorException,
+    void estimate_whenLargerPreliminarySubsetSize_estimatesPosition()
+            throws LockedException, NotReadyException, RobustEstimatorException,
             NonSymmetricPositiveDefiniteMatrixException {
         final var randomizer = new UniformRandomizer();
         final var errorRandomizer = new GaussianRandomizer(0.0, STD_OUTLIER_ERROR);
@@ -7124,25 +7193,6 @@ class SequentialRobustMixedPositionEstimator3DTest implements SequentialRobustMi
         // force NotReadyException
         final var estimator = new SequentialRobustMixedPositionEstimator3D();
         assertThrows(NotReadyException.class, estimator::estimate);
-    }
-
-    @Override
-    public void onEstimateStart(final SequentialRobustMixedPositionEstimator<Point3D> estimator) {
-        estimateStart++;
-        checkLocked((SequentialRobustMixedPositionEstimator3D) estimator);
-    }
-
-    @Override
-    public void onEstimateEnd(final SequentialRobustMixedPositionEstimator<Point3D> estimator) {
-        estimateEnd++;
-        checkLocked((SequentialRobustMixedPositionEstimator3D) estimator);
-    }
-
-    @Override
-    public void onEstimateProgressChange(final SequentialRobustMixedPositionEstimator<Point3D> estimator,
-                                         final float progress) {
-        estimateProgressChange++;
-        checkLocked((SequentialRobustMixedPositionEstimator3D) estimator);
     }
 
     private void reset() {

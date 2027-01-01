@@ -646,7 +646,7 @@ public abstract class RangingAndRssiRadioSourceEstimator<S extends RadioSource, 
                 final var rssiCov = rssiInnerEstimator.getEstimatedCovariance();
                 if (estimatedPositionCovariance != null && rssiCov != null) {
                     final var dims = getNumberOfDimensions();
-                    int n = dims;
+                    var n = dims;
                     if (transmittedPowerEstimationEnabled) {
                         n++;
                     }
