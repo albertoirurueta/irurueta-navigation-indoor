@@ -30,7 +30,6 @@ import com.irurueta.numerical.fitting.LevenbergMarquardtMultiDimensionFunctionEv
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collection;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
@@ -487,19 +486,7 @@ public abstract class NonLinearFingerprintPositionAndRadioSourceEstimator<P exte
                 listener.onEstimateStart(this);
             }
 
-            RadioSourceNoMeanKNearestFinder<P, RadioSource> noMeanFinder = null;
-            RadioSourceKNearestFinder<P, RadioSource> finder = null;
-            if (useNoMeanNearestFingerprintFinder) {
-                //noinspection unchecked
-                noMeanFinder = new RadioSourceNoMeanKNearestFinder<>(
-                        (Collection<RssiFingerprintLocated<RadioSource,
-                                RssiReading<RadioSource>, P>>) locatedFingerprints);
-            } else {
-                //noinspection unchecked
-                finder = new RadioSourceKNearestFinder<>(
-                        (Collection<RssiFingerprintLocated<RadioSource,
-                                RssiReading<RadioSource>, P>>) locatedFingerprints);
-            }
+            final var finder = new NearestFingerprintsFinder<P>(locatedFingerprints, useNoMeanNearestFingerprintFinder);
 
             estimatedPositionCoordinates = null;
             covariance = null;
@@ -512,15 +499,7 @@ public abstract class NonLinearFingerprintPositionAndRadioSourceEstimator<P exte
                     ? locatedFingerprints.size()
                     : Math.min(maxNearestFingerprints, locatedFingerprints.size());
             for (var k = min; k <= max; k++) {
-                if (noMeanFinder != null) {
-                    //noinspection unchecked
-                    nearestFingerprints = noMeanFinder.findKNearestTo(
-                            (RssiFingerprint<RadioSource, RssiReading<RadioSource>>) fingerprint, k);
-                } else {
-                    //noinspection unchecked
-                    nearestFingerprints = finder.findKNearestTo(
-                            (RssiFingerprint<RadioSource, RssiReading<RadioSource>>) fingerprint, k);
-                }
+                nearestFingerprints = finder.findKNearestTo(fingerprint, k);
 
                 // Demonstration in 2D:
                 // --------------------
@@ -678,11 +657,11 @@ public abstract class NonLinearFingerprintPositionAndRadioSourceEstimator<P exte
      * @return variance of RSSI difference measured at non located fingerprint reading.
      */
     protected abstract Double propagateVariances(
-            final double pathlossExponent, final P fingerprintPosition,
-            final P radioSourcePosition, final P estimatedPosition,
-            final Double pathlossExponentVariance,
-            final Matrix fingerprintPositionCovariance,
-            final Matrix radioSourcePositionCovariance);
+            double pathlossExponent, P fingerprintPosition,
+            P radioSourcePosition, P estimatedPosition,
+            Double pathlossExponentVariance,
+            Matrix fingerprintPositionCovariance,
+            Matrix radioSourcePositionCovariance);
 
     /**
      * Creates a located radio source from provided radio source, position and
@@ -849,7 +828,8 @@ public abstract class NonLinearFingerprintPositionAndRadioSourceEstimator<P exte
 
                     //noinspection unchecked
                     totalReadingsForSource(source,
-                            (List<RssiFingerprintLocated<RadioSource, RssiReading<RadioSource>, P>>) locatedFingerprints,
+                            (List<RssiFingerprintLocated<RadioSource, RssiReading<RadioSource>, P>>)
+                                    locatedFingerprints,
                             centroid);
 
                     centroidsMap.put(source, centroid);
@@ -1051,12 +1031,16 @@ public abstract class NonLinearFingerprintPositionAndRadioSourceEstimator<P exte
                 //   = -10*n*(yi - ya)/(log(10)*dia^2)
 
                 // for same radio source pa=(xa,ya)
-                // diff(Prdiff1a)/diff(xa) = 5*n/(log(10)*((x1 - xa)^2 + (y1 - ya)^2))*-2*(x1 - xa) -5*n/(log(10)*((xi - xa)^2 + (yi - ya)^2))*-2*(xi - xa) =
-                //   = -10*n*(x1 - xa)/(log(10)*((x1 - xa)^2 + (y1 - ya)^2)) + 10*n*(xi - xa)/(log(10)*((xi - xa)^2 + (yi - ya)^2))
+                // diff(Prdiff1a)/diff(xa) = 5*n/(log(10)*((x1 - xa)^2 + (y1 - ya)^2))*-2*(x1 - xa)
+                //     -5*n/(log(10)*((xi - xa)^2 + (yi - ya)^2))*-2*(xi - xa) =
+                //   = -10*n*(x1 - xa)/(log(10)*((x1 - xa)^2 + (y1 - ya)^2))
+                //       + 10*n*(xi - xa)/(log(10)*((xi - xa)^2 + (yi - ya)^2))
                 //   = 10*n*(-(x1 - xa)/(log(10)*d1a^2) + (xi - xa)/(log(10)*dia^2))
 
-                // diff(Prdiff1a)/diff(ya) = 5*n/(log(10)*((x1 - xa)^2 + (y1 - ya)^2))*-2*(y1 - ya) -5*n/(log(10)*((xi - xa)^2 + (yi - ya)^2))*-2*(yi - ya) =
-                //   = -10*n*(y1 - ya)/(log(10)*((x1 - xa)^2 + (y1 - ya)^2)) + 10*n*(yi - ya)/(log(10)*((xi - xa)^2 + (yi - ya)^2))
+                // diff(Prdiff1a)/diff(ya) = 5*n/(log(10)*((x1 - xa)^2 + (y1 - ya)^2))*-2*(y1 - ya)
+                //     -5*n/(log(10)*((xi - xa)^2 + (yi - ya)^2))*-2*(yi - ya) =
+                //   = -10*n*(y1 - ya)/(log(10)*((x1 - xa)^2 + (y1 - ya)^2))
+                //       + 10*n*(yi - ya)/(log(10)*((xi - xa)^2 + (yi - ya)^2))
                 //   = 10*n*(-(y1 - ya)/(log(10)*d1a^2) + (xi - xa)/(log(10)*dia^2))
 
                 // for other radio source pb=(xb,yb)
@@ -1066,7 +1050,8 @@ public abstract class NonLinearFingerprintPositionAndRadioSourceEstimator<P exte
                 // -------
 
                 // Prdiff1a = Pr(pi) - Pr(p1) = 5*n*log(d1a^2) - 5*n*log(dia^2) =
-                //   = 5*n*log((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2) - 5*n*log((xi - xa)^2 + (yi - ya)^2 + (zi - za)^2)
+                //   = 5*n*log((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)
+                //       - 5*n*log((xi - xa)^2 + (yi - ya)^2 + (zi - za)^2)
 
                 // derivatives respect parameters being estimated (xi,yi,zi,xa,ya,za...,xM,yM,zM)
                 // for unknown point pi = (xi, yi,zi)
@@ -1083,16 +1068,22 @@ public abstract class NonLinearFingerprintPositionAndRadioSourceEstimator<P exte
                 //   = -10*n*(zi - za)/(log(10)*dia^2)
 
                 // for same radio source pa=(xa,ya)
-                // diff(Prdiff1a)/diff(xa) = 5*n/(log(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))*-2*(x1 - xa) -5*n/(log(10)*((xi - xa)^2 + (yi - ya)^2 + (zi - za)^2))*-2*(xi - xa) =
-                //   = -10*n*(x1 - xa)/(log(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)) + 10*n*(xi - xa)/(log(10)*((xi - xa)^2 + (yi - ya)^2 + (zi - za)^2)) =
+                // diff(Prdiff1a)/diff(xa) = 5*n/(log(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))*-2*(x1 - xa)
+                //     -5*n/(log(10)*((xi - xa)^2 + (yi - ya)^2 + (zi - za)^2))*-2*(xi - xa) =
+                //   = -10*n*(x1 - xa)/(log(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))
+                //       + 10*n*(xi - xa)/(log(10)*((xi - xa)^2 + (yi - ya)^2 + (zi - za)^2)) =
                 //   = 10*n*(-(x1 -xa)/(log(10)*d1a^2) + (xi - xa)/(log(10)*dia^2))
 
-                // diff(Prdiff1a)/diff(ya) = 5*n/(log(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))*-2*(y1 - ya) -5*n/(log(10)*((xi - xa)^2 + (yi - ya)^2 + (zi - za)^2))*-2*(yi - ya) =
-                //   = -10*n*(y1 - ya)/(log(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)) + 10*n*(yi - ya)/(log(10)*((xi - xa)^2 + (yi - ya)^2 + (zi - za)^2)) =
+                // diff(Prdiff1a)/diff(ya) = 5*n/(log(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))*-2*(y1 - ya)
+                //     -5*n/(log(10)*((xi - xa)^2 + (yi - ya)^2 + (zi - za)^2))*-2*(yi - ya) =
+                //   = -10*n*(y1 - ya)/(log(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))
+                //       + 10*n*(yi - ya)/(log(10)*((xi - xa)^2 + (yi - ya)^2 + (zi - za)^2)) =
                 //   = 10*n(-(y1 - ya)/(log(10)*d1a^2) + (xi - xa)/(log(10)*dia^2))
 
-                // diff(Prdiff1a)/diff(za) = 5*n/(log(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))*-2*(z1 - za) -5*n/(log(10)*((xi - xa)^2 + (yi - ya)^2 + (zi - za)^2))*-2*(zi - za) =
-                //   = -10*n*(z1 - za)/(log(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)) + 10*n*(zi - za)/(log(10)*((xi - xa)^2 + (yi - ya)^2 + (zi - za)^2)) =
+                // diff(Prdiff1a)/diff(za) = 5*n/(log(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))*-2*(z1 - za)
+                //     -5*n/(log(10)*((xi - xa)^2 + (yi - ya)^2 + (zi - za)^2))*-2*(zi - za) =
+                //   = -10*n*(z1 - za)/(log(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))
+                //       + 10*n*(zi - za)/(log(10)*((xi - xa)^2 + (yi - ya)^2 + (zi - za)^2)) =
                 //   = 10*n(-(z1 - za)/(log(10)*d1a^2) + (zi - za)/(log(10)*dia^2))
 
                 // for other radio source pb=(xb,yb)
@@ -1165,7 +1156,8 @@ public abstract class NonLinearFingerprintPositionAndRadioSourceEstimator<P exte
                     // Example: diff(Prdiff1a)/diff(xi) =  -10*n*(xi - xa)/(log(10)*dia^2)
                     final var derivativePointCoord = -10.0 * n * diffPoint / (ln10 * distancePoint2);
 
-                    // Example: diff(Prdiff1a)/diff(xa) = 10*n*(-(x1 - xa)/(log(10)*d1a^2) + (xi - xa)/(log(10)*dia^2)) =
+                    // Example: diff(Prdiff1a)/diff(xa) = 10*n*(-(x1 - xa)/(log(10)*d1a^2)
+                    //     + (xi - xa)/(log(10)*dia^2)) =
                     //   -10*n*(x1 - xa)/(log(10)*d1a^2) - diff(Prdiff1a)/diff(xi)
                     final var derivativeSameRadioSourceCoord =
                             -10.0 * n * diffFingerprint / (ln10 * distanceFingerprint2) - derivativePointCoord;

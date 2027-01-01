@@ -18,6 +18,7 @@ package com.irurueta.navigation.indoor;
 import java.io.Serializable;
 import java.nio.ByteBuffer;
 import java.util.Arrays;
+import java.util.Locale;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
@@ -30,6 +31,12 @@ import java.util.regex.Pattern;
  * </a>
  */
 public class BeaconIdentifier implements Comparable<BeaconIdentifier>, Serializable {
+
+    /**
+     * Version of the serialized form of this class.
+     */
+    private static final long serialVersionUID = -6590209068455108357L;
+
     /**
      * Parses beacon identifiers in hexadecimal format.
      */
@@ -57,10 +64,34 @@ public class BeaconIdentifier implements Comparable<BeaconIdentifier>, Serializa
     private static final int MAX_INTEGER = 65535;
 
     /**
+     * Radix of hexadecimal values.
+     */
+    private static final int HEX_RADIX = 16;
+
+    /**
+     * Mask to obtain the least significant byte of a value.
+     */
+    private static final int BYTE_MASK = 0xff;
+
+    /**
+     * Mask to obtain the most significant half of a byte.
+     */
+    private static final int HIGH_NIBBLE_MASK = 0xF0;
+
+    /**
+     * Mask to obtain the least significant half of a byte.
+     */
+    private static final int LOW_NIBBLE_MASK = 0x0F;
+
+    /**
+     * Number of bytes of a UUID.
+     */
+    private static final int UUID_BYTES = 16;
+
+    /**
      * Contains digits to represent this instance in hexadecimal format.
      */
-    private static final char[] HEX_DIGITS =
-            {'0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'a', 'b', 'c', 'd', 'e', 'f'};
+    private static final char[] HEX_DIGITS = "0123456789abcdef".toCharArray();
 
     /**
      * Internal value holding a beacon identifier as a byte array.
@@ -170,8 +201,8 @@ public class BeaconIdentifier implements Comparable<BeaconIdentifier>, Serializa
         final var newValue = new byte[desiredByteLength];
         var remaining = longValue;
         for (var i = desiredByteLength - 1; i >= 0; i--) {
-            newValue[i] = (byte) (remaining & 0xff);
-            remaining = remaining >> 8;
+            newValue[i] = (byte) (remaining & BYTE_MASK);
+            remaining = remaining >> Byte.SIZE;
         }
         return new BeaconIdentifier(newValue);
     }
@@ -191,8 +222,8 @@ public class BeaconIdentifier implements Comparable<BeaconIdentifier>, Serializa
 
         final var newValue = new byte[2];
 
-        newValue[0] = (byte) (intValue >> 8);
-        newValue[1] = (byte) (intValue);
+        newValue[0] = (byte) (intValue >> Byte.SIZE);
+        newValue[1] = (byte) intValue;
 
         return new BeaconIdentifier(newValue);
     }
@@ -241,7 +272,7 @@ public class BeaconIdentifier implements Comparable<BeaconIdentifier>, Serializa
      * @return a new identifier.
      */
     public static BeaconIdentifier fromUuid(final UUID uuid) {
-        final var buf = ByteBuffer.allocate(16);
+        final var buf = ByteBuffer.allocate(UUID_BYTES);
         buf.putLong(uuid.getMostSignificantBits());
         buf.putLong(uuid.getLeastSignificantBits());
         return new BeaconIdentifier(buf.array());
@@ -266,7 +297,7 @@ public class BeaconIdentifier implements Comparable<BeaconIdentifier>, Serializa
         if (value.length == 2) {
             return Integer.toString(toInt());
         }
-        if (value.length == 16) {
+        if (value.length == UUID_BYTES) {
             return toUuid().toString();
         }
         return toHexString();
@@ -289,7 +320,7 @@ public class BeaconIdentifier implements Comparable<BeaconIdentifier>, Serializa
 
         var result = 0;
         for (var i = 0; i < value.length; i++) {
-            result |= (value[i] & 0xFF) << ((value.length - i - 1) * 8);
+            result |= (value[i] & BYTE_MASK) << ((value.length - i - 1) * Byte.SIZE);
         }
 
         return result;
@@ -340,9 +371,9 @@ public class BeaconIdentifier implements Comparable<BeaconIdentifier>, Serializa
         out[0] = '0';
         out[1] = 'x';
         for (int i = 0, j = 2; i < l; i++) {
-            out[j] = HEX_DIGITS[(0xF0 & value[i]) >>> 4];
+            out[j] = HEX_DIGITS[(HIGH_NIBBLE_MASK & value[i]) >>> 4];
             j++;
-            out[j] = HEX_DIGITS[0x0F & value[i]];
+            out[j] = HEX_DIGITS[LOW_NIBBLE_MASK & value[i]];
             j++;
         }
         return new String(out);
@@ -359,8 +390,9 @@ public class BeaconIdentifier implements Comparable<BeaconIdentifier>, Serializa
             return null;
         }
 
-        if (value.length != 16) {
-            throw new UnsupportedOperationException("Only Identifiers backed by a byte array with length of exactly 16 can be UUIDs.");
+        if (value.length != UUID_BYTES) {
+            throw new UnsupportedOperationException(
+                    "Only Identifiers backed by a byte array with length of exactly 16 can be UUIDs.");
         }
         final var buf = ByteBuffer.wrap(value).asLongBuffer();
         return new UUID(buf.get(), buf.get());
@@ -395,10 +427,7 @@ public class BeaconIdentifier implements Comparable<BeaconIdentifier>, Serializa
      */
     @Override
     public boolean equals(final Object that) {
-        if (!(that instanceof BeaconIdentifier thatIdentifier)) {
-            return false;
-        }
-        return Arrays.equals(value, thatIdentifier.value);
+        return that instanceof BeaconIdentifier thatIdentifier && Arrays.equals(value, thatIdentifier.value);
     }
 
     /**
@@ -449,7 +478,7 @@ public class BeaconIdentifier implements Comparable<BeaconIdentifier>, Serializa
      */
     private static BeaconIdentifier parseHex(final String identifierString, final int desiredByteLength) {
         var str = identifierString.length() % 2 == 0 ? "" : "0";
-        str += identifierString.toUpperCase();
+        str += identifierString.toUpperCase(Locale.ROOT);
         var len = str.length();
 
         if (desiredByteLength > 0 && desiredByteLength < len / 2) {
@@ -460,7 +489,7 @@ public class BeaconIdentifier implements Comparable<BeaconIdentifier>, Serializa
             final var extraCharsToAdd = desiredByteLength * 2 - len;
             final var sb = new StringBuilder();
             while (sb.length() < extraCharsToAdd) {
-                sb.append("0");
+                sb.append('0');
             }
             str = sb + str;
             len = str.length();
@@ -468,7 +497,7 @@ public class BeaconIdentifier implements Comparable<BeaconIdentifier>, Serializa
 
         final var result = new byte[len / 2];
         for (var i = 0; i < result.length; i++) {
-            result[i] = (byte) (Integer.parseInt(str.substring(i * 2, i * 2 + 2), 16) & 0xFF);
+            result[i] = (byte) (Integer.parseInt(str.substring(i * 2, i * 2 + 2), HEX_RADIX) & BYTE_MASK);
         }
         return new BeaconIdentifier(result);
     }

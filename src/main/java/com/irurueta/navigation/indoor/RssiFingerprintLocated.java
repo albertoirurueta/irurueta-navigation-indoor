@@ -31,6 +31,11 @@ public abstract class RssiFingerprintLocated<S extends RadioSource, R extends Rs
         extends RssiFingerprint<S, R> implements FingerprintLocated<P> {
 
     /**
+     * Version of the serialized form of this class.
+     */
+    private static final long serialVersionUID = -4005822419519540123L;
+
+    /**
      * Position where fingerprint readings were made.
      */
     private P position;
@@ -93,6 +98,7 @@ public abstract class RssiFingerprintLocated<S extends RadioSource, R extends Rs
      *
      * @return position where fingerprint readings were made.
      */
+    @Override
     public P getPosition() {
         return position;
     }
@@ -102,6 +108,7 @@ public abstract class RssiFingerprintLocated<S extends RadioSource, R extends Rs
      *
      * @return covariance of position or null.
      */
+    @Override
     public Matrix getPositionCovariance() {
         return positionCovariance;
     }

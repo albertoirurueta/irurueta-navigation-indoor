@@ -23,8 +23,6 @@ import com.irurueta.navigation.indoor.Reading;
 import com.irurueta.navigation.indoor.ReadingType;
 
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 
@@ -144,11 +142,8 @@ public class ReadingSorter<P extends Point<?>, R extends Reading<? extends Radio
         final var sourcesWithQualityScores = new ArrayList<RadioSourceSourceWithQualityScore<P, R>>();
         var sourcePosition = 0;
         for (final var source : sources) {
-            final var sourceWithQualityScore = new RadioSourceSourceWithQualityScore<P, R>();
-            sourceWithQualityScore.source = source;
-            sourceWithQualityScore.qualityScore = sourceQualityScores[sourcePosition];
-            sourceWithQualityScore.position = sourcePosition;
-            sourceWithQualityScore.readingsWithQualityScores = new ArrayList<>();
+            final var sourceWithQualityScore = new RadioSourceSourceWithQualityScore<P, R>(source,
+                    sourceQualityScores[sourcePosition], sourcePosition);
 
             sourcesWithQualityScores.add(sourceWithQualityScore);
 
@@ -172,14 +167,10 @@ public class ReadingSorter<P extends Point<?>, R extends Reading<? extends Radio
                 continue;
             }
 
-            final var readingsWithQualityScores = sourceWithQualityScore.readingsWithQualityScores;
+            final var readingWithQualityScore = new ReadingWithQualityScore<R>(reading,
+                    fingerprintReadingsQualityScores[readingPosition], readingPosition);
 
-            final var readingWithQualityScore = new ReadingWithQualityScore<R>();
-            readingWithQualityScore.reading = reading;
-            readingWithQualityScore.qualityScore = fingerprintReadingsQualityScores[readingPosition];
-            readingWithQualityScore.position = readingPosition;
-
-            readingsWithQualityScores.add(readingWithQualityScore);
+            sourceWithQualityScore.getReadingsWithQualityScores().add(readingWithQualityScore);
 
             readingPosition++;
         }
@@ -187,25 +178,13 @@ public class ReadingSorter<P extends Point<?>, R extends Reading<? extends Radio
         // sort all readings within sources
         for (final var sourceWithQualityScore : sourcesWithQualityScores) {
             // sort all readings for this source from highest to lowest quality
-
-            // noinspection unchecked
-            final ReadingWithQualityScore<R>[] readingsWithQualityScoresArray =
-                    new ReadingWithQualityScore[sourceWithQualityScore.readingsWithQualityScores.size()];
-            sourceWithQualityScore.readingsWithQualityScores.toArray(readingsWithQualityScoresArray);
-            Arrays.sort(readingsWithQualityScoresArray, new ReadingComparator<>());
-
-            sourceWithQualityScore.readingsWithQualityScores = Arrays.asList(readingsWithQualityScoresArray);
+            sourceWithQualityScore.getReadingsWithQualityScores().sort(ReadingSorter::compareReadings);
         }
 
         // sort all sources from highest to lowest quality
+        sourcesWithQualityScores.sort(ReadingSorter::compareSources);
 
-        // noinspection unchecked
-        final RadioSourceSourceWithQualityScore<P, R>[] sourcesWithQualityScoresArray =
-                new RadioSourceSourceWithQualityScore[sourcesWithQualityScores.size()];
-        sourcesWithQualityScores.toArray(sourcesWithQualityScoresArray);
-        Arrays.sort(sourcesWithQualityScoresArray, new RadioSourceComparator<>());
-
-        sortedSourcesAndReadings = Arrays.asList(sourcesWithQualityScoresArray);
+        sortedSourcesAndReadings = sourcesWithQualityScores;
     }
 
     /**
@@ -218,6 +197,57 @@ public class ReadingSorter<P extends Point<?>, R extends Reading<? extends Radio
     }
 
     /**
+     * Orders readings so that ranging readings go first, then ranging+RSSI readings and
+     * finally RSSI readings. Readings of the same type are ordered so that those with
+     * higher quality scores go first.
+     *
+     * @param <R> a {@link Reading} type.
+     * @param o1  1st item to be compared.
+     * @param o2  2nd item to be compared.
+     * @return a negative value if first item goes first, 0 if both are equal and a
+     * positive value if first item goes second.
+     */
+    private static <R extends Reading<? extends RadioSource>> int compareReadings(
+            final ReadingWithQualityScore<R> o1, final ReadingWithQualityScore<R> o2) {
+
+        // Take reading type into account so that ranging readings go first,
+        // then ranging+RSSI and finally RSSI readings.
+        final var type1 = o1.getReading().getType();
+        final var type2 = o2.getReading().getType();
+        if (type1 != type2) {
+            return switch (type1) {
+                // o1 goes first (o2 last)
+                case RANGING_READING -> -1;
+                // when o2 is RANGING_READING, it goes first (o1 last), otherwise o2 is RSSI_READING
+                // and o1 goes first (o2 last)
+                case RANGING_AND_RSSI_READING -> type2 == ReadingType.RANGING_READING ? 1 : -1;
+                // RSSI_READING: o2 goes first (o1 last)
+                default -> 1;
+            };
+        }
+
+        // same reading type
+
+        // order by reading quality score
+        return Double.compare(o2.getQualityScore(), o1.getQualityScore());
+    }
+
+    /**
+     * Orders radio sources so that radio sources with higher quality scores go first.
+     *
+     * @param <P> a {@link Point} type.
+     * @param <R> a {@link Reading} type.
+     * @param o1  1st item to be compared.
+     * @param o2  2nd item to be compared.
+     * @return a negative value if first item goes first, 0 if both are equal and a
+     * positive value if first item goes second.
+     */
+    private static <P extends Point<?>, R extends Reading<? extends RadioSource>> int compareSources(
+            final RadioSourceSourceWithQualityScore<P, R> o1, final RadioSourceSourceWithQualityScore<P, R> o2) {
+        return Double.compare(o2.getQualityScore(), o1.getQualityScore());
+    }
+
+    /**
      * Contains a reading with its associated quality score.
      *
      * @param <R> a {@link Reading} type.
@@ -226,17 +256,57 @@ public class ReadingSorter<P extends Point<?>, R extends Reading<? extends Radio
         /**
          * A reading.
          */
-        R reading;
+        private final R reading;
 
         /**
          * Reading quality score.
          */
-        double qualityScore;
+        private final double qualityScore;
 
         /**
          * Original position.
          */
-        int position;
+        private final int position;
+
+        /**
+         * Constructor.
+         *
+         * @param reading      a reading.
+         * @param qualityScore reading quality score.
+         * @param position     original position.
+         */
+        ReadingWithQualityScore(final R reading, final double qualityScore, final int position) {
+            this.reading = reading;
+            this.qualityScore = qualityScore;
+            this.position = position;
+        }
+
+        /**
+         * Gets the reading.
+         *
+         * @return the reading.
+         */
+        R getReading() {
+            return reading;
+        }
+
+        /**
+         * Gets reading quality score.
+         *
+         * @return reading quality score.
+         */
+        double getQualityScore() {
+            return qualityScore;
+        }
+
+        /**
+         * Gets original position.
+         *
+         * @return original position.
+         */
+        int getPosition() {
+            return position;
+        }
     }
 
     /**
@@ -249,85 +319,71 @@ public class ReadingSorter<P extends Point<?>, R extends Reading<? extends Radio
         /**
          * Radio source.
          */
-        RadioSourceLocated<P> source;
+        private final RadioSourceLocated<P> source;
 
         /**
          * Radio source quality score.
          */
-        double qualityScore;
+        private final double qualityScore;
 
         /**
          * Original position.
          */
-        int position;
+        private final int position;
 
         /**
          * Readings of the radio source along with their quality scores.
          */
-        List<ReadingWithQualityScore<R>> readingsWithQualityScores;
-    }
-
-    /**
-     * Comparator to order readings based on their quality scores.
-     *
-     * @param <R> a {@link Reading} type.
-     */
-    private static class ReadingComparator<R extends Reading<? extends RadioSource>> implements
-            Comparator<ReadingWithQualityScore<R>> {
+        private final List<ReadingWithQualityScore<R>> readingsWithQualityScores = new ArrayList<>();
 
         /**
-         * Orders readings so that readings with higher scores go first.
+         * Constructor.
          *
-         * @param o1 1st item to be compared.
-         * @param o2 2nd item to be compared.
-         * @return -1 if first item goes first, 0 if both are equal and 1 if first item
-         * goes second.
+         * @param source       radio source.
+         * @param qualityScore radio source quality score.
+         * @param position     original position.
          */
-        @Override
-        public int compare(final ReadingWithQualityScore<R> o1, final ReadingWithQualityScore<R> o2) {
-
-            // Take reading type into account so that ranging readings go first,
-            // then ranging+RSSI and finally RSSI readings.
-            if (o1.reading.getType() != o2.reading.getType()) {
-                return switch (o1.reading.getType()) {
-                    // o1 goes first (o2 last)
-                    case RANGING_READING -> -1;
-                    // when o2 is RANGING_READING, it goes first (o1 last), otherwise o2 is RSSI_READING
-                    // and o1 goes first (o2 last)
-                    case RANGING_AND_RSSI_READING -> o2.reading.getType() == ReadingType.RANGING_READING ? 1 : -1;
-                    // RSSI_READING: o2 goes first (o1 last)
-                    default -> 1;
-                };
-            }
-
-            // same reading type
-
-            // order by reading quality score
-            return Double.compare(o2.qualityScore, o1.qualityScore);
+        RadioSourceSourceWithQualityScore(
+                final RadioSourceLocated<P> source, final double qualityScore, final int position) {
+            this.source = source;
+            this.qualityScore = qualityScore;
+            this.position = position;
         }
-    }
-
-    /**
-     * Comparator to order radio sources based on their quality scores.
-     *
-     * @param <P> a {@link Point} type.
-     * @param <R> a {@link Reading} type.
-     */
-    private static class RadioSourceComparator<P extends Point<?>, R extends Reading<? extends RadioSource>> implements
-            Comparator<RadioSourceSourceWithQualityScore<P, R>> {
 
         /**
-         * Orders radio sources so that radio sources with higher scores go first.
+         * Gets the radio source.
          *
-         * @param o1 1st item to be compared.
-         * @param o2 2nd item to be compared.
-         * @return -1 if first item goes first, 0 if both are equal and 1 if first item
-         * goes second.
+         * @return the radio source.
          */
-        @Override
-        public int compare(final RadioSourceSourceWithQualityScore<P, R> o1,
-                           final RadioSourceSourceWithQualityScore<P, R> o2) {
-            return Double.compare(o2.qualityScore, o1.qualityScore);
+        RadioSourceLocated<P> getSource() {
+            return source;
+        }
+
+        /**
+         * Gets radio source quality score.
+         *
+         * @return radio source quality score.
+         */
+        double getQualityScore() {
+            return qualityScore;
+        }
+
+        /**
+         * Gets original position.
+         *
+         * @return original position.
+         */
+        int getPosition() {
+            return position;
+        }
+
+        /**
+         * Gets readings of the radio source along with their quality scores.
+         *
+         * @return readings of the radio source along with their quality scores.
+         */
+        List<ReadingWithQualityScore<R>> getReadingsWithQualityScores() {
+            return readingsWithQualityScores;
         }
     }
 }

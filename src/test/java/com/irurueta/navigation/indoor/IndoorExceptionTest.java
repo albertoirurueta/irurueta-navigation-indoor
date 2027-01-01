@@ -17,6 +17,9 @@ package com.irurueta.navigation.indoor;
 
 import org.junit.jupiter.api.Test;
 
+import java.io.ObjectStreamClass;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 class IndoorExceptionTest {
@@ -34,5 +37,13 @@ class IndoorExceptionTest {
 
         ex = new IndoorException("message", new Exception());
         assertNotNull(ex);
+    }
+
+    /**
+     * Checks that the serialized form version of {@link IndoorException} remains the pinned one.
+     */
+    @Test
+    void serialization_whenLookedUp_hasPinnedSerialVersionUid() {
+        assertEquals(-4511530215774738274L, ObjectStreamClass.lookup(IndoorException.class).getSerialVersionUID());
     }
 }

@@ -17,7 +17,6 @@ package com.irurueta.navigation.indoor.position;
 
 import com.irurueta.geometry.InhomogeneousPoint3D;
 import com.irurueta.geometry.Point3D;
-import com.irurueta.navigation.LockedException;
 import com.irurueta.navigation.indoor.Fingerprint;
 import com.irurueta.navigation.indoor.RadioSource;
 import com.irurueta.navigation.indoor.RadioSourceLocated;
@@ -56,7 +55,8 @@ public class LinearRangingAndRssiPositionEstimator3D extends LinearRangingAndRss
      */
     public LinearRangingAndRssiPositionEstimator3D(
             final List<? extends RadioSourceLocated<Point3D>> sources,
-            final Fingerprint<? extends RadioSource, ? extends RangingAndRssiReading<? extends RadioSource>> fingerprint) {
+            final Fingerprint<? extends RadioSource,
+                              ? extends RangingAndRssiReading<? extends RadioSource>> fingerprint) {
         super();
         initialize();
         internalSetSources(sources);
@@ -86,7 +86,8 @@ public class LinearRangingAndRssiPositionEstimator3D extends LinearRangingAndRss
      */
     public LinearRangingAndRssiPositionEstimator3D(
             final List<? extends RadioSourceLocated<Point3D>> sources,
-            final Fingerprint<? extends RadioSource, ? extends RangingAndRssiReading<? extends RadioSource>> fingerprint,
+            final Fingerprint<? extends RadioSource,
+                              ? extends RangingAndRssiReading<? extends RadioSource>> fingerprint,
             final RangingAndRssiPositionEstimatorListener<Point3D> listener) {
         super(listener);
         initialize();
@@ -130,21 +131,8 @@ public class LinearRangingAndRssiPositionEstimator3D extends LinearRangingAndRss
     @SuppressWarnings("Duplicates")
     protected void setPositionsAndDistances(
             final List<Point3D> positions, final List<Double> distances) {
-        final var size = positions.size();
-        Point3D[] positionsArray = new InhomogeneousPoint3D[size];
-        positionsArray = positions.toArray(positionsArray);
-
-        final var distancesArray = new double[size];
-        for (var i = 0; i < size; i++) {
-            distancesArray[i] = distances.get(i);
-        }
-
-        try {
-            homogeneousTrilaterationSolver.setPositionsAndDistances(positionsArray, distancesArray);
-            inhomogeneousTrilaterationSolver.setPositionsAndDistances(positionsArray, distancesArray);
-        } catch (final LockedException e) {
-            throw new IllegalArgumentException(e);
-        }
+        PositionEstimatorHelper.setPositionsAndDistances(homogeneousTrilaterationSolver,
+                inhomogeneousTrilaterationSolver, positions.toArray(new InhomogeneousPoint3D[0]), distances);
     }
 
     /**

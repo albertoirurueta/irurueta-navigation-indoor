@@ -30,14 +30,14 @@ public interface SequentialRobustMixedPositionEstimatorListener<P extends Point<
      *
      * @param estimator estimator raising the event.
      */
-    void onEstimateStart(final SequentialRobustMixedPositionEstimator<P> estimator);
+    void onEstimateStart(SequentialRobustMixedPositionEstimator<P> estimator);
 
     /**
      * Called when estimation ends.
      *
      * @param estimator estimator raising the event.
      */
-    void onEstimateEnd(final SequentialRobustMixedPositionEstimator<P> estimator);
+    void onEstimateEnd(SequentialRobustMixedPositionEstimator<P> estimator);
 
     /**
      * Called when estimation progress significantly changes.
@@ -45,5 +45,5 @@ public interface SequentialRobustMixedPositionEstimatorListener<P extends Point<
      * @param estimator estimator raising the event.
      * @param progress  progress of estimation expressed as a value between 0.0 and 1.0.
      */
-    void onEstimateProgressChange(final SequentialRobustMixedPositionEstimator<P> estimator, final float progress);
+    void onEstimateProgressChange(SequentialRobustMixedPositionEstimator<P> estimator, float progress);
 }

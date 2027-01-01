@@ -27,6 +27,11 @@ import java.util.List;
 public class RangingFingerprint<S extends RadioSource, R extends RangingReading<S>> extends Fingerprint<S, R> {
 
     /**
+     * Version of the serialized form of this class.
+     */
+    private static final long serialVersionUID = -3499343685856468649L;
+
+    /**
      * Constructor.
      */
     public RangingFingerprint() {

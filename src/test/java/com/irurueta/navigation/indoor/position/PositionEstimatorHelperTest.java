@@ -18,6 +18,10 @@ package com.irurueta.navigation.indoor.position;
 import com.irurueta.algebra.Matrix;
 import com.irurueta.geometry.InhomogeneousPoint2D;
 import com.irurueta.geometry.Point2D;
+import com.irurueta.navigation.LockedException;
+import com.irurueta.navigation.lateration.LaterationSolver;
+import com.irurueta.navigation.lateration.LaterationSolverListener;
+import com.irurueta.navigation.lateration.NonLinearLeastSquaresLaterationSolver;
 import com.irurueta.navigation.indoor.Fingerprint;
 import com.irurueta.navigation.indoor.RangingAndRssiFingerprint;
 import com.irurueta.navigation.indoor.RangingAndRssiReading;
@@ -32,9 +36,13 @@ import com.irurueta.navigation.indoor.WifiAccessPointLocated2D;
 import com.irurueta.navigation.indoor.WifiAccessPointWithPowerAndLocated2D;
 import com.irurueta.statistics.UniformRandomizer;
 import java.util.ArrayList;
+import java.util.Arrays;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mock;
 
 class PositionEstimatorHelperTest {
 
@@ -65,6 +73,43 @@ class PositionEstimatorHelperTest {
     private static final double PATH_LOSS_EXPONENT_VARIANCE = 0.001;
 
     private static final double POSITION_VARIANCE = 0.01;
+
+    @Test
+    void hasEnoughData_whenDataIsMissingOrInsufficient_returnsFalse() {
+        final var sources = Arrays.asList("a", "b");
+        final var fingerprint = new RssiFingerprint<WifiAccessPoint, RssiReading<WifiAccessPoint>>(Arrays.asList(
+                new RssiReading<>(new WifiAccessPoint("1", FREQUENCY), MIN_RSSI),
+                new RssiReading<>(new WifiAccessPoint("2", FREQUENCY), MAX_RSSI)));
+
+        assertTrue(PositionEstimatorHelper.hasEnoughData(sources, fingerprint, 2));
+        assertFalse(PositionEstimatorHelper.hasEnoughData(null, fingerprint, 2));
+        assertFalse(PositionEstimatorHelper.hasEnoughData(sources, null, 2));
+        assertFalse(PositionEstimatorHelper.hasEnoughData(sources, fingerprint, 3));
+        assertFalse(PositionEstimatorHelper.hasEnoughData(sources, new RssiFingerprint<>(), 1));
+    }
+
+    @Test
+    void checkSources_whenNullOrTooFew_throwsIllegalArgumentException() {
+        final var sources = Arrays.asList("a", "b");
+
+        assertDoesNotThrow(() -> PositionEstimatorHelper.checkSources(sources, 2));
+        assertThrows(IllegalArgumentException.class, () -> PositionEstimatorHelper.checkSources(null, 2));
+        assertThrows(IllegalArgumentException.class, () -> PositionEstimatorHelper.checkSources(sources, 3));
+    }
+
+    @Test
+    void checkQualityScores_whenNullOrTooFew_throwsIllegalArgumentException() {
+        final var scores = new double[]{1.0, 2.0};
+
+        assertDoesNotThrow(() -> PositionEstimatorHelper.checkQualityScores(scores, 2));
+        assertThrows(IllegalArgumentException.class, () -> PositionEstimatorHelper.checkQualityScores(null, 2));
+        assertThrows(IllegalArgumentException.class, () -> PositionEstimatorHelper.checkQualityScores(scores, 3));
+    }
+
+    @Test
+    void toDoubleArray_whenValuesProvided_returnsSameValues() {
+        assertArrayEquals(new double[]{1.0, 2.0}, PositionEstimatorHelper.toDoubleArray(Arrays.asList(1.0, 2.0)));
+    }
 
     @Test
     void buildPositionsAndDistances_whenRssiReadings_buildsPositionsAndDistances() {
@@ -1205,6 +1250,66 @@ class PositionEstimatorHelperTest {
                         distanceQualityScores.get(j + 3), 0.0);
             }
         }
+    }
+
+    @Test
+    void forwardingSolverListener_whenNoListener_notifiesNothing() {
+        final var estimator = new LinearRangingPositionEstimator2D();
+        final LaterationSolverListener<Point2D> solverListener =
+                PositionEstimatorHelper.forwardingSolverListener(() -> null, estimator);
+
+        assertDoesNotThrow(() -> {
+            solverListener.onSolveStart(null);
+            solverListener.onSolveEnd(null);
+        });
+        assertFalse(estimator.isLocked());
+    }
+
+    @Test
+    void collectPositionsAndDistances_whenNotEnoughData_doesNotCallConsumer() {
+        final var calls = new ArrayList<Integer>();
+
+        PositionEstimatorHelper.<Point2D>collectPositionsAndDistances(null, null, MIN_SOURCES,
+                (positions, distances) -> calls.add(positions.size()));
+
+        assertTrue(calls.isEmpty());
+    }
+
+    @Test
+    void collectPositionsDistancesAndStandardDeviations_whenNotEnoughData_doesNotCallConsumer() {
+        final var calls = new ArrayList<Integer>();
+
+        PositionEstimatorHelper.<Point2D>collectPositionsDistancesAndStandardDeviations(null, null, MIN_SOURCES,
+                true, 1.0, (positions, distances, standardDeviations) -> calls.add(positions.size()));
+
+        assertTrue(calls.isEmpty());
+    }
+
+    @Test
+    void setPositionsAndDistances_whenSolverIsLocked_throwsIllegalArgumentException() throws LockedException {
+        @SuppressWarnings("unchecked")
+        final LaterationSolver<Point2D> solver = mock(LaterationSolver.class);
+        doThrow(LockedException.class).when(solver).setPositionsAndDistances(any(), any());
+        final var positions = new Point2D[0];
+        final var distances = new ArrayList<Double>();
+
+        assertThrows(IllegalArgumentException.class, () -> PositionEstimatorHelper.setPositionsAndDistances(
+                solver, solver, positions, distances));
+    }
+
+    @Test
+    void setPositionsDistancesAndStandardDeviations_whenSolverIsLocked_throwsIllegalArgumentException()
+            throws LockedException {
+        @SuppressWarnings("unchecked")
+        final NonLinearLeastSquaresLaterationSolver<Point2D> solver =
+                mock(NonLinearLeastSquaresLaterationSolver.class);
+        doThrow(LockedException.class).when(solver).setPositionsDistancesAndStandardDeviations(any(), any(), any());
+        final var positions = new Point2D[0];
+        final var distances = new ArrayList<Double>();
+
+        assertThrows(IllegalArgumentException.class, () ->
+                PositionEstimatorHelper.setPositionsDistancesAndStandardDeviations(
+                        solver, positions, distances, distances));
     }
 
     private static double receivedPower(final double equivalentTransmittedPower, final double distance,

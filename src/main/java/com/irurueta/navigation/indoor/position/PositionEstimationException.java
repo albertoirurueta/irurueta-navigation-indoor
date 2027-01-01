@@ -23,6 +23,11 @@ import com.irurueta.navigation.indoor.IndoorException;
 public class PositionEstimationException extends IndoorException {
 
     /**
+     * Version of the serialized form of this class.
+     */
+    private static final long serialVersionUID = 8934242946320530430L;
+
+    /**
      * Constructor.
      */
     public PositionEstimationException() {

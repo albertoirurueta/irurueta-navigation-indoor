@@ -45,7 +45,7 @@ public class MSACRobustRangingAndRssiPositionEstimator2D extends RobustRangingAn
     }
 
     /**
-     * Constructor
+     * Constructor.
      *
      * @param sources     located radio sources used for lateration.
      * @param fingerprint fingerprint containing ranging+RSSI readings at an unknown

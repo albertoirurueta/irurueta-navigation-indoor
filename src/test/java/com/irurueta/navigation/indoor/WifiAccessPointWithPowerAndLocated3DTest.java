@@ -24,6 +24,7 @@ import com.irurueta.statistics.UniformRandomizer;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
+import java.io.ObjectStreamClass;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -230,5 +231,14 @@ class WifiAccessPointWithPowerAndLocated3DTest {
         assertEquals(ap1.getPathLossExponentStandardDeviation(), ap2.getPathLossExponentStandardDeviation(),
                 0.0);
         assertEquals(ap1.getType(), ap2.getType());
+    }
+
+    /**
+     * Checks that the serialized form version of {@link WifiAccessPointWithPowerAndLocated3D} remains the pinned one.
+     */
+    @Test
+    void serialization_whenLookedUp_hasPinnedSerialVersionUid() {
+        assertEquals(6171493928857894580L,
+                ObjectStreamClass.lookup(WifiAccessPointWithPowerAndLocated3D.class).getSerialVersionUID());
     }
 }

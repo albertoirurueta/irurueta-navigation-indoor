@@ -16,14 +16,9 @@
 package com.irurueta.navigation.indoor.radiosource;
 
 import com.irurueta.geometry.Point3D;
-import com.irurueta.navigation.NavigationException;
-import com.irurueta.navigation.indoor.Beacon;
-import com.irurueta.navigation.indoor.BeaconWithPowerAndLocated3D;
 import com.irurueta.navigation.indoor.RadioSource;
 import com.irurueta.navigation.indoor.RadioSourceWithPowerAndLocated;
 import com.irurueta.navigation.indoor.RssiReadingLocated;
-import com.irurueta.navigation.indoor.WifiAccessPoint;
-import com.irurueta.navigation.indoor.WifiAccessPointWithPowerAndLocated3D;
 import com.irurueta.numerical.robust.RobustEstimatorMethod;
 
 import java.util.ArrayList;
@@ -191,7 +186,6 @@ public abstract class RobustRssiRadioSourceEstimator3D<S extends RadioSource> ex
      * @return estimated located radio source with estimated transmitted power or null.
      */
     @Override
-    @SuppressWarnings("unchecked")
     public RadioSourceWithPowerAndLocated<Point3D> getEstimatedRadioSource() {
         final var readings = getReadings();
         if (readings == null || readings.isEmpty()) {
@@ -204,42 +198,10 @@ public abstract class RobustRssiRadioSourceEstimator3D<S extends RadioSource> ex
             return null;
         }
 
-        final var estimatedPositionCovariance = getEstimatedPositionCovariance();
-
-        final var transmittedPowerVariance = getEstimatedTransmittedPowerVariance();
-        final var transmittedPowerStandardDeviation = transmittedPowerVariance != null
-                ? Math.sqrt(transmittedPowerVariance) : null;
-
-        final var pathlossExponentVariance = getEstimatedPathLossExponentVariance();
-        final var pathlossExponentStandardDeviation = pathlossExponentVariance != null
-                ? Math.sqrt(pathlossExponentVariance) : null;
-
-        if (source instanceof WifiAccessPoint accessPoint) {
-            return WifiAccessPointWithPowerAndLocated3D.builder(accessPoint.getBssid(), source.getFrequency(),
-                            getEstimatedTransmittedPowerdBm(), estimatedPosition)
-                    .ssid(accessPoint.getSsid())
-                    .transmittedPowerStandardDeviation(transmittedPowerStandardDeviation)
-                    .pathLossExponent(getEstimatedPathLossExponent())
-                    .pathLossExponentStandardDeviation(pathlossExponentStandardDeviation)
-                    .positionCovariance(estimatedPositionCovariance)
-                    .build();
-        } else if (source instanceof Beacon beacon) {
-            return BeaconWithPowerAndLocated3D.builder(beacon.getIdentifiers(), getEstimatedTransmittedPowerdBm(),
-                            estimatedPosition)
-                    .frequency(beacon.getFrequency())
-                    .bluetoothAddress(beacon.getBluetoothAddress())
-                    .beaconTypeCode(beacon.getBeaconTypeCode())
-                    .manufacturer(beacon.getManufacturer())
-                    .serviceUuid(beacon.getServiceUuid())
-                    .bluetoothName(beacon.getBluetoothName())
-                    .pathLossExponent(getEstimatedPathLossExponent())
-                    .transmittedPowerStandardDeviation(transmittedPowerStandardDeviation)
-                    .pathLossExponentStandardDeviation(pathlossExponentStandardDeviation)
-                    .positionCovariance(estimatedPositionCovariance)
-                    .build();
-        } else {
-            return null;
-        }
+        return LocatedRadioSources.withPower3D(source, estimatedPosition, getEstimatedPositionCovariance(),
+                new PowerEstimation(getEstimatedTransmittedPowerdBm(), getEstimatedTransmittedPowerVariance(),
+                        getEstimatedPathLossExponent(), getEstimatedPathLossExponentVariance()),
+                false);
     }
 
     /**
@@ -259,34 +221,9 @@ public abstract class RobustRssiRadioSourceEstimator3D<S extends RadioSource> ex
      * @param samplesIndices indices of subset samples.
      * @param solutions      instance where solution will be stored.
      */
+    @Override
     protected void solvePreliminarySolutions(final int[] samplesIndices, final List<Solution<Point3D>> solutions) {
-
-        try {
-            innerReadings.clear();
-            for (final var samplesIndex : samplesIndices) {
-                innerReadings.add(readings.get(samplesIndex));
-            }
-
-            // initial transmitted power and position might or might not be available
-            innerEstimator.setInitialTransmittedPowerdBm(initialTransmittedPowerdBm);
-            innerEstimator.setInitialPosition(initialPosition);
-            innerEstimator.setInitialPathLossExponent(initialPathLossExponent);
-
-            innerEstimator.setTransmittedPowerEstimationEnabled(transmittedPowerEstimationEnabled);
-            innerEstimator.setPositionEstimationEnabled(positionEstimationEnabled);
-            innerEstimator.setPathLossEstimationEnabled(pathLossEstimationEnabled);
-
-            innerEstimator.setReadings(innerReadings);
-
-            innerEstimator.estimate();
-
-            final var estimatedPosition = innerEstimator.getEstimatedPosition();
-            final var estimatedTransmittedPowerdBm = innerEstimator.getEstimatedTransmittedPowerdBm();
-            final var estimatedPathLossExponent = innerEstimator.getEstimatedPathLossExponent();
-            solutions.add(new Solution<>(estimatedPosition, estimatedTransmittedPowerdBm, estimatedPathLossExponent));
-        } catch (final NavigationException ignore) {
-            // if anything fails, no solution is added
-        }
+        solveWith(innerEstimator, innerReadings, samplesIndices, solutions);
     }
 
     /**
@@ -301,103 +238,7 @@ public abstract class RobustRssiRadioSourceEstimator3D<S extends RadioSource> ex
      * @param result result to be refined.
      */
     protected void attemptRefine(final Solution<Point3D> result) {
-        final var initialPosition = result.getEstimatedPosition();
-        final var initialTransmittedPowerdBm = result.getEstimatedTransmittedPowerdBm();
-        final var initialPathLossExponent = result.getEstimatedPathLossExponent();
-
-        if (refineResult && inliersData != null) {
-            final var inliers = inliersData.getInliers();
-            final var nSamples = readings.size();
-
-            innerReadings.clear();
-
-            for (var i = 0; i < nSamples; i++) {
-                if (inliers.get(i)) {
-                    // sample is inlier
-                    innerReadings.add(readings.get(i));
-                }
-            }
-
-            try {
-                innerEstimator.setInitialPosition(initialPosition);
-                innerEstimator.setInitialTransmittedPowerdBm(initialTransmittedPowerdBm);
-                innerEstimator.setInitialPathLossExponent(initialPathLossExponent);
-                innerEstimator.setTransmittedPowerEstimationEnabled(transmittedPowerEstimationEnabled);
-                innerEstimator.setPositionEstimationEnabled(positionEstimationEnabled);
-                innerEstimator.setPathLossEstimationEnabled(pathLossEstimationEnabled);
-                innerEstimator.setReadings(innerReadings);
-
-                innerEstimator.estimate();
-
-                final var cov = innerEstimator.getEstimatedCovariance();
-                if (keepCovariance && cov != null) {
-                    // keep covariance
-                    covariance = cov;
-
-                    final var dims = getNumberOfDimensions();
-                    var pos = 0;
-                    if (positionEstimationEnabled) {
-                        // position estimation enabled
-                        final var d = dims - 1;
-                        if (estimatedPositionCovariance == null) {
-                            estimatedPositionCovariance = covariance.getSubmatrix(0, 0, d, d);
-                        } else {
-                            covariance.getSubmatrix(0, 0, d, d, estimatedPositionCovariance);
-                        }
-                        pos += dims;
-                    } else {
-                        // position estimation disabled
-                        estimatedPositionCovariance = null;
-                    }
-
-                    if (transmittedPowerEstimationEnabled) {
-                        // transmitted power estimation enabled
-                        estimatedTransmittedPowerVariance = covariance.getElementAt(pos, pos);
-                        pos++;
-                    } else {
-                        // transmitted power estimation disabled
-                        estimatedTransmittedPowerVariance = null;
-                    }
-
-                    if (pathLossEstimationEnabled) {
-                        // path-loss exponent estimation enabled
-                        estimatedPathLossExponentVariance = covariance.getElementAt(pos, pos);
-                    } else {
-                        // path-loss exponent estimation disabled
-                        estimatedPathLossExponentVariance = null;
-                    }
-                } else {
-                    covariance = null;
-                    estimatedPositionCovariance = null;
-                    estimatedTransmittedPowerVariance = null;
-                    estimatedPathLossExponentVariance = null;
-                }
-
-                estimatedPosition = innerEstimator.getEstimatedPosition();
-                estimatedTransmittedPowerdBm = innerEstimator.getEstimatedTransmittedPowerdBm();
-                estimatedPathLossExponent = innerEstimator.getEstimatedPathLossExponent();
-            } catch (final Exception e) {
-                // refinement failed, so we return input value, and covariance
-                // becomes unavailable
-                covariance = null;
-                estimatedPositionCovariance = null;
-                estimatedTransmittedPowerVariance = null;
-                estimatedPathLossExponentVariance = null;
-
-                estimatedPosition = initialPosition;
-                estimatedTransmittedPowerdBm = initialTransmittedPowerdBm;
-                estimatedPathLossExponent = initialPathLossExponent;
-            }
-        } else {
-            covariance = null;
-            estimatedPositionCovariance = null;
-            estimatedTransmittedPowerVariance = null;
-            estimatedPathLossExponentVariance = null;
-
-            estimatedPosition = initialPosition;
-            estimatedTransmittedPowerdBm = initialTransmittedPowerdBm;
-            estimatedPathLossExponent = initialPathLossExponent;
-        }
+        refineWith(innerEstimator, innerReadings, result);
     }
 
     /**

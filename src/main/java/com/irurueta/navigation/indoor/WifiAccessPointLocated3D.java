@@ -24,6 +24,11 @@ import com.irurueta.geometry.Point3D;
 public class WifiAccessPointLocated3D extends WifiAccessPointLocated<Point3D> {
 
     /**
+     * Version of the serialized form of this class.
+     */
+    private static final long serialVersionUID = -4053074106002922571L;
+
+    /**
      * Constructor.
      *
      * @param bssid     basic service set identifier of this access point in the form of a six-byte MAC address:

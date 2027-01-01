@@ -18,6 +18,7 @@ package com.irurueta.navigation.indoor;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
+import java.io.ObjectStreamClass;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -170,5 +171,13 @@ class RangingReadingTest {
         assertEquals(reading1.getType(), reading2.getType());
         assertEquals(reading1.getNumAttemptedMeasurements(), reading2.getNumAttemptedMeasurements());
         assertEquals(reading1.getNumSuccessfulMeasurements(), reading2.getNumSuccessfulMeasurements());
+    }
+
+    /**
+     * Checks that the serialized form version of {@link RangingReading} remains the pinned one.
+     */
+    @Test
+    void serialization_whenLookedUp_hasPinnedSerialVersionUid() {
+        assertEquals(-3096576175544099138L, ObjectStreamClass.lookup(RangingReading.class).getSerialVersionUID());
     }
 }

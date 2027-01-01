@@ -36,6 +36,9 @@ import java.util.List;
  * Ranging measurements can be obtained by protocols such as ieee 802.11mc (Wi-Fi RTT) which
  * measures travel time of signal and converts the result into distances by taking into
  * account the speed of light as the propagation speed.
+ *
+ * @param <S> a {@link RadioSource} type.
+ * @param <P> a {@link Point} type.
  */
 public abstract class RangingRadioSourceEstimator<S extends RadioSource, P extends Point<P>>
         extends RadioSourceEstimator<P, RangingReadingLocated<S, P>, RangingRadioSourceEstimatorListener<S, P>> {
@@ -358,8 +361,42 @@ public abstract class RangingRadioSourceEstimator<S extends RadioSource, P exten
      * @throws LockedException if solvers are locked.
      */
     protected abstract void setPositionsDistancesAndDistanceStandardDeviations(
-            final List<P> positions, List<Double> distances, final List<Double> distanceStandardDeviations)
+            List<P> positions, List<Double> distances, List<Double> distanceStandardDeviations)
             throws LockedException;
+
+    /**
+     * Sets positions, distances and standard deviations of distances into the lateration solvers that need them.
+     *
+     * @param positions                  positions to be set.
+     * @param distances                  distances to be set.
+     * @param distanceStandardDeviations standard deviations of distances to be set.
+     * @throws LockedException if solvers are locked.
+     */
+    final void setSolversData(
+            final P[] positions, final List<Double> distances, final List<Double> distanceStandardDeviations)
+            throws LockedException {
+        final var size = positions.length;
+        final var distancesArray = new double[size];
+        final var distanceStandardDeviationsArray = new double[size];
+        for (var i = 0; i < size; i++) {
+            distancesArray[i] = distances.get(i);
+            distanceStandardDeviationsArray[i] = distanceStandardDeviations.get(i);
+        }
+
+        if (initialPosition == null || !nonLinearSolverEnabled) {
+            if (homogeneousLinearSolver != null) {
+                homogeneousLinearSolver.setPositionsAndDistances(positions, distancesArray);
+            }
+            if (inhomogeneousLinearSolver != null) {
+                inhomogeneousLinearSolver.setPositionsAndDistances(positions, distancesArray);
+            }
+        }
+
+        if (nonLinearSolver != null && nonLinearSolverEnabled) {
+            nonLinearSolver.setPositionsDistancesAndStandardDeviations(positions, distancesArray,
+                    distanceStandardDeviationsArray);
+        }
+    }
 
     /**
      * Build instances of lateration solvers if needed.

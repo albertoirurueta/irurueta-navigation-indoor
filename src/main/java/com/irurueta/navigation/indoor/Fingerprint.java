@@ -29,8 +29,15 @@ import java.util.List;
 public class Fingerprint<S extends RadioSource, R extends Reading<S>> implements Serializable {
 
     /**
+     * Version of the serialized form of this class.
+     */
+    private static final long serialVersionUID = 3585544729463318490L;
+
+    /**
      * Non-located ranging and RSSI readings.
      */
+    // The ArrayList type is part of the serialized form and of the protected API.
+    @SuppressWarnings("PMD.LooseCoupling")
     protected ArrayList<R> readings = new ArrayList<>();
 
     /**

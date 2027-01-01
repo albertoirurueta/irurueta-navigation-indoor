@@ -26,12 +26,15 @@ import com.irurueta.numerical.MultiVariateFunctionEvaluatorListener;
 import com.irurueta.statistics.MultivariateNormalDist;
 import com.irurueta.statistics.StatisticsException;
 
+import java.util.Arrays;
+import java.util.function.BiConsumer;
+
 /**
  * Radio propagation utilities, such as power unit conversions and propagation of variances between received power
  * and distance.
  */
 @SuppressWarnings("Duplicates")
-public class Utils {
+public final class Utils {
 
     /**
      * Speed of light expressed in meters per second (m/s).
@@ -39,7 +42,7 @@ public class Utils {
     public static final double SPEED_OF_LIGHT = RssiRadioSourceEstimator.SPEED_OF_LIGHT;
 
     /**
-     * Prevents instantiation
+     * Prevents instantiation.
      */
     private Utils() {
     }
@@ -147,91 +150,80 @@ public class Utils {
 
         final var mean = new double[]{txPower, rxPower, pathLossExponent};
         final var covariance = Matrix.diagonal(new double[]{
-                txPowerVariance != null ? txPowerVariance : 0.0,
-                rxPowerVariance != null ? rxPowerVariance : 0.0,
-                pathLossExponentVariance != null ? pathLossExponentVariance : 0.0
+            txPowerVariance != null ? txPowerVariance : 0.0,
+            rxPowerVariance != null ? rxPowerVariance : 0.0,
+            pathLossExponentVariance != null ? pathLossExponentVariance : 0.0
         });
 
-        try {
-            return MultivariateNormalDist.propagate(new MultivariateNormalDist.JacobianEvaluator() {
-                @Override
-                public void evaluate(final double[] x, final double[] y, final Matrix jacobian) {
-                    final var k = RssiRadioSourceEstimator.SPEED_OF_LIGHT / (4.0 * Math.PI * frequency);
-                    final var kdB = 10.0 * Math.log10(k);
+        return propagate((x, y, jacobian) -> {
+            final var k = RssiRadioSourceEstimator.SPEED_OF_LIGHT / (4.0 * Math.PI * frequency);
+            final var kdB = 10.0 * Math.log10(k);
 
-                    // received power in dBm's follows the equation:
-                    // rxPower = pathLossExponent * kdB + txPower - 5.0 * pathLossExponent * logSqrDistance
+            // received power in dBm's follows the equation:
+            // rxPower = pathLossExponent * kdB + txPower - 5.0 * pathLossExponent * logSqrDistance
 
-                    // hence, distance follows the following expression:
-                    // d = 10.0^((pathLossExponent * kdB + txPower - rxPower)/(10.0 * pathLossExponent))
-                    // where kdB is a constant having the following expression:
-                    // kdB = 10.0 * log(c / (4 * pi * f)),
-                    // where c is the speed of light and f is the frequency.
+            // hence, distance follows the following expression:
+            // d = 10.0^((pathLossExponent * kdB + txPower - rxPower)/(10.0 * pathLossExponent))
+            // where kdB is a constant having the following expression:
+            // kdB = 10.0 * log(c / (4 * pi * f)),
+            // where c is the speed of light and f is the frequency.
 
-                    final var logSqrDistance = (pathLossExponent * kdB + txPower - rxPower)
-                            / (5.0 * pathLossExponent);
+            final var logSqrDistance = (pathLossExponent * kdB + txPower - rxPower)
+                    / (5.0 * pathLossExponent);
 
-                    // where logSqrDistance = Math.log10(sqrDistance)
-                    // and sqrDistance = distance * distance, hence
-                    // logSqrDistance = Math.log10(distance * distance) = 2 * Math.log10(distance)
+            // where logSqrDistance = Math.log10(sqrDistance)
+            // and sqrDistance = distance * distance, hence
+            // logSqrDistance = Math.log10(distance * distance) = 2 * Math.log10(distance)
 
-                    y[0] = Math.pow(10.0, logSqrDistance / 2.0);
+            y[0] = Math.pow(10.0, logSqrDistance / 2.0);
 
 
-                    // compute gradient (is a jacobian having 1 row and 3 columns)
+            // compute gradient (is a jacobian having 1 row and 3 columns)
 
-                    // derivative of distance respect to transmitted power is:
+            // derivative of distance respect to transmitted power is:
 
-                    // if the only unknown is the transmitted power (x = txPower), then:
-                    // d = f(x) = 10.0^((pathLossExponent * kdB + x - rxPower)/(10.0 * pathLossExponent))
-                    // and the derivative is
-                    // f'(x) = ln(10)/(10.0 * pathLossExponent)*10.0^((pathLossExponent * kdB + x - rxPower)/(10.0 * pathLossExponent))
-                    final var tenPathLossExponent = 10.0 * pathLossExponent;
-                    final var tenPowered = Math.pow(10.0, (pathLossExponent * kdB + txPower - rxPower)
-                            / tenPathLossExponent);
-                    final var derivativeTxPower = Math.log(10.0) / tenPathLossExponent * tenPowered;
+            // if the only unknown is the transmitted power (x = txPower), then:
+            // d = f(x) = 10.0^((pathLossExponent * kdB + x - rxPower)/(10.0 * pathLossExponent))
+            // and the derivative is
+            // f'(x) = ln(10)/(10.0 * pathLossExponent)*10.0^((pathLossExponent * kdB + x
+            //     - rxPower)/(10.0 * pathLossExponent))
+            final var tenPathLossExponent = 10.0 * pathLossExponent;
+            final var tenPowered = Math.pow(10.0, (pathLossExponent * kdB + txPower - rxPower)
+                    / tenPathLossExponent);
+            final var derivativeTxPower = Math.log(10.0) / tenPathLossExponent * tenPowered;
 
-                    // derivative of distance respect to received power is:
+            // derivative of distance respect to received power is:
 
-                    // if the only unknown is the received power (x = rxPower), then:
-                    // d = f(x) = 10.0^((pathLossExponent * kdB + txPower - x)/(10.0 * pathLossExponent))
-                    // and the derivative is
-                    // f'(x) = -ln(10)/(10.0*pathLossExponent)*10^((pathLossExponent * kdB + txPower - x)/(10.0 * pathLossExponent))
-                    final var derivativeRxPower = -Math.log(10.0) / tenPathLossExponent * tenPowered;
+            // if the only unknown is the received power (x = rxPower), then:
+            // d = f(x) = 10.0^((pathLossExponent * kdB + txPower - x)/(10.0 * pathLossExponent))
+            // and the derivative is
+            // f'(x) = -ln(10)/(10.0*pathLossExponent)*10^((pathLossExponent * kdB + txPower
+            //     - x)/(10.0 * pathLossExponent))
+            final var derivativeRxPower = -Math.log(10.0) / tenPathLossExponent * tenPowered;
 
-                    // derivative respect to path loss exponent is:
+            // derivative respect to path loss exponent is:
 
-                    // if the only unknown is the path loss exponent (x = pathLossExponent), then:
-                    // d = f(x) = 10.0^((x * kdB + txPower - rxPower)/(10.0 * x))
-                    // and the derivative is:
-                    // f'(x) = ln(10) * g'(x) * 10.0^(g(x))
-                    // where g(x) is:
-                    // g(x) = (x * kdB + txPower - rxPower) / (10.0 * x)
-                    // and the derivative of g(x) is:
-                    // g'(x) = (kdB * 10.0 * x - 10.0 * (x * kdB + txPower - rxPower)) / (10.0 * x)^2
-                    // Hence:
-                    // f'(x) = lng(10) * (kdB * 10.0 * x - 10.0 * (x * kdB + txPower - rxPower)) / (10.0 * x)^2 * 10.0^((x * kdB + txPower - rxPower)/(10.0 * x))
+            // if the only unknown is the path loss exponent (x = pathLossExponent), then:
+            // d = f(x) = 10.0^((x * kdB + txPower - rxPower)/(10.0 * x))
+            // and the derivative is:
+            // f'(x) = ln(10) * g'(x) * 10.0^(g(x))
+            // where g(x) is:
+            // g(x) = (x * kdB + txPower - rxPower) / (10.0 * x)
+            // and the derivative of g(x) is:
+            // g'(x) = (kdB * 10.0 * x - 10.0 * (x * kdB + txPower - rxPower)) / (10.0 * x)^2
+            // Hence:
+            // f'(x) = lng(10) * (kdB * 10.0 * x - 10.0 * (x * kdB + txPower
+            //     - rxPower)) / (10.0 * x)^2 * 10.0^((x * kdB + txPower - rxPower)/(10.0 * x))
 
-                    final var g = (pathLossExponent * kdB + txPower - rxPower) / (10.0 * pathLossExponent);
-                    final var derivativeG = (kdB * 10.0 * pathLossExponent
-                            - 10.0 * (pathLossExponent * kdB + txPower - rxPower))
-                            / Math.pow(10.0 * pathLossExponent, 2.0);
+            final var g = (pathLossExponent * kdB + txPower - rxPower) / (10.0 * pathLossExponent);
+            final var derivativeG = (kdB * 10.0 * pathLossExponent
+                    - 10.0 * (pathLossExponent * kdB + txPower - rxPower))
+                    / Math.pow(10.0 * pathLossExponent, 2.0);
 
-                    final var derivativePathLossExponent = Math.log(10.0) * derivativeG * Math.pow(10.0, g);
+            final var derivativePathLossExponent = Math.log(10.0) * derivativeG * Math.pow(10.0, g);
 
-                    jacobian.setElementAtIndex(0, derivativeTxPower);
-                    jacobian.setElementAtIndex(1, derivativeRxPower);
-                    jacobian.setElementAtIndex(2, derivativePathLossExponent);
-                }
-
-                @Override
-                public int getNumberOfVariables() {
-                    return 1;
-                }
-            }, mean, covariance);
-        } catch (final AlgebraException | StatisticsException e) {
-            throw new IndoorException(e);
-        }
+            setDerivatives(jacobian, derivativeTxPower, derivativeRxPower, derivativePathLossExponent);
+        }, mean, covariance);
     }
 
     /**
@@ -264,200 +256,16 @@ public class Utils {
             final Matrix radioSourcePositionCovariance, final Matrix estimatedPositionCovariance)
             throws IndoorException {
 
-        if (fingerprintPosition == null || radioSourcePosition == null || estimatedPosition == null) {
-            return null;
-        }
-
         // 1st order Taylor expression of received power in 2D:
         // Pr(pi) = Pr(p1)
         //   - 10*n*(x1 - xa)/(ln(10)*d1a^2)*(xi - x1)
         //   - 10*n*(y1 - ya)/(ln(10)*d1a^2)*(yi - y1)
         // where d1a^2 = (x1 - xa)^2 + (y1 - ya)^2
 
-        final var x1 = fingerprintPosition.getInhomX();
-        final var y1 = fingerprintPosition.getInhomY();
-
-        final var xa = radioSourcePosition.getInhomX();
-        final var ya = radioSourcePosition.getInhomY();
-
-        final var xi = estimatedPosition.getInhomX();
-        final var yi = estimatedPosition.getInhomY();
-
-        final var mean = new double[]{
-                fingerprintRssi, pathLossExponent, x1, y1, xa, ya, xi, yi
-        };
-        final var covariance = Matrix.diagonal(new double[]{
-                fingerprintRssiVariance != null ? fingerprintRssiVariance : 0.0,
-                pathLossExponentVariance != null ? pathLossExponentVariance : 0.0,
-                0.0, 0.0, 0.0, 0.0, 0.0, 0.0
-        });
-
-        if (fingerprintPositionCovariance != null
-                && fingerprintPositionCovariance.getRows() == Point2D.POINT2D_INHOMOGENEOUS_COORDINATES_LENGTH
-                && fingerprintPositionCovariance.getColumns() == Point2D.POINT2D_INHOMOGENEOUS_COORDINATES_LENGTH) {
-
-            covariance.setSubmatrix(2, 2, 3, 3,
-                    fingerprintPositionCovariance);
-        }
-
-        if (radioSourcePositionCovariance != null
-                && radioSourcePositionCovariance.getRows() == Point2D.POINT2D_INHOMOGENEOUS_COORDINATES_LENGTH
-                && radioSourcePositionCovariance.getColumns() == Point2D.POINT2D_INHOMOGENEOUS_COORDINATES_LENGTH) {
-            covariance.setSubmatrix(4, 4, 5, 5,
-                    radioSourcePositionCovariance);
-        }
-
-        if (estimatedPositionCovariance != null
-                && estimatedPositionCovariance.getRows() == Point2D.POINT2D_INHOMOGENEOUS_COORDINATES_LENGTH
-                && estimatedPositionCovariance.getColumns() == Point2D.POINT2D_INHOMOGENEOUS_COORDINATES_LENGTH) {
-            covariance.setSubmatrix(6, 6, 7, 7,
-                    estimatedPositionCovariance);
-        }
-
-        try {
-            return MultivariateNormalDist.propagate(new MultivariateNormalDist.JacobianEvaluator() {
-                @Override
-                public void evaluate(final double[] x, final double[] y, final Matrix jacobian) {
-
-                    // Pr(pi) = Pr(p1)
-                    //   - 10*n*(x1 - xa)/(ln(10)*d1a^2)*(xi - x1)
-                    //   - 10*n*(y1 - ya)/(ln(10)*d1a^2)*(yi - y1)
-                    // where d1a^2 = (x1 - xa)^2 + (y1 - ya)^2
-
-                    // Hence:
-                    // Pr(pi) = Pr(p1) -10*n*((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))/
-                    //       (ln(10)*((x1 - xa)^2 + (y1 - ya)^2))
-
-                    final var diffX1a = x1 - xa;
-                    final var diffY1a = y1 - ya;
-
-                    final var diffXi1 = xi - x1;
-                    final var diffYi1 = yi - y1;
-
-                    final var diffX1a2 = diffX1a * diffX1a;
-                    final var diffY1a2 = diffY1a * diffY1a;
-
-                    final var d1a2 = diffX1a2 + diffY1a2;
-                    final var d1a4 = d1a2 * d1a2;
-
-                    final var ln10 = Math.log(10.0);
-                    final var crossDiff = diffX1a * diffXi1 + diffY1a * diffYi1;
-
-                    y[0] = fingerprintRssi - 10.0 * pathLossExponent * crossDiff / (ln10 * d1a2);
-
-                    // compute gradient (is a jacobian having 1 row and 8 columns)
-
-                    // derivative of rssi respect to fingerprint rssi
-                    final var derivativeFingerprintRssi = 1.0;
-
-                    // derivative of rssi respect to path-loss exponent
-
-                    // diff(Pr(pi))/diff(n) = -10*(x1 - xa)/(ln(10)*d1a^2)*(xi - x1)
-                    //   -10*(y1 - ya)/(ln(10)*d1a^2)*(yi - y1)
-                    final var derivativePathLossExponent = -10.0 * crossDiff / (ln10 * d1a2);
-
-                    // derivative of rssi respect to x1
-
-                    // We have
-                    // Pr(pi) = Pr(p1) -10*n*((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))/
-                    //       (ln(10)*((x1 - xa)^2 + (y1 - ya)^2))
-
-                    // and we know that: (f(x)/g(x))' = (f'(x)*g(x) - f(x)*g'(x))/g(x)^2
-                    // and also that (f(x)*g(x))' = f'(x)*g(x) + f(x)*g'(x)
-
-                    // Hence
-                    // diff((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))/diff(x1) =
-                    //   diff(x1*xi -xa*xi -x1^2 + xa*x1)/diff(x1) =
-                    //   diff(-x1^2 + (xi + xa)*x1 - xa*xi)/diff(x1) =
-                    //   -2*x1 + xi + xa
-
-                    // diff(Pr(pi))/diff(x1) = -10*n/ln(10)*((-2*x1 + xi + xa)*((x1 - xa)^2 + (y1 - ya)^2) - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))*2*(x1 - xa))/((x1 - xa)^2 + (y1 - ya)^2)^2
-                    // diff(Pr(pi))/diff(x1) = -10*n/ln(10)*((-2*x1 + xi + xa)*d1a^2 - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))*2*(x1 - xa))/d1a^4
-                    final var tmpX = 2.0 * crossDiff * diffX1a;
-                    final var derivativeX1 = -10.0 * pathLossExponent / ln10 * ((-2.0 * x1 + xi + xa) * d1a2
-                            - tmpX) / d1a4;
-
-                    // derivative of rssi respect to y1
-
-                    // diff((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))/diff(y1) =
-                    //   diff(y1*yi -ya*yi -y1^2 + ya*y1)/diff(y1) =
-                    //   diff(-y1^2 + (yi + ya)*y1 - ya*yi)/diff(y1) =
-                    //   -2*y1 + yi + ya
-
-                    // diff(Pr(pi))/diff(y1) = -10*n/ln(10)*((-2*y1 + yi + ya)*((x1 - xa)^2 + (y1 - ya)^2) - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))*2*(y1 - ya))/((x1 - xa)^2 + (y1 - ya)^2)^2
-                    // diff(Pr(pi))/diff(y1) = -10*n/ln(10)*((-2*y1 + yi + ya)*d1a^2 - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))*2*(y1 - ya))/d1a^4
-                    final var tmpY = 2.0 * crossDiff * diffY1a;
-                    final var derivativeY1 = -10.0 * pathLossExponent / ln10 * ((-2.0 * y1 + yi + ya) * d1a2
-                            - tmpY) / d1a4;
-
-
-                    // derivative of rssi respect to xa
-
-                    // diff((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))/diff(xa) =
-                    //   diff(x1*xi -xa*xi -x1^2 + xa*x1)/diff(xa) =
-                    //   x1 - xi
-
-                    // diff(Pr(pi))/diff(xa) = -10*n/ln(10)*((x1 - xi)*((x1 - xa)^2 + (y1 - ya)^2) - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))*-2*(x1 - xa))/((x1 - xa)^2 + (y1 - ya)^2)^2
-                    // diff(Pr(pi))/diff(xa) = -10*n/ln(10)*(-(xi - x1)*d1a^2 + ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))*2*(x1 - xa))/d1a^4
-                    final var derivativeXa = -10.0 * pathLossExponent / ln10 * (-diffXi1 * d1a2 + tmpX) / d1a4;
-
-                    // derivative of rssi respect to ya
-
-                    // diff((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))/diff(ya) =
-                    //   diff(y1*yi -y1^2 -ya*yi + ya*y1)/diff(ya) =
-                    //   y1 - yi
-
-                    // diff(Pr(pi))/diff(ya) = -10*n/ln(10)*((y1 - yi)*((x1 - xa)^2 + (y1 - ya)^2) - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))*-2*(y1 - ya))/((x1 - xa)^2 + (y1 - ya)^2)^2
-                    // diff(Pr(pi))/diff(ya) = -10*n/ln(10)*(-(yi - y1)*d1a^2 + ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))*2*(y1 - ya))/d1a^4
-                    final var derivativeYa = -10.0 * pathLossExponent / ln10 * (-diffYi1 * d1a2 + tmpY) / d1a4;
-
-                    // derivative of rssi respect to xi
-
-                    // Pr(pi) = Pr(p1) -10*n*((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))/
-                    //       (ln(10)*((x1 - xa)^2 + (y1 - ya)^2))
-
-                    // diff((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))/diff(xi) =
-                    //   diff(x1*xi -xa*xi -x1^2 + xa*x1)/diff(xi) =
-                    //   x1 - xa
-
-                    // diff(Pr(pi))/diff(xi) = -10*n/ln(10)*((x1 - xa)*((x1 - xa)^2 + (y1 - ya)^2) - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))*0)/(x1 - xa)^2 + (y1 - ya)^2)^2
-                    // diff(Pr(pi))/diff(xi) = -10*n/ln(10)*((x1 - xa)*d1a^2)/d1a^4
-                    // diff(Pr(pi))/diff(xi) = -10*n*(x1 - xa)/(ln(10)*d1a^2)
-                    final var derivativeXi = -10.0 * pathLossExponent * diffX1a / (ln10 * d1a2);
-
-                    // derivative of rssi respect to yi
-
-                    // Pr(pi) = Pr(p1) -10*n*((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))/
-                    //       (ln(10)*((x1 - xa)^2 + (y1 - ya)^2))
-
-                    // diff((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))/diff(yi) =
-                    //   diff(y1*yi -ya*yi -y1^2 + ya*y1)/diff(yi) =
-                    //   y1 - ya
-
-                    // diff(Pr(pi))/diff(yi) = -10*n/ln(10)*((y1 - ya)*((x1 - xa)^2 + (y1 - ya)^2) - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))*0)/((x1 - xa)^2 + (y1 - ya)^2)^2
-                    // diff(Pr(pi))/diff(yi) = -10*n/ln(10)*((y1 - ya)*d1a^2)/d1a^4
-                    // diff(Pr(pi))/diff(yi) = -10*n*(y1 - ya)/(ln(10)*d1a^2)
-                    final var derivativeYi = -10.0 * pathLossExponent * diffY1a / (ln10 * d1a2);
-
-                    // set derivatives fingerprintRssi, pathLossExponent, x1, y1, xa, ya, xi, yi
-                    jacobian.setElementAtIndex(0, derivativeFingerprintRssi);
-                    jacobian.setElementAtIndex(1, derivativePathLossExponent);
-                    jacobian.setElementAtIndex(2, derivativeX1);
-                    jacobian.setElementAtIndex(3, derivativeY1);
-                    jacobian.setElementAtIndex(4, derivativeXa);
-                    jacobian.setElementAtIndex(5, derivativeYa);
-                    jacobian.setElementAtIndex(6, derivativeXi);
-                    jacobian.setElementAtIndex(7, derivativeYi);
-                }
-
-                @Override
-                public int getNumberOfVariables() {
-                    return 1;
-                }
-            }, mean, covariance);
-        } catch (final AlgebraException | StatisticsException e) {
-            throw new IndoorException(e);
-        }
+        return propagateRssiVariance2D(Utils::evaluateFirstOrderRssi2D, fingerprintRssi, pathLossExponent,
+                fingerprintPosition, radioSourcePosition, estimatedPosition, fingerprintRssiVariance,
+                pathLossExponentVariance, fingerprintPositionCovariance, radioSourcePositionCovariance,
+                estimatedPositionCovariance);
     }
 
     /**
@@ -490,10 +298,6 @@ public class Utils {
             final Matrix radioSourcePositionCovariance, final Matrix estimatedPositionCovariance)
             throws IndoorException {
 
-        if (fingerprintPosition == null || radioSourcePosition == null || estimatedPosition == null) {
-            return null;
-        }
-
         // 1st order Taylor expression of received power in 3D:
         // Pr(pi) = Pr(p1)
         //   - 10*n*(x1 - xa)/(ln(10)*d1a^2)*(xi - x1)
@@ -501,237 +305,10 @@ public class Utils {
         //   - 10*n*(z1 - za)/(ln(10)*d1a^2)*(zi - z1)
         // where d1a^2 = (x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2
 
-        final var x1 = fingerprintPosition.getInhomX();
-        final var y1 = fingerprintPosition.getInhomY();
-        final var z1 = fingerprintPosition.getInhomZ();
-
-        final var xa = radioSourcePosition.getInhomX();
-        final var ya = radioSourcePosition.getInhomY();
-        final var za = radioSourcePosition.getInhomZ();
-
-        final var xi = estimatedPosition.getInhomX();
-        final var yi = estimatedPosition.getInhomY();
-        final var zi = estimatedPosition.getInhomZ();
-
-        final var mean = new double[]{
-                fingerprintRssi, pathLossExponent, x1, y1, z1, xa, ya, za, xi, yi, zi
-        };
-        final var covariance = Matrix.diagonal(new double[]{
-                fingerprintRssiVariance != null ? fingerprintRssiVariance : 0.0,
-                pathLossExponentVariance != null ? pathLossExponentVariance : 0.0,
-                0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0
-        });
-
-        if (fingerprintPositionCovariance != null &&
-                fingerprintPositionCovariance.getRows() == Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH &&
-                fingerprintPositionCovariance.getColumns() == Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH) {
-
-            covariance.setSubmatrix(2, 2, 4, 4,
-                    fingerprintPositionCovariance);
-        }
-
-        if (radioSourcePositionCovariance != null
-                && radioSourcePositionCovariance.getRows() == Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH
-                && radioSourcePositionCovariance.getColumns() == Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH) {
-            covariance.setSubmatrix(5, 5, 7, 7,
-                    radioSourcePositionCovariance);
-        }
-
-        if (estimatedPositionCovariance != null
-                && estimatedPositionCovariance.getRows() == Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH
-                && estimatedPositionCovariance.getColumns() == Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH) {
-            covariance.setSubmatrix(8, 8, 10, 10,
-                    estimatedPositionCovariance);
-        }
-
-        try {
-            return MultivariateNormalDist.propagate(new MultivariateNormalDist.JacobianEvaluator() {
-                @Override
-                public void evaluate(final double[] x, final double[] y, final Matrix jacobian) {
-
-                    // Pr(pi) = Pr(p1)
-                    //   - 10*n*(x1 - xa)/(ln(10)*d1a^2)*(xi - x1)
-                    //   - 10*n*(y1 - ya)/(ln(10)*d1a^2)*(yi - y1)
-                    //   - 10*n*(z1 - za)/(ln(10)*d1a^2)*(zi - z1)
-                    // where d1a^2 = (x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2
-
-                    // Hence:
-                    // Pr(pi) = Pr(p1) -10*n*((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))/
-                    //       (ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))
-
-                    final var diffX1a = x1 - xa;
-                    final var diffY1a = y1 - ya;
-                    final var diffZ1a = z1 - za;
-
-                    final var diffXi1 = xi - x1;
-                    final var diffYi1 = yi - y1;
-                    final var diffZi1 = zi - z1;
-
-                    final var diffX1a2 = diffX1a * diffX1a;
-                    final var diffY1a2 = diffY1a * diffY1a;
-                    final var diffZ1a2 = diffZ1a * diffZ1a;
-
-                    final var d1a2 = diffX1a2 + diffY1a2 + diffZ1a2;
-                    final var d1a4 = d1a2 * d1a2;
-
-                    final var ln10 = Math.log(10.0);
-                    final var crossDiff = diffX1a * diffXi1 + diffY1a * diffYi1 + diffZ1a * diffZi1;
-
-                    y[0] = fingerprintRssi - 10.0 * pathLossExponent * crossDiff / (ln10 * d1a2);
-
-                    // compute gradient (is a jacobian having 1 row and 11 columns)
-
-
-                    // derivative of rssi respect to fingerprint rssi
-                    final var derivativeFingerprintRssi = 1.0;
-
-                    // derivative of rssi respect to path-loss exponent
-
-                    // diff(Pr(pi))/diff(n) = -10*(x1 - xa)/(ln(10)*d1a^2)*(xi - x1)
-                    //   -10*(y1 - ya)/(ln(10)*d1a^2)*(yi - y1)
-                    final var derivativePathLossExponent = -10.0 * crossDiff / (ln10 * d1a2);
-
-                    // derivative of rssi respect to x1
-
-                    // We have
-                    // Pr(pi) = Pr(p1) -10*n*((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))/
-                    //       (ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))
-
-                    // and we know that: (f(x)/g(x))' = (f'(x)*g(x) - f(x)*g'(x))/g(x)^2
-                    // and also that (f(x)*g(x))' = f'(x)*g(x) + f(x)*g'(x)
-
-                    // Hence
-                    // diff((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))/diff(x1) =
-                    //   diff(x1*xi -xa*xi -x1^2 + xa*x1)/diff(x1) =
-                    //   diff(-x1^2 + (xi + xa)*x1 - xa*xi)/diff(x1) =
-                    //   -2*x1 + xi + xa
-
-                    // diff(Pr(pi))/diff(x1) = -10*n/ln(10)*((-2*x1 + xi + xa)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2) - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))*2*(x1 - xa))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
-                    // diff(Pr(pi))/diff(x1) = -10*n/ln(10)*((-2*x1 + xi + xa)*d1a^2 - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))*2*(x1 - xa))/d1a^4
-                    final var tmpX = 2.0 * crossDiff * diffX1a;
-                    final var derivativeX1 = -10.0 * pathLossExponent / ln10 * ((-2.0 * x1 + xi + xa) * d1a2
-                            - tmpX) / d1a4;
-
-                    // derivative of rssi respect to y1
-
-                    // diff((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))/diff(y1) =
-                    //   diff(y1*yi -ya*yi -y1^2 + ya*y1)/diff(y1) =
-                    //   diff(-y1^2 + (yi + ya)*y1 - ya*yi)/diff(y1) =
-                    //   -2*y1 + yi + ya
-
-                    // diff(Pr(pi))/diff(y1) = -10*n/ln(10)*((-2*y1 + yi + ya)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2) - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))*2*(y1 - ya))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
-                    // diff(Pr(pi))/diff(y1) = -10*n/ln(10)*((-2*y1 + yi + ya)*d1a^2 - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))*2*(y1 - ya))/d1a^4
-                    final var tmpY = 2.0 * crossDiff * diffY1a;
-                    final var derivativeY1 = -10.0 * pathLossExponent / ln10 * ((-2.0 * y1 + yi + ya) * d1a2
-                            - tmpY) / d1a4;
-
-                    // derivative of rssi respect to z1
-
-                    // diff((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))/diff(z1) =
-                    //   diff(z1*zi -za*zi -z1^2 + za*z1)/diff(z1) =
-                    //   diff(-z1^2 + (zi + za)*z1 - za*zi)/diff(z1) =
-                    //   -2*z1 + zi + za
-
-                    // diff(Pr(pi))/diff(z1) = -10*n/ln(10)*((-2*z1 + zi + za)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2) - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))*2*(z1 - za))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
-                    // diff(Pr(pi))/diff(z1) = -10*n/ln(10)*((-2*z1 + zi + za)*d1a^2 - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))*2*(z1 - za))/d1a^4
-                    final var tmpZ = 2.0 * crossDiff * diffZ1a;
-                    final var derivativeZ1 = -10.0 * pathLossExponent / ln10 * ((-2.0 * z1 + z1 + za) * d1a2
-                            - tmpZ) / d1a4;
-
-                    // derivative of rssi respect to xa
-
-                    // diff((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))/diff(xa) =
-                    //   diff(x1*xi -xa*xi -x1^2 + xa*x1)/diff(xa) =
-                    //   x1 - xi
-
-                    // diff(Pr(pi))/diff(xa) = -10*n/ln(10)*((x1 - xi)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2) - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))*-2*(x1 - xa))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
-                    // diff(Pr(pi))/diff(xa) = -10*n/ln(10)*(-(xi - x1)*d1a^2 + ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))*2*(x1 - xa))/d1a^4
-                    final var derivativeXa = -10.0 * pathLossExponent / ln10 * (-diffXi1 * d1a2 + tmpX) / d1a4;
-
-                    // derivative of rssi respect to ya
-
-                    // diff((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))/diff(ya) =
-                    //   diff(y1*yi -y1^2 -ya*yi + ya*y1)/diff(ya) =
-                    //   y1 - yi
-
-                    // diff(Pr(pi))/diff(ya) = -10*n/ln(10)*((y1 - yi)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2) - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))*-2*(y1 - ya))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
-                    // diff(Pr(pi))/diff(ya) = -10*n/ln(10)*(-(yi - y1)*d1a^2 + ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))*2*(y1 - ya))/d1a^4
-                    final var derivativeYa = -10.0 * pathLossExponent / ln10 * (-diffYi1 * d1a2 + tmpY) / d1a4;
-
-                    // derivative of rssi respect to za
-
-                    // diff((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))/diff(za) =
-                    //   diff(z1*zi -z1^2 -za*zi + za*z1)/diff(za) =
-                    //   z1 - zi
-
-                    // diff(Pr(pi))/diff(za) = -10*n/ln(10)*((z1 - zi)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2) - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))*-2*(z1 - za))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
-                    // diff(Pr(pi))/diff(za) = -10*n/ln(10)*(-(zi - z1)*d1a^2 + ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))*2*(z1 - za))/d1a^4
-                    final var derivativeZa = -10.0 * pathLossExponent / ln10 * (-diffZi1 * d1a2 + tmpZ) / d1a4;
-
-                    // derivative of rssi respect to xi
-
-                    // Pr(pi) = Pr(p1) -10*n*((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))/
-                    //       (ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))
-
-                    // diff((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))/diff(xi) =
-                    //   diff(x1*xi -xa*xi -x1^2 + xa*x1)/diff(xi) =
-                    //   x1 - xa
-
-                    // diff(Pr(pi))/diff(xi) = -10*n/ln(10)*((x1 - xa)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2) - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))*0)/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
-                    // diff(Pr(pi))/diff(xi) = -10*n/ln(10)*((x1 - xa)*d1a^2)/d1a^4
-                    // diff(Pr(pi))/diff(xi) = -10*n*(x1 - xa)/(ln(10)*d1a^2)
-                    final var derivativeXi = -10.0 * pathLossExponent * diffX1a / (ln10 * d1a2);
-
-                    // derivative of rssi respect to yi
-
-                    // Pr(pi) = Pr(p1) -10*n*((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))/
-                    //       (ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))
-
-                    // diff((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))/diff(yi) =
-                    //   diff(y1*yi -ya*yi -y1^2 + ya*y1)/diff(yi) =
-                    //   y1 - ya
-
-                    // diff(Pr(pi))/diff(yi) = -10*n/ln(10)*((y1 - ya)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2) - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))*0)/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
-                    // diff(Pr(pi))/diff(yi) = -10*n/ln(10)*((y1 - ya)*d1a^2)/d1a^4
-                    // diff(Pr(pi))/diff(yi) = -10*n*(y1 - ya)/(ln(10)*d1a^2)
-                    final var derivativeYi = -10.0 * pathLossExponent * diffY1a / (ln10 * d1a2);
-
-                    // derivative of rssi respect to zi
-
-                    // Pr(pi) = Pr(p1) -10*n*((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))/
-                    //       (ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))
-
-                    // diff((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))/diff(zi) =
-                    //   diff(z1*zi -za*zi -z1^2 + za*z1)/diff(zi) =
-                    //   z1 - za
-
-                    // diff(Pr(pi))/diff(zi) = -10*n/ln(10)*((z1 - za)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2) - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))*0)/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
-                    // diff(Pr(pi))/diff(zi) = -10*n/ln(10)*((z1 - za)*d1a^2)/d1a^4
-                    // diff(Pr(pi))/diff(zi) = -10*n*(z1 - za)/(ln(10*d1a^2)
-                    final var derivativeZi = -10.0 * pathLossExponent * diffZ1a / (ln10 * d1a2);
-
-                    // set derivatives fingerprintRssi, pathLossExponent, x1, y1, z1, xa, ya, za, xi, yi, zi
-                    jacobian.setElementAtIndex(0, derivativeFingerprintRssi);
-                    jacobian.setElementAtIndex(1, derivativePathLossExponent);
-                    jacobian.setElementAtIndex(2, derivativeX1);
-                    jacobian.setElementAtIndex(3, derivativeY1);
-                    jacobian.setElementAtIndex(4, derivativeZ1);
-                    jacobian.setElementAtIndex(5, derivativeXa);
-                    jacobian.setElementAtIndex(6, derivativeYa);
-                    jacobian.setElementAtIndex(7, derivativeZa);
-                    jacobian.setElementAtIndex(8, derivativeXi);
-                    jacobian.setElementAtIndex(9, derivativeYi);
-                    jacobian.setElementAtIndex(10, derivativeZi);
-                }
-
-                @Override
-                public int getNumberOfVariables() {
-                    return 1;
-                }
-            }, mean, covariance);
-        } catch (final AlgebraException | StatisticsException e) {
-            throw new IndoorException(e);
-        }
+        return propagateRssiVariance3D(Utils::evaluateFirstOrderRssi3D, fingerprintRssi, pathLossExponent,
+                fingerprintPosition, radioSourcePosition, estimatedPosition, fingerprintRssiVariance,
+                pathLossExponentVariance, fingerprintPositionCovariance, radioSourcePositionCovariance,
+                estimatedPositionCovariance);
     }
 
     /**
@@ -764,10 +341,6 @@ public class Utils {
             final Matrix radioSourcePositionCovariance, final Matrix estimatedPositionCovariance)
             throws IndoorException {
 
-        if (fingerprintPosition == null || radioSourcePosition == null || estimatedPosition == null) {
-            return null;
-        }
-
         // 2nd order Taylor expression of received power in 2D:
         // Pr(pi) = Pr(p1)
         //   - 10*n*(x1 - xa)/(ln(10)*d1a^2)*(xi - x1)
@@ -777,348 +350,10 @@ public class Utils {
         //   + 20*n*(x1 - xa)*(y1 - ya)/(ln(10)*d1a^4))*(xi - x1)*(yi - y1)
         // where d1a^2 = (x1 - xa)^2 + (y1 - ya)^2
 
-        final var x1 = fingerprintPosition.getInhomX();
-        final var y1 = fingerprintPosition.getInhomY();
-
-        final var xa = radioSourcePosition.getInhomX();
-        final var ya = radioSourcePosition.getInhomY();
-
-        final var xi = estimatedPosition.getInhomX();
-        final var yi = estimatedPosition.getInhomY();
-
-        final var mean = new double[]{
-                fingerprintRssi, pathLossExponent, x1, y1, xa, ya, xi, yi
-        };
-        final var covariance = Matrix.diagonal(new double[]{
-                fingerprintRssiVariance != null ? fingerprintRssiVariance : 0.0,
-                pathLossExponentVariance != null ? pathLossExponentVariance : 0.0,
-                0.0, 0.0, 0.0, 0.0, 0.0, 0.0
-        });
-
-        if (fingerprintPositionCovariance != null
-                && fingerprintPositionCovariance.getRows() == Point2D.POINT2D_INHOMOGENEOUS_COORDINATES_LENGTH
-                && fingerprintPositionCovariance.getColumns() == Point2D.POINT2D_INHOMOGENEOUS_COORDINATES_LENGTH) {
-
-            covariance.setSubmatrix(2, 2, 3, 3,
-                    fingerprintPositionCovariance);
-        }
-
-        if (radioSourcePositionCovariance != null
-                && radioSourcePositionCovariance.getRows() == Point2D.POINT2D_INHOMOGENEOUS_COORDINATES_LENGTH
-                && radioSourcePositionCovariance.getColumns() == Point2D.POINT2D_INHOMOGENEOUS_COORDINATES_LENGTH) {
-            covariance.setSubmatrix(4, 4, 5, 5,
-                    radioSourcePositionCovariance);
-        }
-
-        if (estimatedPositionCovariance != null
-                && estimatedPositionCovariance.getRows() == Point2D.POINT2D_INHOMOGENEOUS_COORDINATES_LENGTH
-                && estimatedPositionCovariance.getColumns() == Point2D.POINT2D_INHOMOGENEOUS_COORDINATES_LENGTH) {
-            covariance.setSubmatrix(6, 6, 7, 7,
-                    estimatedPositionCovariance);
-        }
-
-        try {
-            return MultivariateNormalDist.propagate(new MultivariateNormalDist.JacobianEvaluator() {
-                @Override
-                public void evaluate(final double[] x, final double[] y, final Matrix jacobian) {
-
-                    // Pr(pi) = Pr(p1)
-                    //   - 10*n*(x1 - xa)/(ln(10)*d1a^2)*(xi - x1)
-                    //   - 10*n*(y1 - ya)/(ln(10)*d1a^2)*(yi - y1)
-                    //   - 5*n*((y1 - ya)^2 - (x1 - xa)^2)/(ln(10)*d1a^4)*(xi - x1)^2
-                    //   - 5*n*((x1 - xa)^2 - (y1 - ya)^2)/(ln(10)*d1a^4)*(yi - y1)^2
-                    //   + 20*n*(x1 - xa)*(y1 - ya)/(ln(10)*d1a^4))*(xi - x1)*(yi - y1)
-                    // where d1a^2 = (x1 - xa)^2 + (y1 - ya)^2
-
-                    // Hence:
-                    // Pr(pi) = Pr(p1)
-                    //   - 10*n*(x1 - xa)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2))*(xi - x1)
-                    //   - 10*n*(y1 - ya)/(ln(10)*(x1 - xa)^2 + (y1 - ya)^2)*(yi - y1)
-                    //   - 5*n*((y1 - ya)^2 - (x1 - xa)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2)^2))*(xi - x1)^2
-                    //   - 5*n*((x1 - xa)^2 - (y1 - ya)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2)^2))*(yi - y1)^2
-                    //   + 20*n*(x1 - xa)*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2)^2))*(xi - x1)*(yi - y1)
-
-                    final var diffX1a = x1 - xa;
-                    final var diffY1a = y1 - ya;
-
-                    final var diffXi1 = xi - x1;
-                    final var diffYi1 = yi - y1;
-
-                    final var diffX1a2 = diffX1a * diffX1a;
-                    final var diffY1a2 = diffY1a * diffY1a;
-
-                    final var diffXi12 = diffXi1 * diffXi1;
-                    final var diffYi12 = diffYi1 * diffYi1;
-
-                    final var d1a2 = diffX1a2 + diffY1a2;
-                    final var d1a4 = d1a2 * d1a2;
-                    final var d1a8 = d1a4 * d1a4;
-
-                    final var ln10 = Math.log(10.0);
-
-                    y[0] = fingerprintRssi - 10.0 * pathLossExponent * diffX1a / (ln10 * d1a2) * diffXi1
-                            - 10.0 * pathLossExponent * diffY1a / (ln10 * d1a2) * diffYi1
-                            - 5.0 * pathLossExponent * (-diffX1a2 + diffY1a2) / (ln10 * d1a4) * diffXi12
-                            - 5.0 * pathLossExponent * (diffX1a2 - diffY1a2) / (ln10 * d1a4) * diffYi12
-                            + 20.0 * pathLossExponent * diffX1a * diffY1a / (ln10 * d1a4) * diffXi1 * diffYi1;
-
-                    // compute gradient (is a jacobian having 1 row and 8 columns)
-
-
-                    // derivative of rssi respect to fingerprint rssi
-                    final var derivativeFingerprintRssi = 1.0;
-
-                    // derivative of rssi respect to path-loss exponent
-
-                    // diff(Pr(pi))/diff(n) = -10*(x1 - xa)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2))*(xi - x1)
-                    //   -10*(y1 - ya)/(ln(10)*(x1 - xa)^2 + (y1 - ya)^2)*(yi - y1)
-                    //   -5*((y1 - ya)^2 - (x1 - xa)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2)^2))*(xi - x1)^2
-                    //   -5*((x1 - xa)^2 - (y1 - ya)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2)^2))*(yi - y1)^2
-                    //   +20*(x1 - xa)*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2)^2))*(xi - x1)*(yi - y1)
-                    final var derivativePathLossExponent = -10.0 * diffX1a / (ln10 * d1a2) * diffXi1
-                            - 10.0 * diffY1a / (ln10 * d1a2) * diffYi1
-                            - 5.0 * (-diffX1a2 + diffY1a2) / (ln10 * d1a4) * diffXi12
-                            - 5.0 * (diffX1a2 - diffY1a2) / (ln10 * d1a4) * diffYi12
-                            + 20.0 * diffX1a * diffY1a / (ln10 * d1a4) * diffXi1 * diffYi1;
-
-                    // derivative of rssi respect to x1
-
-                    // We have
-                    // Pr(pi) = Pr(p1)
-                    //   - 10*n*(x1 - xa)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2))*(xi - x1)
-                    //   - 10*n*(y1 - ya)/(ln(10)*(x1 - xa)^2 + (y1 - ya)^2)*(yi - y1)
-                    //   - 5*n*((y1 - ya)^2 - (x1 - xa)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2)^2))*(xi - x1)^2
-                    //   - 5*n*((x1 - xa)^2 - (y1 - ya)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2)^2))*(yi - y1)^2
-                    //   + 20*n*(x1 - xa)*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2)^2))*(xi - x1)*(yi - y1)
-
-                    // Pr(pi) = Pr(p1)
-                    //   - 10*n*((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2))
-                    //   + 5*n*((x1 - xa)^2 - (y1 - ya)^2)*((xi - x1)^2 - (yi - y1)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2)^2)
-                    //   + 20*n*(x1 - xa)*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2)^2))*(xi - x1)*(yi - y1)
-
-                    // and we know that: (f(x)/g(x))' = (f'(x)*g(x) - f(x)*g'(x))/g(x)^2
-                    // and also that (f(x)*g(x))' = f'(x)*g(x) + f(x)*g'(x)
-
-                    // Hence
-                    // diff((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))/diff(x1) =
-                    //   diff(x1*xi -xa*xi -x1^2 + xa*x1)/diff(x1) =
-                    //   diff(-x1^2 + (xi + xa)*x1 - xa*xi)/diff(x1) =
-                    //   -2*x1 + xi + xa
-
-                    // diff(((x1 - xa)^2 - (y1 - ya)^2)*((xi - x1)^2 - (yi - y1)^2))/diff(x1) =
-                    //   2*(x1 - xa)*((xi - x1)^2 - (yi - y1)^2) - 2*(xi - x1)*((x1 - xa)^2 - (y1 - ya)^2)
-
-                    // diff((x1 - xa)*(y1 - ya))/diff(x1) =
-                    //   y1 - ya
-
-                    // diff((xi - x1)*(yi - y1))/diff(x1) =
-                    //  -(yi - y1)
-
-                    // diff((x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1))/diff(x1) =
-                    //   (y1 - ya)*(xi - x1)*(yi - y1) - (x1 - xa)*(y1 - ya)*(yi - y1) =
-                    //   ((y1 - ya)*(xi - x1) - (x1 - xa)*(y1 - ya))*(yi - y1)
-
-                    // diff(Pr(pi))/diff(x1) = -10*n/ln(10)*((-2*x1 + xi + xa)*((x1 - xa)^2 + (y1 - ya)^2) - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))*2*(x1 - xa))/((x1 - xa)^2 + (y1 - ya)^2)^2
-                    //   + 5*n/ln(10)*(2*((x1 - xa)*((xi - x1)^2 - (yi - y1)^2) - (xi - x1)*((x1 - xa)^2 - (y1 - ya)^2))*((x1 - xa)^2 + (y1 - ya)^2)^2 - ((x1 - xa)^2 - (y1 - ya)^2)*((xi - x1)^2 - (yi - y1)^2))*2*((x1 - xa)^2 + (y1 - ya)^2)*2*(x1 - xa))/((x1 - xa)^2 + (y1 - ya)^2)^4
-                    //   + 20*n/ln(10)*(((y1 - ya)*(xi - x1) - (x1 - xa)*(y1 - ya))*(yi - y1)*((x1 - xa)^2 + (y1 - ya)^2)^2 - (x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1)*2*((x1 - xa)^2 + (y1 - ya)^2)*2*(x1 - xa))/((x1 - xa)^2 + (y1 - ya)^2)^4
-
-                    // diff(Pr(pi))/diff(x1) = -10*n/ln(10)*((-2*x1 + xi + xa)*d1a^2 - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))*2*(x1 - xa))/d1a^4
-                    //   + 5*n/ln(10)*(2*((x1 - xa)*((xi - x1)^2 - (yi - y1)^2) - (xi - x1)*((x1 - xa)^2 - (y1 - ya)^2))*d1a^4 - ((x1 - xa)^2 - (y1 - ya)^2)*((xi - x1)^2 - (yi - y1)^2))*4*d1a^2*(x1 - xa))/d1a^8
-                    //   + 20*n/ln(10)*(((y1 - ya)*(xi - x1) - (x1 - xa)*(y1 - ya))*(yi - y1)*d1a^4 - (x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1)*4*d1a^2*(x1 - xa))/d1a^8
-                    final var crossDiff = diffX1a * diffXi1 + diffY1a * diffYi1;
-                    final var tmpX = crossDiff * 2.0 * diffX1a;
-                    final var tmpX2 = (diffX1a2 - diffY1a2) * (diffXi12 - diffYi12) * 4.0 * d1a2 * diffX1a;
-                    final var tmpX3 = diffX1a * diffY1a * diffXi1 * diffYi1 * 4.0 * d1a2 * diffX1a;
-                    final var derivativeX1 = -10.0 * pathLossExponent / ln10 * ((-2.0 * x1 + xi + xa) * d1a2 - tmpX) / d1a4
-                            + 5.0 * pathLossExponent / ln10 * (2.0 * (diffX1a * (diffXi12 - diffYi12) - diffXi1 * (diffX1a2 - diffY1a2)) * d1a4 - tmpX2) / d1a8
-                            + 20.0 * pathLossExponent / ln10 * ((diffY1a * diffXi1 - diffX1a * diffY1a) * diffYi1 * d1a4 - tmpX3) / d1a8;
-
-                    // derivative of rssi respect to y1
-
-                    // We have
-                    // Pr(pi) = Pr(p1)
-                    //   - 10*n*(x1 - xa)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2))*(xi - x1)
-                    //   - 10*n*(y1 - ya)/(ln(10)*(x1 - xa)^2 + (y1 - ya)^2)*(yi - y1)
-                    //   - 5*n*((y1 - ya)^2 - (x1 - xa)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2)^2))*(xi - x1)^2
-                    //   - 5*n*((x1 - xa)^2 - (y1 - ya)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2)^2))*(yi - y1)^2
-                    //   + 20*n*(x1 - xa)*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2)^2))*(xi - x1)*(yi - y1)
-
-                    // Pr(pi) = Pr(p1)
-                    //   - 10*n*((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2))
-                    //   + 5*n*((x1 - xa)^2 - (y1 - ya)^2)*((xi - x1)^2 - (yi - y1)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2)^2)
-                    //   + 20*n*(x1 - xa)*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2)^2))*(xi - x1)*(yi - y1)
-
-                    // and we know that: (f(x)/g(x))' = (f'(x)*g(x) - f(x)*g'(x))/g(x)^2
-                    // and also that (f(x)*g(x))' = f'(x)*g(x) + f(x)*g'(x)
-
-                    // Hence
-                    // diff((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))/diff(y1) =
-                    //   diff(y1*yi -ya*yi -y1^2 + ya*y1)/diff(y1) =
-                    //   diff(-y1^2 + (yi + ya)*y1 - ya*yi)/diff(y1) =
-                    //   -2*y1 + yi + ya
-
-                    // diff(((x1 - xa)^2 - (y1 - ya)^2)*((xi - x1)^2 - (yi - y1)^2))/diff(y1) =
-                    //   -2*(y1 - ya)*((xi - x1)^2 - (yi - y1)^2) + 2*(yi - y1)*((x1 - xa)^2 - (y1 - ya)^2)
-
-                    // diff((x1 - xa)*(y1 - ya))/diff(y1) =
-                    //   x1 - xa
-
-                    // diff((xi - x1)*(yi - y1))/diff(y1) =
-                    //  -(xi - x1)
-
-                    // diff((x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1))/diff(y1) =
-                    //   (x1 - xa)*(xi - x1)*(yi - y1) - (x1 - xa)*(y1 - ya)*(xi - x1) =
-                    //   ((x1 - xa)*(yi - y1) - (x1 - xa)*(y1 - ya))*(xi - x1)
-
-                    // diff(Pr(pi))/diff(y1) = -10*n/ln(10)*((-2*y1 + yi + ya)*((x1 - xa)^2 + (y1 - ya)^2) - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))*2*(y1 - ya))/((x1 - xa)^2 + (y1 - ya)^2)^2
-                    //   + 5*n/ln(10)*(2*(-(y1 - ya)*((xi - x1)^2 - (yi - y1)^2) + (yi - y1)*((x1 - xa)^2 - (y1 - ya)^2))*((x1 - xa)^2 + (y1 - ya)^2)^2 - ((x1 - xa)^2 - (y1 - ya)^2)*((xi - x1)^2 - (yi - y1)^2)*2*((x1 - xa)^2 + (y1 - ya)^2)*2*(y1 - ya))/((x1 - xa)^2 + (y1 - ya)^2)^4
-                    //   + 20*n/ln(10)*(((x1 - xa)*(yi - y1) - (x1 - xa)*(y1 - ya))*(xi - x1)*((x1 - xa)^2 + (y1 - ya)^2)^2 - (x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1)*2*((x1 - xa)^2 + (y1 - ya)^2)*2*(y1 - ya))/((x1 - xa)^2 + (y1 - ya)^2)^4
-
-                    // diff(Pr(pi))/diff(y1) = -10*n/ln(10)*((-2*y1 + yi + ya)*d1a^2 - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))*2*(y1 - ya))/d1a^4
-                    //   + 5*n/ln(10)*(2*(-(y1 - ya)*((xi - x1)^2 - (yi - y1)^2) + (yi - y1)*((x1 - xa)^2 - (y1 - ya)^2))*d1a^4 - ((x1 - xa)^2 - (y1 - ya)^2)*((xi - x1)^2 - (yi - y1)^2)*4*d1a^2*(y1 - ya))/d1a^8
-                    //   + 20*n/ln(10)*(((x1 - xa)*(yi - y1) - (x1 - xa)*(y1 - ya))*(xi - x1)*d1a^4 - (x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1)*4*d1a^2*(y1 - ya))/d1a^8
-                    final var tmpY = crossDiff * 2.0 * diffY1a;
-                    final var tmpY2 = (diffX1a2 - diffY1a2) * (diffXi12 - diffYi12) * 4.0 * d1a2 * diffY1a;
-                    final var tmpY3 = diffX1a * diffY1a * diffXi1 * diffYi1 * 4.0 * d1a2 * diffY1a;
-                    final var derivativeY1 = -10.0 * pathLossExponent / ln10 * ((-2.0 * y1 + yi + ya) * d1a2 - tmpY) / d1a4
-                            + 5.0 * pathLossExponent / ln10 * (2.0 * (-diffY1a * (diffXi12 - diffYi12) + diffYi1 * (diffX1a2 - diffY1a2)) * d1a4 - tmpY2) / d1a8
-                            + 20.0 * pathLossExponent / ln10 * ((diffX1a * diffYi1 - diffX1a * diffY1a) * diffXi1 * d1a4 - tmpY3) / d1a8;
-
-                    // derivative of rssi respect to xa
-
-                    // Pr(pi) = Pr(p1)
-                    //   - 10*n*((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2))
-                    //   + 5*n*((x1 - xa)^2 - (y1 - ya)^2)*((xi - x1)^2 - (yi - y1)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2)^2)
-                    //   + 20*n*(x1 - xa)*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2)^2))*(xi - x1)*(yi - y1)
-
-                    // diff((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))/diff(xa) =
-                    //   -(xi - x1)
-
-                    // diff(((x1 - xa)^2 - (y1 - ya)^2)*((xi - x1)^2 - (yi - y1)^2))/diff(xa) =
-                    //   -2*(x1 - xa)*((xi - x1)^2 - (yi - y1)^2)
-
-                    // diff((x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1))/diff(xa) =
-                    //   -(y1 - ya)*(xi - x1)*(yi - y1)
-
-                    // diff(Pr(pi))/diff(xa) = -10*n/ln(10)*(-(xi - x1)*((x1 - xa)^2 + (y1 - ya)^2) - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))*-2*(x1 - xa))/((x1 - xa)^2 + (y1 - ya)^2)^2
-                    //   + 5*n/ln(10)*(-2*(x1 - xa)*((xi - x1)^2 - (yi - y1)^2)*((x1 - xa)^2 + (y1 - ya)^2)^2 - ((x1 - xa)^2 - (y1 - ya)^2)*((xi - x1)^2 - (yi - y1)^2)*2*((x1 - xa)^2 + (y1 - ya)^2)*-2*(x1 - xa))/((x1 - xa)^2 + (y1 - ya)^2)^4
-                    //   + 20*n*(-(y1 - ya)*(xi - x1)*(yi - y1)*((x1 - xa)^2 + (y1 - ya)^2)^2 - (x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1)*2*((x1 - xa)^2 + (y1 - ya)^2)*-2*(x1 - xa))/((x1 - xa)^2 + (y1 - ya)^2)^4
-
-                    // diff(Pr(pi))/diff(xa) = -10*n/ln(10)*(-(xi - x1)*d1a^2 + ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))*2*(x1 - xa))/d1a^4
-                    //   + 5*n/ln(10)*(-2*(x1 - xa)*((xi - x1)^2 - (yi - y1)^2)*d1a^4 + ((x1 - xa)^2 - (y1 - ya)^2)*((xi - x1)^2 - (yi - y1)^2)*4*d1a^2*(x1 - xa))/d1a^8
-                    //   + 20*n/ln(10)*(-(y1 - ya)*(xi - x1)*(yi - y1)*d1a^4 + (x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1)*4*d1a^2*(x1 - xa))/d1a^8
-                    final var derivativeXa = -10.0 * pathLossExponent / ln10 * (-diffXi1 * d1a2 + tmpX) / d1a4
-                            + 5.0 * pathLossExponent / ln10 * (-2.0 * diffX1a * (diffXi12 - diffYi12) * d1a4 + tmpX2) / d1a8
-                            + 20.0 * pathLossExponent / ln10 * (-diffY1a * diffXi1 * diffYi1 * d1a4 + tmpX3) / d1a8;
-
-                    // derivative of rssi respect to ya
-
-                    // Pr(pi) = Pr(p1)
-                    //   - 10*n*((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2))
-                    //   + 5*n*((x1 - xa)^2 - (y1 - ya)^2)*((xi - x1)^2 - (yi - y1)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2)^2)
-                    //   + 20*n*(x1 - xa)*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2)^2))*(xi - x1)*(yi - y1)
-
-                    // diff((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))/diff(ya) =
-                    //   -(yi - y1)
-
-                    // diff(((x1 - xa)^2 - (y1 - ya)^2)*((xi - x1)^2 - (yi - y1)^2))/diff(ya) =
-                    //   2*(y1 - ya)*((xi - x1)^2 - (yi - y1)^2)
-
-                    // diff((x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1))/diff(ya) =
-                    //   -(x1 - xa)*(xi - x1)*(yi - y1)
-
-                    // diff(Pr(pi))/diff(ya) = -10*n/ln(10)*(-(yi - y1)*((x1 - xa)^2 + (y1 - ya)^2) - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))*-2*(y1 - ya))/((x1 - xa)^2 + (y1 - ya)^2)^2
-                    //   + 5*n/ln(10)*(2*(y1 - ya)*((xi - x1)^2 - (yi - y1)^2)*((x1 - xa)^2 + (y1 - ya)^2)^2 - ((x1 - xa)^2 - (y1 - ya)^2)*((xi - x1)^2 - (yi - y1)^2)*2*((x1 - xa)^2 + (y1 - ya)^2)*-2*(y1 - ya))/((x1 - xa)^2 + (y1 - ya)^2)^4
-                    //   + 20*n/ln(10)*(-(x1 - xa)*(xi - x1)*(yi - y1)*((x1 - xa)^2 + (y1 - ya)^2)^2 - (x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1)*2*((x1 - xa)^2 + (y1 - ya)^2)*-2(y1 - ya))/((x1 - xa)^2 + (y1 - ya)^2)^4
-
-                    // diff(Pr(pi))/diff(ya) = -10*n/ln(10)*(-(yi - y1)*d1a^2 + ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))*2*(y1 - ya))/d1a^4
-                    //   + 5*n/ln(10)*(2*(y1 - ya)*((xi - x1)^2 - (yi - y1)^2)*d1a^4 + ((x1 - xa)^2 - (y1 - ya)^2)*((xi - x1)^2 - (yi - y1)^2)*4*d1a^2*(y1 - ya))/d1a^8
-                    //   + 20*n/ln(10)*(-(x1 - xa)*(xi - x1)*(yi - y1)*d1a^4 + (x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1)*4*d1a^2*(y1 - ya))/d1a^8
-                    final var derivativeYa = -10.0 * pathLossExponent / ln10 * (-diffYi1 * d1a2 + tmpY) / d1a4
-                            + 5.0 * pathLossExponent / ln10 * (2.0 * diffY1a * (diffXi12 - diffYi12) * d1a4 + tmpY2) / d1a8
-                            + 20.0 * pathLossExponent / ln10 * (-diffX1a * diffXi1 * diffYi1 * d1a4 + tmpY3) / d1a8;
-
-                    // derivative of rssi respect to xi
-
-                    // Pr(pi) = Pr(p1)
-                    //   - 10*n*((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2))
-                    //   + 5*n*((x1 - xa)^2 - (y1 - ya)^2)*((xi - x1)^2 - (yi - y1)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2)^2)
-                    //   + 20*n*(x1 - xa)*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2)^2))*(xi - x1)*(yi - y1)
-
-                    // diff((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))/diff(xi) =
-                    //   x1 - xa
-
-                    // diff(((x1 - xa)^2 - (y1 - ya)^2)*((xi - x1)^2 - (yi - y1)^2))/diff(xi) =
-                    //   2*((x1 - xa)^2 - (y1 - ya)^2)*(xi - x1)
-
-                    // diff((x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1))/diff(xi) =
-                    //   (x1 - xa)*(y1 - ya)*(yi - y1)
-
-                    // diff(Pr(pi))/diff(xi) = -10*n/ln(10)*((x1 - xa)*((x1 - xa)^2 + (y1 - ya)^2) - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))*0)/((x1 - xa)^2 + (y1 - ya)^2)^2
-                    //   + 5*n/ln(10)*(2*((x1 - xa)^2 - (y1 - ya)^2)*(xi - x1)*((x1 - xa)^2 + (y1 - ya)^2)^2 - ((x1 - xa)^2 - (y1 - ya)^2)*((xi - x1)^2 - (yi - y1)^2)*0)/((x1 - xa)^2 + (y1 - ya)^2)^4
-                    //   + 20*n/ln(10)*((x1 - xa)*(y1 - ya)*(yi - y1)*((x1 - xa)^2 + (y1 - ya)^2)^2 - (x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1)*0)/((x1 - xa)^2 + (y1 - ya)^2)^4
-
-                    // diff(Pr(pi))/diff(xi) = -10*n/ln(10)*((x1 - xa)*d1a^2)/d1a^4
-                    //   + 5*n/ln(10)*(2*((x1 - xa)^2 - (y1 - ya)^2)*(xi - x1)*d1a^4)/d1a^8
-                    //   + 20*n/ln(10)*((x1 - xa)*(y1 - ya)*(yi - y1)*d1a^4)/d1a^8
-
-                    // diff(Pr(pi))/diff(xi) = -10*n/ln(10)*(x1 - xa)/d1a^2
-                    //   + 10*n/ln(10)*(((x1 - xa)^2 - (y1 - ya)^2)*(xi - x1))/d1a^4
-                    //   + 20*n/ln(10)*(x1 - xa)*(y1 - ya)*(yi - y1)/d1a^4
-                    final var derivativeXi = -10.0 * pathLossExponent / ln10 * diffX1a / d1a2
-                            + 10.0 * pathLossExponent / ln10 * ((diffX1a2 - diffY1a2) * diffXi1) / d1a4
-                            + 20.0 * pathLossExponent / ln10 * diffX1a * diffY1a * diffYi1 / d1a4;
-
-                    // derivative of rssi respect to yi
-
-                    // Pr(pi) = Pr(p1)
-                    //   - 10*n*((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2))
-                    //   + 5*n*((x1 - xa)^2 - (y1 - ya)^2)*((xi - x1)^2 - (yi - y1)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2)^2)
-                    //   + 20*n*(x1 - xa)*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2)^2))*(xi - x1)*(yi - y1)
-
-                    // diff((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))/diff(yi) =
-                    //   y1 - ya
-
-                    // diff(((x1 - xa)^2 - (y1 - ya)^2)*((xi - x1)^2 - (yi - y1)^2))/diff(yi) =
-                    //   2*((x1 - xa)^2 - (y1 - ya)^2)*(yi - y1)
-
-                    // diff((x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1))/diff(yi) =
-                    //   (x1 - xa)*(y1 - ya)*(xi - x1)
-
-                    // diff(Pr(pi))/diff(yi) = -10*n/ln(10)*((y1 - ya)*((x1 - xa)^2 + (y1 - ya)^2) - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))*0)/((x1 - xa)^2 + (y1 - ya)^2)^2
-                    //   + 5*n/ln(10)*(2*((x1 - xa)^2 - (y1 - ya)^2)*(yi - y1)*((x1 - xa)^2 + (y1 - ya)^2)^2 - ((x1 - xa)^2 - (y1 - ya)^2)*((xi - x1)^2 - (yi - y1)^2)*0)/((x1 - xa)^2 + (y1 - ya)^2)^4
-                    //   + 20*n/ln(10)*((x1 - xa)*(y1 - ya)*(xi - x1)*((x1 - xa)^2 + (y1 - ya)^2)^2 - (x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1)*0)/((x1 - xa)^2 + (y1 - ya)^2)^4
-
-                    // diff(Pr(pi))/diff(yi) = -10*n/ln(10)*((y1 - ya)*d1a^2)/d1a^4
-                    //   + 5*n/ln(10)*(2*((x1 - xa)^2 - (y1 - ya)^2)*(yi - y1)*d1a^4)/d1a^8
-                    //   + 20*n/ln(10)*((x1 - xa)*(y1 - ya)*(xi - x1)*d1a^4)/d1a^8
-
-                    // diff(Pr(pi))/diff(yi) = -10*n/ln(10)*(y1 - ya)/d1a^2
-                    //   + 10*n/ln(10)*(((x1 - xa)^2 - (y1 - ya)^2)*(yi - y1))/d1a^4
-                    //   + 20*n/ln(10)*(x1 - xa)*(y1 - ya)*(xi - x1)/d1a^4
-                    final var derivativeYi = -10.0 * pathLossExponent / ln10 * diffY1a / d1a2
-                            + 10.0 * pathLossExponent / ln10 * ((diffX1a2 - diffY1a2) * diffYi1) / d1a4
-                            + 20.0 * pathLossExponent / ln10 * diffX1a * diffY1a * diffXi1 / d1a4;
-
-                    // set derivatives fingerprintRssi, pathLossExponent, x1, y1, xa, ya, xi, yi
-                    jacobian.setElementAtIndex(0, derivativeFingerprintRssi);
-                    jacobian.setElementAtIndex(1, derivativePathLossExponent);
-                    jacobian.setElementAtIndex(2, derivativeX1);
-                    jacobian.setElementAtIndex(3, derivativeY1);
-                    jacobian.setElementAtIndex(4, derivativeXa);
-                    jacobian.setElementAtIndex(5, derivativeYa);
-                    jacobian.setElementAtIndex(6, derivativeXi);
-                    jacobian.setElementAtIndex(7, derivativeYi);
-                }
-
-                @Override
-                public int getNumberOfVariables() {
-                    return 1;
-                }
-            }, mean, covariance);
-        } catch (final AlgebraException | StatisticsException e) {
-            throw new IndoorException(e);
-        }
+        return propagateRssiVariance2D(Utils::evaluateSecondOrderRssi2D, fingerprintRssi, pathLossExponent,
+                fingerprintPosition, radioSourcePosition, estimatedPosition, fingerprintRssiVariance,
+                pathLossExponentVariance, fingerprintPositionCovariance, radioSourcePositionCovariance,
+                estimatedPositionCovariance);
     }
 
     /**
@@ -1151,10 +386,6 @@ public class Utils {
             final Matrix radioSourcePositionCovariance, final Matrix estimatedPositionCovariance)
             throws IndoorException {
 
-        if (fingerprintPosition == null || radioSourcePosition == null || estimatedPosition == null) {
-            return null;
-        }
-
         // 2nd order Taylor expression of received power in 3D:
         // Pr(pi) = Pr(p1)
         //  - 10*n*(x1 - xa)/(ln(10)*d1a^2)*(xi - x1)
@@ -1168,698 +399,10 @@ public class Utils {
         //  + 20*n*(x1 - xa)*(z1 - za)/(ln(10)*d1a^4)*(xi - x1)*(zi - z1)
         // where d1a^2 = (x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2
 
-        final var x1 = fingerprintPosition.getInhomX();
-        final var y1 = fingerprintPosition.getInhomY();
-        final var z1 = fingerprintPosition.getInhomZ();
-
-        final var xa = radioSourcePosition.getInhomX();
-        final var ya = radioSourcePosition.getInhomY();
-        final var za = radioSourcePosition.getInhomZ();
-
-        final var xi = estimatedPosition.getInhomX();
-        final var yi = estimatedPosition.getInhomY();
-        final var zi = estimatedPosition.getInhomZ();
-
-        final var mean = new double[]{
-                fingerprintRssi, pathLossExponent, x1, y1, z1, xa, ya, za, xi, yi, zi
-        };
-        final var covariance = Matrix.diagonal(new double[]{
-                fingerprintRssiVariance != null ? fingerprintRssiVariance : 0.0,
-                pathLossExponentVariance != null ? pathLossExponentVariance : 0.0,
-                0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0
-        });
-
-        if (fingerprintPositionCovariance != null
-                && fingerprintPositionCovariance.getRows() == Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH
-                && fingerprintPositionCovariance.getColumns() == Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH) {
-
-            covariance.setSubmatrix(2, 2, 4, 4,
-                    fingerprintPositionCovariance);
-        }
-
-        if (radioSourcePositionCovariance != null
-                && radioSourcePositionCovariance.getRows() == Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH
-                && radioSourcePositionCovariance.getColumns() == Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH) {
-            covariance.setSubmatrix(5, 5, 7, 7,
-                    radioSourcePositionCovariance);
-        }
-
-        if (estimatedPositionCovariance != null
-                && estimatedPositionCovariance.getRows() == Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH
-                && estimatedPositionCovariance.getColumns() == Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH) {
-            covariance.setSubmatrix(8, 8, 10, 10,
-                    estimatedPositionCovariance);
-        }
-
-        try {
-            return MultivariateNormalDist.propagate(new MultivariateNormalDist.JacobianEvaluator() {
-                @Override
-                public void evaluate(final double[] x, final double[] y, final Matrix jacobian) {
-
-                    // Pr(pi) = Pr(p1)
-                    //  - 10*n*(x1 - xa)/(ln(10)*d1a^2)*(xi - x1)
-                    //  - 10*n*(y1 - ya)/(ln(10)*d1a^2)*(yi - y1)
-                    //  - 10*n*(z1 - za)/(ln(10)*d1a^2)*(zi - z1)
-                    //  - 5*n*((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)/(ln(10)*d1a^4)*(xi - x1)^2
-                    //  - 5*n*((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)/(ln(10)*d1a^4)*(yi - y1)^2
-                    //  - 5*n*((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)/(ln(10)*d1a^4)*(zi - z1)^2
-                    //  + 20*n*(x1 - xa)*(y1 - ya)/(ln(10)*d1a^4)*(xi - x1)*(yi - y1)
-                    //  + 20*n*(y1 - ya)*(z1 - za)/(ln(10)*d1a^4)*(yi - y1)*(zi - z1)
-                    //  + 20*n*(x1 - xa)*(z1 - za)/(ln(10)*d1a^4)*(xi - x1)*(zi - z1)
-                    // where d1a^2 = (x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2
-
-                    // Hence:
-                    // Pr(pi) = Pr(p1)
-                    //   -10*n*(x1 - xa)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))*(xi - x1)
-                    //   -10*n*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))*(yi - y1)
-                    //   -10*n*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))*(zi - z1)
-                    //   -5*n*((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)^2
-                    //   -5*n*((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(yi - y1)^2
-                    //   -5*n*((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(zi - z1)^2
-                    //   +20*n*(x1 - xa)*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)*(yi - y1)
-                    //   +20*n*(y1 - ya)*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(yi - y1)*(zi - z1)
-                    //   +20*n*(x1 - xa)*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)*(zi - z1)
-
-                    final var diffX1a = x1 - xa;
-                    final var diffY1a = y1 - ya;
-                    final var diffZ1a = z1 - za;
-
-                    final var diffXi1 = xi - x1;
-                    final var diffYi1 = yi - y1;
-                    final var diffZi1 = zi - z1;
-
-                    final var diffX1a2 = diffX1a * diffX1a;
-                    final var diffY1a2 = diffY1a * diffY1a;
-                    final var diffZ1a2 = diffZ1a * diffZ1a;
-
-                    final var diffXi12 = diffXi1 * diffXi1;
-                    final var diffYi12 = diffYi1 * diffYi1;
-                    final var diffZi12 = diffZi1 * diffZi1;
-
-                    final var d1a2 = diffX1a2 + diffY1a2 + diffZ1a2;
-                    final var d1a4 = d1a2 * d1a2;
-                    final var d1a8 = d1a4 * d1a4;
-
-                    final var ln10 = Math.log(10.0);
-                    final var crossDiff = diffX1a * diffXi1 + diffY1a * diffYi1 + diffZ1a * diffZi1;
-
-                    // Pr(pi) = Pr(p1)
-                    //   -10*n*(x1 - xa)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))*(xi - x1)
-                    //   -10*n*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))*(yi - y1)
-                    //   -10*n*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))*(zi - z1)
-                    //   -5*n*((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)^2
-                    //   -5*n*((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(yi - y1)^2
-                    //   -5*n*((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(zi - z1)^2
-                    //   +20*n*(x1 - xa)*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)*(yi - y1)
-                    //   +20*n*(y1 - ya)*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(yi - y1)*(zi - z1)
-                    //   +20*n*(x1 - xa)*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)*(zi - z1)
-
-                    y[0] = fingerprintRssi - 10.0 * pathLossExponent * diffX1a / (ln10 * d1a2) * diffXi1
-                            - 10.0 * pathLossExponent * diffY1a / (ln10 * d1a2) * diffYi1
-                            - 10.0 * pathLossExponent * diffZ1a / (ln10 * d1a2) * diffZi1
-                            - 5.0 * pathLossExponent * (-diffX1a2 + diffY1a2 + diffZ1a2) / (ln10 * d1a4) * diffXi12
-                            - 5.0 * pathLossExponent * (diffX1a2 - diffY1a2 + diffZ1a2) / (ln10 * d1a4) * diffYi12
-                            - 5.0 * pathLossExponent * (diffX1a2 + diffY1a2 - diffZ1a2) / (ln10 * d1a4) * diffZi12
-                            + 20.0 * pathLossExponent * diffX1a * diffY1a / (ln10 * d1a4) * diffXi1 * diffYi1
-                            + 20.0 * pathLossExponent * diffY1a * diffZ1a / (ln10 * d1a4) * diffYi1 * diffZi1
-                            + 20.0 * pathLossExponent * diffX1a * diffZ1a / (ln10 * d1a4) * diffXi1 * diffZi1;
-
-                    // compute gradient (is a jacobian having 1 row and 11 columns)
-
-                    // derivative of rssi respect to fingerprint rssi
-                    final var derivativeFingerprintRssi = 1.0;
-
-                    // derivative of rssi respect to path-loss exponent
-
-                    // diff(Pr(pi))/diff(n) = -10*(x1 - xa)/(ln(10)*d1a^2)*(xi - x1)
-                    //   -10*(y1 - ya)/(ln(10)*d1a^2)*(yi - y1)
-                    final var derivativePathLossExponent = -10.0 * diffX1a / (ln10 * d1a2) * diffXi1
-                            - 10.0 * diffY1a / (ln10 * d1a2) * diffYi1
-                            - 10.0 * diffZ1a / (ln10 * d1a2) * diffZi1
-                            - 5.0 * (-diffX1a2 + diffY1a2 + diffZ1a2) / (ln10 * d1a4) * diffXi12
-                            - 5.0 * (diffX1a2 - diffY1a2 + diffZ1a2) / (ln10 * d1a4) * diffYi12
-                            - 5.0 * (diffX1a2 + diffY1a2 - diffZ1a2) / (ln10 * d1a4) * diffZi12
-                            + 20.0 * diffX1a * diffY1a / (ln10 * d1a4) * diffXi1 * diffYi1
-                            + 20.0 * diffY1a * diffZ1a / (ln10 * d1a4) * diffYi1 * diffZi1
-                            + 20.0 * diffX1a * diffZ1a / (ln10 * d1a4) * diffXi1 * diffZi1;
-
-                    // derivative of rssi respect to x1
-
-                    // We have
-                    // Pr(pi) = Pr(p1)
-                    //   -10*n*(x1 - xa)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))*(xi - x1)
-                    //   -10*n*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))*(yi - y1)
-                    //   -10*n*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))*(zi - z1)
-                    //   -5*n*((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)^2
-                    //   -5*n*((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(yi - y1)^2
-                    //   -5*n*((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(zi - z1)^2
-                    //   +20*n*(x1 - xa)*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)*(yi - y1)
-                    //   +20*n*(y1 - ya)*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(yi - y1)*(zi - z1)
-                    //   +20*n*(x1 - xa)*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)*(zi - z1)
-
-                    // Pr(pi) = Pr(p1)
-                    //   -10*n*((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))
-                    //   -5*n*((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)^2
-                    //   -5*n*((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(yi - y1)^2
-                    //   -5*n*((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(zi - z1)^2
-                    //   +20*n*(x1 - xa)*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)*(yi - y1)
-                    //   +20*n*(y1 - ya)*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(yi - y1)*(zi - z1)
-                    //   +20*n*(x1 - xa)*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)*(zi - z1)
-
-                    // and we know that: (f(x)/g(x))' = (f'(x)*g(x) - f(x)*g'(x))/g(x)^2
-                    // and also that (f(x)*g(x))' = f'(x)*g(x) + f(x)*g'(x)
-
-                    // Hence
-                    // diff((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))/diff(x1) =
-                    //   diff(x1*xi -xa*xi -x1^2 + xa*x1)/diff(x1) =
-                    //   diff(-x1^2 + (xi + xa)*x1 - xa*xi)/diff(x1) =
-                    //   -2*x1 + xi + xa
-
-                    // diff(((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*(xi - x1)^2)/diff(x1) =
-                    //   diff(-(x1 - xa)^2*(xi - x1)^2)/diff(x1) =
-                    //   -2*(x1 - xa)*(xi - x1)^2 - 2*(xi - x1)*(-(x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)
-                    //   -2*((x1 - xa)*(xi - x1)^2 + (xi - x1)*(-(x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))
-
-                    // diff(((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)*(yi - y1)^2)/diff(x1) =
-                    //   diff((x1 - xa)^2*(yi - y1)^2)/diff(x1) =
-                    //   2*(x1 - xa)*(yi - y1)^2
-
-                    // diff(((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*(z1 - za)^2)/diff(x1) =
-                    //   diff((x1 - xa)^2*(z1 - za)^2)/diff(x1) =
-                    //   2*(x1 - xa)*(z1 - za)^2
-
-                    // diff((x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1))/diff(x1) =
-                    //   (y1 - ya)*(yi - y1)*((xi - x1) - (x1 - xa)) =
-                    //   (y1 - ya)*(yi - y1)*(-2*x1 + xi + xa)
-
-                    // diff((y1 - ya)*(z1 - za)*(yi - y1)*(zi - z1))/diff(x1) = 0
-
-                    // diff((x1 - xa)*(z1 - za)*(xi - x1)*(zi - z1))/diff(x1) =
-                    //   (z1 - za)*(zi - z1)*((xi - x1) - (x1 - xa)) =
-                    //   (z1 - za)*(zi - z1)*(-2*x1 + xi + xa)
-
-                    // diff(Pr(pi))/diff(x1) = -10*n/ln(10)*((-2*x1 + xi + xa)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2) - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))*2*(x1 - xa))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
-                    //   -5*n/ln(10)*(-2*((x1 - xa)*(xi - x1)^2 + (xi - x1)*(-(x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2 - (((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*(xi - x1)^2)*2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)*2*(x1 - xa))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
-                    //   -5*n/ln(10)*(2*(x1 - xa)*(yi - y1)^2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2 - (((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*(xi - x1)^2)*2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)*2*(x1 - xa))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
-                    //   -5*n/ln(10)*(2*(x1 - xa)*(z1 - za)^2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2 - (((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*(z1 - za)^2)*2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)*2*(x1 - xa))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
-                    //   +20*n/ln(10)*((y1 - ya)*(yi - y1)*(-2*x1 + xi + xa)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2 - (x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1)*2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)*2*(x1 - xa))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
-                    //   +20*n/ln(10)*(0*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2 - (y1 - ya)*(z1 - za)*(yi - y1)*(zi - z1)*2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)*2*(x1 - xa))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
-                    //   +20*n/ln(10)*((z1 - za)*(zi - z1)*(-2*x1 + xi + xa)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2 - (x1 - xa)*(z1 - za)*(xi - x1)*(zi - z1)*2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)*2*(x1 - xa))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
-
-                    // diff(Pr(pi))/diff(x1) = -10*n/ln(10)*((-2*x1 + xi + xa)*d1a^2 - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))*2*(x1 - xa))/d1a^4
-                    //   -5*n/ln(10)*(-2*((x1 - xa)*(xi - x1)^2 + (xi - x1)*(-(x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))*d1a^4 - (((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*(xi - x1)^2)*4*d1a^2*(x1 - xa))/d1a^8
-                    //   -5*n/ln(10)*(2*(x1 - xa)*(yi - y1)^2*d1a^4 - (((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*(xi - x1)^2)*4*d1a^2*(x1 - xa))/d1a^8
-                    //   -5*n/ln(10)*(2*(x1 - xa)*(z1 - za)^2*d1a^4 - (((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*(z1 - za)^2)*4*d1a^2*(x1 - xa))/d1a^8
-                    //   +20*n/ln(10)*((y1 - ya)*(yi - y1)*(-2*x1 + xi + xa)*d1a^4 - (x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1)*4*d1a^2*(x1 - xa))/d1a^8
-                    //   +20*n/ln(10)*(-(y1 - ya)*(z1 - za)*(yi - y1)*(zi - z1)*4*d1a^2*(x1 - xa))/d1a^8
-                    //   +20*n/ln(10)*((z1 - za)*(zi - z1)*(-2*x1 + xi + xa)*d1a^4 - (x1 - xa)*(z1 - za)*(xi - x1)*(zi - z1)*4*d1a^2*(x1 - xa))/d1a^8
-                    final var tmp1 = (diffY1a2 + diffZ1a2 - diffX1a2) * diffXi12 * 4.0 * d1a2 * diffX1a;
-                    final var tmp2 = diffX1a * diffY1a * diffXi1 * diffYi1 * 4.0 * d1a2 * diffX1a;
-                    final var tmp3 = diffX1a * diffZ1a * diffXi1 * diffZi1 * 4.0 * d1a2 * diffX1a;
-                    final var derivativeX1 = -10.0 * pathLossExponent / ln10 * ((-2 * x1 + xi + xa) * d1a2 - crossDiff * 2.0 * diffX1a) / d1a4
-                            - 5.0 * pathLossExponent / ln10 * (-2.0 * (diffX1a * diffXi12 + diffXi1 * (-diffX1a2 + diffY1a2 + diffZ1a2)) * d1a4 - tmp1) / d1a8
-                            - 5.0 * pathLossExponent / ln10 * (2.0 * diffX1a * diffYi12 * d1a4 - tmp1) / d1a8
-                            - 5.0 * pathLossExponent / ln10 * (2.0 * diffX1a * diffZ1a2 * d1a4 - (diffX1a2 + diffY1a2 - diffZ1a2) * diffZ1a2 * 4.0 * d1a2 * diffX1a) / d1a8
-                            + 20.0 * pathLossExponent / ln10 * (diffY1a * diffYi1 * (-2.0 * x1 + xi + xa) * d1a4 - tmp2) / d1a8
-                            + 20.0 * pathLossExponent / ln10 * (-diffY1a * diffZ1a * diffYi1 * diffZi1 * 4.0 * d1a2 * diffX1a) / d1a8
-                            + 20.0 * pathLossExponent / ln10 * (diffZ1a * diffZi1 * (-2.0 * x1 + xi + xa) * d1a4 - tmp3) / d1a8;
-
-                    // derivative of rssi respect to y1
-
-                    // We have
-                    // Pr(pi) = Pr(p1)
-                    //   -10*n*((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))
-                    //   -5*n*((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)^2
-                    //   -5*n*((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(yi - y1)^2
-                    //   -5*n*((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(zi - z1)^2
-                    //   +20*n*(x1 - xa)*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)*(yi - y1)
-                    //   +20*n*(y1 - ya)*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(yi - y1)*(zi - z1)
-                    //   +20*n*(x1 - xa)*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)*(zi - z1)
-
-                    // Hence
-                    // diff((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))/diff(y1) =
-                    //   diff(y1*yi - ya*yi -y1^2 + ya*y1)/diff(y1) =
-                    //   diff(-y1^2 + (yi + ya)*y1 - ya*yi)/diff(y1) =
-                    //   -2*y1 + yi + ya
-
-                    // diff(((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*(xi - x1)^2)/diff(y1) =
-                    //   2*(y1 - ya)*(xi - x1)^2
-
-                    // diff(((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)*(yi - y1)^2)/diff(y1) =
-                    //   -2*(y1 - ya)*(yi - y1)^2 -2*(yi - y1)*((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)
-                    //   -2*((y1 - ya)*(yi - y1)^2 + (yi - y1)*((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2))
-
-                    // diff(((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*(zi - z1)^2)/diff(y1) =
-                    //   2*(y1 - ya)*(zi - z1)^2
-
-                    // diff((x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1))/diff(y1) =
-                    //   (x1 - xa)*(xi - x1)*(yi - y1) - (xi - x1)*(x1 - xa)*(y1 - ya) =
-                    //   (x1 - xa)*((xi - x1)*(yi - y1) - (xi - x1)*(y1 - ya)) =
-                    //   (x1 - xa)*(xi - x1)*(-2*y1 + yi + ya)
-
-                    // diff((y1 - ya)*(z1 - za)*(yi - y1)*(zi - z1))/diff(y1) =
-                    //   (z1 - za)*(yi - y1)*(zi - z1) - (zi - z1)*(y1 - ya)*(z1 - za) =
-                    //   (z1 - za)*((yi - y1)*(zi - z1) - (zi - z1)*(y1 - ya)) =
-                    //   (z1 - za)*(zi - z1)*(-2*y1 + yi + ya)
-
-                    // diff((x1 - xa)*(z1 - za)*(xi - x1)*(zi - z1))/diff(y1) = 0
-
-                    // diff(Pr(pi))/diff(y1) = -10*n/ln(10)*((-2*y1 + yi + ya)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2) - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))*2*(y1 - ya))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
-                    //   -5*n/ln(10)*(2*(y1 - ya)*(xi - x1)^2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2 - ((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*(xi - x1)^2*2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)*2*(y1 - ya))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
-                    //   -5*n/ln(10)*(-2*((y1 - ya)*(yi - y1)^2 + (yi - y1)*((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2))*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2 - ((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)*(yi - y1)^2*2((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)*2(y1 -ya))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
-                    //   -5*n/ln(10)*(2*(y1 - ya)*(zi - z1)^2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2 - ((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*(zi - z1)^2*2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)*2*(y1 - ya))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
-                    //   +20*n/ln(10)*((x1 - xa)*(xi - x1)*(-2*y1 + yi + ya)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2 - (x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1)*2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)*2*(y1 - ya))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
-                    //   +20*n/ln(10)*((z1 - za)*(zi - z1)*(-2*y1 + yi + ya)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2 - (y1 - ya)*(z1 - za)*(yi - y1)*(zi - z1)*2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)*2*(y1 - ya))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
-                    //   +20*n/ln(10)*(0*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2 - (x1 - xa)*(z1 - za)*(xi - x1)*(zi - z1)*2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)*2*(y1 - ya))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
-
-                    // diff(Pr(pi))/diff(y1) = -10*n/ln(10)*((-2*y1 + yi + ya)*d1a^2 - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))*2*(y1 - ya))/d1a^4
-                    //   -5*n/ln(10)*(2*(y1 - ya)*(xi - x1)^2*d1a^4 - (((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*(xi - x1)^2)*4*d1a^2*(y1 - ya))/d1a^8
-                    //   -5*n/ln(10)*(-2*((y1 - ya)*(yi - y1)^2 + (yi - y1)*((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2))*d1a^4 - (((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)*(yi - y1)^2)*4*d1a^2*(y1 -ya))/d1a^8
-                    //   -5*n/ln(10)*(2*(y1 - ya)*(zi - z1)^2*d1a^4 - (((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*(zi - z1)^2)*4*d1a^2*(y1 - ya))/d1a^8
-                    //   +20*n/ln(10)*((x1 - xa)*(xi - x1)*(-2*y1 + yi + ya)*d1a^4 - (x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1)*4*d1a^2*(y1 - ya))/d1a^8
-                    //   +20*n/ln(10)*((z1 - za)*(zi - z1)*(-2*y1 + yi + ya)*d1a^4 - (y1 - ya)*(z1 - za)*(yi - y1)*(zi - z1)*4*d1a^2*(y1 - ya))/d1a^8
-                    //   +20*n/ln(10)*(-(x1 - xa)*(z1 - za)*(xi - x1)*(zi - z1)*4*d1a^2*(y1 - ya))/d1a^8
-                    final var tmp4 = diffY1a * diffZ1a * diffYi1 * diffZi1 * 4.0 * d1a2 * diffY1a;
-                    final var derivativeY1 = -10.0 * pathLossExponent / ln10 * ((-2.0 * y1 + yi + ya) * d1a2 - crossDiff * 2.0 * diffY1a) / d1a4
-                            - 5.0 * pathLossExponent / ln10 * (2.0 * diffY1a * diffXi12 * d1a4 - (-diffX1a2 + diffY1a2 + diffZ1a2) * diffXi12 * 4.0 * d1a2 * diffY1a) / d1a8
-                            - 5.0 * pathLossExponent / ln10 * (-2.0 * (diffY1a * diffYi12 + diffYi1 * (diffX1a2 - diffY1a2 + diffZ1a2)) * d1a4 - (diffX1a2 - diffY1a2 + diffZ1a2) * diffYi12 * 4.0 * d1a2 * diffY1a) / d1a8
-                            - 5.0 * pathLossExponent / ln10 * (2.0 * diffY1a * diffZi12 * d1a4 - (diffX1a2 + diffY1a2 - diffZ1a2) * diffZi12 * 4.0 * d1a2 * diffY1a) / d1a8
-                            + 20.0 * pathLossExponent / ln10 * (diffX1a * diffXi1 * (-2.0 * y1 + yi + ya) * d1a4 - diffX1a * diffY1a * diffXi1 * diffYi1 * 4.0 * d1a2 * diffY1a) / d1a8
-                            + 20.0 * pathLossExponent / ln10 * (diffZ1a * diffZi1 * (-2.0 * y1 + yi + ya) * d1a4 - tmp4) / d1a8
-                            + 20.0 * pathLossExponent / ln10 * (-diffX1a * diffZ1a * diffXi1 * diffZi1 * 4.0 * d1a2 * diffY1a) / d1a8;
-
-                    // derivative of rssi respect to z1
-
-                    // We have
-                    // Pr(pi) = Pr(p1)
-                    //   -10*n*((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))
-                    //   -5*n*((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)^2
-                    //   -5*n*((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(yi - y1)^2
-                    //   -5*n*((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(zi - z1)^2
-                    //   +20*n*(x1 - xa)*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)*(yi - y1)
-                    //   +20*n*(y1 - ya)*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(yi - y1)*(zi - z1)
-                    //   +20*n*(x1 - xa)*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)*(zi - z1)
-
-                    // Hence
-                    // diff(((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1)))/diff(z1) =
-                    //   diff(z1*zi -za*zi -z1^2 + za*z1)/diff(z1) =
-                    //   diff(-z1^2 + (zi + za)*z1 - za*zi)/diff(z1) =
-                    //   -2*z1 + zi + za
-
-                    // diff(((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*(xi - x1)^2)/diff(z1) =
-                    //   2*(z1 - za)*(xi - x1)^2
-
-                    // diff(((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)*(yi - y1)^2)/diff(z1) =
-                    //   2*(z1 - za)*(yi - y1)^2
-
-                    // diff(((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*(zi - z1)^2)/diff(z1) =
-                    //   2*(z1 - za)*(zi - z1)^2 + 2*(zi - z1)*((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)
-                    //   2*((z1 - za)*(zi - z1)^2 + (zi - z1)*((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2))
-
-                    // diff((x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1))/diff(z1) = 0
-
-                    // diff((y1 - ya)*(z1 - za)*(yi - y1)*(zi - z1))/diff(z1) =
-                    //   (y1 - ya)*(yi - y1)*(zi - z1) - (yi - y1)*(y1 - ya)*(z1 - za) =
-                    //   (y1 - ya)*((yi - y1)*(zi - z1) - (yi - y1)*(z1 - za)) =
-                    //   (y1 - ya)*(yi - y1)*(-2*z1 + zi + za)
-
-                    // diff((x1 - xa)*(z1 - za)*(xi - x1)*(zi - z1))/diff(z1) =
-                    //   (x1 - xa)*(xi - x1)*(zi - z1) - (xi - x1)*(x1 - xa)*(z1 - za) =
-                    //   (x1 - xa)*((xi - x1)*(zi - z1) - (xi - x1)*(z1 - za)) =
-                    //   (x1 - xa)*(xi - x1)*(-2*z1 + zi + za)
-
-                    // diff(Pr(pi))/diff(z1) = -10*n/ln(10)*((-2*z1 + zi + za)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2) - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))*2*(z1 - za))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
-                    //   -5*n/ln(10)*(2*(z1 - za)*(xi - x1)^2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2 - (((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*(xi - x1)^2)*2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)*2*(z1 - za))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
-                    //   -5*n/ln(10)*(2*(z1 - za)*(yi - y1)^2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2 - (((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)*(yi - y1)^2)*2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)*2*(z1 - za))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
-                    //   -5*n/ln(10)*(2*((z1 - za)*(zi - z1)^2 + (zi - z1)*((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2))*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2 - (((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*(zi - z1)^2)*2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)*2*(z1 - za))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
-                    //   +20*n/ln(10)*(0*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2 - ((x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1))*2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)*2*(z1 - za))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
-                    //   +20*n/ln(10)*((y1 - ya)*(yi - y1)*(-2*z1 + zi + za)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2 - ((y1 - ya)*(z1 - za)*(yi - y1)*(zi - z1))*2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)*2*(z1 - za))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
-                    //   +20*n/ln(10)*((x1 - xa)*(xi - x1)*(-2*z1 + zi + za)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2 - ((x1 - xa)*(z1 - za)*(xi - x1)*(zi - z1))*2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)*2*(z1 - za))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
-
-                    // diff(Pr(pi))/diff(z1) = -10*n/ln(10)*((-2*z1 + zi + za)*d1a^2 - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))*2*(z1 - za))/d1a^4
-                    //   -5*n/ln(10)*(2*(z1 - za)*(xi - x1)^2*d1a^4 - (((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*(xi - x1)^2)*4*d1a^2*(z1 - za))/d1a^8
-                    //   -5*n/ln(10)*(2*(z1 - za)*(yi - y1)^2*d1a^4 - (((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)*(yi - y1)^2)*4*d1a^2*(z1 - za))/d1a^8
-                    //   -5*n/ln(10)*(2*((z1 - za)*(zi - z1)^2 + (zi - z1)*((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2))*d1a^4 - (((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*(zi - z1)^2)*4*d1a^2*(z1 - za))/d1a^8
-                    //   +20*n/ln(10)*(-(x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1)*4*d1a^2*(z1 - za))/d1a^8
-                    //   +20*n/ln(10)*((y1 - ya)*(yi - y1)*(-2*z1 + zi + za)*d1a^4 - ((y1 - ya)*(z1 - za)*(yi - y1)*(zi - z1))*4*d1a^2*(z1 - za))/d1a^8
-                    //   +20*n/ln(10)*((x1 - xa)*(xi - x1)*(-2*z1 + zi + za)*d1a^4 - ((x1 - xa)*(z1 - za)*(xi - x1)*(zi - z1))*4*d1a^2*(z1 - za))/d1a^8
-                    final var derivativeZ1 = -10.0 * pathLossExponent / ln10 * ((-2.0 * z1 + zi + za) * d1a2 - crossDiff * 2.0 * diffZ1a) / d1a4
-                            - 5.0 * pathLossExponent / ln10 * (2.0 * diffZ1a * diffXi12 * d1a4 - ((-diffX1a2 + diffY1a2 + diffZ1a2) * diffXi12) * 4.0 * d1a2 * diffZ1a) / d1a8
-                            - 5.0 * pathLossExponent / ln10 * (2.0 * diffZ1a * diffYi12 * d1a4 - ((diffX1a2 - diffY1a2 + diffZ1a2) * diffYi12) * 4.0 * d1a2 * diffZ1a) / d1a8
-                            - 5.0 * pathLossExponent / ln10 * (2.0 * (diffZ1a * diffZi12 + diffZi1 * (diffX1a2 + diffY1a2 - diffZ1a2)) * d1a4 - ((diffX1a2 + diffY1a2 - diffZ1a2) * diffZi12) * 4.0 * d1a2 * diffZ1a) / d1a8
-                            + 20.0 * pathLossExponent / ln10 * (-diffX1a * diffY1a * diffXi1 * diffYi1 * 4.0 * d1a2 * diffZ1a) / d1a8
-                            + 20.0 * pathLossExponent / ln10 * (diffY1a * diffYi1 * (-2.0 * z1 + zi + za) * d1a4 - diffY1a * diffZ1a * diffYi1 * diffZi1 * 4.0 * d1a2 * diffZ1a) / d1a8
-                            + 20.0 * pathLossExponent / ln10 * (diffX1a * diffXi1 * (-2.0 * z1 + zi + za) * d1a4 - diffX1a * diffZ1a * diffXi1 * diffZi1 * 4.0 * d1a2 * diffZ1a) / d1a8;
-
-                    // derivative of rssi respect to xa
-
-                    // We have
-                    // Pr(pi) = Pr(p1)
-                    //   -10*n*((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))
-                    //   -5*n*((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)^2
-                    //   -5*n*((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(yi - y1)^2
-                    //   -5*n*((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(zi - z1)^2
-                    //   +20*n*(x1 - xa)*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)*(yi - y1)
-                    //   +20*n*(y1 - ya)*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(yi - y1)*(zi - z1)
-                    //   +20*n*(x1 - xa)*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)*(zi - z1)
-
-                    // Hence
-                    // diff(((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1)))/diff(xa) =
-                    //   -(xi - x1)
-
-                    // diff(((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*(xi - x1)^2)/diff(xa) =
-                    //   2*(x1 - xa)*(xi - x1)^2
-
-                    // diff(((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)*(yi - y1)^2)/diff(xa) =
-                    //   -2*(x1 - xa)*(yi - y1)^2
-
-                    // diff(((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*(zi - z1)^2)/diff(xa) =
-                    //   -2*(x1 - xa)*(zi - z1)^2
-
-                    // diff((x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1))/diff(xa) =
-                    //   -(y1 - ya)*(xi - x1)*(yi - y1)
-
-                    // diff((y1 - ya)*(z1 - za)*(yi - y1)*(zi - z1))/diff(xa) = 0
-
-                    // diff((x1 - xa)*(z1 - za)*(xi - x1)*(zi - z1))/diff(xa) =
-                    //   -(z1 - za)*(xi - x1)*(zi - z1)
-
-                    // diff(Pr(pi))/diff(xa) = -10*n/ln(10)*(-(xi - x1)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2) - (((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1)))*-2*(x1 - xa))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
-                    //   -5*n/ln(10)*(2*(x1 - xa)*(xi - x1)^2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2 - (((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*(xi - x1)^2)*2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)*-2*(x1 - xa))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
-                    //   -5*n/ln(10)*(-2*(x1 - xa)*(yi - y1)^2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2 - (((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)*(yi - y1)^2)*2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)*-2*(x1 - xa))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
-                    //   -5*n/ln(10)*(-2*(x1 - xa)*(zi - z1)^2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2 - (((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*(zi - z1)^2)*2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)*-2*(x1 - xa))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
-                    //   +20*n/ln(10)*(-(y1 - ya)*(xi - x1)*(yi - y1)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2 - (x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1)*2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)*-2*(x1 - xa))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
-                    //   +20*n/ln(10)*(0*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2 - (y1 - ya)*(z1 - za)*(yi - y1)*(zi - z1)*2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)*-2*(x1 - xa))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
-                    //   +20*n/ln(10)*(-(z1 - za)*(xi - x1)*(zi - z1)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2 - (x1 - xa)*(z1 - za)*(xi - x1)*(zi - z1)*2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)*-2*(x1 - xa))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
-
-                    // diff(Pr(pi))/diff(xa) = -10*n/ln(10)*(-(xi - x1)*d1a^2 + (((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1)))*2*(x1 - xa))/d1a^4
-                    //   -5*n/ln(10)*(2*(x1 - xa)*(xi - x1)^2*d1a^4 + (((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*(xi - x1)^2)*4*d1a^2*(x1 - xa))/d1a^8
-                    //   -5*n/ln(10)*(-2*(x1 - xa)*(yi - y1)^2*d1a^4 + (((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)*(yi - y1)^2)*4*d1a^2*(x1 - xa))/d1a^8
-                    //   -5*n/ln(10)*(-2*(x1 - xa)*(zi - z1)^2*d1a^4 + (((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*(zi - z1)^2)*4*d1a^2*(x1 - xa))/d1a^8
-                    //   +20*n/ln(10)*(-(y1 - ya)*(xi - x1)*(yi - y1)*d1a^4 + (x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1)*4*d1a^2*(x1 - xa))/d1a^8
-                    //   +20*n/ln(10)*((y1 - ya)*(z1 - za)*(yi - y1)*(zi - z1)*4*d1a^2*(x1 - xa))/d1a^8
-                    //   +20*n/ln(10)*(-(z1 - za)*(xi - x1)*(zi - z1)*d1a^4 + (x1 - xa)*(z1 - za)*(xi - x1)*(zi - z1)*4*d1a^2*(x1 - xa))/d1a^8
-                    final var derivativeXa = -10.0 * pathLossExponent / ln10 * (-diffXi1 * d1a2 + crossDiff * 2.0 * diffX1a) / d1a4
-                            - 5.0 * pathLossExponent / ln10 * (2.0 * diffX1a * diffXi12 * d1a4 + ((diffY1a2 + diffZ1a2 - diffX1a2) * diffXi12) * 4.0 * d1a2 * diffX1a) / d1a8
-                            - 5.0 * pathLossExponent / ln10 * (-2.0 * diffX1a * diffYi12 * d1a4 + ((diffX1a2 - diffY1a2 + diffZ1a2) * diffYi12) * 4.0 * d1a2 * diffX1a) / d1a8
-                            - 5.0 * pathLossExponent / ln10 * (-2.0 * diffX1a * diffZi12 * d1a4 + ((diffX1a2 + diffY1a2 - diffZ1a2) * diffZi12) * 4.0 * d1a2 * diffX1a) / d1a8
-                            + 20.0 * pathLossExponent / ln10 * (-diffY1a * diffXi1 * diffYi1 * d1a4 + tmp2) / d1a8
-                            + 20.0 * pathLossExponent / ln10 * (diffY1a * diffZ1a * diffYi1 * diffZi1 * 4.0 * d1a2 * diffX1a) / d1a8
-                            + 20.0 * pathLossExponent / ln10 * (-diffZ1a * diffXi1 * diffZi1 * d1a4 + tmp3) / d1a8;
-
-                    // derivative of rssi respect to ya
-
-                    // We have
-                    // Pr(pi) = Pr(p1)
-                    //   -10*n*((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))
-                    //   -5*n*((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)^2
-                    //   -5*n*((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(yi - y1)^2
-                    //   -5*n*((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(zi - z1)^2
-                    //   +20*n*(x1 - xa)*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)*(yi - y1)
-                    //   +20*n*(y1 - ya)*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(yi - y1)*(zi - z1)
-                    //   +20*n*(x1 - xa)*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)*(zi - z1)
-
-                    // Hence
-                    // diff(((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1)))/diff(ya) =
-                    //   -(yi - y1)
-
-                    // diff(((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*(xi - x1)^2)/diff(ya) =
-                    //   -2*(y1 - ya)*(xi - x1)^2
-
-                    // diff(((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)*(yi - y1)^2)/diff(ya) =
-                    //   2*(y1 - ya)*(yi - y1)^2
-
-                    // diff(((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*(zi - z1)^2)/diff(ya) =
-                    //   -2*(y1 - ya)*(zi - z1)^2
-
-                    // diff((x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1))/diff(ya) =
-                    //   -(x1 - xa)*(xi - x1)*(yi - y1)
-
-                    // diff((y1 - ya)*(z1 - za)*(yi - y1)*(zi - z1))/diff(ya) =
-                    //   -(z1 - za)*(yi - y1)*(zi - z1)
-
-                    // diff((x1 - xa)*(z1 - za)*(xi - x1)*(zi - z1))/diff(ya) = 0
-
-                    // diff(Pr(pi))/diff(ya) = -10*n/ln(10)*(-(yi - y1)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2) - (((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1)))*-2*(y1 - ya))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
-                    //   -5*n/ln(10)*(-2*(y1 - ya)*(xi - x1)^2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2 - (((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*(xi - x1)^2)*2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)*-2*(y1 - ya))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
-                    //   -5*n/ln(10)*(2*(y1 - ya)*(yi - y1)^2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2 - (((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)*(yi - y1)^2)*2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)*-2*(y1 - ya))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
-                    //   -5*n/ln(10)*(-2*(y1 - ya)*(zi - z1)^2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2 - (((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*(zi - z1)^2)*2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)*-2*(y1 - ya))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
-                    //   +20*n/ln(10)*(-(x1 - xa)*(xi - x1)*(yi - y1)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2 - ((x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1))*2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)*-2*(y1 - ya))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
-                    //   +20*n/ln(10)*(-(z1 - za)*(yi - y1)*(zi - z1)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2 - (y1 - ya)*(z1 - za)*(yi - y1)*(zi - z1)*2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)*-2*(y1 - ya))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
-                    //   +20*n/ln(10)*(0*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2 - ((x1 - xa)*(z1 - za)*(xi - x1)*(zi - z1))*2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)*-2*(y1 - ya))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
-
-                    // diff(Pr(pi))/diff(ya) = -10*n/ln(10)*(-(yi - y1)*d1a^2 + (((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1)))*2*(y1 - ya))/d1a^4
-                    //   -5*n/ln(10)*(-2*(y1 - ya)*(xi - x1)^2*d1a^4 + (((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*(xi - x1)^2)*4*d1a^2*(y1 - ya))/d1a^8
-                    //   -5*n/ln(10)*(2*(y1 - ya)*(yi - y1)^2*d1a^4 + (((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)*(yi - y1)^2)*4*d1a^2*(y1 - ya))/d1a^8
-                    //   -5*n/ln(10)*(-2*(y1 - ya)*(zi - z1)^2*d1a^4 + (((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*(zi - z1)^2)*4*d1a^2*(y1 - ya))/d1a^8
-                    //   +20*n/ln(10)*(-(x1 - xa)*(xi - x1)*(yi - y1)*d1a^4 + ((x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1))*4*d1a^2*(y1 - ya))/d1a^8
-                    //   +20*n/ln(10)*(-(z1 - za)*(yi - y1)*(zi - z1)*d1a^4 + (y1 - ya)*(z1 - za)*(yi - y1)*(zi - z1)*4*d1a^2*(y1 - ya))/d1a^8
-                    //   +20*n/ln(10)*(((x1 - xa)*(z1 - za)*(xi - x1)*(zi - z1))*4*d1a^2*(y1 - ya))/d1a^8
-                    final var derivativeYa = -10.0 * pathLossExponent / ln10 * (-diffYi1 * d1a2 + crossDiff * 2.0 * diffY1a) / d1a4
-                            - 5.0 * pathLossExponent / ln10 * (-2.0 * diffY1a * diffXi12 * d1a4 + ((diffY1a2 + diffZ1a2 - diffX1a2) * diffXi12) * 4.0 * d1a2 * diffY1a) / d1a8
-                            - 5.0 * pathLossExponent / ln10 * (2.0 * diffY1a * diffYi12 * d1a4 + ((diffX1a2 - diffY1a2 + diffZ1a2) * diffYi12) * 4.0 * d1a2 * diffY1a) / d1a8
-                            - 5.0 * pathLossExponent / ln10 * (-2.0 * diffY1a * diffZi12 * d1a4 + ((diffX1a2 + diffY1a2 - diffZ1a2) * diffZi12) * 4.0 * d1a2 * diffY1a) / d1a8
-                            + 20.0 * pathLossExponent / ln10 * (-diffX1a * diffXi1 * diffYi1 * d1a4 + (diffX1a * diffY1a * diffXi1 * diffYi1) * 4.0 * d1a2 * diffY1a) / d1a8
-                            + 20.0 * pathLossExponent / ln10 * (-diffZ1a * diffYi1 * diffZi1 * d1a4 + tmp4) / d1a8
-                            + 20.0 * pathLossExponent / ln10 * ((diffX1a * diffZ1a * diffXi1 * diffZi1) * 4.0 * d1a2 * diffY1a) / d1a8;
-
-                    // derivative of rssi respect to za
-
-                    // We have
-                    // Pr(pi) = Pr(p1)
-                    //   -10*n*((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))
-                    //   -5*n*((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)^2
-                    //   -5*n*((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(yi - y1)^2
-                    //   -5*n*((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(zi - z1)^2
-                    //   +20*n*(x1 - xa)*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)*(yi - y1)
-                    //   +20*n*(y1 - ya)*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(yi - y1)*(zi - z1)
-                    //   +20*n*(x1 - xa)*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)*(zi - z1)
-
-                    // Hence
-                    // diff(((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1)))/diff(za) =
-                    //   -(zi - z1)
-
-                    // diff(((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*(xi - x1)^2)/diff(za) =
-                    //   -2*(z1 - za)*(xi - x1)^2
-
-                    // diff(((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)*(yi - y1)^2)/diff(za) =
-                    //   -2*(z1 - za)*(yi - y1)^2
-
-                    // diff(((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*(zi - z1)^2)/diff(za) =
-                    //   2*(z1 - za)*(zi - z1)^2
-
-                    // diff((x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1))/diff(za) = 0
-
-                    // diff((y1 - ya)*(z1 - za)*(yi - y1)*(zi - z1))/diff(za) =
-                    //   -(y1 - ya)*(yi - y1)*(zi - z1)
-
-                    // diff((x1 - xa)*(z1 - za)*(xi - x1)*(zi - z1))/diff(za) =
-                    //   -(x1 - xa)*(xi - x1)*(zi - z1)
-
-                    // diff(Pr(pi))/diff(za) = -10*n/ln(10)*(-(zi - z1)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2) - (((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1)))*-2*(z1 - za))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
-                    //   -5*n/ln(10)*(-2*(z1 - za)*(xi - x1)^2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2 - (((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*(xi - x1)^2)*2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)*-2*(z1 - za))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
-                    //   -5*n/ln(10)*(-2*(z1 - za)*(yi - y1)^2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2 - (((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)*(yi - y1)^2)*2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)*-2*(z1 - za))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
-                    //   -5*n/ln(10)*(2*(z1 - za)*(zi - z1)^2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2 - (((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*(zi - z1)^2)*2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)*-2*(z1 - za))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
-                    //   +20*n/ln(10)*(0*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2 - ((x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1))*2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)*-2*(z1 - za))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
-                    //   +20*n/ln(10)*(-(y1 - ya)*(yi - y1)*(zi - z1)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2 - ((y1 - ya)*(z1 - za)*(yi - y1)*(zi - z1))*2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)*-2*(z1 - za))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
-                    //   +20*n/ln(10)*(-(x1 - xa)*(xi - x1)*(zi - z1)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2 - ((x1 - xa)*(z1 - za)*(xi - x1)*(zi - z1))*2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)*-2*(z1 - za))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
-
-                    // diff(Pr(pi))/diff(za) = -10*n/ln(10)*(-(zi - z1)*d1a^2 + (((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1)))*2*(z1 - za))/d1a^4
-                    //   -5*n/ln(10)*(-2*(z1 - za)*(xi - x1)^2*d1a^4 - (((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*(xi - x1)^2)*4*d1a^2*(z1 - za))/d1a^8
-                    //   -5*n/ln(10)*(-2*(z1 - za)*(yi - y1)^2*d1a^4 + (((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)*(yi - y1)^2)*4*d1a^2*(z1 - za))/d1a^8
-                    //   -5*n/ln(10)*(2*(z1 - za)*(zi - z1)^2*d1a^4 + (((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*(zi - z1)^2)*4*d1a^2*(z1 - za))/d1a^8
-                    //   +20*n/ln(10)*(((x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1))*4*d1a^2*(z1 - za))/d1a^8
-                    //   +20*n/ln(10)*(-(y1 - ya)*(yi - y1)*(zi - z1)*d1a^4 + ((y1 - ya)*(z1 - za)*(yi - y1)*(zi - z1))*4*d1a^2*(z1 - za))/d1a^8
-                    //   +20*n/ln(10)*(-(x1 - xa)*(xi - x1)*(zi - z1)*d1a^4 + ((x1 - xa)*(z1 - za)*(xi - x1)*(zi - z1))*4*d1a^2*(z1 - za))/d1a^8
-                    final var derivativeZa = -10.0 * pathLossExponent / ln10 * (-diffZi1 * d1a2 + crossDiff * 2.0 * diffZ1a) / d1a4
-                            - 5.0 * pathLossExponent / ln10 * (-2.0 * diffZ1a * diffXi12 * d1a4 - (-diffX1a2 + diffY1a2 + diffZ1a2) * diffXi12 * 4.0 * d1a2 * diffZ1a) / d1a8
-                            - 5.0 * pathLossExponent / ln10 * (-2.0 * diffZ1a * diffYi12 * d1a4 + (diffX1a2 - diffY1a2 + diffZ1a2) * diffYi12 * 4.0 * d1a2 * diffZ1a) / d1a8
-                            - 5.0 * pathLossExponent / ln10 * (2.0 * diffZ1a * diffZi12 * d1a4 + (diffX1a2 + diffY1a2 - diffZ1a2) * diffZi12 * 4.0 * d1a2 * diffZ1a) / d1a8
-                            + 20.0 * pathLossExponent / ln10 * ((diffX1a * diffY1a * diffXi1 * diffYi1) * 4.0 * d1a2 * diffZ1a) / d1a8
-                            + 20.0 * pathLossExponent / ln10 * (-diffY1a * diffYi1 * diffZi1 * d1a4 + (diffY1a * diffZ1a * diffYi1 * diffZi1) * 4.0 * d1a2 * diffZ1a) / d1a8
-                            + 20.0 * pathLossExponent / ln10 * (-diffX1a * diffXi1 * diffZi1 * d1a4 + (diffX1a * diffZ1a * diffXi1 * diffZi1) * 4.0 * d1a2 * diffZ1a) / d1a8;
-
-                    // derivative of rssi respect to xi
-
-                    // We have
-                    // Pr(pi) = Pr(p1)
-                    //   -10*n*((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))
-                    //   -5*n*((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)^2
-                    //   -5*n*((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(yi - y1)^2
-                    //   -5*n*((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(zi - z1)^2
-                    //   +20*n*(x1 - xa)*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)*(yi - y1)
-                    //   +20*n*(y1 - ya)*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(yi - y1)*(zi - z1)
-                    //   +20*n*(x1 - xa)*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)*(zi - z1)
-
-                    // Hence
-                    // diff(((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1)))/diff(xi) =
-                    //   x1 - xa
-
-                    // diff(((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*(xi - x1)^2)/diff(xi) =
-                    //   2*(xi - x1)*((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)
-
-                    // diff(((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)*(yi - y1)^2)/diff(xi) = 0
-
-                    // diff(((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*(zi - z1)^2)/diff(xi) = 0
-
-                    // diff((x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1))/diff(xi) =
-                    //   (x1 - xa)*(y1 - ya)*(yi - y1)
-
-                    // diff((y1 - ya)*(z1 - za)*(yi - y1)*(zi - z1))/diff(xi) = 0
-
-                    // diff((x1 - xa)*(z1 - za)*(xi - x1)*(zi - z1))/diff(xi) =
-                    //   (x1 - xa)*(z1 - za)*(zi - z1)
-
-                    // diff(Pr(pi))/diff(xi) = -10*n/ln(10)*((x1 - xa)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2) - (((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1)))*0)/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
-                    //   -5*n/ln(10)*(2*(xi - x1)*((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2 - (((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*(xi - x1)^2)*0)/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
-                    //   -5*n/ln(10)*(0*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2 - (((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)*(yi - y1)^2)*0)/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
-                    //   -5*n/ln(10)*(0*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2 - (((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*(zi - z1)^2)*0)/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
-                    //   +20*n/ln(10)*((x1 - xa)*(y1 - ya)*(yi - y1)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2 - ((x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1))*0)/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
-                    //   +20*n/ln(10)*(0*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2 - ((y1 - ya)*(z1 - za)*(yi - y1)*(zi - z1))*0)/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
-                    //   +20*n/ln(10)*((x1 - xa)*(z1 - za)*(zi - z1)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2 - ((x1 - xa)*(z1 - za)*(xi - x1)*(zi - z1))*0)/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
-
-                    // diff(Pr(pi))/diff(xi) = -10*n/ln(10)*(x1 - xa)*d1a^2/d1a^4
-                    //   -5*n/ln(10)*(2*(xi - x1)*((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*d1a^4)/d1a^8
-                    //   +20*n/ln(10)*(x1 - xa)*(y1 - ya)*(yi - y1)*d1a^4/d1a^8
-                    //   +20*n/ln(10)*(x1 - xa)*(z1 - za)*(zi - z1)*d1a^4)/d1a^8
-
-                    // diff(Pr(pi))/diff(xi) = -10*n/ln(10)*(x1 - xa)/d1a^2
-                    //   -10*n/ln(10)*(xi - x1)*((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)/d1a^4
-                    //   +20*n/ln(10)*(x1 - xa)*(y1 - ya)*(yi - y1)/d1a^4
-                    //   +20*n/ln(10)*(x1 - xa)*(z1 - za)*(zi - z1)/d1a^4
-                    final var derivativeXi = -10.0 * pathLossExponent / ln10 * diffX1a / d1a2
-                            - 10.0 * pathLossExponent / ln10 * diffXi1 * (-diffX1a2 + diffY1a2 + diffZ1a2) / d1a4
-                            + 20.0 * pathLossExponent / ln10 * diffX1a * diffY1a * diffYi1 / d1a4
-                            + 20.0 * pathLossExponent / ln10 * diffX1a * diffZ1a * diffZi1 / d1a4;
-
-                    // derivative of rssi respect to yi
-
-                    // We have
-                    // Pr(pi) = Pr(p1)
-                    //   -10*n*((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))
-                    //   -5*n*((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)^2
-                    //   -5*n*((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(yi - y1)^2
-                    //   -5*n*((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(zi - z1)^2
-                    //   +20*n*(x1 - xa)*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)*(yi - y1)
-                    //   +20*n*(y1 - ya)*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(yi - y1)*(zi - z1)
-                    //   +20*n*(x1 - xa)*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)*(zi - z1)
-
-                    // Hence
-                    // diff(((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1)))/diff(yi) =
-                    //   y1 - ya
-
-                    // diff(((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*(xi - x1)^2)/diff(yi) = 0
-
-                    // diff(((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)*(yi - y1)^2)/diff(yi) =
-                    //   2*(yi - y1)*((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)
-
-                    // diff(((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*(zi - z1)^2)/diff(yi) = 0
-
-                    // diff((x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1))/diff(yi) =
-                    //   (x1 - xa)*(y1 - ya)*(xi - x1)
-
-                    // diff((y1 - ya)*(z1 - za)*(yi - y1)*(zi - z1))/diff(yi) =
-                    //   (y1 - ya)*(z1 - za)*(zi - z1)
-
-                    // diff((x1 - xa)*(z1 - za)*(xi - x1)*(zi - z1))/diff(yi) = 0
-
-                    // diff(Pr(pi))/diff(yi) = -10*n/ln(10)*((y1 - ya)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2) - (((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1)))*0)/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
-                    //   -5*n/ln(10)*(0*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2 - (((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*(xi - x1)^2)*0)/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
-                    //   -5*n/ln(10)*(2*(yi - y1)*((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2 - (((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)*(yi - y1)^2)*0)/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
-                    //   -5*n/ln(10)*(0*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2 - (((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*(zi - z1)^2)*0)/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
-                    //   +20*n/ln(10)*((x1 - xa)*(y1 - ya)*(xi - x1)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2 - ((x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1))*0)/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
-                    //   +20*n/ln(10)*((y1 - ya)*(z1 - za)*(zi - z1)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2 - ((y1 - ya)*(z1 - za)*(yi - y1)*(zi - z1))*0)/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
-                    //   +20*n/ln(10)*(0*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2 - ((x1 - xa)*(z1 - za)*(xi - x1)*(zi - z1))*0)/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
-
-                    // diff(Pr(pi))/diff(yi) = -10*n/ln(10)*(y1 - ya)*d1a^2/d1a^4
-                    //   -5*n/ln(10)*(2*(yi - y1)*((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)*d1a^4)/d1a^8
-                    //   +20*n/ln(10)*((x1 - xa)*(y1 - ya)*(xi - x1)*d1a^4)/d1a^8
-                    //   +20*n/ln(10)*((y1 - ya)*(z1 - za)*(zi - z1)*d1a^4)/d1a^8
-
-                    // diff(Pr(pi))/diff(yi) = -10*n/ln(10)*(y1 - ya)/d1a^2
-                    //   -10*n/ln(10)*(yi - y1)*((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)/d1a^4
-                    //   +20*n/ln(10)*(x1 - xa)*(y1 - ya)*(xi - x1)/d1a^4
-                    //   +20*n/ln(10)*(y1 - ya)*(z1 - za)*(zi - z1)/d1a^4
-                    final var derivativeYi = -10.0 * pathLossExponent / ln10 * diffY1a / d1a2
-                            - 10.0 * pathLossExponent / ln10 * diffYi1 * (diffX1a2 - diffY1a2 + diffZ1a2) / d1a4
-                            + 20.0 * pathLossExponent / ln10 * diffX1a * diffY1a * diffXi1 / d1a4
-                            + 20.0 * pathLossExponent / ln10 * diffY1a * diffZ1a * diffZi1 / d1a4;
-
-                    // derivative of rssi respect to zi
-
-                    // We have
-                    // Pr(pi) = Pr(p1)
-                    //   -10*n*((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))
-                    //   -5*n*((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)^2
-                    //   -5*n*((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(yi - y1)^2
-                    //   -5*n*((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(zi - z1)^2
-                    //   +20*n*(x1 - xa)*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)*(yi - y1)
-                    //   +20*n*(y1 - ya)*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(yi - y1)*(zi - z1)
-                    //   +20*n*(x1 - xa)*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)*(zi - z1)
-
-                    // Hence
-                    // diff(((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1)))/diff(zi) =
-                    //   z1 - za
-
-                    // diff(((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*(xi - x1)^2)/diff(zi) = 0
-
-                    // diff(((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)*(yi - y1)^2)/diff(zi) = 0
-
-                    // diff(((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*(zi - z1)^2)/diff(zi) =
-                    //   2*(zi - z1)*((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)
-
-                    // diff((x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1))/diff(zi) = 0
-
-                    // diff((y1 - ya)*(z1 - za)*(yi - y1)*(zi - z1))/diff(zi) =
-                    //   (y1 - ya)*(z1 - za)*(yi - y1)
-
-                    // diff((x1 - xa)*(z1 - za)*(xi - x1)*(zi - z1))/diff(zi) =
-                    //   (x1 - xa)*(z1 - za)*(xi - x1)
-
-                    // diff(Pr(pi))/diff(zi) = -10*n/ln(10)*((z1 - za)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2) - (((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1)))*0)/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
-                    //   -5*n/ln(10)*(0*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2 - (((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*(xi - x1)^2)*0)/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
-                    //   -5*n/ln(10)*(0*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2 - (((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)*(yi - y1)^2)*0)/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
-                    //   -5*n/ln(10)*(2*(zi - z1)*((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2 - (((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*(zi - z1)^2)*0)/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
-                    //   20*n/ln(10)*(0*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2 - (x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1)*0)/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
-                    //   20*n/ln(10)*((y1 - ya)*(z1 - za)*(yi - y1)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2 - ((y1 - ya)*(z1 - za)*(yi - y1)*(zi - z1))*0)/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
-                    //   20*n/ln(10)*((x1 - xa)*(z1 - za)*(xi - x1)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2 - ((x1 - xa)*(z1 - za)*(xi - x1)*(zi - z1))*0)/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
-
-                    // diff(Pr(pi))/diff(zi) = -10*n/ln(10)*((z1 - za)*d1a^2)/d1a^4
-                    //   -5*n/ln(10)*(2*(zi - z1)*((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*d1a^4)/d1a^8
-                    //   20*n/ln(10)*((y1 - ya)*(z1 - za)*(yi - y1)*d1a^4)/d1a^8
-                    //   20*n/ln(10)*((x1 - xa)*(z1 - za)*(xi - x1)*d1a^4)/d1a^8
-
-                    // diff(Pr(pi))/diff(zi) = -10*n/ln(10)*(z1 - za)/d1a^2
-                    //   -10*n/ln(10)*(zi - z1)*((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)/d1a^4
-                    //   20*n/ln(10)*(y1 - ya)*(z1 - za)*(yi - y1)/d1a^4
-                    //   20*n/ln(10)*(x1 - xa)*(z1 - za)*(xi - x1)/d1a^4
-                    final var derivativeZi = -10.0 * pathLossExponent / ln10 * diffZ1a / d1a2
-                            - 10.0 * pathLossExponent / ln10 * diffZi1 * (diffX1a2 + diffY1a2 - diffZ1a2) / d1a4
-                            + 20.0 * pathLossExponent / ln10 * diffY1a * diffZ1a * diffYi1 / d1a4
-                            + 20.0 * pathLossExponent / ln10 * diffX1a * diffZ1a * diffXi1 / d1a4;
-
-                    // set derivatives fingerprintRssi, pathLossExponent, x1, y1, z1, xa, ya, za, xi, yi, zi
-                    jacobian.setElementAtIndex(0, derivativeFingerprintRssi);
-                    jacobian.setElementAtIndex(1, derivativePathLossExponent);
-                    jacobian.setElementAtIndex(2, derivativeX1);
-                    jacobian.setElementAtIndex(3, derivativeY1);
-                    jacobian.setElementAtIndex(4, derivativeZ1);
-                    jacobian.setElementAtIndex(5, derivativeXa);
-                    jacobian.setElementAtIndex(6, derivativeYa);
-                    jacobian.setElementAtIndex(7, derivativeZa);
-                    jacobian.setElementAtIndex(8, derivativeXi);
-                    jacobian.setElementAtIndex(9, derivativeYi);
-                    jacobian.setElementAtIndex(10, derivativeZi);
-                }
-
-                @Override
-                public int getNumberOfVariables() {
-                    return 1;
-                }
-            }, mean, covariance);
-        } catch (final AlgebraException | StatisticsException e) {
-            throw new IndoorException(e);
-        }
+        return propagateRssiVariance3D(Utils::evaluateSecondOrderRssi3D, fingerprintRssi, pathLossExponent,
+                fingerprintPosition, radioSourcePosition, estimatedPosition, fingerprintRssiVariance,
+                pathLossExponentVariance, fingerprintPositionCovariance, radioSourcePositionCovariance,
+                estimatedPositionCovariance);
     }
 
     /**
@@ -1894,10 +437,6 @@ public class Utils {
             final Matrix radioSourcePositionCovariance,
             final Matrix estimatedPositionCovariance) throws IndoorException {
 
-        if (fingerprintPosition == null || radioSourcePosition == null || estimatedPosition == null) {
-            return null;
-        }
-
         // 3rd order Taylor expression of received power in 2D:
         // Pr(pi) = Pr(p1)
         //   -10*n*(x1 - xa)/(ln(10)*d1a^2)*(xi - x1) +
@@ -1907,149 +446,15 @@ public class Utils {
         //   20*n*(x1 - xa)*(y1 - ya)/(ln(10)*d1a^4)*(xi - x1)*(yi - y1) +
         //   -10/6*n/ln(10)*(-2*(x1 - xa)*dia^4 - ((y1 - ya)^2 - (x1 - xa)^2)*4*d1a^2*(x1 - xa))/d1a^8*(xi - x1)^3 +
         //   -10/6*n/ln(10)*(-2*(y1 - ya)*d1a^4 - ((x1 - xa)^2 - (y1 - ya)^2)*4*d1a^2*(y1 - ya))/d1a^8*(yi - y1)^3 +
-        //   -5*n/ln(10)*(2*(y1 - ya)*d1a^4 - ((y1 - ya)^2 - (x1 - xa)^2)*4*d1a^2*(y1 - ya))/d1a^8*(xi - x1)^2*(yi - y1) +
+        //   -5*n/ln(10)*(2*(y1 - ya)*d1a^4 - ((y1 - ya)^2 - (x1 - xa)^2)*4*d1a^2*(y1 - ya))/d1a^8*(xi - x1)^2*(yi
+        //       - y1) +
         //   -5*n/ln(10)*(2*(x1 - xa)*d1a^4 - ((x1 - xa)^2 - (y1 - ya)^2)*4*d1a^2*(x1 - xa))/d1a^8*(xi - x1)*(yi - y1)^2
         // where d1a2 = (x1 - xa)^2 + (y1 - ya)^2
 
-        final var x1 = fingerprintPosition.getInhomX();
-        final var y1 = fingerprintPosition.getInhomY();
-
-        final var xa = radioSourcePosition.getInhomX();
-        final var ya = radioSourcePosition.getInhomY();
-
-        final var xi = estimatedPosition.getInhomX();
-        final var yi = estimatedPosition.getInhomY();
-
-        final var mean = new double[]{
-                fingerprintRssi, pathLossExponent, x1, y1, xa, ya, xi, yi
-        };
-        final var covariance = Matrix.diagonal(new double[]{
-                fingerprintRssiVariance != null ? fingerprintRssiVariance : 0.0,
-                pathLossExponentVariance != null ? pathLossExponentVariance : 0.0,
-                0.0, 0.0, 0.0, 0.0, 0.0, 0.0
-        });
-
-        if (fingerprintPositionCovariance != null
-                && fingerprintPositionCovariance.getRows() == Point2D.POINT2D_INHOMOGENEOUS_COORDINATES_LENGTH
-                && fingerprintPositionCovariance.getColumns() == Point2D.POINT2D_INHOMOGENEOUS_COORDINATES_LENGTH) {
-
-            covariance.setSubmatrix(2, 2, 3, 3,
-                    fingerprintPositionCovariance);
-        }
-
-        if (radioSourcePositionCovariance != null
-                && radioSourcePositionCovariance.getRows() == Point2D.POINT2D_INHOMOGENEOUS_COORDINATES_LENGTH
-                && radioSourcePositionCovariance.getColumns() == Point2D.POINT2D_INHOMOGENEOUS_COORDINATES_LENGTH) {
-            covariance.setSubmatrix(4, 4, 5, 5,
-                    radioSourcePositionCovariance);
-        }
-
-        if (estimatedPositionCovariance != null
-                && estimatedPositionCovariance.getRows() == Point2D.POINT2D_INHOMOGENEOUS_COORDINATES_LENGTH
-                && estimatedPositionCovariance.getColumns() == Point2D.POINT2D_INHOMOGENEOUS_COORDINATES_LENGTH) {
-            covariance.setSubmatrix(6, 6, 7, 7,
-                    estimatedPositionCovariance);
-        }
-
-        try {
-            // although less precise, we use a jacobian estimator to simplify expressions
-            final MultiVariateFunctionEvaluatorListener evaluator = new MultiVariateFunctionEvaluatorListener() {
-                @Override
-                public void evaluate(final double[] point, final double[] result) {
-                    // Pr(pi) = Pr(p1)
-                    //   -10*n*(x1 - xa)/(ln(10)*d1a^2)*(xi - x1)
-                    //   -10*n*(y1 - ya)/(ln(10)*d1a^2)*(yi - y1)
-                    //   -5*n*((y1 - ya)^2 - (x1 - xa)^2)/(ln(10)*d1a^4)*(xi - x1)^2
-                    //   -5*n*((x1 - xa)^2 - (y1 - ya)^2)/(ln(10)*d1a^4)*(yi - y1)^2
-                    //   +20*n*(x1 - xa)*(y1 - ya)/(ln(10)*d1a^4)*(xi - x1)*(yi - y1)
-                    //   -10/6*n/ln(10)*(-2*(x1 - xa)*dia^4 - ((y1 - ya)^2 - (x1 - xa)^2)*4*d1a^2*(x1 - xa))/d1a^8*(xi - x1)^3
-                    //   -10/6*n/ln(10)*(-2*(y1 - ya)*d1a^4 - ((x1 - xa)^2 - (y1 - ya)^2)*4*d1a^2*(y1 - ya))/d1a^8*(yi - y1)^3
-                    //   -5*n/ln(10)*(2*(y1 - ya)*d1a^4 - ((y1 - ya)^2 - (x1 - xa)^2)*4*d1a^2*(y1 - ya))/d1a^8*(xi - x1)^2*(yi - y1)
-                    //   -5*n/ln(10)*(2*(x1 - xa)*d1a^4 - ((x1 - xa)^2 - (y1 - ya)^2)*4*d1a^2*(x1 - xa))/d1a^8*(xi - x1)*(yi - y1)^2
-                    // where d1a2 = (x1 - xa)^2 + (y1 - ya)^2
-
-                    // Hence:
-                    // Pr(pi) = Pr(p1)
-                    //   -10*n*(x1 - xa)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2))*(xi - x1)
-                    //   -10*n*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2))*(yi - y1)
-                    //   -5*n*((y1 - ya)^2 - (x1 - xa)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2)^2)*(xi - x1)^2
-                    //   -5*n*((x1 - xa)^2 - (y1 - ya)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2)^2)*(yi - y1)^2
-                    //   +20*n*(x1 - xa)*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2)^2)*(xi - x1)*(yi - y1)
-                    //   -10/6*n/ln(10)*(-2*(x1 - xa)*((x1 - xa)^2 + (y1 - ya)^2)^2 - ((y1 - ya)^2 - (x1 - xa)^2)*4*((x1 - xa)^2 + (y1 - ya)^2)*(x1 - xa))/((x1 - xa)^2 + (y1 - ya)^2)^4*(xi - x1)^3
-                    //   -10/6*n/ln(10)*(-2*(y1 - ya)*((x1 - xa)^2 + (y1 - ya)^2)^2 - ((x1 - xa)^2 - (y1 - ya)^2)*4*((x1 - xa)^2 + (y1 - ya)^2)*(y1 - ya))/((x1 - xa)^2 + (y1 - ya)^2)^4*(yi - y1)^3
-                    //   -5*n/ln(10)*(2*(y1 - ya)*((x1 - xa)^2 + (y1 - ya)^2)^2 - ((y1 - ya)^2 - (x1 - xa)^2)*4*((x1 - xa)^2 + (y1 - ya)^2)*(y1 - ya))/((x1 - xa)^2 + (y1 - ya)^2)^4*(xi - x1)^2*(yi - y1)
-                    //   -5*n/ln(10)*(2*(x1 - xa)*((x1 - xa)^2 + (y1 - ya)^2)^2 - ((x1 - xa)^2 - (y1 - ya)^2)*4*((x1 - xa)^2 + (y1 - ya)^2)*(x1 - xa))/((x1 - xa)^2 + (y1 - ya)^2)^4*(xi - x1)*(yi - y1)^2
-
-                    final var fingerprintRssi = point[0];
-                    final var pathLossExponent = point[1];
-                    final var x1 = point[2];
-                    final var y1 = point[3];
-                    final var xa = point[4];
-                    final var ya = point[5];
-                    final var xi = point[6];
-                    final var yi = point[7];
-
-                    final var diffX1a = x1 - xa;
-                    final var diffY1a = y1 - ya;
-
-                    final var diffXi1 = xi - x1;
-                    final var diffYi1 = yi - y1;
-
-                    final var diffX1a2 = diffX1a * diffX1a;
-                    final var diffY1a2 = diffY1a * diffY1a;
-
-                    final var diffXi12 = diffXi1 * diffXi1;
-                    final var diffYi12 = diffYi1 * diffYi1;
-
-                    final var diffXi13 = diffXi12 * diffXi1;
-                    final var diffYi13 = diffYi12 * diffYi1;
-
-                    final var d1a2 = diffX1a2 + diffY1a2;
-                    final var d1a4 = d1a2 * d1a2;
-                    final var d1a8 = d1a4 * d1a4;
-
-                    final var ln10 = Math.log(10.0);
-
-                    result[0] = fingerprintRssi
-                            - 10.0 * pathLossExponent * diffX1a / (ln10 * d1a2) * diffXi1
-                            - 10.0 * pathLossExponent * diffY1a / (ln10 * d1a2) * diffYi1
-                            - 5.0 * pathLossExponent * (-diffX1a2 + diffY1a2) / (ln10 * d1a4) * diffXi12
-                            - 5.0 * pathLossExponent * (diffX1a2 - diffY1a2) / (ln10 * d1a4) * diffYi12
-                            + 20.0 * pathLossExponent * diffX1a * diffY1a / (ln10 * d1a4) * diffXi1 * diffYi1
-                            - 10.0 / 6.0 * pathLossExponent / ln10 * (-2.0 * diffX1a * d1a4 - (-diffX1a2 + diffY1a2) * 4.0 * d1a2 * diffX1a) / d1a8 * diffXi13
-                            - 10.0 / 6.0 * pathLossExponent / ln10 * (-2.0 * diffY1a * d1a4 - (diffX1a2 - diffY1a2) * 4.0 * d1a2 * diffY1a) / d1a8 * diffYi13
-                            - 5.0 * pathLossExponent / ln10 * (2.0 * diffY1a * d1a4 - (-diffX1a2 + diffY1a2) * 4.0 * d1a2 * diffY1a) / d1a8 * diffXi12 * diffYi1
-                            - 5.0 * pathLossExponent / ln10 * (2.0 * diffX1a * d1a4 - (diffX1a2 - diffY1a2) * 4.0 * d1a2 * diffX1a) / d1a8 * diffXi1 * diffYi12;
-                }
-
-                @Override
-                public int getNumberOfVariables() {
-                    return 1;
-                }
-            };
-
-            final var jacobianEstimator = new JacobianEstimator(evaluator);
-
-            return MultivariateNormalDist.propagate(new MultivariateNormalDist.JacobianEvaluator() {
-                @Override
-                public void evaluate(final double[] x, final double[] y, final Matrix jacobian) {
-
-                    try {
-                        evaluator.evaluate(x, y);
-                        jacobianEstimator.jacobian(x, jacobian);
-                    } catch (final EvaluationException ignore) {
-                        //never happens
-                    }
-                }
-
-                @Override
-                public int getNumberOfVariables() {
-                    return 1;
-                }
-            }, mean, covariance);
-        } catch (final AlgebraException | StatisticsException e) {
-            throw new IndoorException(e);
-        }
+        return propagateRssiVariance2D(numericalModel(Utils::computeThirdOrderRssi2D), fingerprintRssi,
+                pathLossExponent, fingerprintPosition, radioSourcePosition, estimatedPosition, fingerprintRssiVariance,
+                pathLossExponentVariance, fingerprintPositionCovariance, radioSourcePositionCovariance,
+                estimatedPositionCovariance);
     }
 
     /**
@@ -2082,10 +487,6 @@ public class Utils {
             final Matrix radioSourcePositionCovariance, final Matrix estimatedPositionCovariance)
             throws IndoorException {
 
-        if (fingerprintPosition == null || radioSourcePosition == null || estimatedPosition == null) {
-            return null;
-        }
-
         // 1st order Taylor expression of received power in 3D:
         // Pr(pi) = Pr(p1)
         //   - 10*n*(x1 - xa)/(ln(10)*d1a^2)*(xi - x1)
@@ -2093,183 +494,10 @@ public class Utils {
         //   - 10*n*(z1 - za)/(ln(10)*d1a^2)*(zi - z1)
         // where d1a^2 = (x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2
 
-        final var x1 = fingerprintPosition.getInhomX();
-        final var y1 = fingerprintPosition.getInhomY();
-        final var z1 = fingerprintPosition.getInhomZ();
-
-        final var xa = radioSourcePosition.getInhomX();
-        final var ya = radioSourcePosition.getInhomY();
-        final var za = radioSourcePosition.getInhomZ();
-
-        final var xi = estimatedPosition.getInhomX();
-        final var yi = estimatedPosition.getInhomY();
-        final var zi = estimatedPosition.getInhomZ();
-
-        final var mean = new double[]{
-                fingerprintRssi, pathLossExponent, x1, y1, z1, xa, ya, za, xi, yi, zi
-        };
-        final var covariance = Matrix.diagonal(new double[]{
-                fingerprintRssiVariance != null ? fingerprintRssiVariance : 0.0,
-                pathLossExponentVariance != null ? pathLossExponentVariance : 0.0,
-                0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0
-        });
-
-        if (fingerprintPositionCovariance != null
-                && fingerprintPositionCovariance.getRows() == Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH
-                && fingerprintPositionCovariance.getColumns() == Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH) {
-
-            covariance.setSubmatrix(2, 2, 4, 4,
-                    fingerprintPositionCovariance);
-        }
-
-        if (radioSourcePositionCovariance != null
-                && radioSourcePositionCovariance.getRows() == Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH
-                && radioSourcePositionCovariance.getColumns() == Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH) {
-            covariance.setSubmatrix(5, 5, 7, 7,
-                    radioSourcePositionCovariance);
-        }
-
-        if (estimatedPositionCovariance != null
-                && estimatedPositionCovariance.getRows() == Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH
-                && estimatedPositionCovariance.getColumns() == Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH) {
-            covariance.setSubmatrix(8, 8, 10, 10,
-                    estimatedPositionCovariance);
-        }
-
-        try {
-            //although less precise, we use a jacobian estimator to simplify expressions
-            final MultiVariateFunctionEvaluatorListener evaluator = new MultiVariateFunctionEvaluatorListener() {
-                @Override
-                public void evaluate(final double[] point, final double[] result) {
-                    // Pr(pi = (xi,yi)) = Pr(p1) +
-                    //   -10*n*(x1 - xa)/(ln(10)*d1a^2)*(xi - x1) +
-                    //   -10*n*(y1 - ya)/(ln(10)*d1a^2)*(yi - y1) +
-                    //   -10*n*(z1 - za)/(ln(10)*d1a^2)*(zi - z1) +
-                    //   -5*n*((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)/(ln(10)*d1a^4)*(xi - x1)^2 +
-                    //   -5*n*((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)/(ln(10)*d1a^4)*(yi - y1)^2 +
-                    //   -5*n*((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)/(ln(10)*d1a^4)*(zi - z1)^2 +
-                    //   20*n*(x1 - xa)*(y1 - ya)/(ln(10)*d1a^4)*(xi - x1)*(yi - y1) +
-                    //   20*n*(y1 - ya)*(z1 - za)/(ln(10)*d1a^4)*(yi - y1)*(zi - z1) +
-                    //   20*n*(x1 - xa)*(z1 - za)/(ln(10)*d1a^4)*(xi - x1)*(zi - z1) +
-                    //   -10/6*n/ln(10)*(-2*(x1 - xa)*d1a^4 - ((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*4*d1a^2*(x1 - xa))/d1a^8*(xi - x1)^3 +
-                    //   -10/6*n/ln(10)*(-2*(y1 - ya)*d1a^4 - ((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)*4*d1a^2*(y1 - ya))/d1a^8*(yi - y1)^3 +
-                    //   -10/6*n/ln(10)*(-2*(z1 - za)*d1a^4 - ((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*4*d1a^2*(z1 - za))/d1a^8*(zi - z1)^3 +
-                    //   -5*n/ln(10)*(2*(y1 - ya)*d1a^4 - ((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*4*d1a^2*(y1 - ya))/d1a^8*(xi - x1)^2*(yi - y1) +
-                    //   -5*n/ln(10)*(2*(z1 - za)*d1a^4 - ((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*4*d1a^2*(z1 - za))/d1a^8*(xi - x1)^2*(zi - z1) +
-                    //   -5*n/ln(10)*(2*(x1 - xa)*d1a^4 - ((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)*4*d1a^2*(x1 - xa))/d1a^8*(xi - x1)*(yi - y1)^2 +
-                    //   -5*n/ln(10)*(2*(x1 - xa)*d1a^4 - ((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*4*d1a^2*(x1 - xa))/d1a^8*(xi - x1)*(zi - z1)^2 +
-                    //   -5*n/ln(10)*(2*(z1 - za)*d1a^4 - ((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)*4*d1a^2*(z1 - za))/d1a^8*(yi - y1)^2*(zi - z1) +
-                    //   -5*n/ln(10)*(2*(y1 - ya)*d1a^4 - ((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*4*d1a^2*(y1 - ya))/d1a^8*(yi - y1)*(zi - z1)^2 +
-                    //   -80*n/ln(10)*((x1 - xa)*(y1 - ya)*(z1 - za)*d1a^2)/d1a^8*(xi - x1)*(yi - y1)*(zi - z1)
-
-                    final var fingerprintRssi = point[0];
-                    final var pathLossExponent = point[1];
-                    final var x1 = point[2];
-                    final var y1 = point[3];
-                    final var z1 = point[4];
-                    final var xa = point[5];
-                    final var ya = point[6];
-                    final var za = point[7];
-                    final var xi = point[8];
-                    final var yi = point[9];
-                    final var zi = point[10];
-
-                    final var diffX1a = x1 - xa;
-                    final var diffY1a = y1 - ya;
-                    final var diffZ1a = z1 - za;
-
-                    final var diffXi1 = xi - x1;
-                    final var diffYi1 = yi - y1;
-                    final var diffZi1 = zi - z1;
-
-                    final var diffX1a2 = diffX1a * diffX1a;
-                    final var diffY1a2 = diffY1a * diffY1a;
-                    final var diffZ1a2 = diffZ1a * diffZ1a;
-
-                    final var diffXi12 = diffXi1 * diffXi1;
-                    final var diffYi12 = diffYi1 * diffYi1;
-                    final var diffZi12 = diffZi1 * diffZi1;
-
-                    final var diffXi13 = diffXi12 * diffXi1;
-                    final var diffYi13 = diffYi12 * diffYi1;
-                    final var diffZi13 = diffZi12 * diffZi1;
-
-                    final var d1a2 = diffX1a2 + diffY1a2 + diffZ1a2;
-                    final var d1a4 = d1a2 * d1a2;
-                    final var d1a8 = d1a4 * d1a4;
-
-                    final var ln10 = Math.log(10.0);
-
-                    final var value1 = -10.0 * pathLossExponent * diffX1a / (ln10 * d1a2);
-                    final var value2 = -10.0 * pathLossExponent * diffY1a / (ln10 * d1a2);
-                    final var value3 = -10.0 * pathLossExponent * diffZ1a / (ln10 * d1a2);
-                    final var value4 = -5.0 * pathLossExponent * (-diffX1a2 + diffY1a2 + diffZ1a2) / (ln10 * d1a4);
-                    final var value5 = -5.0 * pathLossExponent * (diffX1a2 - diffY1a2 + diffZ1a2) / (ln10 * d1a4);
-                    final var value6 = -5.0 * pathLossExponent * (diffX1a2 + diffY1a2 - diffZ1a2) / (ln10 * d1a4);
-                    final var value7 = 20.0 * pathLossExponent * diffX1a * diffY1a / (ln10 * d1a4);
-                    final var value8 = 20.0 * pathLossExponent * diffY1a * diffZ1a / (ln10 * d1a4);
-                    final var value9 = 20.0 * pathLossExponent * diffX1a * diffZ1a / (ln10 * d1a4);
-                    final var value10 = -10.0 / 6.0 * pathLossExponent / ln10 * (-2.0 * diffX1a * d1a4 - (-diffX1a2 + diffY1a2 + diffZ1a2) * 4.0 * d1a2 * diffX1a) / d1a8;
-                    final var value11 = -10.0 / 6.0 * pathLossExponent / ln10 * (-2.0 * diffY1a * d1a4 - (diffX1a2 - diffY1a2 + diffZ1a2) * 4.0 * d1a2 * diffY1a) / d1a8;
-                    final var value12 = -10.0 / 6.0 * pathLossExponent / ln10 * (-2.0 * diffZ1a * d1a4 - (diffX1a2 + diffY1a2 - diffZ1a2) * 4.0 * d1a2 * diffZ1a) / d1a8;
-                    final var value13 = -5.0 * pathLossExponent / ln10 * (2.0 * diffY1a * d1a4 - (-diffX1a2 + diffY1a2 + diffZ1a2) * 4.0 * d1a2 * diffY1a) / d1a8;
-                    final var value14 = -5.0 * pathLossExponent / ln10 * (2.0 * diffZ1a * d1a4 - (-diffX1a2 + diffY1a2 + diffZ1a2) * 4.0 * d1a2 * diffZ1a) / d1a8;
-                    final var value15 = -5.0 * pathLossExponent / ln10 * (2.0 * diffX1a * d1a4 - (diffX1a2 - diffY1a2 + diffZ1a2) * 4.0 * d1a2 * diffX1a) / d1a8;
-                    final var value16 = -5.0 * pathLossExponent / ln10 * (2.0 * diffX1a * d1a4 - (diffX1a2 + diffY1a2 - diffZ1a2) * 4.0 * d1a2 * diffX1a) / d1a8;
-                    final var value17 = -5.0 * pathLossExponent / ln10 * (2.0 * diffZ1a * d1a4 - (diffX1a2 - diffY1a2 + diffZ1a2) * 4.0 * d1a2 * diffZ1a) / d1a8;
-                    final var value18 = -5.0 * pathLossExponent / ln10 * (2.0 * diffY1a * d1a4 - (diffX1a2 + diffY1a2 - diffZ1a2) * 4.0 * d1a2 * diffY1a) / d1a8;
-                    final var value19 = -80.0 * pathLossExponent / ln10 * (diffX1a * diffY1a * diffZ1a * d1a2) / d1a8;
-
-                    result[0] = fingerprintRssi
-                            + value1 * diffXi1
-                            + value2 * diffYi1
-                            + value3 * diffZi1
-                            + value4 * diffXi12
-                            + value5 * diffYi12
-                            + value6 * diffZi12
-                            + value7 * diffXi1 * diffYi1
-                            + value8 * diffYi1 * diffZi1
-                            + value9 * diffXi1 * diffZi1
-                            + value10 * diffXi13
-                            + value11 * diffYi13
-                            + value12 * diffZi13
-                            + value13 * diffXi12 * diffYi1
-                            + value14 * diffXi12 * diffZi1
-                            + value15 * diffXi1 * diffYi12
-                            + value16 * diffXi1 * diffZi12
-                            + value17 * diffYi12 * diffZi1
-                            + value18 * diffYi1 * diffZi12
-                            + value19 * diffXi1 * diffYi1 * diffZi1;
-                }
-
-                @Override
-                public int getNumberOfVariables() {
-                    return 1;
-                }
-            };
-
-            final var jacobianEstimator = new JacobianEstimator(evaluator);
-
-            return MultivariateNormalDist.propagate(new MultivariateNormalDist.JacobianEvaluator() {
-                @Override
-                public void evaluate(final double[] x, final double[] y, final Matrix jacobian) {
-
-                    try {
-                        evaluator.evaluate(x, y);
-                        jacobianEstimator.jacobian(x, jacobian);
-                    } catch (final EvaluationException ignore) {
-                        //never happens
-                    }
-                }
-
-                @Override
-                public int getNumberOfVariables() {
-                    return 1;
-                }
-            }, mean, covariance);
-        } catch (final AlgebraException | StatisticsException e) {
-            throw new IndoorException(e);
-        }
+        return propagateRssiVariance3D(numericalModel(Utils::computeThirdOrderRssi3D), fingerprintRssi,
+                pathLossExponent, fingerprintPosition, radioSourcePosition, estimatedPosition, fingerprintRssiVariance,
+                pathLossExponentVariance, fingerprintPositionCovariance, radioSourcePositionCovariance,
+                estimatedPositionCovariance);
     }
 
     /**
@@ -2299,147 +527,13 @@ public class Utils {
             final Matrix fingerprintPositionCovariance, final Matrix radioSourcePositionCovariance,
             final Matrix estimatedPositionCovariance) throws IndoorException {
 
-        if (fingerprintPosition == null || radioSourcePosition == null || estimatedPosition == null) {
-            return null;
-        }
-
         // Expression being used is:
         // Prdiff1a = Pr(pi) - Pr(p1) = 5*n*log(d1a^2) - 5*n*log(dia^2) =
         //   = 5*n*log((x1 - xa)^2 + (y1 - ya)^2) - 5*n*log((xi - xa)^2 + (yi - ya)^2)
 
-        final var x1 = fingerprintPosition.getInhomX();
-        final var y1 = fingerprintPosition.getInhomY();
-
-        final var xa = radioSourcePosition.getInhomX();
-        final var ya = radioSourcePosition.getInhomY();
-
-        final var xi = estimatedPosition.getInhomX();
-        final var yi = estimatedPosition.getInhomY();
-
-        final var mean = new double[]{
-                pathLossExponent, x1, y1, xa, ya, xi, yi
-        };
-        final var covariance = Matrix.diagonal(new double[]{
-                pathLossExponentVariance != null ? pathLossExponentVariance : 0.0,
-                0.0, 0.0, 0.0, 0.0, 0.0, 0.0
-        });
-
-        if (fingerprintPositionCovariance != null
-                && fingerprintPositionCovariance.getRows() == Point2D.POINT2D_INHOMOGENEOUS_COORDINATES_LENGTH
-                && fingerprintPositionCovariance.getColumns() == Point2D.POINT2D_INHOMOGENEOUS_COORDINATES_LENGTH) {
-
-            covariance.setSubmatrix(1, 1, 2, 2,
-                    fingerprintPositionCovariance);
-        }
-
-        if (radioSourcePositionCovariance != null
-                && radioSourcePositionCovariance.getRows() == Point2D.POINT2D_INHOMOGENEOUS_COORDINATES_LENGTH
-                && radioSourcePositionCovariance.getColumns() == Point2D.POINT2D_INHOMOGENEOUS_COORDINATES_LENGTH) {
-            covariance.setSubmatrix(3, 3, 4, 4,
-                    radioSourcePositionCovariance);
-        }
-
-        if (estimatedPositionCovariance != null
-                && estimatedPositionCovariance.getRows() == Point2D.POINT2D_INHOMOGENEOUS_COORDINATES_LENGTH
-                && estimatedPositionCovariance.getColumns() == Point2D.POINT2D_INHOMOGENEOUS_COORDINATES_LENGTH) {
-            covariance.setSubmatrix(5, 5, 6, 6,
-                    estimatedPositionCovariance);
-        }
-
-        try {
-            return MultivariateNormalDist.propagate(new MultivariateNormalDist.JacobianEvaluator() {
-                @Override
-                public void evaluate(final double[] x, final double[] y, final Matrix jacobian) {
-
-                    // Expression being used is:
-                    // Prdiff1a = Pr(pi) - Pr(p1) = 5*n*log(d1a^2) - 5*n*log(dia^2) =
-                    //   = 5*n*log((x1 - xa)^2 + (y1 - ya)^2) - 5*n*log((xi - xa)^2 + (yi - ya)^2)
-
-                    final var diffX1a = x1 - xa;
-                    final var diffY1a = y1 - ya;
-
-                    final var diffXia = xi - xa;
-                    final var diffYia = yi - ya;
-
-                    final var diffX1a2 = diffX1a * diffX1a;
-                    final var diffY1a2 = diffY1a * diffY1a;
-
-                    final var diffXia2 = diffXia * diffXia;
-                    final var diffYia2 = diffYia * diffYia;
-
-                    final var d1a2 = diffX1a2 + diffY1a2;
-                    final var dia2 = diffXia2 + diffYia2;
-
-                    final var ln10 = Math.log(10.0);
-
-                    // compute gradient (is a jacobian having 1 row and 7 columns)
-
-                    // derivative of diff rssi respect to fingerprint path-loss exponent "n"
-
-                    final var derivativePathLossExponent = 5.0 * (Math.log10(d1a2) - Math.log10(dia2));
-
-                    // derivative of diff rssi respect to x1
-                    // diff(Prdiff1a)/diff(x1) = 5*n/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2))*2*(x1 - xa) =
-                    //   = 10*n*(x1 - xa)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2))
-
-                    final var tmp1a = 10.0 * pathLossExponent / (ln10 * d1a2);
-                    final var derivativeX1 = tmp1a * diffX1a;
-
-                    // derivative of diff rssi respect to y1
-                    // diff(Prdiff1a)/diff(y1) = 5*n/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2))*2*(y1 - ya) =
-                    //   = 10*n*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2))
-
-                    final var derivativeY1 = tmp1a * diffY1a;
-
-                    // derivative of rssi respect to xi
-                    // diff(Prdiff1a)/diff(xi) = -5*n/(ln(10)*((xi - xa)^2 + (yi - ya)^2))*2*(xi - xa)
-                    //   = -10*n*(xi - xa)/(ln(10)*((xi - xa)^2 + (yi - ya)^2))
-
-                    final var tmpia = 10.0 * pathLossExponent / (ln10 * dia2);
-                    final var derivativeXi = -tmpia * diffXia;
-
-                    // derivative of rssi respect to yi
-                    // diff(Prdiff1a)/diff(yi) = -5*n/(ln(10)*((xi - xa)^2 + (yi - ya)^2))*2*(yi - ya)
-                    //   = -10*n*(yi - ya)/(ln(10)*((xi - xa)^2 + (yi - ya)^2))
-
-                    final var derivativeYi = -tmpia * diffYia;
-
-                    // derivative of rssi respect to xa
-                    // diff(Prdiff1a)/diff(xa) = 5*n/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2))*-2*(x1 - xa) -5*n/(ln(10)*((xi - xa)^2 + (yi - ya)^2))*-2(xi - xa) =
-                    //   = -10*n*(x1 - xa)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2)) + 10*n*(xi - xa)/(ln(10)*((xi - xa)^2 + (yi - ya)^2))
-
-                    final var derivativeXa = -derivativeX1 - derivativeXi;
-
-                    // derivative of rssi respect to ya
-                    // diff(Prdiff1a)/diff(ya) = 5*n/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2))*-2*(y1 - ya) -5*n/(ln(10)*((xi - xa)^2 + (yi - ya)^2))*-2(yi - ya) =
-                    //   = -10*n*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2)) + 10*n*(yi - ya)/(ln(10)*((xi - xa)^2 + (yi - ya)^2))
-
-                    final var derivativeYa = -derivativeY1 - derivativeYi;
-
-                    // Prdiff1a = Pr(pi) - Pr(p1) = 5*n*log(d1a^2) - 5*n*log(dia^2) =
-                    //   = 5*n*log((x1 - xa)^2 + (y1 - ya)^2) - 5*n*log((xi - xa)^2 + (yi - ya)^2)
-
-                    // set derivatives pathLossExponent, x1, y1, xa, ya, xi, yi
-                    jacobian.setElementAtIndex(0, derivativePathLossExponent);
-                    jacobian.setElementAtIndex(1, derivativeX1);
-                    jacobian.setElementAtIndex(2, derivativeY1);
-                    jacobian.setElementAtIndex(3, derivativeXa);
-                    jacobian.setElementAtIndex(4, derivativeYa);
-                    jacobian.setElementAtIndex(5, derivativeXi);
-                    jacobian.setElementAtIndex(6, derivativeYi);
-
-
-                    y[0] = derivativePathLossExponent * pathLossExponent;
-                }
-
-                @Override
-                public int getNumberOfVariables() {
-                    return 1;
-                }
-            }, mean, covariance);
-        } catch (final AlgebraException | StatisticsException e) {
-            throw new IndoorException(e);
-        }
+        return propagateRssiDifferenceVariance2D(Utils::evaluateRssiDifference2D, pathLossExponent, fingerprintPosition,
+                radioSourcePosition, estimatedPosition, pathLossExponentVariance, fingerprintPositionCovariance,
+                radioSourcePositionCovariance, estimatedPositionCovariance);
     }
 
     /**
@@ -2469,165 +563,2337 @@ public class Utils {
             final Matrix fingerprintPositionCovariance, final Matrix radioSourcePositionCovariance,
             final Matrix estimatedPositionCovariance) throws IndoorException {
 
-        if (fingerprintPosition == null || radioSourcePosition == null || estimatedPosition == null) {
-            return null;
-        }
-
         // Expression being used is:
         // Prdiff1a = Pr(pi) - Pr(p1) = 5*n*log(d1a^2) - 5*n*log(dia^2) =
         //   = 5*n*log((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2) - 5*n*log((xi - xa)^2 + (yi - ya)^2 + (zi - za)^2)
 
-        final var x1 = fingerprintPosition.getInhomX();
-        final var y1 = fingerprintPosition.getInhomY();
-        final var z1 = fingerprintPosition.getInhomZ();
+        return propagateRssiDifferenceVariance3D(Utils::evaluateRssiDifference3D, pathLossExponent, fingerprintPosition,
+                radioSourcePosition, estimatedPosition, pathLossExponentVariance, fingerprintPositionCovariance,
+                radioSourcePositionCovariance, estimatedPositionCovariance);
+    }
 
-        final var xa = radioSourcePosition.getInhomX();
-        final var ya = radioSourcePosition.getInhomY();
-        final var za = radioSourcePosition.getInhomZ();
+    /**
+     * Evaluates the first order Taylor expression of received power in 2D.
+     *
+     * @param x        values of all variables: fingerprint RSSI, path-loss exponent and the inhomogeneous coordinates of
+     *                 fingerprint, radio source and estimated positions.
+     * @param y        where the received power will be stored.
+     * @param jacobian where the derivatives respect to all variables will be stored.
+     */
+    private static void evaluateFirstOrderRssi2D(final double[] x, final double[] y, final Matrix jacobian) {
+        final var fingerprintRssi = x[0];
+        final var pathLossExponent = x[1];
+        final var x1 = x[2];
+        final var y1 = x[3];
+        final var xa = x[4];
+        final var ya = x[5];
+        final var xi = x[6];
+        final var yi = x[7];
 
-        final var xi = estimatedPosition.getInhomX();
-        final var yi = estimatedPosition.getInhomY();
-        final var zi = estimatedPosition.getInhomZ();
+        // Pr(pi) = Pr(p1)
+        //   - 10*n*(x1 - xa)/(ln(10)*d1a^2)*(xi - x1)
+        //   - 10*n*(y1 - ya)/(ln(10)*d1a^2)*(yi - y1)
+        // where d1a^2 = (x1 - xa)^2 + (y1 - ya)^2
 
-        final var mean = new double[]{
-                pathLossExponent, x1, y1, z1, xa, ya, za, xi, yi, zi
-        };
-        final var covariance = Matrix.diagonal(new double[]{
-                pathLossExponentVariance != null ? pathLossExponentVariance : 0.0,
-                0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0
-        });
+        // Hence:
+        // Pr(pi) = Pr(p1) -10*n*((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))/
+        //       (ln(10)*((x1 - xa)^2 + (y1 - ya)^2))
 
-        if (fingerprintPositionCovariance != null
-                && fingerprintPositionCovariance.getRows() == Point2D.POINT2D_INHOMOGENEOUS_COORDINATES_LENGTH
-                && fingerprintPositionCovariance.getColumns() == Point2D.POINT2D_INHOMOGENEOUS_COORDINATES_LENGTH) {
+        final var diffX1a = x1 - xa;
+        final var diffY1a = y1 - ya;
 
-            covariance.setSubmatrix(1, 1, 3, 3,
-                    fingerprintPositionCovariance);
+        final var diffXi1 = xi - x1;
+        final var diffYi1 = yi - y1;
+
+        final var diffX1a2 = diffX1a * diffX1a;
+        final var diffY1a2 = diffY1a * diffY1a;
+
+        final var d1a2 = diffX1a2 + diffY1a2;
+        final var d1a4 = d1a2 * d1a2;
+
+        final var ln10 = Math.log(10.0);
+        final var crossDiff = diffX1a * diffXi1 + diffY1a * diffYi1;
+
+        y[0] = fingerprintRssi - 10.0 * pathLossExponent * crossDiff / (ln10 * d1a2);
+
+        // compute gradient (is a jacobian having 1 row and 8 columns)
+
+        // derivative of rssi respect to fingerprint rssi
+        final var derivativeFingerprintRssi = 1.0;
+
+        // derivative of rssi respect to path-loss exponent
+
+        // diff(Pr(pi))/diff(n) = -10*(x1 - xa)/(ln(10)*d1a^2)*(xi - x1)
+        //   -10*(y1 - ya)/(ln(10)*d1a^2)*(yi - y1)
+        final var derivativePathLossExponent = -10.0 * crossDiff / (ln10 * d1a2);
+
+        // derivative of rssi respect to x1
+
+        // We have
+        // Pr(pi) = Pr(p1) -10*n*((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))/
+        //       (ln(10)*((x1 - xa)^2 + (y1 - ya)^2))
+
+        // and we know that: (f(x)/g(x))' = (f'(x)*g(x) - f(x)*g'(x))/g(x)^2
+        // and also that (f(x)*g(x))' = f'(x)*g(x) + f(x)*g'(x)
+
+        // Hence
+        // diff((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))/diff(x1) =
+        //   diff(x1*xi -xa*xi -x1^2 + xa*x1)/diff(x1) =
+        //   diff(-x1^2 + (xi + xa)*x1 - xa*xi)/diff(x1) =
+        //   -2*x1 + xi + xa
+
+        // diff(Pr(pi))/diff(x1) = -10*n/ln(10)*((-2*x1 + xi + xa)*((x1 - xa)^2 + (y1 - ya)^2)
+        //     - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))*2*(x1 - xa))/((x1 - xa)^2 + (y1 - ya)^2)^2
+        // diff(Pr(pi))/diff(x1) = -10*n/ln(10)*((-2*x1 + xi + xa)*d1a^2
+        //     - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))*2*(x1 - xa))/d1a^4
+        final var tmpX = 2.0 * crossDiff * diffX1a;
+        final var tmpY = 2.0 * crossDiff * diffY1a;
+        final var derivativeX1 = -10.0 * pathLossExponent / ln10 * ((-2.0 * x1 + xi + xa) * d1a2
+                - tmpX) / d1a4;
+
+        // derivative of rssi respect to y1
+
+        // diff((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))/diff(y1) =
+        //   diff(y1*yi -ya*yi -y1^2 + ya*y1)/diff(y1) =
+        //   diff(-y1^2 + (yi + ya)*y1 - ya*yi)/diff(y1) =
+        //   -2*y1 + yi + ya
+
+        // diff(Pr(pi))/diff(y1) = -10*n/ln(10)*((-2*y1 + yi + ya)*((x1 - xa)^2 + (y1 - ya)^2)
+        //     - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))*2*(y1 - ya))/((x1 - xa)^2 + (y1 - ya)^2)^2
+        // diff(Pr(pi))/diff(y1) = -10*n/ln(10)*((-2*y1 + yi + ya)*d1a^2
+        //     - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))*2*(y1 - ya))/d1a^4
+        final var derivativeY1 = -10.0 * pathLossExponent / ln10 * ((-2.0 * y1 + yi + ya) * d1a2
+                - tmpY) / d1a4;
+
+
+        // derivative of rssi respect to xa
+
+        // diff((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))/diff(xa) =
+        //   diff(x1*xi -xa*xi -x1^2 + xa*x1)/diff(xa) =
+        //   x1 - xi
+
+        // diff(Pr(pi))/diff(xa) = -10*n/ln(10)*((x1 - xi)*((x1 - xa)^2 + (y1 - ya)^2)
+        //     - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))*-2*(x1 - xa))/((x1 - xa)^2 + (y1 - ya)^2)^2
+        // diff(Pr(pi))/diff(xa) = -10*n/ln(10)*(-(xi - x1)*d1a^2 + ((x1 - xa)*(xi - x1)
+        //     + (y1 - ya)*(yi - y1))*2*(x1 - xa))/d1a^4
+        final var derivativeXa = -10.0 * pathLossExponent / ln10 * (-diffXi1 * d1a2 + tmpX) / d1a4;
+
+        // derivative of rssi respect to ya
+
+        // diff((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))/diff(ya) =
+        //   diff(y1*yi -y1^2 -ya*yi + ya*y1)/diff(ya) =
+        //   y1 - yi
+
+        // diff(Pr(pi))/diff(ya) = -10*n/ln(10)*((y1 - yi)*((x1 - xa)^2 + (y1 - ya)^2)
+        //     - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))*-2*(y1 - ya))/((x1 - xa)^2 + (y1 - ya)^2)^2
+        // diff(Pr(pi))/diff(ya) = -10*n/ln(10)*(-(yi - y1)*d1a^2 + ((x1 - xa)*(xi - x1)
+        //     + (y1 - ya)*(yi - y1))*2*(y1 - ya))/d1a^4
+        final var derivativeYa = -10.0 * pathLossExponent / ln10 * (-diffYi1 * d1a2 + tmpY) / d1a4;
+
+        // derivative of rssi respect to xi
+
+        // Pr(pi) = Pr(p1) -10*n*((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))/
+        //       (ln(10)*((x1 - xa)^2 + (y1 - ya)^2))
+
+        // diff((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))/diff(xi) =
+        //   diff(x1*xi -xa*xi -x1^2 + xa*x1)/diff(xi) =
+        //   x1 - xa
+
+        // diff(Pr(pi))/diff(xi) = -10*n/ln(10)*((x1 - xa)*((x1 - xa)^2 + (y1 - ya)^2)
+        //     - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))*0)/(x1 - xa)^2 + (y1 - ya)^2)^2
+        // diff(Pr(pi))/diff(xi) = -10*n/ln(10)*((x1 - xa)*d1a^2)/d1a^4
+        // diff(Pr(pi))/diff(xi) = -10*n*(x1 - xa)/(ln(10)*d1a^2)
+        final var derivativeXi = -10.0 * pathLossExponent * diffX1a / (ln10 * d1a2);
+
+        // derivative of rssi respect to yi
+
+        // Pr(pi) = Pr(p1) -10*n*((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))/
+        //       (ln(10)*((x1 - xa)^2 + (y1 - ya)^2))
+
+        // diff((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))/diff(yi) =
+        //   diff(y1*yi -ya*yi -y1^2 + ya*y1)/diff(yi) =
+        //   y1 - ya
+
+        // diff(Pr(pi))/diff(yi) = -10*n/ln(10)*((y1 - ya)*((x1 - xa)^2 + (y1 - ya)^2)
+        //     - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))*0)/((x1 - xa)^2 + (y1 - ya)^2)^2
+        // diff(Pr(pi))/diff(yi) = -10*n/ln(10)*((y1 - ya)*d1a^2)/d1a^4
+        // diff(Pr(pi))/diff(yi) = -10*n*(y1 - ya)/(ln(10)*d1a^2)
+        final var derivativeYi = -10.0 * pathLossExponent * diffY1a / (ln10 * d1a2);
+
+        // set derivatives fingerprintRssi, pathLossExponent, x1, y1, xa, ya, xi, yi
+        setDerivatives(jacobian, derivativeFingerprintRssi, derivativePathLossExponent, derivativeX1, derivativeY1,
+                derivativeXa, derivativeYa, derivativeXi, derivativeYi);
+    }
+
+    /**
+     * Evaluates the first order Taylor expression of received power in 3D.
+     *
+     * @param x        values of all variables: fingerprint RSSI, path-loss exponent and the inhomogeneous coordinates of
+     *                 fingerprint, radio source and estimated positions.
+     * @param y        where the received power will be stored.
+     * @param jacobian where the derivatives respect to all variables will be stored.
+     */
+    private static void evaluateFirstOrderRssi3D(final double[] x, final double[] y, final Matrix jacobian) {
+        final var fingerprintRssi = x[0];
+        final var pathLossExponent = x[1];
+        final var x1 = x[2];
+        final var y1 = x[3];
+        final var z1 = x[4];
+        final var xa = x[5];
+        final var ya = x[6];
+        final var za = x[7];
+        final var xi = x[8];
+        final var yi = x[9];
+        final var zi = x[10];
+
+        // Pr(pi) = Pr(p1)
+        //   - 10*n*(x1 - xa)/(ln(10)*d1a^2)*(xi - x1)
+        //   - 10*n*(y1 - ya)/(ln(10)*d1a^2)*(yi - y1)
+        //   - 10*n*(z1 - za)/(ln(10)*d1a^2)*(zi - z1)
+        // where d1a^2 = (x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2
+
+        // Hence:
+        // Pr(pi) = Pr(p1) -10*n*((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))/
+        //       (ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))
+
+        final var diffX1a = x1 - xa;
+        final var diffY1a = y1 - ya;
+        final var diffZ1a = z1 - za;
+
+        final var diffXi1 = xi - x1;
+        final var diffYi1 = yi - y1;
+        final var diffZi1 = zi - z1;
+
+        final var diffX1a2 = diffX1a * diffX1a;
+        final var diffY1a2 = diffY1a * diffY1a;
+        final var diffZ1a2 = diffZ1a * diffZ1a;
+
+        final var d1a2 = diffX1a2 + diffY1a2 + diffZ1a2;
+        final var d1a4 = d1a2 * d1a2;
+
+        final var ln10 = Math.log(10.0);
+        final var crossDiff = diffX1a * diffXi1 + diffY1a * diffYi1 + diffZ1a * diffZi1;
+
+        y[0] = fingerprintRssi - 10.0 * pathLossExponent * crossDiff / (ln10 * d1a2);
+
+        // compute gradient (is a jacobian having 1 row and 11 columns)
+
+
+        // derivative of rssi respect to fingerprint rssi
+        final var derivativeFingerprintRssi = 1.0;
+
+        // derivative of rssi respect to path-loss exponent
+
+        // diff(Pr(pi))/diff(n) = -10*(x1 - xa)/(ln(10)*d1a^2)*(xi - x1)
+        //   -10*(y1 - ya)/(ln(10)*d1a^2)*(yi - y1)
+        final var derivativePathLossExponent = -10.0 * crossDiff / (ln10 * d1a2);
+
+        // derivative of rssi respect to x1
+
+        // We have
+        // Pr(pi) = Pr(p1) -10*n*((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))/
+        //       (ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))
+
+        // and we know that: (f(x)/g(x))' = (f'(x)*g(x) - f(x)*g'(x))/g(x)^2
+        // and also that (f(x)*g(x))' = f'(x)*g(x) + f(x)*g'(x)
+
+        // Hence
+        // diff((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))/diff(x1) =
+        //   diff(x1*xi -xa*xi -x1^2 + xa*x1)/diff(x1) =
+        //   diff(-x1^2 + (xi + xa)*x1 - xa*xi)/diff(x1) =
+        //   -2*x1 + xi + xa
+
+        // diff(Pr(pi))/diff(x1) = -10*n/ln(10)*((-2*x1 + xi + xa)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)
+        //     - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))*2*(x1 - xa))/((x1 - xa)^2
+        //     + (y1 - ya)^2 + (z1 - za)^2)^2
+        // diff(Pr(pi))/diff(x1) = -10*n/ln(10)*((-2*x1 + xi + xa)*d1a^2
+        //     - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))*2*(x1 - xa))/d1a^4
+        final var tmpX = 2.0 * crossDiff * diffX1a;
+        final var tmpY = 2.0 * crossDiff * diffY1a;
+        final var tmpZ = 2.0 * crossDiff * diffZ1a;
+        final var derivativeX1 = -10.0 * pathLossExponent / ln10 * ((-2.0 * x1 + xi + xa) * d1a2
+                - tmpX) / d1a4;
+
+        // derivative of rssi respect to y1
+
+        // diff((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))/diff(y1) =
+        //   diff(y1*yi -ya*yi -y1^2 + ya*y1)/diff(y1) =
+        //   diff(-y1^2 + (yi + ya)*y1 - ya*yi)/diff(y1) =
+        //   -2*y1 + yi + ya
+
+        // diff(Pr(pi))/diff(y1) = -10*n/ln(10)*((-2*y1 + yi + ya)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)
+        //     - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))*2*(y1 - ya))/((x1 - xa)^2
+        //     + (y1 - ya)^2 + (z1 - za)^2)^2
+        // diff(Pr(pi))/diff(y1) = -10*n/ln(10)*((-2*y1 + yi + ya)*d1a^2
+        //     - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))*2*(y1 - ya))/d1a^4
+        final var derivativeY1 = -10.0 * pathLossExponent / ln10 * ((-2.0 * y1 + yi + ya) * d1a2
+                - tmpY) / d1a4;
+
+        // derivative of rssi respect to z1
+
+        // diff((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))/diff(z1) =
+        //   diff(z1*zi -za*zi -z1^2 + za*z1)/diff(z1) =
+        //   diff(-z1^2 + (zi + za)*z1 - za*zi)/diff(z1) =
+        //   -2*z1 + zi + za
+
+        // diff(Pr(pi))/diff(z1) = -10*n/ln(10)*((-2*z1 + zi + za)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)
+        //     - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))*2*(z1 - za))/((x1 - xa)^2
+        //     + (y1 - ya)^2 + (z1 - za)^2)^2
+        // diff(Pr(pi))/diff(z1) = -10*n/ln(10)*((-2*z1 + zi + za)*d1a^2
+        //     - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))*2*(z1 - za))/d1a^4
+        final var derivativeZ1 = -10.0 * pathLossExponent / ln10 * ((-2.0 * z1 + z1 + za) * d1a2
+                - tmpZ) / d1a4;
+
+        // derivative of rssi respect to xa
+
+        // diff((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))/diff(xa) =
+        //   diff(x1*xi -xa*xi -x1^2 + xa*x1)/diff(xa) =
+        //   x1 - xi
+
+        // diff(Pr(pi))/diff(xa) = -10*n/ln(10)*((x1 - xi)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)
+        //     - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))*-2*(x1 - xa))/((x1
+        //     - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
+        // diff(Pr(pi))/diff(xa) = -10*n/ln(10)*(-(xi - x1)*d1a^2 + ((x1 - xa)*(xi - x1)
+        //     + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))*2*(x1 - xa))/d1a^4
+        final var derivativeXa = -10.0 * pathLossExponent / ln10 * (-diffXi1 * d1a2 + tmpX) / d1a4;
+
+        // derivative of rssi respect to ya
+
+        // diff((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))/diff(ya) =
+        //   diff(y1*yi -y1^2 -ya*yi + ya*y1)/diff(ya) =
+        //   y1 - yi
+
+        // diff(Pr(pi))/diff(ya) = -10*n/ln(10)*((y1 - yi)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)
+        //     - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))*-2*(y1 - ya))/((x1
+        //     - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
+        // diff(Pr(pi))/diff(ya) = -10*n/ln(10)*(-(yi - y1)*d1a^2 + ((x1 - xa)*(xi - x1)
+        //     + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))*2*(y1 - ya))/d1a^4
+        final var derivativeYa = -10.0 * pathLossExponent / ln10 * (-diffYi1 * d1a2 + tmpY) / d1a4;
+
+        // derivative of rssi respect to za
+
+        // diff((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))/diff(za) =
+        //   diff(z1*zi -z1^2 -za*zi + za*z1)/diff(za) =
+        //   z1 - zi
+
+        // diff(Pr(pi))/diff(za) = -10*n/ln(10)*((z1 - zi)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)
+        //     - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))*-2*(z1 - za))/((x1
+        //     - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
+        // diff(Pr(pi))/diff(za) = -10*n/ln(10)*(-(zi - z1)*d1a^2 + ((x1 - xa)*(xi - x1)
+        //     + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))*2*(z1 - za))/d1a^4
+        final var derivativeZa = -10.0 * pathLossExponent / ln10 * (-diffZi1 * d1a2 + tmpZ) / d1a4;
+
+        // derivative of rssi respect to xi
+
+        // Pr(pi) = Pr(p1) -10*n*((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))/
+        //       (ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))
+
+        // diff((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))/diff(xi) =
+        //   diff(x1*xi -xa*xi -x1^2 + xa*x1)/diff(xi) =
+        //   x1 - xa
+
+        // diff(Pr(pi))/diff(xi) = -10*n/ln(10)*((x1 - xa)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)
+        //     - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))*0)/((x1 - xa)^2
+        //     + (y1 - ya)^2 + (z1 - za)^2)^2
+        // diff(Pr(pi))/diff(xi) = -10*n/ln(10)*((x1 - xa)*d1a^2)/d1a^4
+        // diff(Pr(pi))/diff(xi) = -10*n*(x1 - xa)/(ln(10)*d1a^2)
+        final var derivativeXi = -10.0 * pathLossExponent * diffX1a / (ln10 * d1a2);
+
+        // derivative of rssi respect to yi
+
+        // Pr(pi) = Pr(p1) -10*n*((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))/
+        //       (ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))
+
+        // diff((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))/diff(yi) =
+        //   diff(y1*yi -ya*yi -y1^2 + ya*y1)/diff(yi) =
+        //   y1 - ya
+
+        // diff(Pr(pi))/diff(yi) = -10*n/ln(10)*((y1 - ya)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)
+        //     - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))*0)/((x1 - xa)^2
+        //     + (y1 - ya)^2 + (z1 - za)^2)^2
+        // diff(Pr(pi))/diff(yi) = -10*n/ln(10)*((y1 - ya)*d1a^2)/d1a^4
+        // diff(Pr(pi))/diff(yi) = -10*n*(y1 - ya)/(ln(10)*d1a^2)
+        final var derivativeYi = -10.0 * pathLossExponent * diffY1a / (ln10 * d1a2);
+
+        // derivative of rssi respect to zi
+
+        // Pr(pi) = Pr(p1) -10*n*((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))/
+        //       (ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))
+
+        // diff((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))/diff(zi) =
+        //   diff(z1*zi -za*zi -z1^2 + za*z1)/diff(zi) =
+        //   z1 - za
+
+        // diff(Pr(pi))/diff(zi) = -10*n/ln(10)*((z1 - za)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)
+        //     - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))*0)/((x1 - xa)^2
+        //     + (y1 - ya)^2 + (z1 - za)^2)^2
+        // diff(Pr(pi))/diff(zi) = -10*n/ln(10)*((z1 - za)*d1a^2)/d1a^4
+        // diff(Pr(pi))/diff(zi) = -10*n*(z1 - za)/(ln(10*d1a^2)
+        final var derivativeZi = -10.0 * pathLossExponent * diffZ1a / (ln10 * d1a2);
+
+        // set derivatives fingerprintRssi, pathLossExponent, x1, y1, z1, xa, ya, za, xi, yi, zi
+        setDerivatives(jacobian, derivativeFingerprintRssi, derivativePathLossExponent, derivativeX1, derivativeY1,
+                derivativeZ1, derivativeXa, derivativeYa, derivativeZa, derivativeXi, derivativeYi, derivativeZi);
+    }
+
+    /**
+     * Evaluates the second order Taylor expression of received power in 2D.
+     *
+     * @param x        values of all variables: fingerprint RSSI, path-loss exponent and the inhomogeneous coordinates of
+     *                 fingerprint, radio source and estimated positions.
+     * @param y        where the received power will be stored.
+     * @param jacobian where the derivatives respect to all variables will be stored.
+     */
+    // The parentheses kept around products group floating point operations: removing them would change the order of
+    // evaluation and, with it, rounding.
+    @SuppressWarnings("PMD.UselessParentheses")
+    private static void evaluateSecondOrderRssi2D(final double[] x, final double[] y, final Matrix jacobian) {
+        final var fingerprintRssi = x[0];
+        final var pathLossExponent = x[1];
+        final var x1 = x[2];
+        final var y1 = x[3];
+        final var xa = x[4];
+        final var ya = x[5];
+        final var xi = x[6];
+        final var yi = x[7];
+
+        // Pr(pi) = Pr(p1)
+        //   - 10*n*(x1 - xa)/(ln(10)*d1a^2)*(xi - x1)
+        //   - 10*n*(y1 - ya)/(ln(10)*d1a^2)*(yi - y1)
+        //   - 5*n*((y1 - ya)^2 - (x1 - xa)^2)/(ln(10)*d1a^4)*(xi - x1)^2
+        //   - 5*n*((x1 - xa)^2 - (y1 - ya)^2)/(ln(10)*d1a^4)*(yi - y1)^2
+        //   + 20*n*(x1 - xa)*(y1 - ya)/(ln(10)*d1a^4))*(xi - x1)*(yi - y1)
+        // where d1a^2 = (x1 - xa)^2 + (y1 - ya)^2
+
+        // Hence:
+        // Pr(pi) = Pr(p1)
+        //   - 10*n*(x1 - xa)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2))*(xi - x1)
+        //   - 10*n*(y1 - ya)/(ln(10)*(x1 - xa)^2 + (y1 - ya)^2)*(yi - y1)
+        //   - 5*n*((y1 - ya)^2 - (x1 - xa)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2)^2))*(xi - x1)^2
+        //   - 5*n*((x1 - xa)^2 - (y1 - ya)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2)^2))*(yi - y1)^2
+        //   + 20*n*(x1 - xa)*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2)^2))*(xi - x1)*(yi - y1)
+
+        final var diffX1a = x1 - xa;
+        final var diffY1a = y1 - ya;
+
+        final var diffXi1 = xi - x1;
+        final var diffYi1 = yi - y1;
+
+        final var diffX1a2 = diffX1a * diffX1a;
+        final var diffY1a2 = diffY1a * diffY1a;
+
+        final var diffXi12 = diffXi1 * diffXi1;
+        final var diffYi12 = diffYi1 * diffYi1;
+
+        final var d1a2 = diffX1a2 + diffY1a2;
+        final var d1a4 = d1a2 * d1a2;
+        final var d1a8 = d1a4 * d1a4;
+
+        final var ln10 = Math.log(10.0);
+
+        y[0] = fingerprintRssi - 10.0 * pathLossExponent * diffX1a / (ln10 * d1a2) * diffXi1
+                - 10.0 * pathLossExponent * diffY1a / (ln10 * d1a2) * diffYi1
+                - 5.0 * pathLossExponent * (-diffX1a2 + diffY1a2) / (ln10 * d1a4) * diffXi12
+                - 5.0 * pathLossExponent * (diffX1a2 - diffY1a2) / (ln10 * d1a4) * diffYi12
+                + 20.0 * pathLossExponent * diffX1a * diffY1a / (ln10 * d1a4) * diffXi1 * diffYi1;
+
+        // compute gradient (is a jacobian having 1 row and 8 columns)
+
+
+        // derivative of rssi respect to fingerprint rssi
+        final var derivativeFingerprintRssi = 1.0;
+
+        // derivative of rssi respect to path-loss exponent
+
+        // diff(Pr(pi))/diff(n) = -10*(x1 - xa)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2))*(xi - x1)
+        //   -10*(y1 - ya)/(ln(10)*(x1 - xa)^2 + (y1 - ya)^2)*(yi - y1)
+        //   -5*((y1 - ya)^2 - (x1 - xa)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2)^2))*(xi - x1)^2
+        //   -5*((x1 - xa)^2 - (y1 - ya)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2)^2))*(yi - y1)^2
+        //   +20*(x1 - xa)*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2)^2))*(xi - x1)*(yi - y1)
+        final var derivativePathLossExponent = -10.0 * diffX1a / (ln10 * d1a2) * diffXi1
+                - 10.0 * diffY1a / (ln10 * d1a2) * diffYi1
+                - 5.0 * (-diffX1a2 + diffY1a2) / (ln10 * d1a4) * diffXi12
+                - 5.0 * (diffX1a2 - diffY1a2) / (ln10 * d1a4) * diffYi12
+                + 20.0 * diffX1a * diffY1a / (ln10 * d1a4) * diffXi1 * diffYi1;
+
+        // derivative of rssi respect to x1
+
+        // We have
+        // Pr(pi) = Pr(p1)
+        //   - 10*n*(x1 - xa)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2))*(xi - x1)
+        //   - 10*n*(y1 - ya)/(ln(10)*(x1 - xa)^2 + (y1 - ya)^2)*(yi - y1)
+        //   - 5*n*((y1 - ya)^2 - (x1 - xa)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2)^2))*(xi - x1)^2
+        //   - 5*n*((x1 - xa)^2 - (y1 - ya)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2)^2))*(yi - y1)^2
+        //   + 20*n*(x1 - xa)*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2)^2))*(xi - x1)*(yi - y1)
+
+        // Pr(pi) = Pr(p1)
+        //   - 10*n*((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2))
+        //   + 5*n*((x1 - xa)^2 - (y1 - ya)^2)*((xi - x1)^2 - (yi - y1)^2)/(ln(10)*((x1 - xa)^2
+        //       + (y1 - ya)^2)^2)
+        //   + 20*n*(x1 - xa)*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2)^2))*(xi - x1)*(yi - y1)
+
+        // and we know that: (f(x)/g(x))' = (f'(x)*g(x) - f(x)*g'(x))/g(x)^2
+        // and also that (f(x)*g(x))' = f'(x)*g(x) + f(x)*g'(x)
+
+        // Hence
+        // diff((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))/diff(x1) =
+        //   diff(x1*xi -xa*xi -x1^2 + xa*x1)/diff(x1) =
+        //   diff(-x1^2 + (xi + xa)*x1 - xa*xi)/diff(x1) =
+        //   -2*x1 + xi + xa
+
+        // diff(((x1 - xa)^2 - (y1 - ya)^2)*((xi - x1)^2 - (yi - y1)^2))/diff(x1) =
+        //   2*(x1 - xa)*((xi - x1)^2 - (yi - y1)^2) - 2*(xi - x1)*((x1 - xa)^2 - (y1 - ya)^2)
+
+        // diff((x1 - xa)*(y1 - ya))/diff(x1) =
+        //   y1 - ya
+
+        // diff((xi - x1)*(yi - y1))/diff(x1) =
+        //  -(yi - y1)
+
+        // diff((x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1))/diff(x1) =
+        //   (y1 - ya)*(xi - x1)*(yi - y1) - (x1 - xa)*(y1 - ya)*(yi - y1) =
+        //   ((y1 - ya)*(xi - x1) - (x1 - xa)*(y1 - ya))*(yi - y1)
+
+        // diff(Pr(pi))/diff(x1) = -10*n/ln(10)*((-2*x1 + xi + xa)*((x1 - xa)^2 + (y1 - ya)^2)
+        //     - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))*2*(x1 - xa))/((x1 - xa)^2 + (y1 - ya)^2)^2
+        //   + 5*n/ln(10)*(2*((x1 - xa)*((xi - x1)^2 - (yi - y1)^2) - (xi - x1)*((x1 - xa)^2
+        //       - (y1 - ya)^2))*((x1 - xa)^2 + (y1 - ya)^2)^2 - ((x1 - xa)^2 - (y1 - ya)^2)*((xi - x1)^2
+        //       - (yi - y1)^2))*2*((x1 - xa)^2 + (y1 - ya)^2)*2*(x1 - xa))/((x1 - xa)^2 + (y1 - ya)^2)^4
+        //   + 20*n/ln(10)*(((y1 - ya)*(xi - x1) - (x1 - xa)*(y1 - ya))*(yi - y1)*((x1 - xa)^2
+        //       + (y1 - ya)^2)^2 - (x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1)*2*((x1 - xa)^2
+        //       + (y1 - ya)^2)*2*(x1 - xa))/((x1 - xa)^2 + (y1 - ya)^2)^4
+
+        // diff(Pr(pi))/diff(x1) = -10*n/ln(10)*((-2*x1 + xi + xa)*d1a^2
+        //     - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))*2*(x1 - xa))/d1a^4
+        //   + 5*n/ln(10)*(2*((x1 - xa)*((xi - x1)^2 - (yi - y1)^2) - (xi - x1)*((x1 - xa)^2
+        //       - (y1 - ya)^2))*d1a^4 - ((x1 - xa)^2 - (y1 - ya)^2)*((xi - x1)^2
+        //       - (yi - y1)^2))*4*d1a^2*(x1 - xa))/d1a^8
+        //   + 20*n/ln(10)*(((y1 - ya)*(xi - x1) - (x1 - xa)*(y1 - ya))*(yi - y1)*d1a^4
+        //       - (x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1)*4*d1a^2*(x1 - xa))/d1a^8
+        final var crossDiff = diffX1a * diffXi1 + diffY1a * diffYi1;
+        final var tmpX = crossDiff * 2.0 * diffX1a;
+        final var tmpX2 = (diffX1a2 - diffY1a2) * (diffXi12 - diffYi12) * 4.0 * d1a2 * diffX1a;
+        final var tmpX3 = diffX1a * diffY1a * diffXi1 * diffYi1 * 4.0 * d1a2 * diffX1a;
+        final var derivativeX1 = -10.0 * pathLossExponent / ln10 * ((-2.0 * x1 + xi + xa) * d1a2
+                - tmpX) / d1a4
+                + 5.0 * pathLossExponent / ln10 * (2.0 * (diffX1a * (diffXi12 - diffYi12)
+                - diffXi1 * (diffX1a2 - diffY1a2)) * d1a4 - tmpX2) / d1a8
+                + 20.0 * pathLossExponent / ln10 * ((diffY1a * diffXi1 - diffX1a * diffY1a) * diffYi1 * d1a4
+                - tmpX3) / d1a8;
+
+        // derivative of rssi respect to y1
+
+        // We have
+        // Pr(pi) = Pr(p1)
+        //   - 10*n*(x1 - xa)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2))*(xi - x1)
+        //   - 10*n*(y1 - ya)/(ln(10)*(x1 - xa)^2 + (y1 - ya)^2)*(yi - y1)
+        //   - 5*n*((y1 - ya)^2 - (x1 - xa)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2)^2))*(xi - x1)^2
+        //   - 5*n*((x1 - xa)^2 - (y1 - ya)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2)^2))*(yi - y1)^2
+        //   + 20*n*(x1 - xa)*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2)^2))*(xi - x1)*(yi - y1)
+
+        // Pr(pi) = Pr(p1)
+        //   - 10*n*((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2))
+        //   + 5*n*((x1 - xa)^2 - (y1 - ya)^2)*((xi - x1)^2 - (yi - y1)^2)/(ln(10)*((x1 - xa)^2
+        //       + (y1 - ya)^2)^2)
+        //   + 20*n*(x1 - xa)*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2)^2))*(xi - x1)*(yi - y1)
+
+        // and we know that: (f(x)/g(x))' = (f'(x)*g(x) - f(x)*g'(x))/g(x)^2
+        // and also that (f(x)*g(x))' = f'(x)*g(x) + f(x)*g'(x)
+
+        // Hence
+        // diff((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))/diff(y1) =
+        //   diff(y1*yi -ya*yi -y1^2 + ya*y1)/diff(y1) =
+        //   diff(-y1^2 + (yi + ya)*y1 - ya*yi)/diff(y1) =
+        //   -2*y1 + yi + ya
+
+        // diff(((x1 - xa)^2 - (y1 - ya)^2)*((xi - x1)^2 - (yi - y1)^2))/diff(y1) =
+        //   -2*(y1 - ya)*((xi - x1)^2 - (yi - y1)^2) + 2*(yi - y1)*((x1 - xa)^2 - (y1 - ya)^2)
+
+        // diff((x1 - xa)*(y1 - ya))/diff(y1) =
+        //   x1 - xa
+
+        // diff((xi - x1)*(yi - y1))/diff(y1) =
+        //  -(xi - x1)
+
+        // diff((x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1))/diff(y1) =
+        //   (x1 - xa)*(xi - x1)*(yi - y1) - (x1 - xa)*(y1 - ya)*(xi - x1) =
+        //   ((x1 - xa)*(yi - y1) - (x1 - xa)*(y1 - ya))*(xi - x1)
+
+        // diff(Pr(pi))/diff(y1) = -10*n/ln(10)*((-2*y1 + yi + ya)*((x1 - xa)^2 + (y1 - ya)^2)
+        //     - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))*2*(y1 - ya))/((x1 - xa)^2 + (y1 - ya)^2)^2
+        //   + 5*n/ln(10)*(2*(-(y1 - ya)*((xi - x1)^2 - (yi - y1)^2) + (yi - y1)*((x1 - xa)^2
+        //       - (y1 - ya)^2))*((x1 - xa)^2 + (y1 - ya)^2)^2 - ((x1 - xa)^2 - (y1 - ya)^2)*((xi - x1)^2
+        //       - (yi - y1)^2)*2*((x1 - xa)^2 + (y1 - ya)^2)*2*(y1 - ya))/((x1 - xa)^2 + (y1 - ya)^2)^4
+        //   + 20*n/ln(10)*(((x1 - xa)*(yi - y1) - (x1 - xa)*(y1 - ya))*(xi - x1)*((x1 - xa)^2
+        //       + (y1 - ya)^2)^2 - (x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1)*2*((x1 - xa)^2
+        //       + (y1 - ya)^2)*2*(y1 - ya))/((x1 - xa)^2 + (y1 - ya)^2)^4
+
+        // diff(Pr(pi))/diff(y1) = -10*n/ln(10)*((-2*y1 + yi + ya)*d1a^2
+        //     - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))*2*(y1 - ya))/d1a^4
+        //   + 5*n/ln(10)*(2*(-(y1 - ya)*((xi - x1)^2 - (yi - y1)^2) + (yi - y1)*((x1 - xa)^2
+        //       - (y1 - ya)^2))*d1a^4 - ((x1 - xa)^2 - (y1 - ya)^2)*((xi - x1)^2 - (yi - y1)^2)*4*d1a^2*(y1
+        //       - ya))/d1a^8
+        //   + 20*n/ln(10)*(((x1 - xa)*(yi - y1) - (x1 - xa)*(y1 - ya))*(xi - x1)*d1a^4
+        //       - (x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1)*4*d1a^2*(y1 - ya))/d1a^8
+        final var tmpY = crossDiff * 2.0 * diffY1a;
+        final var tmpY2 = (diffX1a2 - diffY1a2) * (diffXi12 - diffYi12) * 4.0 * d1a2 * diffY1a;
+        final var tmpY3 = diffX1a * diffY1a * diffXi1 * diffYi1 * 4.0 * d1a2 * diffY1a;
+        final var derivativeY1 = -10.0 * pathLossExponent / ln10 * ((-2.0 * y1 + yi + ya) * d1a2
+                - tmpY) / d1a4
+                + 5.0 * pathLossExponent / ln10 * (2.0 * (-diffY1a * (diffXi12 - diffYi12)
+                + diffYi1 * (diffX1a2 - diffY1a2)) * d1a4 - tmpY2) / d1a8
+                + 20.0 * pathLossExponent / ln10 * ((diffX1a * diffYi1 - diffX1a * diffY1a) * diffXi1 * d1a4
+                - tmpY3) / d1a8;
+
+        // derivative of rssi respect to xa
+
+        // Pr(pi) = Pr(p1)
+        //   - 10*n*((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2))
+        //   + 5*n*((x1 - xa)^2 - (y1 - ya)^2)*((xi - x1)^2 - (yi - y1)^2)/(ln(10)*((x1 - xa)^2
+        //       + (y1 - ya)^2)^2)
+        //   + 20*n*(x1 - xa)*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2)^2))*(xi - x1)*(yi - y1)
+
+        // diff((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))/diff(xa) =
+        //   -(xi - x1)
+
+        // diff(((x1 - xa)^2 - (y1 - ya)^2)*((xi - x1)^2 - (yi - y1)^2))/diff(xa) =
+        //   -2*(x1 - xa)*((xi - x1)^2 - (yi - y1)^2)
+
+        // diff((x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1))/diff(xa) =
+        //   -(y1 - ya)*(xi - x1)*(yi - y1)
+
+        // diff(Pr(pi))/diff(xa) = -10*n/ln(10)*(-(xi - x1)*((x1 - xa)^2 + (y1 - ya)^2)
+        //     - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))*-2*(x1 - xa))/((x1 - xa)^2 + (y1 - ya)^2)^2
+        //   + 5*n/ln(10)*(-2*(x1 - xa)*((xi - x1)^2 - (yi - y1)^2)*((x1 - xa)^2 + (y1 - ya)^2)^2
+        //       - ((x1 - xa)^2 - (y1 - ya)^2)*((xi - x1)^2 - (yi - y1)^2)*2*((x1 - xa)^2
+        //       + (y1 - ya)^2)*-2*(x1 - xa))/((x1 - xa)^2 + (y1 - ya)^2)^4
+        //   + 20*n*(-(y1 - ya)*(xi - x1)*(yi - y1)*((x1 - xa)^2 + (y1 - ya)^2)^2
+        //       - (x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1)*2*((x1 - xa)^2 + (y1 - ya)^2)*-2*(x1 - xa))/((x1
+        //       - xa)^2 + (y1 - ya)^2)^4
+
+        // diff(Pr(pi))/diff(xa) = -10*n/ln(10)*(-(xi - x1)*d1a^2 + ((x1 - xa)*(xi - x1)
+        //     + (y1 - ya)*(yi - y1))*2*(x1 - xa))/d1a^4
+        //   + 5*n/ln(10)*(-2*(x1 - xa)*((xi - x1)^2 - (yi - y1)^2)*d1a^4
+        //       + ((x1 - xa)^2 - (y1 - ya)^2)*((xi - x1)^2 - (yi - y1)^2)*4*d1a^2*(x1 - xa))/d1a^8
+        //   + 20*n/ln(10)*(-(y1 - ya)*(xi - x1)*(yi - y1)*d1a^4 + (x1 - xa)*(y1 - ya)*(xi - x1)*(yi
+        //       - y1)*4*d1a^2*(x1 - xa))/d1a^8
+        final var derivativeXa = -10.0 * pathLossExponent / ln10 * (-diffXi1 * d1a2 + tmpX) / d1a4
+                + 5.0 * pathLossExponent / ln10 * (-2.0 * diffX1a * (diffXi12 - diffYi12) * d1a4
+                + tmpX2) / d1a8
+                + 20.0 * pathLossExponent / ln10 * (-diffY1a * diffXi1 * diffYi1 * d1a4 + tmpX3) / d1a8;
+
+        // derivative of rssi respect to ya
+
+        // Pr(pi) = Pr(p1)
+        //   - 10*n*((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2))
+        //   + 5*n*((x1 - xa)^2 - (y1 - ya)^2)*((xi - x1)^2 - (yi - y1)^2)/(ln(10)*((x1 - xa)^2
+        //       + (y1 - ya)^2)^2)
+        //   + 20*n*(x1 - xa)*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2)^2))*(xi - x1)*(yi - y1)
+
+        // diff((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))/diff(ya) =
+        //   -(yi - y1)
+
+        // diff(((x1 - xa)^2 - (y1 - ya)^2)*((xi - x1)^2 - (yi - y1)^2))/diff(ya) =
+        //   2*(y1 - ya)*((xi - x1)^2 - (yi - y1)^2)
+
+        // diff((x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1))/diff(ya) =
+        //   -(x1 - xa)*(xi - x1)*(yi - y1)
+
+        // diff(Pr(pi))/diff(ya) = -10*n/ln(10)*(-(yi - y1)*((x1 - xa)^2 + (y1 - ya)^2)
+        //     - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))*-2*(y1 - ya))/((x1 - xa)^2 + (y1 - ya)^2)^2
+        //   + 5*n/ln(10)*(2*(y1 - ya)*((xi - x1)^2 - (yi - y1)^2)*((x1 - xa)^2 + (y1 - ya)^2)^2
+        //       - ((x1 - xa)^2 - (y1 - ya)^2)*((xi - x1)^2 - (yi - y1)^2)*2*((x1 - xa)^2
+        //       + (y1 - ya)^2)*-2*(y1 - ya))/((x1 - xa)^2 + (y1 - ya)^2)^4
+        //   + 20*n/ln(10)*(-(x1 - xa)*(xi - x1)*(yi - y1)*((x1 - xa)^2 + (y1 - ya)^2)^2
+        //       - (x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1)*2*((x1 - xa)^2 + (y1 - ya)^2)*-2(y1 - ya))/((x1
+        //       - xa)^2 + (y1 - ya)^2)^4
+
+        // diff(Pr(pi))/diff(ya) = -10*n/ln(10)*(-(yi - y1)*d1a^2 + ((x1 - xa)*(xi - x1)
+        //     + (y1 - ya)*(yi - y1))*2*(y1 - ya))/d1a^4
+        //   + 5*n/ln(10)*(2*(y1 - ya)*((xi - x1)^2 - (yi - y1)^2)*d1a^4
+        //       + ((x1 - xa)^2 - (y1 - ya)^2)*((xi - x1)^2 - (yi - y1)^2)*4*d1a^2*(y1 - ya))/d1a^8
+        //   + 20*n/ln(10)*(-(x1 - xa)*(xi - x1)*(yi - y1)*d1a^4 + (x1 - xa)*(y1 - ya)*(xi - x1)*(yi
+        //       - y1)*4*d1a^2*(y1 - ya))/d1a^8
+        final var derivativeYa = -10.0 * pathLossExponent / ln10 * (-diffYi1 * d1a2 + tmpY) / d1a4
+                + 5.0 * pathLossExponent / ln10 * (2.0 * diffY1a * (diffXi12 - diffYi12) * d1a4
+                + tmpY2) / d1a8
+                + 20.0 * pathLossExponent / ln10 * (-diffX1a * diffXi1 * diffYi1 * d1a4 + tmpY3) / d1a8;
+
+        // derivative of rssi respect to xi
+
+        // Pr(pi) = Pr(p1)
+        //   - 10*n*((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2))
+        //   + 5*n*((x1 - xa)^2 - (y1 - ya)^2)*((xi - x1)^2 - (yi - y1)^2)/(ln(10)*((x1 - xa)^2
+        //       + (y1 - ya)^2)^2)
+        //   + 20*n*(x1 - xa)*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2)^2))*(xi - x1)*(yi - y1)
+
+        // diff((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))/diff(xi) =
+        //   x1 - xa
+
+        // diff(((x1 - xa)^2 - (y1 - ya)^2)*((xi - x1)^2 - (yi - y1)^2))/diff(xi) =
+        //   2*((x1 - xa)^2 - (y1 - ya)^2)*(xi - x1)
+
+        // diff((x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1))/diff(xi) =
+        //   (x1 - xa)*(y1 - ya)*(yi - y1)
+
+        // diff(Pr(pi))/diff(xi) = -10*n/ln(10)*((x1 - xa)*((x1 - xa)^2 + (y1 - ya)^2)
+        //     - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))*0)/((x1 - xa)^2 + (y1 - ya)^2)^2
+        //   + 5*n/ln(10)*(2*((x1 - xa)^2 - (y1 - ya)^2)*(xi - x1)*((x1 - xa)^2 + (y1 - ya)^2)^2
+        //       - ((x1 - xa)^2 - (y1 - ya)^2)*((xi - x1)^2 - (yi - y1)^2)*0)/((x1 - xa)^2 + (y1 - ya)^2)^4
+        //   + 20*n/ln(10)*((x1 - xa)*(y1 - ya)*(yi - y1)*((x1 - xa)^2 + (y1 - ya)^2)^2
+        //       - (x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1)*0)/((x1 - xa)^2 + (y1 - ya)^2)^4
+
+        // diff(Pr(pi))/diff(xi) = -10*n/ln(10)*((x1 - xa)*d1a^2)/d1a^4
+        //   + 5*n/ln(10)*(2*((x1 - xa)^2 - (y1 - ya)^2)*(xi - x1)*d1a^4)/d1a^8
+        //   + 20*n/ln(10)*((x1 - xa)*(y1 - ya)*(yi - y1)*d1a^4)/d1a^8
+
+        // diff(Pr(pi))/diff(xi) = -10*n/ln(10)*(x1 - xa)/d1a^2
+        //   + 10*n/ln(10)*(((x1 - xa)^2 - (y1 - ya)^2)*(xi - x1))/d1a^4
+        //   + 20*n/ln(10)*(x1 - xa)*(y1 - ya)*(yi - y1)/d1a^4
+        final var derivativeXi = -10.0 * pathLossExponent / ln10 * diffX1a / d1a2
+                + 10.0 * pathLossExponent / ln10 * ((diffX1a2 - diffY1a2) * diffXi1) / d1a4
+                + 20.0 * pathLossExponent / ln10 * diffX1a * diffY1a * diffYi1 / d1a4;
+
+        // derivative of rssi respect to yi
+
+        // Pr(pi) = Pr(p1)
+        //   - 10*n*((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2))
+        //   + 5*n*((x1 - xa)^2 - (y1 - ya)^2)*((xi - x1)^2 - (yi - y1)^2)/(ln(10)*((x1 - xa)^2
+        //       + (y1 - ya)^2)^2)
+        //   + 20*n*(x1 - xa)*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2)^2))*(xi - x1)*(yi - y1)
+
+        // diff((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))/diff(yi) =
+        //   y1 - ya
+
+        // diff(((x1 - xa)^2 - (y1 - ya)^2)*((xi - x1)^2 - (yi - y1)^2))/diff(yi) =
+        //   2*((x1 - xa)^2 - (y1 - ya)^2)*(yi - y1)
+
+        // diff((x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1))/diff(yi) =
+        //   (x1 - xa)*(y1 - ya)*(xi - x1)
+
+        // diff(Pr(pi))/diff(yi) = -10*n/ln(10)*((y1 - ya)*((x1 - xa)^2 + (y1 - ya)^2)
+        //     - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1))*0)/((x1 - xa)^2 + (y1 - ya)^2)^2
+        //   + 5*n/ln(10)*(2*((x1 - xa)^2 - (y1 - ya)^2)*(yi - y1)*((x1 - xa)^2 + (y1 - ya)^2)^2
+        //       - ((x1 - xa)^2 - (y1 - ya)^2)*((xi - x1)^2 - (yi - y1)^2)*0)/((x1 - xa)^2 + (y1 - ya)^2)^4
+        //   + 20*n/ln(10)*((x1 - xa)*(y1 - ya)*(xi - x1)*((x1 - xa)^2 + (y1 - ya)^2)^2
+        //       - (x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1)*0)/((x1 - xa)^2 + (y1 - ya)^2)^4
+
+        // diff(Pr(pi))/diff(yi) = -10*n/ln(10)*((y1 - ya)*d1a^2)/d1a^4
+        //   + 5*n/ln(10)*(2*((x1 - xa)^2 - (y1 - ya)^2)*(yi - y1)*d1a^4)/d1a^8
+        //   + 20*n/ln(10)*((x1 - xa)*(y1 - ya)*(xi - x1)*d1a^4)/d1a^8
+
+        // diff(Pr(pi))/diff(yi) = -10*n/ln(10)*(y1 - ya)/d1a^2
+        //   + 10*n/ln(10)*(((x1 - xa)^2 - (y1 - ya)^2)*(yi - y1))/d1a^4
+        //   + 20*n/ln(10)*(x1 - xa)*(y1 - ya)*(xi - x1)/d1a^4
+        final var derivativeYi = -10.0 * pathLossExponent / ln10 * diffY1a / d1a2
+                + 10.0 * pathLossExponent / ln10 * ((diffX1a2 - diffY1a2) * diffYi1) / d1a4
+                + 20.0 * pathLossExponent / ln10 * diffX1a * diffY1a * diffXi1 / d1a4;
+
+        // set derivatives fingerprintRssi, pathLossExponent, x1, y1, xa, ya, xi, yi
+        setDerivatives(jacobian, derivativeFingerprintRssi, derivativePathLossExponent, derivativeX1, derivativeY1,
+                derivativeXa, derivativeYa, derivativeXi, derivativeYi);
+    }
+
+    /**
+     * Evaluates the second order Taylor expression of received power in 3D.
+     *
+     * @param x        values of all variables: fingerprint RSSI, path-loss exponent and the inhomogeneous coordinates of
+     *                 fingerprint, radio source and estimated positions.
+     * @param y        where the received power will be stored.
+     * @param jacobian where the derivatives respect to all variables will be stored.
+     */
+    // The parentheses kept around products group floating point operations: removing them would change the order of
+    // evaluation and, with it, rounding.
+    @SuppressWarnings("PMD.UselessParentheses")
+    private static void evaluateSecondOrderRssi3D(final double[] x, final double[] y, final Matrix jacobian) {
+        final var fingerprintRssi = x[0];
+        final var pathLossExponent = x[1];
+        final var x1 = x[2];
+        final var y1 = x[3];
+        final var z1 = x[4];
+        final var xa = x[5];
+        final var ya = x[6];
+        final var za = x[7];
+        final var xi = x[8];
+        final var yi = x[9];
+        final var zi = x[10];
+
+        // Pr(pi) = Pr(p1)
+        //  - 10*n*(x1 - xa)/(ln(10)*d1a^2)*(xi - x1)
+        //  - 10*n*(y1 - ya)/(ln(10)*d1a^2)*(yi - y1)
+        //  - 10*n*(z1 - za)/(ln(10)*d1a^2)*(zi - z1)
+        //  - 5*n*((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)/(ln(10)*d1a^4)*(xi - x1)^2
+        //  - 5*n*((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)/(ln(10)*d1a^4)*(yi - y1)^2
+        //  - 5*n*((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)/(ln(10)*d1a^4)*(zi - z1)^2
+        //  + 20*n*(x1 - xa)*(y1 - ya)/(ln(10)*d1a^4)*(xi - x1)*(yi - y1)
+        //  + 20*n*(y1 - ya)*(z1 - za)/(ln(10)*d1a^4)*(yi - y1)*(zi - z1)
+        //  + 20*n*(x1 - xa)*(z1 - za)/(ln(10)*d1a^4)*(xi - x1)*(zi - z1)
+        // where d1a^2 = (x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2
+
+        // Hence:
+        // Pr(pi) = Pr(p1)
+        //   -10*n*(x1 - xa)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))*(xi - x1)
+        //   -10*n*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))*(yi - y1)
+        //   -10*n*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))*(zi - z1)
+        //   -5*n*((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)^2)*(xi - x1)^2
+        //   -5*n*((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)^2)*(yi - y1)^2
+        //   -5*n*((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)^2)*(zi - z1)^2
+        //   +20*n*(x1 - xa)*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)*(yi
+        //       - y1)
+        //   +20*n*(y1 - ya)*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(yi - y1)*(zi
+        //       - z1)
+        //   +20*n*(x1 - xa)*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)*(zi
+        //       - z1)
+
+        final var diffX1a = x1 - xa;
+        final var diffY1a = y1 - ya;
+        final var diffZ1a = z1 - za;
+
+        final var diffXi1 = xi - x1;
+        final var diffYi1 = yi - y1;
+        final var diffZi1 = zi - z1;
+
+        final var diffX1a2 = diffX1a * diffX1a;
+        final var diffY1a2 = diffY1a * diffY1a;
+        final var diffZ1a2 = diffZ1a * diffZ1a;
+
+        final var diffXi12 = diffXi1 * diffXi1;
+        final var diffYi12 = diffYi1 * diffYi1;
+        final var diffZi12 = diffZi1 * diffZi1;
+
+        final var d1a2 = diffX1a2 + diffY1a2 + diffZ1a2;
+        final var d1a4 = d1a2 * d1a2;
+        final var d1a8 = d1a4 * d1a4;
+
+        final var ln10 = Math.log(10.0);
+        final var crossDiff = diffX1a * diffXi1 + diffY1a * diffYi1 + diffZ1a * diffZi1;
+
+        // Pr(pi) = Pr(p1)
+        //   -10*n*(x1 - xa)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))*(xi - x1)
+        //   -10*n*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))*(yi - y1)
+        //   -10*n*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))*(zi - z1)
+        //   -5*n*((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)^2)*(xi - x1)^2
+        //   -5*n*((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)^2)*(yi - y1)^2
+        //   -5*n*((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)^2)*(zi - z1)^2
+        //   +20*n*(x1 - xa)*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)*(yi
+        //       - y1)
+        //   +20*n*(y1 - ya)*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(yi - y1)*(zi
+        //       - z1)
+        //   +20*n*(x1 - xa)*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)*(zi
+        //       - z1)
+
+        y[0] = fingerprintRssi - 10.0 * pathLossExponent * diffX1a / (ln10 * d1a2) * diffXi1
+                - 10.0 * pathLossExponent * diffY1a / (ln10 * d1a2) * diffYi1
+                - 10.0 * pathLossExponent * diffZ1a / (ln10 * d1a2) * diffZi1
+                - 5.0 * pathLossExponent * (-diffX1a2 + diffY1a2 + diffZ1a2) / (ln10 * d1a4) * diffXi12
+                - 5.0 * pathLossExponent * (diffX1a2 - diffY1a2 + diffZ1a2) / (ln10 * d1a4) * diffYi12
+                - 5.0 * pathLossExponent * (diffX1a2 + diffY1a2 - diffZ1a2) / (ln10 * d1a4) * diffZi12
+                + 20.0 * pathLossExponent * diffX1a * diffY1a / (ln10 * d1a4) * diffXi1 * diffYi1
+                + 20.0 * pathLossExponent * diffY1a * diffZ1a / (ln10 * d1a4) * diffYi1 * diffZi1
+                + 20.0 * pathLossExponent * diffX1a * diffZ1a / (ln10 * d1a4) * diffXi1 * diffZi1;
+
+        // compute gradient (is a jacobian having 1 row and 11 columns)
+
+        // derivative of rssi respect to fingerprint rssi
+        final var derivativeFingerprintRssi = 1.0;
+
+        // derivative of rssi respect to path-loss exponent
+
+        // diff(Pr(pi))/diff(n) = -10*(x1 - xa)/(ln(10)*d1a^2)*(xi - x1)
+        //   -10*(y1 - ya)/(ln(10)*d1a^2)*(yi - y1)
+        final var derivativePathLossExponent = -10.0 * diffX1a / (ln10 * d1a2) * diffXi1
+                - 10.0 * diffY1a / (ln10 * d1a2) * diffYi1
+                - 10.0 * diffZ1a / (ln10 * d1a2) * diffZi1
+                - 5.0 * (-diffX1a2 + diffY1a2 + diffZ1a2) / (ln10 * d1a4) * diffXi12
+                - 5.0 * (diffX1a2 - diffY1a2 + diffZ1a2) / (ln10 * d1a4) * diffYi12
+                - 5.0 * (diffX1a2 + diffY1a2 - diffZ1a2) / (ln10 * d1a4) * diffZi12
+                + 20.0 * diffX1a * diffY1a / (ln10 * d1a4) * diffXi1 * diffYi1
+                + 20.0 * diffY1a * diffZ1a / (ln10 * d1a4) * diffYi1 * diffZi1
+                + 20.0 * diffX1a * diffZ1a / (ln10 * d1a4) * diffXi1 * diffZi1;
+
+        // derivative of rssi respect to x1
+
+        // We have
+        // Pr(pi) = Pr(p1)
+        //   -10*n*(x1 - xa)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))*(xi - x1)
+        //   -10*n*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))*(yi - y1)
+        //   -10*n*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))*(zi - z1)
+        //   -5*n*((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)^2)*(xi - x1)^2
+        //   -5*n*((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)^2)*(yi - y1)^2
+        //   -5*n*((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)^2)*(zi - z1)^2
+        //   +20*n*(x1 - xa)*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)*(yi
+        //       - y1)
+        //   +20*n*(y1 - ya)*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(yi - y1)*(zi
+        //       - z1)
+        //   +20*n*(x1 - xa)*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)*(zi
+        //       - z1)
+
+        // Pr(pi) = Pr(p1)
+        //   -10*n*((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))/(ln(10)*((x1 - xa)^2
+        //       + (y1 - ya)^2 + (z1 - za)^2))
+        //   -5*n*((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)^2)*(xi - x1)^2
+        //   -5*n*((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)^2)*(yi - y1)^2
+        //   -5*n*((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)^2)*(zi - z1)^2
+        //   +20*n*(x1 - xa)*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)*(yi
+        //       - y1)
+        //   +20*n*(y1 - ya)*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(yi - y1)*(zi
+        //       - z1)
+        //   +20*n*(x1 - xa)*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)*(zi
+        //       - z1)
+
+        // and we know that: (f(x)/g(x))' = (f'(x)*g(x) - f(x)*g'(x))/g(x)^2
+        // and also that (f(x)*g(x))' = f'(x)*g(x) + f(x)*g'(x)
+
+        // Hence
+        // diff((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))/diff(x1) =
+        //   diff(x1*xi -xa*xi -x1^2 + xa*x1)/diff(x1) =
+        //   diff(-x1^2 + (xi + xa)*x1 - xa*xi)/diff(x1) =
+        //   -2*x1 + xi + xa
+
+        // diff(((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*(xi - x1)^2)/diff(x1) =
+        //   diff(-(x1 - xa)^2*(xi - x1)^2)/diff(x1) =
+        //   -2*(x1 - xa)*(xi - x1)^2 - 2*(xi - x1)*(-(x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)
+        //   -2*((x1 - xa)*(xi - x1)^2 + (xi - x1)*(-(x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))
+
+        // diff(((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)*(yi - y1)^2)/diff(x1) =
+        //   diff((x1 - xa)^2*(yi - y1)^2)/diff(x1) =
+        //   2*(x1 - xa)*(yi - y1)^2
+
+        // diff(((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*(z1 - za)^2)/diff(x1) =
+        //   diff((x1 - xa)^2*(z1 - za)^2)/diff(x1) =
+        //   2*(x1 - xa)*(z1 - za)^2
+
+        // diff((x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1))/diff(x1) =
+        //   (y1 - ya)*(yi - y1)*((xi - x1) - (x1 - xa)) =
+        //   (y1 - ya)*(yi - y1)*(-2*x1 + xi + xa)
+
+        // diff((y1 - ya)*(z1 - za)*(yi - y1)*(zi - z1))/diff(x1) = 0
+
+        // diff((x1 - xa)*(z1 - za)*(xi - x1)*(zi - z1))/diff(x1) =
+        //   (z1 - za)*(zi - z1)*((xi - x1) - (x1 - xa)) =
+        //   (z1 - za)*(zi - z1)*(-2*x1 + xi + xa)
+
+        // diff(Pr(pi))/diff(x1) = -10*n/ln(10)*((-2*x1 + xi + xa)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)
+        //     - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))*2*(x1 - xa))/((x1 - xa)^2
+        //     + (y1 - ya)^2 + (z1 - za)^2)^2
+        //   -5*n/ln(10)*(-2*((x1 - xa)*(xi - x1)^2 + (xi - x1)*(-(x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2))*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
+        //       - (((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*(xi - x1)^2)*2*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)*2*(x1 - xa))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
+        //   -5*n/ln(10)*(2*(x1 - xa)*(yi - y1)^2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
+        //       - (((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*(xi - x1)^2)*2*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)*2*(x1 - xa))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
+        //   -5*n/ln(10)*(2*(x1 - xa)*(z1 - za)^2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
+        //       - (((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*(z1 - za)^2)*2*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)*2*(x1 - xa))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
+        //   +20*n/ln(10)*((y1 - ya)*(yi - y1)*(-2*x1 + xi + xa)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
+        //       - (x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1)*2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)*2*(x1
+        //       - xa))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
+        //   +20*n/ln(10)*(0*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
+        //       - (y1 - ya)*(z1 - za)*(yi - y1)*(zi - z1)*2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)*2*(x1
+        //       - xa))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
+        //   +20*n/ln(10)*((z1 - za)*(zi - z1)*(-2*x1 + xi + xa)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
+        //       - (x1 - xa)*(z1 - za)*(xi - x1)*(zi - z1)*2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)*2*(x1
+        //       - xa))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
+
+        // diff(Pr(pi))/diff(x1) = -10*n/ln(10)*((-2*x1 + xi + xa)*d1a^2
+        //     - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))*2*(x1 - xa))/d1a^4
+        //   -5*n/ln(10)*(-2*((x1 - xa)*(xi - x1)^2 + (xi - x1)*(-(x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2))*d1a^4 - (((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*(xi - x1)^2)*4*d1a^2*(x1
+        //       - xa))/d1a^8
+        //   -5*n/ln(10)*(2*(x1 - xa)*(yi - y1)^2*d1a^4 - (((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*(xi
+        //       - x1)^2)*4*d1a^2*(x1 - xa))/d1a^8
+        //   -5*n/ln(10)*(2*(x1 - xa)*(z1 - za)^2*d1a^4 - (((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*(z1
+        //       - za)^2)*4*d1a^2*(x1 - xa))/d1a^8
+        //   +20*n/ln(10)*((y1 - ya)*(yi - y1)*(-2*x1 + xi + xa)*d1a^4
+        //       - (x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1)*4*d1a^2*(x1 - xa))/d1a^8
+        //   +20*n/ln(10)*(-(y1 - ya)*(z1 - za)*(yi - y1)*(zi - z1)*4*d1a^2*(x1 - xa))/d1a^8
+        //   +20*n/ln(10)*((z1 - za)*(zi - z1)*(-2*x1 + xi + xa)*d1a^4
+        //       - (x1 - xa)*(z1 - za)*(xi - x1)*(zi - z1)*4*d1a^2*(x1 - xa))/d1a^8
+        final var tmp1 = (diffY1a2 + diffZ1a2 - diffX1a2) * diffXi12 * 4.0 * d1a2 * diffX1a;
+        final var tmp2 = diffX1a * diffY1a * diffXi1 * diffYi1 * 4.0 * d1a2 * diffX1a;
+        final var tmp3 = diffX1a * diffZ1a * diffXi1 * diffZi1 * 4.0 * d1a2 * diffX1a;
+        final var derivativeX1 = -10.0 * pathLossExponent / ln10 * ((-2 * x1 + xi + xa) * d1a2
+                - crossDiff * 2.0 * diffX1a) / d1a4
+                - 5.0 * pathLossExponent / ln10 * (-2.0 * (diffX1a * diffXi12
+                + diffXi1 * (-diffX1a2 + diffY1a2 + diffZ1a2)) * d1a4 - tmp1) / d1a8
+                - 5.0 * pathLossExponent / ln10 * (2.0 * diffX1a * diffYi12 * d1a4 - tmp1) / d1a8
+                - 5.0 * pathLossExponent / ln10 * (2.0 * diffX1a * diffZ1a2 * d1a4
+                - (diffX1a2 + diffY1a2 - diffZ1a2) * diffZ1a2 * 4.0 * d1a2 * diffX1a) / d1a8
+                + 20.0 * pathLossExponent / ln10 * (diffY1a * diffYi1 * (-2.0 * x1 + xi + xa) * d1a4
+                - tmp2) / d1a8
+                + 20.0 * pathLossExponent / ln10 * (-diffY1a * diffZ1a * diffYi1 * diffZi1 * 4.0 * d1a2
+                * diffX1a) / d1a8
+                + 20.0 * pathLossExponent / ln10 * (diffZ1a * diffZi1 * (-2.0 * x1 + xi + xa) * d1a4
+                - tmp3) / d1a8;
+
+        // derivative of rssi respect to y1
+
+        // We have
+        // Pr(pi) = Pr(p1)
+        //   -10*n*((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))/(ln(10)*((x1 - xa)^2
+        //       + (y1 - ya)^2 + (z1 - za)^2))
+        //   -5*n*((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)^2)*(xi - x1)^2
+        //   -5*n*((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)^2)*(yi - y1)^2
+        //   -5*n*((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)^2)*(zi - z1)^2
+        //   +20*n*(x1 - xa)*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)*(yi
+        //       - y1)
+        //   +20*n*(y1 - ya)*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(yi - y1)*(zi
+        //       - z1)
+        //   +20*n*(x1 - xa)*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)*(zi
+        //       - z1)
+
+        // Hence
+        // diff((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))/diff(y1) =
+        //   diff(y1*yi - ya*yi -y1^2 + ya*y1)/diff(y1) =
+        //   diff(-y1^2 + (yi + ya)*y1 - ya*yi)/diff(y1) =
+        //   -2*y1 + yi + ya
+
+        // diff(((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*(xi - x1)^2)/diff(y1) =
+        //   2*(y1 - ya)*(xi - x1)^2
+
+        // diff(((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)*(yi - y1)^2)/diff(y1) =
+        //   -2*(y1 - ya)*(yi - y1)^2 -2*(yi - y1)*((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)
+        //   -2*((y1 - ya)*(yi - y1)^2 + (yi - y1)*((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2))
+
+        // diff(((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*(zi - z1)^2)/diff(y1) =
+        //   2*(y1 - ya)*(zi - z1)^2
+
+        // diff((x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1))/diff(y1) =
+        //   (x1 - xa)*(xi - x1)*(yi - y1) - (xi - x1)*(x1 - xa)*(y1 - ya) =
+        //   (x1 - xa)*((xi - x1)*(yi - y1) - (xi - x1)*(y1 - ya)) =
+        //   (x1 - xa)*(xi - x1)*(-2*y1 + yi + ya)
+
+        // diff((y1 - ya)*(z1 - za)*(yi - y1)*(zi - z1))/diff(y1) =
+        //   (z1 - za)*(yi - y1)*(zi - z1) - (zi - z1)*(y1 - ya)*(z1 - za) =
+        //   (z1 - za)*((yi - y1)*(zi - z1) - (zi - z1)*(y1 - ya)) =
+        //   (z1 - za)*(zi - z1)*(-2*y1 + yi + ya)
+
+        // diff((x1 - xa)*(z1 - za)*(xi - x1)*(zi - z1))/diff(y1) = 0
+
+        // diff(Pr(pi))/diff(y1) = -10*n/ln(10)*((-2*y1 + yi + ya)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)
+        //     - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))*2*(y1 - ya))/((x1 - xa)^2
+        //     + (y1 - ya)^2 + (z1 - za)^2)^2
+        //   -5*n/ln(10)*(2*(y1 - ya)*(xi - x1)^2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
+        //       - ((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*(xi - x1)^2*2*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)*2*(y1 - ya))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
+        //   -5*n/ln(10)*(-2*((y1 - ya)*(yi - y1)^2 + (yi - y1)*((x1 - xa)^2 - (y1 - ya)^2
+        //       + (z1 - za)^2))*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
+        //       - ((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)*(yi - y1)^2*2((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)*2(y1 -ya))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
+        //   -5*n/ln(10)*(2*(y1 - ya)*(zi - z1)^2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
+        //       - ((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*(zi - z1)^2*2*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)*2*(y1 - ya))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
+        //   +20*n/ln(10)*((x1 - xa)*(xi - x1)*(-2*y1 + yi + ya)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
+        //       - (x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1)*2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)*2*(y1
+        //       - ya))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
+        //   +20*n/ln(10)*((z1 - za)*(zi - z1)*(-2*y1 + yi + ya)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
+        //       - (y1 - ya)*(z1 - za)*(yi - y1)*(zi - z1)*2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)*2*(y1
+        //       - ya))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
+        //   +20*n/ln(10)*(0*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
+        //       - (x1 - xa)*(z1 - za)*(xi - x1)*(zi - z1)*2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)*2*(y1
+        //       - ya))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
+
+        // diff(Pr(pi))/diff(y1) = -10*n/ln(10)*((-2*y1 + yi + ya)*d1a^2
+        //     - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))*2*(y1 - ya))/d1a^4
+        //   -5*n/ln(10)*(2*(y1 - ya)*(xi - x1)^2*d1a^4 - (((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*(xi
+        //       - x1)^2)*4*d1a^2*(y1 - ya))/d1a^8
+        //   -5*n/ln(10)*(-2*((y1 - ya)*(yi - y1)^2 + (yi - y1)*((x1 - xa)^2 - (y1 - ya)^2
+        //       + (z1 - za)^2))*d1a^4 - (((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)*(yi
+        //       - y1)^2)*4*d1a^2*(y1 -ya))/d1a^8
+        //   -5*n/ln(10)*(2*(y1 - ya)*(zi - z1)^2*d1a^4 - (((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*(zi
+        //       - z1)^2)*4*d1a^2*(y1 - ya))/d1a^8
+        //   +20*n/ln(10)*((x1 - xa)*(xi - x1)*(-2*y1 + yi + ya)*d1a^4
+        //       - (x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1)*4*d1a^2*(y1 - ya))/d1a^8
+        //   +20*n/ln(10)*((z1 - za)*(zi - z1)*(-2*y1 + yi + ya)*d1a^4
+        //       - (y1 - ya)*(z1 - za)*(yi - y1)*(zi - z1)*4*d1a^2*(y1 - ya))/d1a^8
+        //   +20*n/ln(10)*(-(x1 - xa)*(z1 - za)*(xi - x1)*(zi - z1)*4*d1a^2*(y1 - ya))/d1a^8
+        final var tmp4 = diffY1a * diffZ1a * diffYi1 * diffZi1 * 4.0 * d1a2 * diffY1a;
+        final var derivativeY1 = -10.0 * pathLossExponent / ln10 * ((-2.0 * y1 + yi + ya) * d1a2
+                - crossDiff * 2.0 * diffY1a) / d1a4
+                - 5.0 * pathLossExponent / ln10 * (2.0 * diffY1a * diffXi12 * d1a4
+                - (-diffX1a2 + diffY1a2 + diffZ1a2) * diffXi12 * 4.0 * d1a2 * diffY1a) / d1a8
+                - 5.0 * pathLossExponent / ln10 * (-2.0 * (diffY1a * diffYi12
+                + diffYi1 * (diffX1a2 - diffY1a2 + diffZ1a2)) * d1a4 - (diffX1a2 - diffY1a2
+                + diffZ1a2) * diffYi12 * 4.0 * d1a2 * diffY1a) / d1a8
+                - 5.0 * pathLossExponent / ln10 * (2.0 * diffY1a * diffZi12 * d1a4
+                - (diffX1a2 + diffY1a2 - diffZ1a2) * diffZi12 * 4.0 * d1a2 * diffY1a) / d1a8
+                + 20.0 * pathLossExponent / ln10 * (diffX1a * diffXi1 * (-2.0 * y1 + yi + ya) * d1a4
+                - diffX1a * diffY1a * diffXi1 * diffYi1 * 4.0 * d1a2 * diffY1a) / d1a8
+                + 20.0 * pathLossExponent / ln10 * (diffZ1a * diffZi1 * (-2.0 * y1 + yi + ya) * d1a4
+                - tmp4) / d1a8
+                + 20.0 * pathLossExponent / ln10 * (-diffX1a * diffZ1a * diffXi1 * diffZi1 * 4.0 * d1a2
+                * diffY1a) / d1a8;
+
+        // derivative of rssi respect to z1
+
+        // We have
+        // Pr(pi) = Pr(p1)
+        //   -10*n*((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))/(ln(10)*((x1 - xa)^2
+        //       + (y1 - ya)^2 + (z1 - za)^2))
+        //   -5*n*((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)^2)*(xi - x1)^2
+        //   -5*n*((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)^2)*(yi - y1)^2
+        //   -5*n*((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)^2)*(zi - z1)^2
+        //   +20*n*(x1 - xa)*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)*(yi
+        //       - y1)
+        //   +20*n*(y1 - ya)*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(yi - y1)*(zi
+        //       - z1)
+        //   +20*n*(x1 - xa)*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)*(zi
+        //       - z1)
+
+        // Hence
+        // diff(((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1)))/diff(z1) =
+        //   diff(z1*zi -za*zi -z1^2 + za*z1)/diff(z1) =
+        //   diff(-z1^2 + (zi + za)*z1 - za*zi)/diff(z1) =
+        //   -2*z1 + zi + za
+
+        // diff(((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*(xi - x1)^2)/diff(z1) =
+        //   2*(z1 - za)*(xi - x1)^2
+
+        // diff(((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)*(yi - y1)^2)/diff(z1) =
+        //   2*(z1 - za)*(yi - y1)^2
+
+        // diff(((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*(zi - z1)^2)/diff(z1) =
+        //   2*(z1 - za)*(zi - z1)^2 + 2*(zi - z1)*((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)
+        //   2*((z1 - za)*(zi - z1)^2 + (zi - z1)*((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2))
+
+        // diff((x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1))/diff(z1) = 0
+
+        // diff((y1 - ya)*(z1 - za)*(yi - y1)*(zi - z1))/diff(z1) =
+        //   (y1 - ya)*(yi - y1)*(zi - z1) - (yi - y1)*(y1 - ya)*(z1 - za) =
+        //   (y1 - ya)*((yi - y1)*(zi - z1) - (yi - y1)*(z1 - za)) =
+        //   (y1 - ya)*(yi - y1)*(-2*z1 + zi + za)
+
+        // diff((x1 - xa)*(z1 - za)*(xi - x1)*(zi - z1))/diff(z1) =
+        //   (x1 - xa)*(xi - x1)*(zi - z1) - (xi - x1)*(x1 - xa)*(z1 - za) =
+        //   (x1 - xa)*((xi - x1)*(zi - z1) - (xi - x1)*(z1 - za)) =
+        //   (x1 - xa)*(xi - x1)*(-2*z1 + zi + za)
+
+        // diff(Pr(pi))/diff(z1) = -10*n/ln(10)*((-2*z1 + zi + za)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)
+        //     - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))*2*(z1 - za))/((x1 - xa)^2
+        //     + (y1 - ya)^2 + (z1 - za)^2)^2
+        //   -5*n/ln(10)*(2*(z1 - za)*(xi - x1)^2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
+        //       - (((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*(xi - x1)^2)*2*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)*2*(z1 - za))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
+        //   -5*n/ln(10)*(2*(z1 - za)*(yi - y1)^2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
+        //       - (((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)*(yi - y1)^2)*2*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)*2*(z1 - za))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
+        //   -5*n/ln(10)*(2*((z1 - za)*(zi - z1)^2 + (zi - z1)*((x1 - xa)^2 + (y1 - ya)^2
+        //       - (z1 - za)^2))*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
+        //       - (((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*(zi - z1)^2)*2*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)*2*(z1 - za))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
+        //   +20*n/ln(10)*(0*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2
+        //       - ((x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1))*2*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)*2*(z1 - za))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
+        //   +20*n/ln(10)*((y1 - ya)*(yi - y1)*(-2*z1 + zi + za)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
+        //       - ((y1 - ya)*(z1 - za)*(yi - y1)*(zi - z1))*2*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)*2*(z1 - za))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
+        //   +20*n/ln(10)*((x1 - xa)*(xi - x1)*(-2*z1 + zi + za)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
+        //       - ((x1 - xa)*(z1 - za)*(xi - x1)*(zi - z1))*2*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)*2*(z1 - za))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
+
+        // diff(Pr(pi))/diff(z1) = -10*n/ln(10)*((-2*z1 + zi + za)*d1a^2
+        //     - ((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))*2*(z1 - za))/d1a^4
+        //   -5*n/ln(10)*(2*(z1 - za)*(xi - x1)^2*d1a^4 - (((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*(xi
+        //       - x1)^2)*4*d1a^2*(z1 - za))/d1a^8
+        //   -5*n/ln(10)*(2*(z1 - za)*(yi - y1)^2*d1a^4 - (((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)*(yi
+        //       - y1)^2)*4*d1a^2*(z1 - za))/d1a^8
+        //   -5*n/ln(10)*(2*((z1 - za)*(zi - z1)^2 + (zi - z1)*((x1 - xa)^2 + (y1 - ya)^2
+        //       - (z1 - za)^2))*d1a^4 - (((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*(zi - z1)^2)*4*d1a^2*(z1
+        //       - za))/d1a^8
+        //   +20*n/ln(10)*(-(x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1)*4*d1a^2*(z1 - za))/d1a^8
+        //   +20*n/ln(10)*((y1 - ya)*(yi - y1)*(-2*z1 + zi + za)*d1a^4
+        //       - ((y1 - ya)*(z1 - za)*(yi - y1)*(zi - z1))*4*d1a^2*(z1 - za))/d1a^8
+        //   +20*n/ln(10)*((x1 - xa)*(xi - x1)*(-2*z1 + zi + za)*d1a^4
+        //       - ((x1 - xa)*(z1 - za)*(xi - x1)*(zi - z1))*4*d1a^2*(z1 - za))/d1a^8
+        final var derivativeZ1 = -10.0 * pathLossExponent / ln10 * ((-2.0 * z1 + zi + za) * d1a2
+                - crossDiff * 2.0 * diffZ1a) / d1a4
+                - 5.0 * pathLossExponent / ln10 * (2.0 * diffZ1a * diffXi12 * d1a4
+                - (-diffX1a2 + diffY1a2 + diffZ1a2) * diffXi12 * 4.0 * d1a2 * diffZ1a) / d1a8
+                - 5.0 * pathLossExponent / ln10 * (2.0 * diffZ1a * diffYi12 * d1a4
+                - (diffX1a2 - diffY1a2 + diffZ1a2) * diffYi12 * 4.0 * d1a2 * diffZ1a) / d1a8
+                - 5.0 * pathLossExponent / ln10 * (2.0 * (diffZ1a * diffZi12
+                + diffZi1 * (diffX1a2 + diffY1a2 - diffZ1a2)) * d1a4 - (diffX1a2 + diffY1a2
+                - diffZ1a2) * diffZi12 * 4.0 * d1a2 * diffZ1a) / d1a8
+                + 20.0 * pathLossExponent / ln10 * (-diffX1a * diffY1a * diffXi1 * diffYi1 * 4.0 * d1a2
+                * diffZ1a) / d1a8
+                + 20.0 * pathLossExponent / ln10 * (diffY1a * diffYi1 * (-2.0 * z1 + zi + za) * d1a4
+                - diffY1a * diffZ1a * diffYi1 * diffZi1 * 4.0 * d1a2 * diffZ1a) / d1a8
+                + 20.0 * pathLossExponent / ln10 * (diffX1a * diffXi1 * (-2.0 * z1 + zi + za) * d1a4
+                - diffX1a * diffZ1a * diffXi1 * diffZi1 * 4.0 * d1a2 * diffZ1a) / d1a8;
+
+        // derivative of rssi respect to xa
+
+        // We have
+        // Pr(pi) = Pr(p1)
+        //   -10*n*((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))/(ln(10)*((x1 - xa)^2
+        //       + (y1 - ya)^2 + (z1 - za)^2))
+        //   -5*n*((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)^2)*(xi - x1)^2
+        //   -5*n*((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)^2)*(yi - y1)^2
+        //   -5*n*((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)^2)*(zi - z1)^2
+        //   +20*n*(x1 - xa)*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)*(yi
+        //       - y1)
+        //   +20*n*(y1 - ya)*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(yi - y1)*(zi
+        //       - z1)
+        //   +20*n*(x1 - xa)*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)*(zi
+        //       - z1)
+
+        // Hence
+        // diff(((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1)))/diff(xa) =
+        //   -(xi - x1)
+
+        // diff(((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*(xi - x1)^2)/diff(xa) =
+        //   2*(x1 - xa)*(xi - x1)^2
+
+        // diff(((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)*(yi - y1)^2)/diff(xa) =
+        //   -2*(x1 - xa)*(yi - y1)^2
+
+        // diff(((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*(zi - z1)^2)/diff(xa) =
+        //   -2*(x1 - xa)*(zi - z1)^2
+
+        // diff((x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1))/diff(xa) =
+        //   -(y1 - ya)*(xi - x1)*(yi - y1)
+
+        // diff((y1 - ya)*(z1 - za)*(yi - y1)*(zi - z1))/diff(xa) = 0
+
+        // diff((x1 - xa)*(z1 - za)*(xi - x1)*(zi - z1))/diff(xa) =
+        //   -(z1 - za)*(xi - x1)*(zi - z1)
+
+        // diff(Pr(pi))/diff(xa) = -10*n/ln(10)*(-(xi - x1)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)
+        //     - (((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1)))*-2*(x1 - xa))/((x1
+        //     - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
+        //   -5*n/ln(10)*(2*(x1 - xa)*(xi - x1)^2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
+        //       - (((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*(xi - x1)^2)*2*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)*-2*(x1 - xa))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
+        //   -5*n/ln(10)*(-2*(x1 - xa)*(yi - y1)^2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
+        //       - (((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)*(yi - y1)^2)*2*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)*-2*(x1 - xa))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
+        //   -5*n/ln(10)*(-2*(x1 - xa)*(zi - z1)^2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
+        //       - (((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*(zi - z1)^2)*2*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)*-2*(x1 - xa))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
+        //   +20*n/ln(10)*(-(y1 - ya)*(xi - x1)*(yi - y1)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
+        //       - (x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1)*2*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)*-2*(x1 - xa))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
+        //   +20*n/ln(10)*(0*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
+        //       - (y1 - ya)*(z1 - za)*(yi - y1)*(zi - z1)*2*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)*-2*(x1 - xa))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
+        //   +20*n/ln(10)*(-(z1 - za)*(xi - x1)*(zi - z1)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
+        //       - (x1 - xa)*(z1 - za)*(xi - x1)*(zi - z1)*2*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)*-2*(x1 - xa))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
+
+        // diff(Pr(pi))/diff(xa) = -10*n/ln(10)*(-(xi - x1)*d1a^2 + (((x1 - xa)*(xi - x1)
+        //     + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1)))*2*(x1 - xa))/d1a^4
+        //   -5*n/ln(10)*(2*(x1 - xa)*(xi - x1)^2*d1a^4 + (((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*(xi
+        //       - x1)^2)*4*d1a^2*(x1 - xa))/d1a^8
+        //   -5*n/ln(10)*(-2*(x1 - xa)*(yi - y1)^2*d1a^4 + (((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)*(yi
+        //       - y1)^2)*4*d1a^2*(x1 - xa))/d1a^8
+        //   -5*n/ln(10)*(-2*(x1 - xa)*(zi - z1)^2*d1a^4 + (((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*(zi
+        //       - z1)^2)*4*d1a^2*(x1 - xa))/d1a^8
+        //   +20*n/ln(10)*(-(y1 - ya)*(xi - x1)*(yi - y1)*d1a^4 + (x1 - xa)*(y1 - ya)*(xi - x1)*(yi
+        //       - y1)*4*d1a^2*(x1 - xa))/d1a^8
+        //   +20*n/ln(10)*((y1 - ya)*(z1 - za)*(yi - y1)*(zi - z1)*4*d1a^2*(x1 - xa))/d1a^8
+        //   +20*n/ln(10)*(-(z1 - za)*(xi - x1)*(zi - z1)*d1a^4 + (x1 - xa)*(z1 - za)*(xi - x1)*(zi
+        //       - z1)*4*d1a^2*(x1 - xa))/d1a^8
+        final var derivativeXa = -10.0 * pathLossExponent / ln10 * (-diffXi1 * d1a2
+                + crossDiff * 2.0 * diffX1a) / d1a4
+                - 5.0 * pathLossExponent / ln10 * (2.0 * diffX1a * diffXi12 * d1a4
+                + (diffY1a2 + diffZ1a2 - diffX1a2) * diffXi12 * 4.0 * d1a2 * diffX1a) / d1a8
+                - 5.0 * pathLossExponent / ln10 * (-2.0 * diffX1a * diffYi12 * d1a4
+                + (diffX1a2 - diffY1a2 + diffZ1a2) * diffYi12 * 4.0 * d1a2 * diffX1a) / d1a8
+                - 5.0 * pathLossExponent / ln10 * (-2.0 * diffX1a * diffZi12 * d1a4
+                + (diffX1a2 + diffY1a2 - diffZ1a2) * diffZi12 * 4.0 * d1a2 * diffX1a) / d1a8
+                + 20.0 * pathLossExponent / ln10 * (-diffY1a * diffXi1 * diffYi1 * d1a4 + tmp2) / d1a8
+                + 20.0 * pathLossExponent / ln10 * (diffY1a * diffZ1a * diffYi1 * diffZi1 * 4.0 * d1a2
+                * diffX1a) / d1a8
+                + 20.0 * pathLossExponent / ln10 * (-diffZ1a * diffXi1 * diffZi1 * d1a4 + tmp3) / d1a8;
+
+        // derivative of rssi respect to ya
+
+        // We have
+        // Pr(pi) = Pr(p1)
+        //   -10*n*((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))/(ln(10)*((x1 - xa)^2
+        //       + (y1 - ya)^2 + (z1 - za)^2))
+        //   -5*n*((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)^2)*(xi - x1)^2
+        //   -5*n*((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)^2)*(yi - y1)^2
+        //   -5*n*((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)^2)*(zi - z1)^2
+        //   +20*n*(x1 - xa)*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)*(yi
+        //       - y1)
+        //   +20*n*(y1 - ya)*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(yi - y1)*(zi
+        //       - z1)
+        //   +20*n*(x1 - xa)*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)*(zi
+        //       - z1)
+
+        // Hence
+        // diff(((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1)))/diff(ya) =
+        //   -(yi - y1)
+
+        // diff(((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*(xi - x1)^2)/diff(ya) =
+        //   -2*(y1 - ya)*(xi - x1)^2
+
+        // diff(((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)*(yi - y1)^2)/diff(ya) =
+        //   2*(y1 - ya)*(yi - y1)^2
+
+        // diff(((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*(zi - z1)^2)/diff(ya) =
+        //   -2*(y1 - ya)*(zi - z1)^2
+
+        // diff((x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1))/diff(ya) =
+        //   -(x1 - xa)*(xi - x1)*(yi - y1)
+
+        // diff((y1 - ya)*(z1 - za)*(yi - y1)*(zi - z1))/diff(ya) =
+        //   -(z1 - za)*(yi - y1)*(zi - z1)
+
+        // diff((x1 - xa)*(z1 - za)*(xi - x1)*(zi - z1))/diff(ya) = 0
+
+        // diff(Pr(pi))/diff(ya) = -10*n/ln(10)*(-(yi - y1)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)
+        //     - (((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1)))*-2*(y1 - ya))/((x1
+        //     - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
+        //   -5*n/ln(10)*(-2*(y1 - ya)*(xi - x1)^2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
+        //       - (((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*(xi - x1)^2)*2*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)*-2*(y1 - ya))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
+        //   -5*n/ln(10)*(2*(y1 - ya)*(yi - y1)^2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
+        //       - (((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)*(yi - y1)^2)*2*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)*-2*(y1 - ya))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
+        //   -5*n/ln(10)*(-2*(y1 - ya)*(zi - z1)^2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
+        //       - (((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*(zi - z1)^2)*2*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)*-2*(y1 - ya))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
+        //   +20*n/ln(10)*(-(x1 - xa)*(xi - x1)*(yi - y1)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
+        //       - ((x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1))*2*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)*-2*(y1 - ya))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
+        //   +20*n/ln(10)*(-(z1 - za)*(yi - y1)*(zi - z1)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
+        //       - (y1 - ya)*(z1 - za)*(yi - y1)*(zi - z1)*2*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)*-2*(y1 - ya))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
+        //   +20*n/ln(10)*(0*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
+        //       - ((x1 - xa)*(z1 - za)*(xi - x1)*(zi - z1))*2*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)*-2*(y1 - ya))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
+
+        // diff(Pr(pi))/diff(ya) = -10*n/ln(10)*(-(yi - y1)*d1a^2 + (((x1 - xa)*(xi - x1)
+        //     + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1)))*2*(y1 - ya))/d1a^4
+        //   -5*n/ln(10)*(-2*(y1 - ya)*(xi - x1)^2*d1a^4 + (((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*(xi
+        //       - x1)^2)*4*d1a^2*(y1 - ya))/d1a^8
+        //   -5*n/ln(10)*(2*(y1 - ya)*(yi - y1)^2*d1a^4 + (((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)*(yi
+        //       - y1)^2)*4*d1a^2*(y1 - ya))/d1a^8
+        //   -5*n/ln(10)*(-2*(y1 - ya)*(zi - z1)^2*d1a^4 + (((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*(zi
+        //       - z1)^2)*4*d1a^2*(y1 - ya))/d1a^8
+        //   +20*n/ln(10)*(-(x1 - xa)*(xi - x1)*(yi - y1)*d1a^4 + ((x1 - xa)*(y1 - ya)*(xi - x1)*(yi
+        //       - y1))*4*d1a^2*(y1 - ya))/d1a^8
+        //   +20*n/ln(10)*(-(z1 - za)*(yi - y1)*(zi - z1)*d1a^4 + (y1 - ya)*(z1 - za)*(yi - y1)*(zi
+        //       - z1)*4*d1a^2*(y1 - ya))/d1a^8
+        //   +20*n/ln(10)*(((x1 - xa)*(z1 - za)*(xi - x1)*(zi - z1))*4*d1a^2*(y1 - ya))/d1a^8
+        final var derivativeYa = -10.0 * pathLossExponent / ln10 * (-diffYi1 * d1a2
+                + crossDiff * 2.0 * diffY1a) / d1a4
+                - 5.0 * pathLossExponent / ln10 * (-2.0 * diffY1a * diffXi12 * d1a4
+                + (diffY1a2 + diffZ1a2 - diffX1a2) * diffXi12 * 4.0 * d1a2 * diffY1a) / d1a8
+                - 5.0 * pathLossExponent / ln10 * (2.0 * diffY1a * diffYi12 * d1a4
+                + (diffX1a2 - diffY1a2 + diffZ1a2) * diffYi12 * 4.0 * d1a2 * diffY1a) / d1a8
+                - 5.0 * pathLossExponent / ln10 * (-2.0 * diffY1a * diffZi12 * d1a4
+                + (diffX1a2 + diffY1a2 - diffZ1a2) * diffZi12 * 4.0 * d1a2 * diffY1a) / d1a8
+                + 20.0 * pathLossExponent / ln10 * (-diffX1a * diffXi1 * diffYi1 * d1a4
+                + diffX1a * diffY1a * diffXi1 * diffYi1 * 4.0 * d1a2 * diffY1a) / d1a8
+                + 20.0 * pathLossExponent / ln10 * (-diffZ1a * diffYi1 * diffZi1 * d1a4 + tmp4) / d1a8
+                + 20.0 * pathLossExponent / ln10 * (diffX1a * diffZ1a * diffXi1 * diffZi1 * 4.0 * d1a2
+                * diffY1a) / d1a8;
+
+        // derivative of rssi respect to za
+
+        // We have
+        // Pr(pi) = Pr(p1)
+        //   -10*n*((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))/(ln(10)*((x1 - xa)^2
+        //       + (y1 - ya)^2 + (z1 - za)^2))
+        //   -5*n*((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)^2)*(xi - x1)^2
+        //   -5*n*((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)^2)*(yi - y1)^2
+        //   -5*n*((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)^2)*(zi - z1)^2
+        //   +20*n*(x1 - xa)*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)*(yi
+        //       - y1)
+        //   +20*n*(y1 - ya)*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(yi - y1)*(zi
+        //       - z1)
+        //   +20*n*(x1 - xa)*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)*(zi
+        //       - z1)
+
+        // Hence
+        // diff(((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1)))/diff(za) =
+        //   -(zi - z1)
+
+        // diff(((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*(xi - x1)^2)/diff(za) =
+        //   -2*(z1 - za)*(xi - x1)^2
+
+        // diff(((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)*(yi - y1)^2)/diff(za) =
+        //   -2*(z1 - za)*(yi - y1)^2
+
+        // diff(((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*(zi - z1)^2)/diff(za) =
+        //   2*(z1 - za)*(zi - z1)^2
+
+        // diff((x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1))/diff(za) = 0
+
+        // diff((y1 - ya)*(z1 - za)*(yi - y1)*(zi - z1))/diff(za) =
+        //   -(y1 - ya)*(yi - y1)*(zi - z1)
+
+        // diff((x1 - xa)*(z1 - za)*(xi - x1)*(zi - z1))/diff(za) =
+        //   -(x1 - xa)*(xi - x1)*(zi - z1)
+
+        // diff(Pr(pi))/diff(za) = -10*n/ln(10)*(-(zi - z1)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)
+        //     - (((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1)))*-2*(z1 - za))/((x1
+        //     - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
+        //   -5*n/ln(10)*(-2*(z1 - za)*(xi - x1)^2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
+        //       - (((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*(xi - x1)^2)*2*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)*-2*(z1 - za))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
+        //   -5*n/ln(10)*(-2*(z1 - za)*(yi - y1)^2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
+        //       - (((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)*(yi - y1)^2)*2*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)*-2*(z1 - za))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
+        //   -5*n/ln(10)*(2*(z1 - za)*(zi - z1)^2*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
+        //       - (((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*(zi - z1)^2)*2*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)*-2*(z1 - za))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
+        //   +20*n/ln(10)*(0*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
+        //       - ((x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1))*2*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)*-2*(z1 - za))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
+        //   +20*n/ln(10)*(-(y1 - ya)*(yi - y1)*(zi - z1)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
+        //       - ((y1 - ya)*(z1 - za)*(yi - y1)*(zi - z1))*2*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)*-2*(z1 - za))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
+        //   +20*n/ln(10)*(-(x1 - xa)*(xi - x1)*(zi - z1)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
+        //       - ((x1 - xa)*(z1 - za)*(xi - x1)*(zi - z1))*2*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)*-2*(z1 - za))/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
+
+        // diff(Pr(pi))/diff(za) = -10*n/ln(10)*(-(zi - z1)*d1a^2 + (((x1 - xa)*(xi - x1)
+        //     + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1)))*2*(z1 - za))/d1a^4
+        //   -5*n/ln(10)*(-2*(z1 - za)*(xi - x1)^2*d1a^4 - (((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*(xi
+        //       - x1)^2)*4*d1a^2*(z1 - za))/d1a^8
+        //   -5*n/ln(10)*(-2*(z1 - za)*(yi - y1)^2*d1a^4 + (((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)*(yi
+        //       - y1)^2)*4*d1a^2*(z1 - za))/d1a^8
+        //   -5*n/ln(10)*(2*(z1 - za)*(zi - z1)^2*d1a^4 + (((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*(zi
+        //       - z1)^2)*4*d1a^2*(z1 - za))/d1a^8
+        //   +20*n/ln(10)*(((x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1))*4*d1a^2*(z1 - za))/d1a^8
+        //   +20*n/ln(10)*(-(y1 - ya)*(yi - y1)*(zi - z1)*d1a^4 + ((y1 - ya)*(z1 - za)*(yi - y1)*(zi
+        //       - z1))*4*d1a^2*(z1 - za))/d1a^8
+        //   +20*n/ln(10)*(-(x1 - xa)*(xi - x1)*(zi - z1)*d1a^4 + ((x1 - xa)*(z1 - za)*(xi - x1)*(zi
+        //       - z1))*4*d1a^2*(z1 - za))/d1a^8
+        final var derivativeZa = -10.0 * pathLossExponent / ln10 * (-diffZi1 * d1a2
+                + crossDiff * 2.0 * diffZ1a) / d1a4
+                - 5.0 * pathLossExponent / ln10 * (-2.0 * diffZ1a * diffXi12 * d1a4
+                - (-diffX1a2 + diffY1a2 + diffZ1a2) * diffXi12 * 4.0 * d1a2 * diffZ1a) / d1a8
+                - 5.0 * pathLossExponent / ln10 * (-2.0 * diffZ1a * diffYi12 * d1a4
+                + (diffX1a2 - diffY1a2 + diffZ1a2) * diffYi12 * 4.0 * d1a2 * diffZ1a) / d1a8
+                - 5.0 * pathLossExponent / ln10 * (2.0 * diffZ1a * diffZi12 * d1a4
+                + (diffX1a2 + diffY1a2 - diffZ1a2) * diffZi12 * 4.0 * d1a2 * diffZ1a) / d1a8
+                + 20.0 * pathLossExponent / ln10 * (diffX1a * diffY1a * diffXi1 * diffYi1 * 4.0 * d1a2
+                * diffZ1a) / d1a8
+                + 20.0 * pathLossExponent / ln10 * (-diffY1a * diffYi1 * diffZi1 * d1a4
+                + diffY1a * diffZ1a * diffYi1 * diffZi1 * 4.0 * d1a2 * diffZ1a) / d1a8
+                + 20.0 * pathLossExponent / ln10 * (-diffX1a * diffXi1 * diffZi1 * d1a4
+                + diffX1a * diffZ1a * diffXi1 * diffZi1 * 4.0 * d1a2 * diffZ1a) / d1a8;
+
+        // derivative of rssi respect to xi
+
+        // We have
+        // Pr(pi) = Pr(p1)
+        //   -10*n*((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))/(ln(10)*((x1 - xa)^2
+        //       + (y1 - ya)^2 + (z1 - za)^2))
+        //   -5*n*((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)^2)*(xi - x1)^2
+        //   -5*n*((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)^2)*(yi - y1)^2
+        //   -5*n*((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)^2)*(zi - z1)^2
+        //   +20*n*(x1 - xa)*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)*(yi
+        //       - y1)
+        //   +20*n*(y1 - ya)*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(yi - y1)*(zi
+        //       - z1)
+        //   +20*n*(x1 - xa)*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)*(zi
+        //       - z1)
+
+        // Hence
+        // diff(((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1)))/diff(xi) =
+        //   x1 - xa
+
+        // diff(((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*(xi - x1)^2)/diff(xi) =
+        //   2*(xi - x1)*((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)
+
+        // diff(((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)*(yi - y1)^2)/diff(xi) = 0
+
+        // diff(((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*(zi - z1)^2)/diff(xi) = 0
+
+        // diff((x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1))/diff(xi) =
+        //   (x1 - xa)*(y1 - ya)*(yi - y1)
+
+        // diff((y1 - ya)*(z1 - za)*(yi - y1)*(zi - z1))/diff(xi) = 0
+
+        // diff((x1 - xa)*(z1 - za)*(xi - x1)*(zi - z1))/diff(xi) =
+        //   (x1 - xa)*(z1 - za)*(zi - z1)
+
+        // diff(Pr(pi))/diff(xi) = -10*n/ln(10)*((x1 - xa)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)
+        //     - (((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1)))*0)/((x1 - xa)^2
+        //     + (y1 - ya)^2 + (z1 - za)^2)^2
+        //   -5*n/ln(10)*(2*(xi - x1)*((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)^2 - (((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*(xi - x1)^2)*0)/((x1 - xa)^2
+        //       + (y1 - ya)^2 + (z1 - za)^2)^4
+        //   -5*n/ln(10)*(0*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
+        //       - (((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)*(yi - y1)^2)*0)/((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)^4
+        //   -5*n/ln(10)*(0*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
+        //       - (((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*(zi - z1)^2)*0)/((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)^4
+        //   +20*n/ln(10)*((x1 - xa)*(y1 - ya)*(yi - y1)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
+        //       - ((x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1))*0)/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
+        //   +20*n/ln(10)*(0*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
+        //       - ((y1 - ya)*(z1 - za)*(yi - y1)*(zi - z1))*0)/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
+        //   +20*n/ln(10)*((x1 - xa)*(z1 - za)*(zi - z1)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
+        //       - ((x1 - xa)*(z1 - za)*(xi - x1)*(zi - z1))*0)/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
+
+        // diff(Pr(pi))/diff(xi) = -10*n/ln(10)*(x1 - xa)*d1a^2/d1a^4
+        //   -5*n/ln(10)*(2*(xi - x1)*((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*d1a^4)/d1a^8
+        //   +20*n/ln(10)*(x1 - xa)*(y1 - ya)*(yi - y1)*d1a^4/d1a^8
+        //   +20*n/ln(10)*(x1 - xa)*(z1 - za)*(zi - z1)*d1a^4)/d1a^8
+
+        // diff(Pr(pi))/diff(xi) = -10*n/ln(10)*(x1 - xa)/d1a^2
+        //   -10*n/ln(10)*(xi - x1)*((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)/d1a^4
+        //   +20*n/ln(10)*(x1 - xa)*(y1 - ya)*(yi - y1)/d1a^4
+        //   +20*n/ln(10)*(x1 - xa)*(z1 - za)*(zi - z1)/d1a^4
+        final var derivativeXi = -10.0 * pathLossExponent / ln10 * diffX1a / d1a2
+                - 10.0 * pathLossExponent / ln10 * diffXi1 * (-diffX1a2 + diffY1a2 + diffZ1a2) / d1a4
+                + 20.0 * pathLossExponent / ln10 * diffX1a * diffY1a * diffYi1 / d1a4
+                + 20.0 * pathLossExponent / ln10 * diffX1a * diffZ1a * diffZi1 / d1a4;
+
+        // derivative of rssi respect to yi
+
+        // We have
+        // Pr(pi) = Pr(p1)
+        //   -10*n*((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))/(ln(10)*((x1 - xa)^2
+        //       + (y1 - ya)^2 + (z1 - za)^2))
+        //   -5*n*((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)^2)*(xi - x1)^2
+        //   -5*n*((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)^2)*(yi - y1)^2
+        //   -5*n*((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)^2)*(zi - z1)^2
+        //   +20*n*(x1 - xa)*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)*(yi
+        //       - y1)
+        //   +20*n*(y1 - ya)*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(yi - y1)*(zi
+        //       - z1)
+        //   +20*n*(x1 - xa)*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)*(zi
+        //       - z1)
+
+        // Hence
+        // diff(((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1)))/diff(yi) =
+        //   y1 - ya
+
+        // diff(((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*(xi - x1)^2)/diff(yi) = 0
+
+        // diff(((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)*(yi - y1)^2)/diff(yi) =
+        //   2*(yi - y1)*((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)
+
+        // diff(((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*(zi - z1)^2)/diff(yi) = 0
+
+        // diff((x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1))/diff(yi) =
+        //   (x1 - xa)*(y1 - ya)*(xi - x1)
+
+        // diff((y1 - ya)*(z1 - za)*(yi - y1)*(zi - z1))/diff(yi) =
+        //   (y1 - ya)*(z1 - za)*(zi - z1)
+
+        // diff((x1 - xa)*(z1 - za)*(xi - x1)*(zi - z1))/diff(yi) = 0
+
+        // diff(Pr(pi))/diff(yi) = -10*n/ln(10)*((y1 - ya)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)
+        //     - (((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1)))*0)/((x1 - xa)^2
+        //     + (y1 - ya)^2 + (z1 - za)^2)^2
+        //   -5*n/ln(10)*(0*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
+        //       - (((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*(xi - x1)^2)*0)/((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)^4
+        //   -5*n/ln(10)*(2*(yi - y1)*((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)^2 - (((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)*(yi - y1)^2)*0)/((x1 - xa)^2
+        //       + (y1 - ya)^2 + (z1 - za)^2)^4
+        //   -5*n/ln(10)*(0*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
+        //       - (((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*(zi - z1)^2)*0)/((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)^4
+        //   +20*n/ln(10)*((x1 - xa)*(y1 - ya)*(xi - x1)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
+        //       - ((x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1))*0)/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
+        //   +20*n/ln(10)*((y1 - ya)*(z1 - za)*(zi - z1)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
+        //       - ((y1 - ya)*(z1 - za)*(yi - y1)*(zi - z1))*0)/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
+        //   +20*n/ln(10)*(0*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
+        //       - ((x1 - xa)*(z1 - za)*(xi - x1)*(zi - z1))*0)/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
+
+        // diff(Pr(pi))/diff(yi) = -10*n/ln(10)*(y1 - ya)*d1a^2/d1a^4
+        //   -5*n/ln(10)*(2*(yi - y1)*((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)*d1a^4)/d1a^8
+        //   +20*n/ln(10)*((x1 - xa)*(y1 - ya)*(xi - x1)*d1a^4)/d1a^8
+        //   +20*n/ln(10)*((y1 - ya)*(z1 - za)*(zi - z1)*d1a^4)/d1a^8
+
+        // diff(Pr(pi))/diff(yi) = -10*n/ln(10)*(y1 - ya)/d1a^2
+        //   -10*n/ln(10)*(yi - y1)*((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)/d1a^4
+        //   +20*n/ln(10)*(x1 - xa)*(y1 - ya)*(xi - x1)/d1a^4
+        //   +20*n/ln(10)*(y1 - ya)*(z1 - za)*(zi - z1)/d1a^4
+        final var derivativeYi = -10.0 * pathLossExponent / ln10 * diffY1a / d1a2
+                - 10.0 * pathLossExponent / ln10 * diffYi1 * (diffX1a2 - diffY1a2 + diffZ1a2) / d1a4
+                + 20.0 * pathLossExponent / ln10 * diffX1a * diffY1a * diffXi1 / d1a4
+                + 20.0 * pathLossExponent / ln10 * diffY1a * diffZ1a * diffZi1 / d1a4;
+
+        // derivative of rssi respect to zi
+
+        // We have
+        // Pr(pi) = Pr(p1)
+        //   -10*n*((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1))/(ln(10)*((x1 - xa)^2
+        //       + (y1 - ya)^2 + (z1 - za)^2))
+        //   -5*n*((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)^2)*(xi - x1)^2
+        //   -5*n*((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)^2)*(yi - y1)^2
+        //   -5*n*((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)^2)*(zi - z1)^2
+        //   +20*n*(x1 - xa)*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)*(yi
+        //       - y1)
+        //   +20*n*(y1 - ya)*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(yi - y1)*(zi
+        //       - z1)
+        //   +20*n*(x1 - xa)*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2)*(xi - x1)*(zi
+        //       - z1)
+
+        // Hence
+        // diff(((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1)))/diff(zi) =
+        //   z1 - za
+
+        // diff(((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*(xi - x1)^2)/diff(zi) = 0
+
+        // diff(((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)*(yi - y1)^2)/diff(zi) = 0
+
+        // diff(((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*(zi - z1)^2)/diff(zi) =
+        //   2*(zi - z1)*((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)
+
+        // diff((x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1))/diff(zi) = 0
+
+        // diff((y1 - ya)*(z1 - za)*(yi - y1)*(zi - z1))/diff(zi) =
+        //   (y1 - ya)*(z1 - za)*(yi - y1)
+
+        // diff((x1 - xa)*(z1 - za)*(xi - x1)*(zi - z1))/diff(zi) =
+        //   (x1 - xa)*(z1 - za)*(xi - x1)
+
+        // diff(Pr(pi))/diff(zi) = -10*n/ln(10)*((z1 - za)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)
+        //     - (((x1 - xa)*(xi - x1) + (y1 - ya)*(yi - y1) + (z1 - za)*(zi - z1)))*0)/((x1 - xa)^2
+        //     + (y1 - ya)^2 + (z1 - za)^2)^2
+        //   -5*n/ln(10)*(0*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
+        //       - (((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*(xi - x1)^2)*0)/((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)^4
+        //   -5*n/ln(10)*(0*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
+        //       - (((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)*(yi - y1)^2)*0)/((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)^4
+        //   -5*n/ln(10)*(2*(zi - z1)*((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*((x1 - xa)^2 + (y1 - ya)^2
+        //       + (z1 - za)^2)^2 - (((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*(zi - z1)^2)*0)/((x1 - xa)^2
+        //       + (y1 - ya)^2 + (z1 - za)^2)^4
+        //   20*n/ln(10)*(0*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
+        //       - (x1 - xa)*(y1 - ya)*(xi - x1)*(yi - y1)*0)/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
+        //   20*n/ln(10)*((y1 - ya)*(z1 - za)*(yi - y1)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
+        //       - ((y1 - ya)*(z1 - za)*(yi - y1)*(zi - z1))*0)/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
+        //   20*n/ln(10)*((x1 - xa)*(z1 - za)*(xi - x1)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^2
+        //       - ((x1 - xa)*(z1 - za)*(xi - x1)*(zi - z1))*0)/((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)^4
+
+        // diff(Pr(pi))/diff(zi) = -10*n/ln(10)*((z1 - za)*d1a^2)/d1a^4
+        //   -5*n/ln(10)*(2*(zi - z1)*((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*d1a^4)/d1a^8
+        //   20*n/ln(10)*((y1 - ya)*(z1 - za)*(yi - y1)*d1a^4)/d1a^8
+        //   20*n/ln(10)*((x1 - xa)*(z1 - za)*(xi - x1)*d1a^4)/d1a^8
+
+        // diff(Pr(pi))/diff(zi) = -10*n/ln(10)*(z1 - za)/d1a^2
+        //   -10*n/ln(10)*(zi - z1)*((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)/d1a^4
+        //   20*n/ln(10)*(y1 - ya)*(z1 - za)*(yi - y1)/d1a^4
+        //   20*n/ln(10)*(x1 - xa)*(z1 - za)*(xi - x1)/d1a^4
+        final var derivativeZi = -10.0 * pathLossExponent / ln10 * diffZ1a / d1a2
+                - 10.0 * pathLossExponent / ln10 * diffZi1 * (diffX1a2 + diffY1a2 - diffZ1a2) / d1a4
+                + 20.0 * pathLossExponent / ln10 * diffY1a * diffZ1a * diffYi1 / d1a4
+                + 20.0 * pathLossExponent / ln10 * diffX1a * diffZ1a * diffXi1 / d1a4;
+
+        // set derivatives fingerprintRssi, pathLossExponent, x1, y1, z1, xa, ya, za, xi, yi, zi
+        setDerivatives(jacobian, derivativeFingerprintRssi, derivativePathLossExponent, derivativeX1, derivativeY1,
+                derivativeZ1, derivativeXa, derivativeYa, derivativeZa, derivativeXi, derivativeYi, derivativeZi);
+    }
+
+    /**
+     * Evaluates the third order Taylor expression of received power in 2D.
+     *
+     * @param point  values of all variables: fingerprint RSSI, path-loss exponent and the inhomogeneous coordinates of
+     *               fingerprint, radio source and estimated positions.
+     * @param result where the received power will be stored.
+     */
+    private static void computeThirdOrderRssi2D(final double[] point, final double[] result) {
+        // Pr(pi) = Pr(p1)
+        //   -10*n*(x1 - xa)/(ln(10)*d1a^2)*(xi - x1)
+        //   -10*n*(y1 - ya)/(ln(10)*d1a^2)*(yi - y1)
+        //   -5*n*((y1 - ya)^2 - (x1 - xa)^2)/(ln(10)*d1a^4)*(xi - x1)^2
+        //   -5*n*((x1 - xa)^2 - (y1 - ya)^2)/(ln(10)*d1a^4)*(yi - y1)^2
+        //   +20*n*(x1 - xa)*(y1 - ya)/(ln(10)*d1a^4)*(xi - x1)*(yi - y1)
+        //   -10/6*n/ln(10)*(-2*(x1 - xa)*dia^4 - ((y1 - ya)^2 - (x1 - xa)^2)*4*d1a^2*(x1 - xa))/d1a^8*(xi
+        //       - x1)^3
+        //   -10/6*n/ln(10)*(-2*(y1 - ya)*d1a^4 - ((x1 - xa)^2 - (y1 - ya)^2)*4*d1a^2*(y1 - ya))/d1a^8*(yi
+        //       - y1)^3
+        //   -5*n/ln(10)*(2*(y1 - ya)*d1a^4 - ((y1 - ya)^2 - (x1 - xa)^2)*4*d1a^2*(y1 - ya))/d1a^8*(xi
+        //       - x1)^2*(yi - y1)
+        //   -5*n/ln(10)*(2*(x1 - xa)*d1a^4 - ((x1 - xa)^2 - (y1 - ya)^2)*4*d1a^2*(x1 - xa))/d1a^8*(xi
+        //       - x1)*(yi - y1)^2
+        // where d1a2 = (x1 - xa)^2 + (y1 - ya)^2
+
+        // Hence:
+        // Pr(pi) = Pr(p1)
+        //   -10*n*(x1 - xa)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2))*(xi - x1)
+        //   -10*n*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2))*(yi - y1)
+        //   -5*n*((y1 - ya)^2 - (x1 - xa)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2)^2)*(xi - x1)^2
+        //   -5*n*((x1 - xa)^2 - (y1 - ya)^2)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2)^2)*(yi - y1)^2
+        //   +20*n*(x1 - xa)*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2)^2)*(xi - x1)*(yi - y1)
+        //   -10/6*n/ln(10)*(-2*(x1 - xa)*((x1 - xa)^2 + (y1 - ya)^2)^2
+        //       - ((y1 - ya)^2 - (x1 - xa)^2)*4*((x1 - xa)^2 + (y1 - ya)^2)*(x1 - xa))/((x1 - xa)^2
+        //       + (y1 - ya)^2)^4*(xi - x1)^3
+        //   -10/6*n/ln(10)*(-2*(y1 - ya)*((x1 - xa)^2 + (y1 - ya)^2)^2
+        //       - ((x1 - xa)^2 - (y1 - ya)^2)*4*((x1 - xa)^2 + (y1 - ya)^2)*(y1 - ya))/((x1 - xa)^2
+        //       + (y1 - ya)^2)^4*(yi - y1)^3
+        //   -5*n/ln(10)*(2*(y1 - ya)*((x1 - xa)^2 + (y1 - ya)^2)^2 - ((y1 - ya)^2
+        //       - (x1 - xa)^2)*4*((x1 - xa)^2 + (y1 - ya)^2)*(y1 - ya))/((x1 - xa)^2 + (y1 - ya)^2)^4*(xi
+        //       - x1)^2*(yi - y1)
+        //   -5*n/ln(10)*(2*(x1 - xa)*((x1 - xa)^2 + (y1 - ya)^2)^2 - ((x1 - xa)^2
+        //       - (y1 - ya)^2)*4*((x1 - xa)^2 + (y1 - ya)^2)*(x1 - xa))/((x1 - xa)^2 + (y1 - ya)^2)^4*(xi
+        //       - x1)*(yi - y1)^2
+
+        final var fingerprintRssi = point[0];
+        final var pathLossExponent = point[1];
+        final var x1 = point[2];
+        final var y1 = point[3];
+        final var xa = point[4];
+        final var ya = point[5];
+        final var xi = point[6];
+        final var yi = point[7];
+
+        final var diffX1a = x1 - xa;
+        final var diffY1a = y1 - ya;
+
+        final var diffXi1 = xi - x1;
+        final var diffYi1 = yi - y1;
+
+        final var diffX1a2 = diffX1a * diffX1a;
+        final var diffY1a2 = diffY1a * diffY1a;
+
+        final var diffXi12 = diffXi1 * diffXi1;
+        final var diffYi12 = diffYi1 * diffYi1;
+
+        final var diffXi13 = diffXi12 * diffXi1;
+        final var diffYi13 = diffYi12 * diffYi1;
+
+        final var d1a2 = diffX1a2 + diffY1a2;
+        final var d1a4 = d1a2 * d1a2;
+        final var d1a8 = d1a4 * d1a4;
+
+        final var ln10 = Math.log(10.0);
+
+        result[0] = fingerprintRssi
+                - 10.0 * pathLossExponent * diffX1a / (ln10 * d1a2) * diffXi1
+                - 10.0 * pathLossExponent * diffY1a / (ln10 * d1a2) * diffYi1
+                - 5.0 * pathLossExponent * (-diffX1a2 + diffY1a2) / (ln10 * d1a4) * diffXi12
+                - 5.0 * pathLossExponent * (diffX1a2 - diffY1a2) / (ln10 * d1a4) * diffYi12
+                + 20.0 * pathLossExponent * diffX1a * diffY1a / (ln10 * d1a4) * diffXi1 * diffYi1
+                - 10.0 / 6.0 * pathLossExponent / ln10 * (-2.0 * diffX1a * d1a4
+                - (-diffX1a2 + diffY1a2) * 4.0 * d1a2 * diffX1a) / d1a8 * diffXi13
+                - 10.0 / 6.0 * pathLossExponent / ln10 * (-2.0 * diffY1a * d1a4
+                - (diffX1a2 - diffY1a2) * 4.0 * d1a2 * diffY1a) / d1a8 * diffYi13
+                - 5.0 * pathLossExponent / ln10 * (2.0 * diffY1a * d1a4
+                - (-diffX1a2 + diffY1a2) * 4.0 * d1a2 * diffY1a) / d1a8 * diffXi12 * diffYi1
+                - 5.0 * pathLossExponent / ln10 * (2.0 * diffX1a * d1a4
+                - (diffX1a2 - diffY1a2) * 4.0 * d1a2 * diffX1a) / d1a8 * diffXi1 * diffYi12;
+    }
+
+    /**
+     * Evaluates the third order Taylor expression of received power in 3D.
+     *
+     * @param point  values of all variables: fingerprint RSSI, path-loss exponent and the inhomogeneous coordinates of
+     *               fingerprint, radio source and estimated positions.
+     * @param result where the received power will be stored.
+     */
+    // The parentheses kept around products group floating point operations: removing them would change the order of
+    // evaluation and, with it, rounding.
+    @SuppressWarnings("PMD.UselessParentheses")
+    private static void computeThirdOrderRssi3D(final double[] point, final double[] result) {
+        // Pr(pi = (xi,yi)) = Pr(p1) +
+        //   -10*n*(x1 - xa)/(ln(10)*d1a^2)*(xi - x1) +
+        //   -10*n*(y1 - ya)/(ln(10)*d1a^2)*(yi - y1) +
+        //   -10*n*(z1 - za)/(ln(10)*d1a^2)*(zi - z1) +
+        //   -5*n*((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)/(ln(10)*d1a^4)*(xi - x1)^2 +
+        //   -5*n*((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)/(ln(10)*d1a^4)*(yi - y1)^2 +
+        //   -5*n*((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)/(ln(10)*d1a^4)*(zi - z1)^2 +
+        //   20*n*(x1 - xa)*(y1 - ya)/(ln(10)*d1a^4)*(xi - x1)*(yi - y1) +
+        //   20*n*(y1 - ya)*(z1 - za)/(ln(10)*d1a^4)*(yi - y1)*(zi - z1) +
+        //   20*n*(x1 - xa)*(z1 - za)/(ln(10)*d1a^4)*(xi - x1)*(zi - z1) +
+        //   -10/6*n/ln(10)*(-2*(x1 - xa)*d1a^4 - ((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*4*d1a^2*(x1
+        //       - xa))/d1a^8*(xi - x1)^3 +
+        //   -10/6*n/ln(10)*(-2*(y1 - ya)*d1a^4 - ((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)*4*d1a^2*(y1
+        //       - ya))/d1a^8*(yi - y1)^3 +
+        //   -10/6*n/ln(10)*(-2*(z1 - za)*d1a^4 - ((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*4*d1a^2*(z1
+        //       - za))/d1a^8*(zi - z1)^3 +
+        //   -5*n/ln(10)*(2*(y1 - ya)*d1a^4 - ((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*4*d1a^2*(y1
+        //       - ya))/d1a^8*(xi - x1)^2*(yi - y1) +
+        //   -5*n/ln(10)*(2*(z1 - za)*d1a^4 - ((y1 - ya)^2 + (z1 - za)^2 - (x1 - xa)^2)*4*d1a^2*(z1
+        //       - za))/d1a^8*(xi - x1)^2*(zi - z1) +
+        //   -5*n/ln(10)*(2*(x1 - xa)*d1a^4 - ((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)*4*d1a^2*(x1
+        //       - xa))/d1a^8*(xi - x1)*(yi - y1)^2 +
+        //   -5*n/ln(10)*(2*(x1 - xa)*d1a^4 - ((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*4*d1a^2*(x1
+        //       - xa))/d1a^8*(xi - x1)*(zi - z1)^2 +
+        //   -5*n/ln(10)*(2*(z1 - za)*d1a^4 - ((x1 - xa)^2 - (y1 - ya)^2 + (z1 - za)^2)*4*d1a^2*(z1
+        //       - za))/d1a^8*(yi - y1)^2*(zi - z1) +
+        //   -5*n/ln(10)*(2*(y1 - ya)*d1a^4 - ((x1 - xa)^2 + (y1 - ya)^2 - (z1 - za)^2)*4*d1a^2*(y1
+        //       - ya))/d1a^8*(yi - y1)*(zi - z1)^2 +
+        //   -80*n/ln(10)*((x1 - xa)*(y1 - ya)*(z1 - za)*d1a^2)/d1a^8*(xi - x1)*(yi - y1)*(zi - z1)
+
+        final var fingerprintRssi = point[0];
+        final var pathLossExponent = point[1];
+        final var x1 = point[2];
+        final var y1 = point[3];
+        final var z1 = point[4];
+        final var xa = point[5];
+        final var ya = point[6];
+        final var za = point[7];
+        final var xi = point[8];
+        final var yi = point[9];
+        final var zi = point[10];
+
+        final var diffX1a = x1 - xa;
+        final var diffY1a = y1 - ya;
+        final var diffZ1a = z1 - za;
+
+        final var diffXi1 = xi - x1;
+        final var diffYi1 = yi - y1;
+        final var diffZi1 = zi - z1;
+
+        final var diffX1a2 = diffX1a * diffX1a;
+        final var diffY1a2 = diffY1a * diffY1a;
+        final var diffZ1a2 = diffZ1a * diffZ1a;
+
+        final var diffXi12 = diffXi1 * diffXi1;
+        final var diffYi12 = diffYi1 * diffYi1;
+        final var diffZi12 = diffZi1 * diffZi1;
+
+        final var diffXi13 = diffXi12 * diffXi1;
+        final var diffYi13 = diffYi12 * diffYi1;
+        final var diffZi13 = diffZi12 * diffZi1;
+
+        final var d1a2 = diffX1a2 + diffY1a2 + diffZ1a2;
+        final var d1a4 = d1a2 * d1a2;
+        final var d1a8 = d1a4 * d1a4;
+
+        final var ln10 = Math.log(10.0);
+
+        final var value1 = -10.0 * pathLossExponent * diffX1a / (ln10 * d1a2);
+        final var value2 = -10.0 * pathLossExponent * diffY1a / (ln10 * d1a2);
+        final var value3 = -10.0 * pathLossExponent * diffZ1a / (ln10 * d1a2);
+        final var value4 = -5.0 * pathLossExponent * (-diffX1a2 + diffY1a2 + diffZ1a2) / (ln10 * d1a4);
+        final var value5 = -5.0 * pathLossExponent * (diffX1a2 - diffY1a2 + diffZ1a2) / (ln10 * d1a4);
+        final var value6 = -5.0 * pathLossExponent * (diffX1a2 + diffY1a2 - diffZ1a2) / (ln10 * d1a4);
+        final var value7 = 20.0 * pathLossExponent * diffX1a * diffY1a / (ln10 * d1a4);
+        final var value8 = 20.0 * pathLossExponent * diffY1a * diffZ1a / (ln10 * d1a4);
+        final var value9 = 20.0 * pathLossExponent * diffX1a * diffZ1a / (ln10 * d1a4);
+        final var value10 = -10.0 / 6.0 * pathLossExponent / ln10 * (-2.0 * diffX1a * d1a4
+                - (-diffX1a2 + diffY1a2 + diffZ1a2) * 4.0 * d1a2 * diffX1a) / d1a8;
+        final var value11 = -10.0 / 6.0 * pathLossExponent / ln10 * (-2.0 * diffY1a * d1a4
+                - (diffX1a2 - diffY1a2 + diffZ1a2) * 4.0 * d1a2 * diffY1a) / d1a8;
+        final var value12 = -10.0 / 6.0 * pathLossExponent / ln10 * (-2.0 * diffZ1a * d1a4
+                - (diffX1a2 + diffY1a2 - diffZ1a2) * 4.0 * d1a2 * diffZ1a) / d1a8;
+        final var value13 = -5.0 * pathLossExponent / ln10 * (2.0 * diffY1a * d1a4
+                - (-diffX1a2 + diffY1a2 + diffZ1a2) * 4.0 * d1a2 * diffY1a) / d1a8;
+        final var value14 = -5.0 * pathLossExponent / ln10 * (2.0 * diffZ1a * d1a4
+                - (-diffX1a2 + diffY1a2 + diffZ1a2) * 4.0 * d1a2 * diffZ1a) / d1a8;
+        final var value15 = -5.0 * pathLossExponent / ln10 * (2.0 * diffX1a * d1a4
+                - (diffX1a2 - diffY1a2 + diffZ1a2) * 4.0 * d1a2 * diffX1a) / d1a8;
+        final var value16 = -5.0 * pathLossExponent / ln10 * (2.0 * diffX1a * d1a4
+                - (diffX1a2 + diffY1a2 - diffZ1a2) * 4.0 * d1a2 * diffX1a) / d1a8;
+        final var value17 = -5.0 * pathLossExponent / ln10 * (2.0 * diffZ1a * d1a4
+                - (diffX1a2 - diffY1a2 + diffZ1a2) * 4.0 * d1a2 * diffZ1a) / d1a8;
+        final var value18 = -5.0 * pathLossExponent / ln10 * (2.0 * diffY1a * d1a4
+                - (diffX1a2 + diffY1a2 - diffZ1a2) * 4.0 * d1a2 * diffY1a) / d1a8;
+        final var value19 = -80.0 * pathLossExponent / ln10 * (diffX1a * diffY1a * diffZ1a * d1a2) / d1a8;
+
+        result[0] = fingerprintRssi
+                + value1 * diffXi1
+                + value2 * diffYi1
+                + value3 * diffZi1
+                + value4 * diffXi12
+                + value5 * diffYi12
+                + value6 * diffZi12
+                + value7 * diffXi1 * diffYi1
+                + value8 * diffYi1 * diffZi1
+                + value9 * diffXi1 * diffZi1
+                + value10 * diffXi13
+                + value11 * diffYi13
+                + value12 * diffZi13
+                + value13 * diffXi12 * diffYi1
+                + value14 * diffXi12 * diffZi1
+                + value15 * diffXi1 * diffYi12
+                + value16 * diffXi1 * diffZi12
+                + value17 * diffYi12 * diffZi1
+                + value18 * diffYi1 * diffZi12
+                + value19 * diffXi1 * diffYi1 * diffZi1;
+    }
+
+    /**
+     * Evaluates the received power difference in 2D.
+     *
+     * @param x        values of all variables: path-loss exponent and the inhomogeneous coordinates of
+     *                 fingerprint, radio source and estimated positions.
+     * @param y        where the RSSI difference will be stored.
+     * @param jacobian where the derivatives respect to all variables will be stored.
+     */
+    private static void evaluateRssiDifference2D(final double[] x, final double[] y, final Matrix jacobian) {
+        final var pathLossExponent = x[0];
+        final var x1 = x[1];
+        final var y1 = x[2];
+        final var xa = x[3];
+        final var ya = x[4];
+        final var xi = x[5];
+        final var yi = x[6];
+
+        // Expression being used is:
+        // Prdiff1a = Pr(pi) - Pr(p1) = 5*n*log(d1a^2) - 5*n*log(dia^2) =
+        //   = 5*n*log((x1 - xa)^2 + (y1 - ya)^2) - 5*n*log((xi - xa)^2 + (yi - ya)^2)
+
+        final var diffX1a = x1 - xa;
+        final var diffY1a = y1 - ya;
+
+        final var diffXia = xi - xa;
+        final var diffYia = yi - ya;
+
+        final var diffX1a2 = diffX1a * diffX1a;
+        final var diffY1a2 = diffY1a * diffY1a;
+
+        final var diffXia2 = diffXia * diffXia;
+        final var diffYia2 = diffYia * diffYia;
+
+        final var d1a2 = diffX1a2 + diffY1a2;
+        final var dia2 = diffXia2 + diffYia2;
+
+        final var ln10 = Math.log(10.0);
+
+        // compute gradient (is a jacobian having 1 row and 7 columns)
+
+        // derivative of diff rssi respect to fingerprint path-loss exponent "n"
+
+        final var derivativePathLossExponent = 5.0 * (Math.log10(d1a2) - Math.log10(dia2));
+
+        // derivative of diff rssi respect to x1
+        // diff(Prdiff1a)/diff(x1) = 5*n/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2))*2*(x1 - xa) =
+        //   = 10*n*(x1 - xa)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2))
+
+        final var tmp1a = 10.0 * pathLossExponent / (ln10 * d1a2);
+        final var derivativeX1 = tmp1a * diffX1a;
+
+        // derivative of diff rssi respect to y1
+        // diff(Prdiff1a)/diff(y1) = 5*n/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2))*2*(y1 - ya) =
+        //   = 10*n*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2))
+
+        final var derivativeY1 = tmp1a * diffY1a;
+
+        // derivative of rssi respect to xi
+        // diff(Prdiff1a)/diff(xi) = -5*n/(ln(10)*((xi - xa)^2 + (yi - ya)^2))*2*(xi - xa)
+        //   = -10*n*(xi - xa)/(ln(10)*((xi - xa)^2 + (yi - ya)^2))
+
+        final var tmpia = 10.0 * pathLossExponent / (ln10 * dia2);
+        final var derivativeXi = -tmpia * diffXia;
+
+        // derivative of rssi respect to yi
+        // diff(Prdiff1a)/diff(yi) = -5*n/(ln(10)*((xi - xa)^2 + (yi - ya)^2))*2*(yi - ya)
+        //   = -10*n*(yi - ya)/(ln(10)*((xi - xa)^2 + (yi - ya)^2))
+
+        final var derivativeYi = -tmpia * diffYia;
+
+        // derivative of rssi respect to xa
+        // diff(Prdiff1a)/diff(xa) = 5*n/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2))*-2*(x1
+        //     - xa) -5*n/(ln(10)*((xi - xa)^2 + (yi - ya)^2))*-2(xi - xa) =
+        //   = -10*n*(x1 - xa)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2)) + 10*n*(xi
+        //       - xa)/(ln(10)*((xi - xa)^2 + (yi - ya)^2))
+
+        final var derivativeXa = -derivativeX1 - derivativeXi;
+
+        // derivative of rssi respect to ya
+        // diff(Prdiff1a)/diff(ya) = 5*n/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2))*-2*(y1
+        //     - ya) -5*n/(ln(10)*((xi - xa)^2 + (yi - ya)^2))*-2(yi - ya) =
+        //   = -10*n*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2)) + 10*n*(yi
+        //       - ya)/(ln(10)*((xi - xa)^2 + (yi - ya)^2))
+
+        final var derivativeYa = -derivativeY1 - derivativeYi;
+
+        // Prdiff1a = Pr(pi) - Pr(p1) = 5*n*log(d1a^2) - 5*n*log(dia^2) =
+        //   = 5*n*log((x1 - xa)^2 + (y1 - ya)^2) - 5*n*log((xi - xa)^2 + (yi - ya)^2)
+
+        // set derivatives pathLossExponent, x1, y1, xa, ya, xi, yi
+        setDerivatives(jacobian, derivativePathLossExponent, derivativeX1, derivativeY1, derivativeXa, derivativeYa,
+                derivativeXi, derivativeYi);
+
+
+        y[0] = derivativePathLossExponent * pathLossExponent;
+    }
+
+    /**
+     * Evaluates the received power difference in 3D.
+     *
+     * @param x        values of all variables: path-loss exponent and the inhomogeneous coordinates of
+     *                 fingerprint, radio source and estimated positions.
+     * @param y        where the RSSI difference will be stored.
+     * @param jacobian where the derivatives respect to all variables will be stored.
+     */
+    private static void evaluateRssiDifference3D(final double[] x, final double[] y, final Matrix jacobian) {
+        final var pathLossExponent = x[0];
+        final var x1 = x[1];
+        final var y1 = x[2];
+        final var z1 = x[3];
+        final var xa = x[4];
+        final var ya = x[5];
+        final var za = x[6];
+        final var xi = x[7];
+        final var yi = x[8];
+        final var zi = x[9];
+
+        // Expression being used is:
+        // Prdiff1a = Pr(pi) - Pr(p1) = 5*n*log(d1a^2) - 5*n*log(dia^2) =
+        //   = 5*n*log((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2) - 5*n*log((xi - xa)^2 + (yi - ya)^2
+        //       + (zi - za)^2)
+
+        final var diffX1a = x1 - xa;
+        final var diffY1a = y1 - ya;
+        final var diffZ1a = z1 - za;
+
+        final var diffXia = xi - xa;
+        final var diffYia = yi - ya;
+        final var diffZia = zi - za;
+
+        final var diffX1a2 = diffX1a * diffX1a;
+        final var diffY1a2 = diffY1a * diffY1a;
+        final var diffZ1a2 = diffZ1a * diffZ1a;
+
+        final var diffXia2 = diffXia * diffXia;
+        final var diffYia2 = diffYia * diffYia;
+        final var diffZia2 = diffZia * diffZia;
+
+        final var d1a2 = diffX1a2 + diffY1a2 + diffZ1a2;
+        final var dia2 = diffXia2 + diffYia2 + diffZia2;
+
+        final var ln10 = Math.log(10.0);
+
+        // compute gradient (is a jacobian having 1 row and 10 columns)
+
+        // derivative of diff rssi respect to fingerprint path-loss exponent "n"
+
+        final var derivativePathLossExponent = 5.0 * (Math.log10(d1a2) - Math.log10(dia2));
+
+        // derivative of diff rssi respect to x1
+        // diff(Prdiff1a)/diff(x1) = 5*n/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))*2*(x1 - xa) =
+        //   = 10*n*(x1 - xa)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))
+
+        final var tmp1a = 10.0 * pathLossExponent / (ln10 * d1a2);
+        final var derivativeX1 = tmp1a * diffX1a;
+
+        // derivative of diff rssi respect to y1
+        // diff(Prdiff1a)/diff(y1) = 5*n/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2) + (z1 - za)^2)*2*(y1 - ya) =
+        //   = 10*n*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))
+
+        final var derivativeY1 = tmp1a * diffY1a;
+
+        // derivative of diff rssi respect to z1
+        // diff(Prdiff1a)/diff(z1) = 5*n/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2) + (z1 - za)^2)*2*(z1 - za) =
+        //   = 10*n*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))
+
+        final var derivativeZ1 = tmp1a * diffZ1a;
+
+        // derivative of rssi respect to xi
+        // diff(Prdiff1a)/diff(xi) = -5*n/(ln(10)*((xi - xa)^2 + (yi - ya)^2 + (zi - za)^2))*2*(xi - xa)
+        //   = -10*n*(xi - xa)/(ln(10)*((xi - xa)^2 + (yi - ya)^2 + (zi - za)^2))
+
+        final var tmpia = 10.0 * pathLossExponent / (ln10 * dia2);
+        final var derivativeXi = -tmpia * diffXia;
+
+        // derivative of rssi respect to yi
+        // diff(Prdiff1a)/diff(yi) = -5*n/(ln(10)*((xi - xa)^2 + (yi - ya)^2 + (zi - za)^2))*2*(yi - ya)
+        //   = -10*n*(yi - ya)/(ln(10)*((xi - xa)^2 + (yi - ya)^2 + (zi - za)^2))
+
+        final var derivativeYi = -tmpia * diffYia;
+
+        // derivative of rssi respect to zi
+        // diff(Prdiff1a)/diff(zi) = -5*n/(ln(10)*((xi - xa)^2 + (yi - ya)^2 + (zi - za)^2))*2*(zi - za)
+        //   = -10*n*(zi - za)/(ln(10)*((xi - xa)^2 + (yi - ya)^2 + (zi - za)^2))
+
+        final var derivativeZi = -tmpia * diffZia;
+
+        // Prdiff1a = Pr(pi) - Pr(p1) = 5*n*log(d1a^2) - 5*n*log(dia^2) =
+        //   = 5*n*log((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2) - 5*n*log((xi - xa)^2 + (yi - ya)^2
+        //       + (zi - za)^2)
+
+        // derivative of rssi respect to xa
+        // diff(Prdiff1a)/diff(xa) = 5*n/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))*-2*(x1
+        //     - xa) -5*n/(ln(10)*((xi - xa)^2 + (yi - ya)^2 + (zi - za)^2))*-2(xi - xa) =
+        //   = -10*n*(x1 - xa)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))
+        //       + 10*n*(xi - xa)/(ln(10)*((xi - xa)^2 + (yi - ya)^2 + (zi - za)^2))
+
+        final var derivativeXa = -derivativeX1 - derivativeXi;
+
+        // derivative of rssi respect to ya
+        // diff(Prdiff1a)/diff(ya) = 5*n/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))*-2*(y1
+        //     - ya) -5*n/(ln(10)*((xi - xa)^2 + (yi - ya)^2 + (zi - za)^2))*-2(yi - ya) =
+        //   = -10*n*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))
+        //       + 10*n*(yi - ya)/(ln(10)*((xi - xa)^2 + (yi - ya)^2 + (zi - za)^2))
+
+        final var derivativeYa = -derivativeY1 - derivativeYi;
+
+        // derivative of rssi respect to za
+        // diff(Prdiff1a)/diff(za) = 5*n/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))*-2*(z1
+        //     - za) -5*n/(ln(10)*((xi - xa)^2 + (yi - ya)^2 + (zi - za)^2))*-2(zi - za) =
+        //   = -10*n*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))
+        //       + 10*n*(zi - za)/(ln(10)*((xi - xa)^2 + (yi - ya)^2 + (zi - za)^2))
+
+        final var derivativeZa = -derivativeZ1 - derivativeZi;
+
+        // set derivatives pathLossExponent, x1, y1, z1, xa, ya, za, xi, yi, zi
+        setDerivatives(jacobian, derivativePathLossExponent, derivativeX1, derivativeY1, derivativeZ1, derivativeXa,
+                derivativeYa, derivativeZa, derivativeXi, derivativeYi, derivativeZi);
+
+
+        y[0] = derivativePathLossExponent * pathLossExponent;
+    }
+
+    /**
+     * Propagates variances into received power variance in 2D.
+     *
+     * @param model                         model evaluating the received power and its jacobian.
+     * @param fingerprintRssi               fingerprint RSSI expressed in dBm's.
+     * @param pathLossExponent              path-loss exponent.
+     * @param fingerprintPosition           position of closest fingerprint.
+     * @param radioSourcePosition           radio source position.
+     * @param estimatedPosition             position to be estimated.
+     * @param fingerprintRssiVariance       variance of fingerprint RSSI or null if unknown.
+     * @param pathLossExponentVariance      variance of path-loss exponent or null if unknown.
+     * @param fingerprintPositionCovariance covariance of fingerprint position or null if unknown.
+     * @param radioSourcePositionCovariance covariance of radio source position or null if unknown.
+     * @param estimatedPositionCovariance   covariance of estimated position or null if unknown.
+     * @return a normal distribution, or null if any position is null.
+     * @throws IndoorException if something fails.
+     */
+    private static MultivariateNormalDist propagateRssiVariance2D(
+            final ModelEvaluator model, final double fingerprintRssi, final double pathLossExponent,
+            final Point2D fingerprintPosition, final Point2D radioSourcePosition, final Point2D estimatedPosition,
+            final Double fingerprintRssiVariance, final Double pathLossExponentVariance,
+            final Matrix fingerprintPositionCovariance, final Matrix radioSourcePositionCovariance,
+            final Matrix estimatedPositionCovariance) throws IndoorException {
+
+        if (fingerprintPosition == null || radioSourcePosition == null || estimatedPosition == null) {
+            return null;
         }
 
-        if (radioSourcePositionCovariance != null
-                && radioSourcePositionCovariance.getRows() == Point2D.POINT2D_INHOMOGENEOUS_COORDINATES_LENGTH
-                && radioSourcePositionCovariance.getColumns() == Point2D.POINT2D_INHOMOGENEOUS_COORDINATES_LENGTH) {
-            covariance.setSubmatrix(4, 4, 6, 6,
-                    radioSourcePositionCovariance);
+        return propagatePositionVariances(model, new double[]{fingerprintRssi, pathLossExponent},
+                new Double[]{fingerprintRssiVariance, pathLossExponentVariance},
+                coordinates(fingerprintPosition, radioSourcePosition, estimatedPosition),
+                Point2D.POINT2D_INHOMOGENEOUS_COORDINATES_LENGTH,
+                fingerprintPositionCovariance, radioSourcePositionCovariance, estimatedPositionCovariance);
+    }
+
+    /**
+     * Propagates variances into received power variance in 3D.
+     *
+     * @param model                         model evaluating the received power and its jacobian.
+     * @param fingerprintRssi               fingerprint RSSI expressed in dBm's.
+     * @param pathLossExponent              path-loss exponent.
+     * @param fingerprintPosition           position of closest fingerprint.
+     * @param radioSourcePosition           radio source position.
+     * @param estimatedPosition             position to be estimated.
+     * @param fingerprintRssiVariance       variance of fingerprint RSSI or null if unknown.
+     * @param pathLossExponentVariance      variance of path-loss exponent or null if unknown.
+     * @param fingerprintPositionCovariance covariance of fingerprint position or null if unknown.
+     * @param radioSourcePositionCovariance covariance of radio source position or null if unknown.
+     * @param estimatedPositionCovariance   covariance of estimated position or null if unknown.
+     * @return a normal distribution, or null if any position is null.
+     * @throws IndoorException if something fails.
+     */
+    private static MultivariateNormalDist propagateRssiVariance3D(
+            final ModelEvaluator model, final double fingerprintRssi, final double pathLossExponent,
+            final Point3D fingerprintPosition, final Point3D radioSourcePosition, final Point3D estimatedPosition,
+            final Double fingerprintRssiVariance, final Double pathLossExponentVariance,
+            final Matrix fingerprintPositionCovariance, final Matrix radioSourcePositionCovariance,
+            final Matrix estimatedPositionCovariance) throws IndoorException {
+
+        if (fingerprintPosition == null || radioSourcePosition == null || estimatedPosition == null) {
+            return null;
         }
 
-        if (estimatedPositionCovariance != null
-                && estimatedPositionCovariance.getRows() == Point2D.POINT2D_INHOMOGENEOUS_COORDINATES_LENGTH
-                && estimatedPositionCovariance.getColumns() == Point2D.POINT2D_INHOMOGENEOUS_COORDINATES_LENGTH) {
-            covariance.setSubmatrix(7, 7, 9, 9,
-                    estimatedPositionCovariance);
+        return propagatePositionVariances(model, new double[]{fingerprintRssi, pathLossExponent},
+                new Double[]{fingerprintRssiVariance, pathLossExponentVariance},
+                coordinates(fingerprintPosition, radioSourcePosition, estimatedPosition),
+                Point3D.POINT3D_INHOMOGENEOUS_COORDINATES_LENGTH,
+                fingerprintPositionCovariance, radioSourcePositionCovariance, estimatedPositionCovariance);
+    }
+
+    /**
+     * Propagates variances into received power difference variance in 2D.
+     *
+     * @param model                         model evaluating the received power difference and its jacobian.
+     * @param pathLossExponent              path-loss exponent.
+     * @param fingerprintPosition           position of closest fingerprint.
+     * @param radioSourcePosition           radio source position.
+     * @param estimatedPosition             position to be estimated.
+     * @param pathLossExponentVariance      variance of path-loss exponent or null if unknown.
+     * @param fingerprintPositionCovariance covariance of fingerprint position or null if unknown.
+     * @param radioSourcePositionCovariance covariance of radio source position or null if unknown.
+     * @param estimatedPositionCovariance   covariance of estimated position or null if unknown.
+     * @return a normal distribution, or null if any position is null.
+     * @throws IndoorException if something fails.
+     */
+    private static MultivariateNormalDist propagateRssiDifferenceVariance2D(
+            final ModelEvaluator model, final double pathLossExponent,
+            final Point2D fingerprintPosition, final Point2D radioSourcePosition, final Point2D estimatedPosition,
+            final Double pathLossExponentVariance,
+            final Matrix fingerprintPositionCovariance, final Matrix radioSourcePositionCovariance,
+            final Matrix estimatedPositionCovariance) throws IndoorException {
+
+        if (fingerprintPosition == null || radioSourcePosition == null || estimatedPosition == null) {
+            return null;
         }
 
+        return propagatePositionVariances(model, new double[]{pathLossExponent},
+                new Double[]{pathLossExponentVariance},
+                coordinates(fingerprintPosition, radioSourcePosition, estimatedPosition),
+                Point2D.POINT2D_INHOMOGENEOUS_COORDINATES_LENGTH,
+                fingerprintPositionCovariance, radioSourcePositionCovariance, estimatedPositionCovariance);
+    }
+
+    /**
+     * Propagates variances into received power difference variance in 3D.
+     *
+     * @param model                         model evaluating the received power difference and its jacobian.
+     * @param pathLossExponent              path-loss exponent.
+     * @param fingerprintPosition           position of closest fingerprint.
+     * @param radioSourcePosition           radio source position.
+     * @param estimatedPosition             position to be estimated.
+     * @param pathLossExponentVariance      variance of path-loss exponent or null if unknown.
+     * @param fingerprintPositionCovariance covariance of fingerprint position or null if unknown.
+     * @param radioSourcePositionCovariance covariance of radio source position or null if unknown.
+     * @param estimatedPositionCovariance   covariance of estimated position or null if unknown.
+     * @return a normal distribution, or null if any position is null.
+     * @throws IndoorException if something fails.
+     */
+    private static MultivariateNormalDist propagateRssiDifferenceVariance3D(
+            final ModelEvaluator model, final double pathLossExponent,
+            final Point3D fingerprintPosition, final Point3D radioSourcePosition, final Point3D estimatedPosition,
+            final Double pathLossExponentVariance,
+            final Matrix fingerprintPositionCovariance, final Matrix radioSourcePositionCovariance,
+            final Matrix estimatedPositionCovariance) throws IndoorException {
+
+        if (fingerprintPosition == null || radioSourcePosition == null || estimatedPosition == null) {
+            return null;
+        }
+
+        // covariances are only taken into account when they have the size of a 2D position, as it has always been done
+        // in this method
+        return propagatePositionVariances(model, new double[]{pathLossExponent},
+                new Double[]{pathLossExponentVariance},
+                coordinates(fingerprintPosition, radioSourcePosition, estimatedPosition),
+                Point2D.POINT2D_INHOMOGENEOUS_COORDINATES_LENGTH,
+                fingerprintPositionCovariance, radioSourcePositionCovariance, estimatedPositionCovariance);
+    }
+    /**
+     * Gets the inhomogeneous coordinates of the positions involved in a propagation of variances.
+     *
+     * @param fingerprintPosition position of closest fingerprint.
+     * @param radioSourcePosition radio source position.
+     * @param estimatedPosition   position to be estimated.
+     * @return coordinates of the three positions, one after another.
+     */
+    private static double[] coordinates(
+            final Point2D fingerprintPosition, final Point2D radioSourcePosition, final Point2D estimatedPosition) {
+        return new double[]{fingerprintPosition.getInhomX(), fingerprintPosition.getInhomY(),
+                radioSourcePosition.getInhomX(), radioSourcePosition.getInhomY(), estimatedPosition.getInhomX(),
+                estimatedPosition.getInhomY()};
+    }
+
+    /**
+     * Gets the inhomogeneous coordinates of the positions involved in a propagation of variances.
+     *
+     * @param fingerprintPosition position of closest fingerprint.
+     * @param radioSourcePosition radio source position.
+     * @param estimatedPosition   position to be estimated.
+     * @return coordinates of the three positions, one after another.
+     */
+    private static double[] coordinates(
+            final Point3D fingerprintPosition, final Point3D radioSourcePosition, final Point3D estimatedPosition) {
+        return new double[]{fingerprintPosition.getInhomX(), fingerprintPosition.getInhomY(),
+                fingerprintPosition.getInhomZ(), radioSourcePosition.getInhomX(), radioSourcePosition.getInhomY(),
+                radioSourcePosition.getInhomZ(), estimatedPosition.getInhomX(), estimatedPosition.getInhomY(),
+                estimatedPosition.getInhomZ()};
+    }
+
+    /**
+     * Builds the mean and covariance of all variables of a model depending on three positions, and propagates them
+     * through the model.
+     *
+     * @param model               model to propagate variances through.
+     * @param scalars             values of the variables preceding position coordinates.
+     * @param scalarVariances     variances of those variables. Null values are assumed to be zero.
+     * @param coordinates         coordinates of fingerprint, radio source and estimated positions.
+     * @param expectedSize        number of rows and columns a position covariance must have to be taken into account.
+     * @param positionCovariances covariances of fingerprint, radio source and estimated positions. Any of them can be
+     *                            null.
+     * @return a normal distribution containing the expected value of the model and its variance.
+     * @throws IndoorException if something fails.
+     */
+    private static MultivariateNormalDist propagatePositionVariances(
+            final ModelEvaluator model, final double[] scalars, final Double[] scalarVariances,
+            final double[] coordinates, final int expectedSize, final Matrix... positionCovariances)
+            throws IndoorException {
+
+        final var mean = Arrays.copyOf(scalars, scalars.length + coordinates.length);
+        System.arraycopy(coordinates, 0, mean, scalars.length, coordinates.length);
+
+        final var variances = new double[mean.length];
+        for (var i = 0; i < scalarVariances.length; i++) {
+            variances[i] = scalarVariances[i] != null ? scalarVariances[i] : 0.0;
+        }
+        final var covariance = Matrix.diagonal(variances);
+
+        final var dimensions = coordinates.length / positionCovariances.length;
+        var start = scalars.length;
+        for (final var positionCovariance : positionCovariances) {
+            if (positionCovariance != null && positionCovariance.getRows() == expectedSize
+                    && positionCovariance.getColumns() == expectedSize) {
+                final var end = start + dimensions - 1;
+                covariance.setSubmatrix(start, start, end, end, positionCovariance);
+            }
+            start += dimensions;
+        }
+
+        return propagate(model, mean, covariance);
+    }
+
+    /**
+     * Propagates a multivariate normal distribution through a model having a single output value.
+     *
+     * @param model      model evaluating the output value and its jacobian.
+     * @param mean       mean of input variables.
+     * @param covariance covariance of input variables.
+     * @return a normal distribution containing the expected output value and its variance.
+     * @throws IndoorException if something fails.
+     */
+    private static MultivariateNormalDist propagate(
+            final ModelEvaluator model, final double[] mean, final Matrix covariance) throws IndoorException {
         try {
             return MultivariateNormalDist.propagate(new MultivariateNormalDist.JacobianEvaluator() {
                 @Override
                 public void evaluate(final double[] x, final double[] y, final Matrix jacobian) {
-
-                    // Expression being used is:
-                    // Prdiff1a = Pr(pi) - Pr(p1) = 5*n*log(d1a^2) - 5*n*log(dia^2) =
-                    //   = 5*n*log((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2) - 5*n*log((xi - xa)^2 + (yi - ya)^2 + (zi - za)^2)
-
-                    final var diffX1a = x1 - xa;
-                    final var diffY1a = y1 - ya;
-                    final var diffZ1a = z1 - za;
-
-                    final var diffXia = xi - xa;
-                    final var diffYia = yi - ya;
-                    final var diffZia = zi - za;
-
-                    final var diffX1a2 = diffX1a * diffX1a;
-                    final var diffY1a2 = diffY1a * diffY1a;
-                    final var diffZ1a2 = diffZ1a * diffZ1a;
-
-                    final var diffXia2 = diffXia * diffXia;
-                    final var diffYia2 = diffYia * diffYia;
-                    final var diffZia2 = diffZia * diffZia;
-
-                    final var d1a2 = diffX1a2 + diffY1a2 + diffZ1a2;
-                    final var dia2 = diffXia2 + diffYia2 + diffZia2;
-
-                    final var ln10 = Math.log(10.0);
-
-                    // compute gradient (is a jacobian having 1 row and 10 columns)
-
-                    // derivative of diff rssi respect to fingerprint path-loss exponent "n"
-
-                    final var derivativePathLossExponent = 5.0 * (Math.log10(d1a2) - Math.log10(dia2));
-
-                    // derivative of diff rssi respect to x1
-                    // diff(Prdiff1a)/diff(x1) = 5*n/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))*2*(x1 - xa) =
-                    //   = 10*n*(x1 - xa)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))
-
-                    final var tmp1a = 10.0 * pathLossExponent / (ln10 * d1a2);
-                    final var derivativeX1 = tmp1a * diffX1a;
-
-                    // derivative of diff rssi respect to y1
-                    // diff(Prdiff1a)/diff(y1) = 5*n/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2) + (z1 - za)^2)*2*(y1 - ya) =
-                    //   = 10*n*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))
-
-                    final var derivativeY1 = tmp1a * diffY1a;
-
-                    // derivative of diff rssi respect to z1
-                    // diff(Prdiff1a)/diff(z1) = 5*n/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2) + (z1 - za)^2)*2*(z1 - za) =
-                    //   = 10*n*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))
-
-                    final var derivativeZ1 = tmp1a * diffZ1a;
-
-                    // derivative of rssi respect to xi
-                    // diff(Prdiff1a)/diff(xi) = -5*n/(ln(10)*((xi - xa)^2 + (yi - ya)^2 + (zi - za)^2))*2*(xi - xa)
-                    //   = -10*n*(xi - xa)/(ln(10)*((xi - xa)^2 + (yi - ya)^2 + (zi - za)^2))
-
-                    final var tmpia = 10.0 * pathLossExponent / (ln10 * dia2);
-                    final var derivativeXi = -tmpia * diffXia;
-
-                    // derivative of rssi respect to yi
-                    // diff(Prdiff1a)/diff(yi) = -5*n/(ln(10)*((xi - xa)^2 + (yi - ya)^2 + (zi - za)^2))*2*(yi - ya)
-                    //   = -10*n*(yi - ya)/(ln(10)*((xi - xa)^2 + (yi - ya)^2 + (zi - za)^2))
-
-                    final var derivativeYi = -tmpia * diffYia;
-
-                    // derivative of rssi respect to zi
-                    // diff(Prdiff1a)/diff(zi) = -5*n/(ln(10)*((xi - xa)^2 + (yi - ya)^2 + (zi - za)^2))*2*(zi - za)
-                    //   = -10*n*(zi - za)/(ln(10)*((xi - xa)^2 + (yi - ya)^2 + (zi - za)^2))
-
-                    final var derivativeZi = -tmpia * diffZia;
-
-                    // Prdiff1a = Pr(pi) - Pr(p1) = 5*n*log(d1a^2) - 5*n*log(dia^2) =
-                    //   = 5*n*log((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2) - 5*n*log((xi - xa)^2 + (yi - ya)^2 + (zi - za)^2)
-
-                    // derivative of rssi respect to xa
-                    // diff(Prdiff1a)/diff(xa) = 5*n/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))*-2*(x1 - xa) -5*n/(ln(10)*((xi - xa)^2 + (yi - ya)^2 + (zi - za)^2))*-2(xi - xa) =
-                    //   = -10*n*(x1 - xa)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)) + 10*n*(xi - xa)/(ln(10)*((xi - xa)^2 + (yi - ya)^2 + (zi - za)^2))
-
-                    final var derivativeXa = -derivativeX1 - derivativeXi;
-
-                    // derivative of rssi respect to ya
-                    // diff(Prdiff1a)/diff(ya) = 5*n/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))*-2*(y1 - ya) -5*n/(ln(10)*((xi - xa)^2 + (yi - ya)^2 + (zi - za)^2))*-2(yi - ya) =
-                    //   = -10*n*(y1 - ya)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)) + 10*n*(yi - ya)/(ln(10)*((xi - xa)^2 + (yi - ya)^2 + (zi - za)^2))
-
-                    final var derivativeYa = -derivativeY1 - derivativeYi;
-
-                    // derivative of rssi respect to za
-                    // diff(Prdiff1a)/diff(za) = 5*n/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2))*-2*(z1 - za) -5*n/(ln(10)*((xi - xa)^2 + (yi - ya)^2 + (zi - za)^2))*-2(zi - za) =
-                    //   = -10*n*(z1 - za)/(ln(10)*((x1 - xa)^2 + (y1 - ya)^2 + (z1 - za)^2)) + 10*n*(zi - za)/(ln(10)*((xi - xa)^2 + (yi - ya)^2 + (zi - za)^2))
-
-                    final var derivativeZa = -derivativeZ1 - derivativeZi;
-
-                    // set derivatives pathLossExponent, x1, y1, z1, xa, ya, za, xi, yi, zi
-                    jacobian.setElementAtIndex(0, derivativePathLossExponent);
-                    jacobian.setElementAtIndex(1, derivativeX1);
-                    jacobian.setElementAtIndex(2, derivativeY1);
-                    jacobian.setElementAtIndex(3, derivativeZ1);
-                    jacobian.setElementAtIndex(4, derivativeXa);
-                    jacobian.setElementAtIndex(5, derivativeYa);
-                    jacobian.setElementAtIndex(6, derivativeZa);
-                    jacobian.setElementAtIndex(7, derivativeXi);
-                    jacobian.setElementAtIndex(8, derivativeYi);
-                    jacobian.setElementAtIndex(9, derivativeZi);
-
-
-                    y[0] = derivativePathLossExponent * pathLossExponent;
+                    model.evaluate(x, y, jacobian);
                 }
 
                 @Override
@@ -2638,5 +2904,64 @@ public class Utils {
         } catch (final AlgebraException | StatisticsException e) {
             throw new IndoorException(e);
         }
+    }
+
+    /**
+     * Creates a model whose jacobian is numerically estimated. Although less precise, this simplifies expressions.
+     *
+     * @param function function computing the output value (second argument) from input variables (first argument).
+     * @return a model evaluating the function and its jacobian.
+     */
+    private static ModelEvaluator numericalModel(final BiConsumer<double[], double[]> function) {
+        final var evaluator = new MultiVariateFunctionEvaluatorListener() {
+            @Override
+            public void evaluate(final double[] point, final double[] result) {
+                function.accept(point, result);
+            }
+
+            @Override
+            public int getNumberOfVariables() {
+                return 1;
+            }
+        };
+
+        final var jacobianEstimator = new JacobianEstimator(evaluator);
+
+        return (x, y, jacobian) -> {
+            try {
+                evaluator.evaluate(x, y);
+                jacobianEstimator.jacobian(x, jacobian);
+            } catch (final EvaluationException ignore) {
+                //never happens
+            }
+        };
+    }
+
+    /**
+     * Sets all the derivatives of a jacobian having a single row.
+     *
+     * @param jacobian    jacobian where derivatives will be set.
+     * @param derivatives derivatives in the same order as the variables.
+     */
+    private static void setDerivatives(final Matrix jacobian, final double... derivatives) {
+        for (var i = 0; i < derivatives.length; i++) {
+            jacobian.setElementAtIndex(i, derivatives[i]);
+        }
+    }
+
+    /**
+     * Model evaluating a single output value and its derivatives respect to all input variables.
+     */
+    @FunctionalInterface
+    private interface ModelEvaluator {
+
+        /**
+         * Evaluates the model.
+         *
+         * @param x        values of input variables.
+         * @param y        where the output value will be stored.
+         * @param jacobian where derivatives will be stored.
+         */
+        void evaluate(double[] x, double[] y, Matrix jacobian);
     }
 }

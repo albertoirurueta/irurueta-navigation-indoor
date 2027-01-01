@@ -17,6 +17,7 @@ package com.irurueta.navigation.indoor.radiosource;
 
 import com.irurueta.geometry.Point;
 import com.irurueta.navigation.LockedException;
+import com.irurueta.navigation.NavigationException;
 import com.irurueta.navigation.indoor.RadioSource;
 import com.irurueta.navigation.indoor.RangingReadingLocated;
 import com.irurueta.numerical.robust.RobustEstimatorMethod;
@@ -174,7 +175,7 @@ public abstract class RobustRangingRadioSourceEstimator<S extends RadioSource, P
      *                                   if an inhomogeneous linear one is used instead.
      * @throws LockedException if estimator is locked.
      */
-    public abstract void setHomogeneousLinearSolverUsed(final boolean useHomogeneousLinearSolver)
+    public abstract void setHomogeneousLinearSolverUsed(boolean useHomogeneousLinearSolver)
             throws LockedException;
 
     /**
@@ -190,7 +191,7 @@ public abstract class RobustRangingRadioSourceEstimator<S extends RadioSource, P
      * @param samplesIndices indices of subset samples.
      * @param solutions      instance where solution will be stored.
      */
-    protected abstract void solvePreliminarySolutions(final int[] samplesIndices, final List<Solution<P>> solutions);
+    protected abstract void solvePreliminarySolutions(int[] samplesIndices, List<Solution<P>> solutions);
 
     /**
      * Estimates residual for a solution obtained for a subset of samples.
@@ -208,6 +209,103 @@ public abstract class RobustRangingRadioSourceEstimator<S extends RadioSource, P
         final var radioSourcePosition = currentEstimation.getEstimatedPosition();
 
         return Math.abs(radioSourcePosition.distanceTo(readingPosition) - distance);
+    }
+
+    /**
+     * Computes a preliminary solution for a subset of samples. Body shared by the 2D and 3D estimators.
+     *
+     * @param inner          estimator used internally.
+     * @param innerReadings  list used to hold the readings of the subset.
+     * @param samplesIndices indices of subset samples.
+     * @param solutions      instance where solution will be stored.
+     */
+    final void solveWith(
+            final RangingRadioSourceEstimator<S, P> inner, final List<RangingReadingLocated<S, P>> innerReadings,
+            final int[] samplesIndices, final List<Solution<P>> solutions) {
+        try {
+            selectSamples(samplesIndices, innerReadings);
+
+            // initial position might or might not be available
+            inner.setInitialPosition(initialPosition);
+
+            inner.setReadings(innerReadings);
+
+            // for preliminary solutions, non-linear solver is not needed, and if no
+            // initial position is used, we can obtain faster solutions disabling
+            // non-linear solver and using a linear one only (because covariance is not
+            // required)
+            inner.setNonLinearSolverEnabled(initialPosition != null);
+
+            // indicates whether readings position covariances must be taken into account
+            inner.setUseReadingPositionCovariances(useReadingPositionCovariances);
+
+            inner.estimate();
+
+            final var estimatedPosition = inner.getEstimatedPosition();
+            solutions.add(new Solution<>(estimatedPosition));
+        } catch (final NavigationException ignore) {
+            // if anything fails, no solution is added
+        }
+    }
+
+    /**
+     * Refines a result if requested and stores it as the estimation. Body shared by the 2D and 3D
+     * estimators.
+     *
+     * @param inner         estimator used internally.
+     * @param innerReadings list used to hold the inlier readings.
+     * @param result        result to be refined.
+     */
+    final void refineWith(
+            final RangingRadioSourceEstimator<S, P> inner, final List<RangingReadingLocated<S, P>> innerReadings,
+            final Solution<P> result) {
+        final var initialPosition = result.getEstimatedPosition();
+
+        if (refineResult && inliersData != null) {
+            selectInliers(innerReadings);
+
+            try {
+                inner.setInitialPosition(initialPosition);
+                inner.setReadings(innerReadings);
+
+                inner.setNonLinearSolverEnabled(true);
+                inner.setUseReadingPositionCovariances(useReadingPositionCovariances);
+                inner.estimate();
+
+                final var cov = inner.getEstimatedCovariance();
+                if (keepCovariance && cov != null) {
+                    // keep covariance
+                    estimatedPositionCovariance = covariance = cov;
+
+                } else {
+                    covariance = null;
+                    estimatedPositionCovariance = null;
+                }
+
+                estimatedPosition = inner.getEstimatedPosition();
+            } catch (final NavigationException | IllegalArgumentException e) {
+                // refinement failed, so we return input value, and covariance
+                // becomes unavailable
+                covariance = null;
+                estimatedPositionCovariance = null;
+
+                estimatedPosition = initialPosition;
+            }
+        } else {
+            covariance = null;
+            estimatedPositionCovariance = null;
+
+            estimatedPosition = initialPosition;
+        }
+    }
+
+    /**
+     * Builds the description of the problem solved by the robust estimators.
+     *
+     * @return the problem being solved.
+     */
+    final RobustEstimationProblem<Solution<P>> problem() {
+        return new RobustEstimationProblem<>(this, listener, this::solvePreliminarySolutions, this::residual);
     }
 
     /**

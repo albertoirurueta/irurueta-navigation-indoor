@@ -20,9 +20,6 @@ import com.irurueta.navigation.LockedException;
 import com.irurueta.navigation.NotReadyException;
 import com.irurueta.navigation.indoor.RadioSource;
 import com.irurueta.navigation.indoor.RangingReadingLocated;
-import com.irurueta.numerical.robust.LMedSRobustEstimator;
-import com.irurueta.numerical.robust.LMedSRobustEstimatorListener;
-import com.irurueta.numerical.robust.RobustEstimator;
 import com.irurueta.numerical.robust.RobustEstimatorException;
 import com.irurueta.numerical.robust.RobustEstimatorMethod;
 
@@ -190,95 +187,12 @@ public class LMedSRobustRangingRadioSourceEstimator2D<S extends RadioSource> ext
     @SuppressWarnings("DuplicatedCode")
     @Override
     public void estimate() throws LockedException, NotReadyException, RobustEstimatorException {
-        if (isLocked()) {
-            throw new LockedException();
-        }
-        if (!isReady()) {
-            throw new NotReadyException();
-        }
-
-        final var innerEstimator = new LMedSRobustEstimator<>(new LMedSRobustEstimatorListener<Solution<Point2D>>() {
-            @Override
-            public int getTotalSamples() {
-                return readings.size();
-            }
-
-            @Override
-            public int getSubsetSize() {
-                return Math.max(preliminarySubsetSize, getMinReadings());
-            }
-
-            @Override
-            public void estimatePreliminarSolutions(
-                    final int[] sampleIndices, final List<Solution<Point2D>> solutions) {
-                solvePreliminarySolutions(sampleIndices, solutions);
-            }
-
-            @Override
-            public double computeResidual(final Solution<Point2D> currentEstimation, final int i) {
-                return residual(currentEstimation, i);
-            }
-
-            @Override
-            public boolean isReady() {
-                return LMedSRobustRangingRadioSourceEstimator2D.this.isReady();
-            }
-
-            @Override
-            public void onEstimateStart(final RobustEstimator<Solution<Point2D>> estimator) {
-                // no action needed
-            }
-
-            @Override
-            public void onEstimateEnd(final RobustEstimator<Solution<Point2D>> estimator) {
-                // no action needed
-            }
-
-            @Override
-            public void onEstimateNextIteration(
-                    final RobustEstimator<Solution<Point2D>> estimator, final int iteration) {
-                if (listener != null) {
-                    listener.onEstimateNextIteration(
-                            LMedSRobustRangingRadioSourceEstimator2D.this, iteration);
-                }
-            }
-
-            @Override
-            public void onEstimateProgressChange(
-                    final RobustEstimator<Solution<Point2D>> estimator, final float progress) {
-                if (listener != null) {
-                    listener.onEstimateProgressChange(
-                            LMedSRobustRangingRadioSourceEstimator2D.this, progress);
-                }
-            }
-        });
-
-        try {
-            locked = true;
-
-            if (listener != null) {
-                listener.onEstimateStart(this);
-            }
-
-            inliersData = null;
-            innerEstimator.setConfidence(confidence);
-            innerEstimator.setMaxIterations(maxIterations);
-            innerEstimator.setProgressDelta(progressDelta);
-            final var result = innerEstimator.estimate();
-            inliersData = innerEstimator.getInliersData();
-            attemptRefine(result);
-
-            if (listener != null) {
-                listener.onEstimateEnd(this);
-            }
-
-        } catch (final com.irurueta.numerical.LockedException e) {
-            throw new LockedException(e);
-        } catch (final com.irurueta.numerical.NotReadyException e) {
-            throw new NotReadyException(e);
-        } finally {
-            locked = false;
-        }
+        estimateRobustly(problem(),
+                InnerRobustEstimator::lmeds,
+                inner -> {
+                    // no additional settings are needed
+                },
+                this::attemptRefine);
     }
 
     /**

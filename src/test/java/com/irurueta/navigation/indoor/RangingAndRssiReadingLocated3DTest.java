@@ -22,6 +22,7 @@ import com.irurueta.geometry.InhomogeneousPoint3D;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
+import java.io.ObjectStreamClass;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -174,5 +175,14 @@ class RangingAndRssiReadingLocated3DTest {
         assertEquals(reading1.getType(), reading2.getType());
         assertEquals(reading1.getNumAttemptedMeasurements(), reading2.getNumAttemptedMeasurements());
         assertEquals(reading1.getNumSuccessfulMeasurements(), reading2.getNumSuccessfulMeasurements());
+    }
+
+    /**
+     * Checks that the serialized form version of {@link RangingAndRssiReadingLocated3D} remains the pinned one.
+     */
+    @Test
+    void serialization_whenLookedUp_hasPinnedSerialVersionUid() {
+        assertEquals(-8868330027302722785L,
+                ObjectStreamClass.lookup(RangingAndRssiReadingLocated3D.class).getSerialVersionUID());
     }
 }

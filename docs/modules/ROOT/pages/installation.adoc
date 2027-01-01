@@ -66,3 +66,6 @@ git clone git@github.com:albertoirurueta/irurueta-navigation-indoor.git
 cd irurueta-navigation-indoor
 mvn clean install
 ----
+
+The build runs Checkstyle, PMD, CPD and SpotBugs at the `verify` phase and fails on any violation. Add
+`-Dquality.skip=true` to skip these checks.

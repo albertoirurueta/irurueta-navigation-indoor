@@ -101,6 +101,17 @@ public abstract class RssiRadioSourceEstimator<S extends RadioSource, P extends 
      */
     public static final boolean DEFAULT_PATHLOSS_ESTIMATION_ENABLED = false;
 
+    /**
+     * Coefficient of the derivatives of the received power (expressed in dBm) respect the position coordinates,
+     * which is the factor of the path loss exponent in them.
+     */
+    private static final double POSITION_DERIVATIVE_COEFFICIENT = -10.0;
+
+    /**
+     * Factor of the path loss exponent multiplying the logarithm of the squared distance in the received power
+     * (expressed in dBm).
+     */
+    private static final double LOG_DISTANCE_COEFFICIENT = 5.0;
 
     /**
      * Indicates whether radio source position estimation is enabled or not.
@@ -688,7 +699,7 @@ public abstract class RssiRadioSourceEstimator<S extends RadioSource, P extends 
     private void setupFitterPosition() throws FittingException {
         // because all readings must belong to the same radio source, we
         // obtain the frequency of the first radio source on the first reading
-        var reading = readings.getFirst();
+        final var reading = readings.getFirst();
         final var frequency = reading.getSource().getFrequency();
 
         // n = 2.0, is the path loss exponent (which is typically 2.0)
@@ -733,7 +744,7 @@ public abstract class RssiRadioSourceEstimator<S extends RadioSource, P extends 
                     sqrDistance += diff * diff;
 
                     // n is initialPathLossExponent, which is typically 2.0
-                    derivatives[j] = -10.0 * initialPathLossExponent * diff;
+                    derivatives[j] = POSITION_DERIVATIVE_COEFFICIENT * initialPathLossExponent * diff;
                 }
 
                 // derivatives respect position coordinates are (2D case):
@@ -760,32 +771,12 @@ public abstract class RssiRadioSourceEstimator<S extends RadioSource, P extends 
                 // 10*log(k) + 10*log(Pte) - 10*log((d^2)^n/2) =
                 // 10*log(k) + 10*log(Pte) - 10*n/2*log(d^2) =
                 // 10*log(k) + 10*log(Pte) - 5*n*log(d^2) =
-                return kdB + initialTransmittedPowerdBm - 5.0 * initialPathLossExponent * Math.log10(sqrDistance);
+                return kdB + initialTransmittedPowerdBm
+                        - LOG_DISTANCE_COEFFICIENT * initialPathLossExponent * Math.log10(sqrDistance);
             }
         });
 
-        final var numReadings = readings.size();
-        try {
-            final var x = new Matrix(numReadings, dims);
-            final var y = new double[numReadings];
-            final var standardDeviations = new double[numReadings];
-            for (var i = 0; i < numReadings; i++) {
-                reading = readings.get(i);
-                final var position = reading.getPosition();
-
-                for (var j = 0; j < dims; j++) {
-                    x.setElementAt(i, j, position.getInhomogeneousCoordinate(j));
-                }
-
-                standardDeviations[i] = reading.getRssiStandardDeviation() != null ? reading.getRssiStandardDeviation()
-                        : DEFAULT_POWER_STANDARD_DEVIATION;
-                y[i] = reading.getRssi();
-            }
-
-            fitter.setInputData(x, y, standardDeviations);
-        } catch (final AlgebraException ignore) {
-            // never happens
-        }
+        setFitterInputData(dims);
     }
 
     /**
@@ -796,7 +787,7 @@ public abstract class RssiRadioSourceEstimator<S extends RadioSource, P extends 
     private void setupFitterTransmittedPower() throws FittingException {
         // because all readings must belong to the same radio source, we
         // obtain the frequency of the first radio source on the first reading
-        var reading = readings.getFirst();
+        final var reading = readings.getFirst();
         final var frequency = reading.getSource().getFrequency();
 
         // n = 2.0, is the path loss exponent (which is typically 2.0)
@@ -853,29 +844,12 @@ public abstract class RssiRadioSourceEstimator<S extends RadioSource, P extends 
                 // 10*log(k) + 10*log(Pte) - 10*log((d^2)^n/2) =
                 // 10*log(k) + 10*log(Pte) - 10*n/2*log(d^2) =
                 // 10*log(k) + 10*log(Pte) - 5*n*log(d^2) =
-                return kdB + transmittedPowerdBm - 5.0 * initialPathLossExponent * Math.log10(sqrDistance);
+                return kdB + transmittedPowerdBm
+                        - LOG_DISTANCE_COEFFICIENT * initialPathLossExponent * Math.log10(sqrDistance);
             }
         });
 
-        final var numReadings = readings.size();
-        try {
-            final var x = new Matrix(numReadings, 1);
-            final var y = new double[numReadings];
-            final var standardDeviations = new double[numReadings];
-
-            x.initialize(initialTransmittedPowerdBm);
-            for (var i = 0; i < numReadings; i++) {
-                reading = readings.get(i);
-
-                standardDeviations[i] = reading.getRssiStandardDeviation() != null ? reading.getRssiStandardDeviation()
-                        : DEFAULT_POWER_STANDARD_DEVIATION;
-                y[i] = reading.getRssi();
-            }
-
-            fitter.setInputData(x, y, standardDeviations);
-        } catch (final AlgebraException ignore) {
-            // never happens
-        }
+        setFitterInputData(0, initialTransmittedPowerdBm);
     }
 
     /**
@@ -886,7 +860,7 @@ public abstract class RssiRadioSourceEstimator<S extends RadioSource, P extends 
     private void setupFitterPathLossExponent() throws FittingException {
         // because all readings must belong to the same radio source, we
         // obtain the frequency of the first radio source on the first reading
-        var reading = readings.getFirst();
+        final var reading = readings.getFirst();
         final var frequency = reading.getSource().getFrequency();
 
         // n = 2.0, is the path loss exponent
@@ -930,7 +904,7 @@ public abstract class RssiRadioSourceEstimator<S extends RadioSource, P extends 
                 // f(x,y,n) = n*kdB -5*n*log((x - xap)^2 + (y - yap)^2)
                 // df/dn = kdB -5*log((x - xap)^2 + (y - yap)^2) = kdB - 5*log(sqrDistance)
                 final var logSqrDistance = Math.log10(sqrDistance);
-                derivatives[0] = kdB - 5 * logSqrDistance;
+                derivatives[0] = kdB - LOG_DISTANCE_COEFFICIENT * logSqrDistance;
 
                 // d^2 = (x - xap)^2 + (y - yap)^2
                 // d^n = (d^2)^n/2
@@ -945,29 +919,12 @@ public abstract class RssiRadioSourceEstimator<S extends RadioSource, P extends 
                 // 10*log(k^n) + 10*log(Pte) - 10*log((d^2)^n/2) =
                 // 10*n*log(k) + 10*log(Pte) - 10*n/2*log(d^2) =
                 // 10*n*log(k) + 10*log(Pte) - 5*n*log(d^2) =
-                return pathLossExponent * kdB + initialTransmittedPowerdBm - 5.0 * pathLossExponent * logSqrDistance;
+                return pathLossExponent * kdB + initialTransmittedPowerdBm
+                        - LOG_DISTANCE_COEFFICIENT * pathLossExponent * logSqrDistance;
             }
         });
 
-        final var numReadings = readings.size();
-        try {
-            final var x = new Matrix(numReadings, 1);
-            final var y = new double[numReadings];
-            final var standardDeviations = new double[numReadings];
-
-            x.initialize(initialPathLossExponent);
-            for (var i = 0; i < numReadings; i++) {
-                reading = readings.get(i);
-
-                standardDeviations[i] = reading.getRssiStandardDeviation() != null ? reading.getRssiStandardDeviation()
-                        : DEFAULT_POWER_STANDARD_DEVIATION;
-                y[i] = reading.getRssi();
-            }
-
-            fitter.setInputData(x, y, standardDeviations);
-        } catch (final AlgebraException ignore) {
-            // never happens
-        }
+        setFitterInputData(0, initialPathLossExponent);
     }
 
     /**
@@ -978,7 +935,7 @@ public abstract class RssiRadioSourceEstimator<S extends RadioSource, P extends 
     private void setupFitterPositionAndTransmittedPower() throws FittingException {
         // because all readings must belong to the same radio source, we
         // obtain the frequency of the first radio source on the first reading
-        var reading = readings.getFirst();
+        final var reading = readings.getFirst();
         final var frequency = reading.getSource().getFrequency();
 
         // n = 2.0, is the path loss exponent (which is typically 2.0)
@@ -1032,7 +989,7 @@ public abstract class RssiRadioSourceEstimator<S extends RadioSource, P extends 
                     sqrDistance += diff * diff;
 
                     // n is initialPathLossExponent, which is typically 2.0
-                    derivatives[j] = -10.0 * initialPathLossExponent * diff;
+                    derivatives[j] = POSITION_DERIVATIVE_COEFFICIENT * initialPathLossExponent * diff;
                 }
 
                 final var transmittedPowerdBm = params[dims];
@@ -1064,33 +1021,12 @@ public abstract class RssiRadioSourceEstimator<S extends RadioSource, P extends 
                 // 10*log(k) + 10*log(Pte) - 10*log((d^2)^n/2) =
                 // 10*log(k) + 10*log(Pte) - 10*n/2*log(d^2) =
                 // 10*log(k) + 10*log(Pte) - 5*n*log(d^2) =
-                return kdB + transmittedPowerdBm - 5.0 * initialPathLossExponent * Math.log10(sqrDistance);
+                return kdB + transmittedPowerdBm
+                        - LOG_DISTANCE_COEFFICIENT * initialPathLossExponent * Math.log10(sqrDistance);
             }
         });
 
-        final var numReadings = readings.size();
-        try {
-            final var x = new Matrix(numReadings, dimsPlus1);
-            final var y = new double[numReadings];
-            final var standardDeviations = new double[numReadings];
-            for (var i = 0; i < numReadings; i++) {
-                reading = readings.get(i);
-                final var position = reading.getPosition();
-
-                for (var j = 0; j < dims; j++) {
-                    x.setElementAt(i, j, position.getInhomogeneousCoordinate(j));
-                }
-                x.setElementAt(i, dims, initialTransmittedPowerdBm);
-
-                standardDeviations[i] = reading.getRssiStandardDeviation() != null ? reading.getRssiStandardDeviation()
-                        : DEFAULT_POWER_STANDARD_DEVIATION;
-                y[i] = reading.getRssi();
-            }
-
-            fitter.setInputData(x, y, standardDeviations);
-        } catch (final AlgebraException ignore) {
-            // never happens
-        }
+        setFitterInputData(dims, initialTransmittedPowerdBm);
     }
 
     /**
@@ -1101,7 +1037,7 @@ public abstract class RssiRadioSourceEstimator<S extends RadioSource, P extends 
     private void setupFitterPositionAndPathLossExponent() throws FittingException {
         // because all readings must belong to the same radio source, we
         // obtain the frequency of the first radio source on the first reading
-        var reading = readings.getFirst();
+        final var reading = readings.getFirst();
         final var frequency = reading.getSource().getFrequency();
 
         // n = 2.0, is the path loss exponent (which is typically 2.0)
@@ -1154,7 +1090,7 @@ public abstract class RssiRadioSourceEstimator<S extends RadioSource, P extends 
                     sqrDistance += diff * diff;
 
                     // n is initialPathLossExponent, which is typically 2.0
-                    derivatives[j] = -10.0 * pathLossExponent * diff;
+                    derivatives[j] = POSITION_DERIVATIVE_COEFFICIENT * pathLossExponent * diff;
                 }
 
                 // derivatives respect position coordinates are (2D case):
@@ -1171,7 +1107,7 @@ public abstract class RssiRadioSourceEstimator<S extends RadioSource, P extends 
 
                 // derivative respect to path loss exponent
                 final var logSqrDistance = Math.log10(sqrDistance);
-                derivatives[dims] = kdB - 5 * logSqrDistance;
+                derivatives[dims] = kdB - LOG_DISTANCE_COEFFICIENT * logSqrDistance;
 
                 // d^2 = (x - xap)^2 + (y - yap)^2
                 // d^n = (d^2)^n/2
@@ -1188,33 +1124,12 @@ public abstract class RssiRadioSourceEstimator<S extends RadioSource, P extends 
                 // 10*n*log(k) + 10*log(Pte) - 10*n/2*log(d^2) =
                 // 10*n*log(k) + 10*log(Pte) - 5*n*log(d^2) =
 
-                return pathLossExponent * kdB + initialTransmittedPowerdBm - 5.0 * pathLossExponent * logSqrDistance;
+                return pathLossExponent * kdB + initialTransmittedPowerdBm
+                        - LOG_DISTANCE_COEFFICIENT * pathLossExponent * logSqrDistance;
             }
         });
 
-        final var numReadings = readings.size();
-        try {
-            final var x = new Matrix(numReadings, dimsPlus1);
-            final var y = new double[numReadings];
-            final var standardDeviations = new double[numReadings];
-            for (var i = 0; i < numReadings; i++) {
-                reading = readings.get(i);
-                final var position = reading.getPosition();
-
-                for (var j = 0; j < dims; j++) {
-                    x.setElementAt(i, j, position.getInhomogeneousCoordinate(j));
-                }
-                x.setElementAt(i, dims, initialPathLossExponent);
-
-                standardDeviations[i] = reading.getRssiStandardDeviation() != null ? reading.getRssiStandardDeviation()
-                        : DEFAULT_POWER_STANDARD_DEVIATION;
-                y[i] = reading.getRssi();
-            }
-
-            fitter.setInputData(x, y, standardDeviations);
-        } catch (final AlgebraException ignore) {
-            // never happens
-        }
+        setFitterInputData(dims, initialPathLossExponent);
     }
 
     /**
@@ -1225,7 +1140,7 @@ public abstract class RssiRadioSourceEstimator<S extends RadioSource, P extends 
     private void setupFitterTransmittedPowerAndPathLossExponent() throws FittingException {
         // because all readings must belong to the same radio source, we
         // obtain the frequency of the first radio source on the first reading
-        var reading = readings.getFirst();
+        final var reading = readings.getFirst();
         final var frequency = reading.getSource().getFrequency();
 
         // n = 2.0, is the path loss exponent
@@ -1278,7 +1193,7 @@ public abstract class RssiRadioSourceEstimator<S extends RadioSource, P extends 
 
                 // derivative respect to path loss exponent
                 final var logSqrDistance = Math.log10(sqrDistance);
-                derivatives[1] = kdB - 5 * logSqrDistance;
+                derivatives[1] = kdB - LOG_DISTANCE_COEFFICIENT * logSqrDistance;
 
                 // d^2 = (x - xap)^2 + (y - yap)^2
                 // d^n = (d^2)^n/2
@@ -1295,30 +1210,12 @@ public abstract class RssiRadioSourceEstimator<S extends RadioSource, P extends 
                 // 10*n*log(k) + 10*log(Pte) - 10*n/2*log(d^2) =
                 // 10*n*log(k) + 10*log(Pte) - 5*n*log(d^2) =
 
-                return pathLossExponent * kdB + transmittedPowerdBm - 5.0 * pathLossExponent * logSqrDistance;
+                return pathLossExponent * kdB + transmittedPowerdBm
+                        - LOG_DISTANCE_COEFFICIENT * pathLossExponent * logSqrDistance;
             }
         });
 
-        final var numReadings = readings.size();
-        try {
-            final var x = new Matrix(numReadings, 2);
-            final var y = new double[numReadings];
-            final var standardDeviations = new double[numReadings];
-            for (var i = 0; i < numReadings; i++) {
-                reading = readings.get(i);
-
-                x.setElementAt(i, 0, initialTransmittedPowerdBm);
-                x.setElementAt(i, 1, initialPathLossExponent);
-
-                standardDeviations[i] = reading.getRssiStandardDeviation() != null ? reading.getRssiStandardDeviation()
-                        : DEFAULT_POWER_STANDARD_DEVIATION;
-                y[i] = reading.getRssi();
-            }
-
-            fitter.setInputData(x, y, standardDeviations);
-        } catch (AlgebraException ignore) {
-            // never happens
-        }
+        setFitterInputData(0, initialTransmittedPowerdBm, initialPathLossExponent);
     }
 
     /**
@@ -1330,7 +1227,7 @@ public abstract class RssiRadioSourceEstimator<S extends RadioSource, P extends 
     private void setupFitterPositionTransmittedPowerAndPathLossExponent() throws FittingException {
         // because all readings must belong to the same radio source, we
         // obtain the frequency of the first radio source on the first reading
-        var reading = readings.getFirst();
+        final var reading = readings.getFirst();
         final var frequency = reading.getSource().getFrequency();
 
         // n = 2.0, is the path loss exponent
@@ -1388,7 +1285,7 @@ public abstract class RssiRadioSourceEstimator<S extends RadioSource, P extends 
                     sqrDistance += diff * diff;
 
                     // n is initialPathLossExponent, which is typically 2.0
-                    derivatives[j] = -10.0 * pathLossExponent * diff;
+                    derivatives[j] = POSITION_DERIVATIVE_COEFFICIENT * pathLossExponent * diff;
                 }
 
                 final var transmittedPowerdBm = params[dims];
@@ -1410,7 +1307,7 @@ public abstract class RssiRadioSourceEstimator<S extends RadioSource, P extends 
 
                 // derivative respect to path loss exponent
                 final var logSqrDistance = Math.log10(sqrDistance);
-                derivatives[dimsPlus1] = kdB - 5 * logSqrDistance;
+                derivatives[dimsPlus1] = kdB - LOG_DISTANCE_COEFFICIENT * logSqrDistance;
 
                 // d^2 = (x - xap)^2 + (y - yap)^2
                 // d^n = (d^2)^n/2
@@ -1427,24 +1324,39 @@ public abstract class RssiRadioSourceEstimator<S extends RadioSource, P extends 
                 // 10*n*log(k) + 10*log(Pte) - 10*n/2*log(d^2) =
                 // 10*n*log(k) + 10*log(Pte) - 5*n*log(d^2) =
 
-                return pathLossExponent * kdB + transmittedPowerdBm - 5.0 * pathLossExponent * logSqrDistance;
+                return pathLossExponent * kdB + transmittedPowerdBm
+                        - LOG_DISTANCE_COEFFICIENT * pathLossExponent * logSqrDistance;
             }
         });
 
+        setFitterInputData(dims, initialTransmittedPowerdBm, initialPathLossExponent);
+    }
+
+    /**
+     * Sets into the fitter the input data obtained from the readings.
+     * Each row of input data contains the coordinates of the reading position (if requested) followed by the
+     * provided initial values.
+     *
+     * @param positionDimensions number of coordinates of the reading positions to be included, or zero if positions
+     *                           are not estimated.
+     * @param initialValues      values added to every row after the coordinates.
+     */
+    private void setFitterInputData(final int positionDimensions, final double... initialValues) {
         final var numReadings = readings.size();
         try {
-            final var x = new Matrix(numReadings, dimsPlus2);
+            final var x = new Matrix(numReadings, positionDimensions + initialValues.length);
             final var y = new double[numReadings];
             final var standardDeviations = new double[numReadings];
             for (var i = 0; i < numReadings; i++) {
-                reading = readings.get(i);
+                final var reading = readings.get(i);
                 final var position = reading.getPosition();
 
-                for (var j = 0; j < dims; j++) {
+                for (var j = 0; j < positionDimensions; j++) {
                     x.setElementAt(i, j, position.getInhomogeneousCoordinate(j));
                 }
-                x.setElementAt(i, dims, initialTransmittedPowerdBm);
-                x.setElementAt(i, dimsPlus1, initialPathLossExponent);
+                for (var j = 0; j < initialValues.length; j++) {
+                    x.setElementAt(i, positionDimensions + j, initialValues[j]);
+                }
 
                 standardDeviations[i] = reading.getRssiStandardDeviation() != null ? reading.getRssiStandardDeviation()
                         : DEFAULT_POWER_STANDARD_DEVIATION;

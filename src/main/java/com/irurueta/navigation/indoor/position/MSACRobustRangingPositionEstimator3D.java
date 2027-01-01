@@ -44,7 +44,7 @@ public class MSACRobustRangingPositionEstimator3D extends RobustRangingPositionE
     }
 
     /**
-     * Constructor
+     * Constructor.
      *
      * @param sources     located radio sources used for lateration.
      * @param fingerprint fingerprint containing ranging readings at an unknown location

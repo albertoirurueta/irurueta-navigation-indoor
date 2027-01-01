@@ -27,6 +27,11 @@ public abstract class WifiAccessPointLocated<P extends Point<?>> extends WifiAcc
         RadioSourceLocated<P> {
 
     /**
+     * Version of the serialized form of this class.
+     */
+    private static final long serialVersionUID = 7030804238792318060L;
+
+    /**
      * Position where access point is located.
      */
     private P position;
@@ -142,6 +147,7 @@ public abstract class WifiAccessPointLocated<P extends Point<?>> extends WifiAcc
      *
      * @return position where access point is located.
      */
+    @Override
     public P getPosition() {
         return position;
     }
@@ -151,6 +157,7 @@ public abstract class WifiAccessPointLocated<P extends Point<?>> extends WifiAcc
      *
      * @return covariance of position or null.
      */
+    @Override
     public Matrix getPositionCovariance() {
         return positionCovariance;
     }

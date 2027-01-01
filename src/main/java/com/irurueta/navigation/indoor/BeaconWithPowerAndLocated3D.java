@@ -27,6 +27,11 @@ import java.util.List;
 public class BeaconWithPowerAndLocated3D extends BeaconWithPowerAndLocated<Point3D> {
 
     /**
+     * Version of the serialized form of this class.
+     */
+    private static final long serialVersionUID = -4251335405967804766L;
+
+    /**
      * Constructor.
      *
      * @param identifiers      list of the multipart identifiers of the beacon.

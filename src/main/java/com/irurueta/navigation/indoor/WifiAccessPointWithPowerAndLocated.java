@@ -28,6 +28,11 @@ public class WifiAccessPointWithPowerAndLocated<P extends Point<?>> extends Wifi
         RadioSourceWithPowerAndLocated<P> {
 
     /**
+     * Version of the serialized form of this class.
+     */
+    private static final long serialVersionUID = 7755203222445779029L;
+
+    /**
      * Position where access point is located.
      */
     private P position;
@@ -109,6 +114,7 @@ public class WifiAccessPointWithPowerAndLocated<P extends Point<?>> extends Wifi
      *
      * @return position where access point is located.
      */
+    @Override
     public P getPosition() {
         return position;
     }
@@ -118,6 +124,7 @@ public class WifiAccessPointWithPowerAndLocated<P extends Point<?>> extends Wifi
      *
      * @return covariance of position or null.
      */
+    @Override
     public Matrix getPositionCovariance() {
         return positionCovariance;
     }

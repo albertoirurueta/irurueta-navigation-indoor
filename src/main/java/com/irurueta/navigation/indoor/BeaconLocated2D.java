@@ -26,6 +26,11 @@ import java.util.List;
 public class BeaconLocated2D extends BeaconLocated<Point2D> {
 
     /**
+     * Version of the serialized form of this class.
+     */
+    private static final long serialVersionUID = 7492732933790652110L;
+
+    /**
      * Constructor.
      *
      * @param identifiers      list of the multipart identifiers of the beacon.

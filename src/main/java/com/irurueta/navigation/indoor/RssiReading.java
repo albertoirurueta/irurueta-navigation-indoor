@@ -24,6 +24,11 @@ package com.irurueta.navigation.indoor;
 public class RssiReading<S extends RadioSource> extends Reading<S> {
 
     /**
+     * Version of the serialized form of this class.
+     */
+    private static final long serialVersionUID = 1460365002970964043L;
+
+    /**
      * Received signal strength indicator of a 802.11 network or bluetooth beacon, in dBm.
      */
     private double rssi;

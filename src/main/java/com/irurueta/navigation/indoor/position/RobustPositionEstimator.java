@@ -774,8 +774,8 @@ public abstract class RobustPositionEstimator<P extends Point<?>,
      * @param distanceQualityScores      distance quality scores or null if not required.
      */
     protected abstract void setPositionsDistancesDistanceStandardDeviationsAndQualityScores(
-            final List<P> positions, List<Double> distances, final List<Double> distanceStandardDeviations,
-            final List<Double> distanceQualityScores);
+            List<P> positions, List<Double> distances, List<Double> distanceStandardDeviations,
+            List<Double> distanceQualityScores);
 
     /**
      * Builds positions, distances, standard deviation of distances and quality scores
@@ -822,15 +822,15 @@ public abstract class RobustPositionEstimator<P extends Point<?>,
                 var i = 0;
                 finished = true;
                 for (final var sortedSource : sortedSources) {
-                    sourceQualityScores[sortedSource.position] = i;
+                    sourceQualityScores[sortedSource.getPosition()] = i;
                     i--;
 
-                    final var sortedReadings = sortedSource.readingsWithQualityScores;
+                    final var sortedReadings = sortedSource.getReadingsWithQualityScores();
                     if (k < sortedReadings.size()) {
                         finished = false;
                         final var sortedReading = sortedReadings.get(k);
 
-                        fingerprintReadingsQualityScores[sortedReading.position] = j;
+                        fingerprintReadingsQualityScores[sortedReading.getPosition()] = j;
                         j--;
                     }
                 }

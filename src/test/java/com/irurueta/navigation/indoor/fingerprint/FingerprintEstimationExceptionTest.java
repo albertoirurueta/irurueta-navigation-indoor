@@ -17,6 +17,9 @@ package com.irurueta.navigation.indoor.fingerprint;
 
 import org.junit.jupiter.api.Test;
 
+import java.io.ObjectStreamClass;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 class FingerprintEstimationExceptionTest {
@@ -34,5 +37,14 @@ class FingerprintEstimationExceptionTest {
 
         ex = new FingerprintEstimationException("message", new Exception());
         assertNotNull(ex);
+    }
+
+    /**
+     * Checks that the serialized form version of {@link FingerprintEstimationException} remains the pinned one.
+     */
+    @Test
+    void serialization_whenLookedUp_hasPinnedSerialVersionUid() {
+        assertEquals(8948891739884974738L,
+                ObjectStreamClass.lookup(FingerprintEstimationException.class).getSerialVersionUID());
     }
 }

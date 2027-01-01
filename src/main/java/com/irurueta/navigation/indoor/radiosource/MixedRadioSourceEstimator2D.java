@@ -106,7 +106,6 @@ public class MixedRadioSourceEstimator2D<S extends RadioSource> extends MixedRad
      *
      * @return estimated located radio source or null.
      */
-    @SuppressWarnings("unchecked")
     @Override
     public RadioSourceLocated<Point2D> getEstimatedRadioSource() {
         final var readings = getReadings();
@@ -114,15 +113,8 @@ public class MixedRadioSourceEstimator2D<S extends RadioSource> extends MixedRad
             return null;
         }
 
-        final S source;
-        final var reading = readings.getFirst();
-        if (reading instanceof RangingReadingLocated) {
-            source = ((RangingReadingLocated<S, Point2D>) reading).getSource();
-        } else if (reading instanceof RssiReadingLocated) {
-            source = ((RssiReadingLocated<S, Point2D>) reading).getSource();
-        } else if (reading instanceof RangingAndRssiReadingLocated) {
-            source = ((RangingAndRssiReadingLocated<S, Point2D>) reading).getSource();
-        } else {
+        final S source = EstimationHelper.sourceOf(readings.getFirst());
+        if (source == null) {
             return null;
         }
 
@@ -131,56 +123,9 @@ public class MixedRadioSourceEstimator2D<S extends RadioSource> extends MixedRad
             return null;
         }
 
-        final var estimatedPositionCovariance = getEstimatedPositionCovariance();
-
-        final var transmittedPowerdBm = getEstimatedTransmittedPowerdBm();
-
-        final var transmittedPowerVariance = getEstimatedTransmittedPowerVariance();
-        final var transmittedPowerStandardDeviation = transmittedPowerVariance != null
-                ? Math.sqrt(transmittedPowerVariance) : null;
-
-        final var pathLossExponent = getEstimatedPathLossExponent();
-
-        final var pathLossExponentVariance = getEstimatedPathLossExponentVariance();
-        final var pathLossExponentStandardDeviation = pathLossExponentVariance != null
-                ? Math.sqrt(pathLossExponentVariance) : null;
-
-        if (source instanceof WifiAccessPoint accessPoint) {
-            if (transmittedPowerdBm != null) {
-                return WifiAccessPointWithPowerAndLocated2D.builder(accessPoint.getBssid(), accessPoint.getFrequency(),
-                                transmittedPowerdBm, estimatedPosition)
-                        .ssid(accessPoint.getSsid())
-                        .transmittedPowerStandardDeviation(transmittedPowerStandardDeviation)
-                        .pathLossExponent(pathLossExponent)
-                        .pathLossExponentStandardDeviation(pathLossExponentStandardDeviation)
-                        .positionCovariance(estimatedPositionCovariance)
-                        .build();
-            } else {
-                return WifiAccessPointLocated2D.builder(accessPoint.getBssid(), accessPoint.getFrequency(),
-                                estimatedPosition)
-                        .ssid(accessPoint.getSsid())
-                        .positionCovariance(estimatedPositionCovariance)
-                        .build();
-            }
-        } else if (source instanceof Beacon beacon) {
-            // transmitted power does not need to be estimated for beacons because
-            // they broadcast such information
-            return BeaconWithPowerAndLocated2D.builder(beacon.getIdentifiers(), beacon.getTransmittedPower(),
-                            estimatedPosition)
-                    .frequency(beacon.getFrequency())
-                    .bluetoothAddress(beacon.getBluetoothAddress())
-                    .beaconTypeCode(beacon.getBeaconTypeCode())
-                    .manufacturer(beacon.getManufacturer())
-                    .serviceUuid(beacon.getServiceUuid())
-                    .bluetoothName(beacon.getBluetoothName())
-                    .pathLossExponent(pathLossExponent)
-                    .transmittedPowerStandardDeviation(transmittedPowerStandardDeviation)
-                    .pathLossExponentStandardDeviation(pathLossExponentStandardDeviation)
-                    .positionCovariance(estimatedPositionCovariance)
-                    .build();
-        } else {
-            return null;
-        }
+        return LocatedRadioSources.mixed2D(source, estimatedPosition, getEstimatedPositionCovariance(),
+                new PowerEstimation(getEstimatedTransmittedPowerdBm(), getEstimatedTransmittedPowerVariance(),
+                        getEstimatedPathLossExponent(), getEstimatedPathLossExponentVariance()));
     }
 
     /**

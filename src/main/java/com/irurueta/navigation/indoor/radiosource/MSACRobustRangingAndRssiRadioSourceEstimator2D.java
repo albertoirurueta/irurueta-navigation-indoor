@@ -20,9 +20,6 @@ import com.irurueta.navigation.LockedException;
 import com.irurueta.navigation.NotReadyException;
 import com.irurueta.navigation.indoor.RadioSource;
 import com.irurueta.navigation.indoor.RangingAndRssiReadingLocated;
-import com.irurueta.numerical.robust.MSACRobustEstimator;
-import com.irurueta.numerical.robust.MSACRobustEstimatorListener;
-import com.irurueta.numerical.robust.RobustEstimator;
 import com.irurueta.numerical.robust.RobustEstimatorException;
 import com.irurueta.numerical.robust.RobustEstimatorMethod;
 
@@ -156,100 +153,12 @@ public class MSACRobustRangingAndRssiRadioSourceEstimator2D<S extends RadioSourc
      */
     @Override
     public void estimate() throws LockedException, NotReadyException, RobustEstimatorException {
-        if (isLocked()) {
-            throw new LockedException();
-        }
-        if (!isReady()) {
-            throw new NotReadyException();
-        }
-
-        final var innerEstimator = new MSACRobustEstimator<>(new MSACRobustEstimatorListener<Solution<Point2D>>() {
-            @Override
-            public double getThreshold() {
-                return threshold;
-            }
-
-            @Override
-            public int getTotalSamples() {
-                return readings.size();
-            }
-
-            @Override
-            public int getSubsetSize() {
-                return Math.max(preliminarySubsetSize, getMinReadings());
-            }
-
-            @Override
-            public void estimatePreliminarSolutions(
-                    final int[] samplesIndices, final List<Solution<Point2D>> solutions) {
-                solvePreliminarySolutions(samplesIndices, solutions);
-            }
-
-            @Override
-            public double computeResidual(final Solution<Point2D> currentEstimation, final int i) {
-                return residual(currentEstimation, i);
-            }
-
-            @Override
-            public boolean isReady() {
-                return MSACRobustRangingAndRssiRadioSourceEstimator2D.this.isReady();
-            }
-
-            @Override
-            public void onEstimateStart(final RobustEstimator<Solution<Point2D>> estimator) {
-                // no action needed
-            }
-
-            @Override
-            public void onEstimateEnd(final RobustEstimator<Solution<Point2D>> estimator) {
-                // no action needed
-            }
-
-            @Override
-            public void onEstimateNextIteration(
-                    final RobustEstimator<Solution<Point2D>> estimator, final int iteration) {
-                if (listener != null) {
-                    listener.onEstimateNextIteration(
-                            MSACRobustRangingAndRssiRadioSourceEstimator2D.this, iteration);
-                }
-            }
-
-            @Override
-            public void onEstimateProgressChange(
-                    final RobustEstimator<Solution<Point2D>> estimator, final float progress) {
-                if (listener != null) {
-                    listener.onEstimateProgressChange(
-                            MSACRobustRangingAndRssiRadioSourceEstimator2D.this, progress);
-                }
-            }
-        });
-
-        try {
-            locked = true;
-
-            if (listener != null) {
-                listener.onEstimateStart(this);
-            }
-
-            inliersData = null;
-            innerEstimator.setConfidence(confidence);
-            innerEstimator.setMaxIterations(maxIterations);
-            innerEstimator.setProgressDelta(progressDelta);
-            final var result = innerEstimator.estimate();
-            inliersData = innerEstimator.getInliersData();
-            attemptRefine(result);
-
-            if (listener != null) {
-                listener.onEstimateEnd(this);
-            }
-
-        } catch (final com.irurueta.numerical.LockedException e) {
-            throw new LockedException(e);
-        } catch (final com.irurueta.numerical.NotReadyException e) {
-            throw new NotReadyException(e);
-        } finally {
-            locked = false;
-        }
+        estimateRobustly(problem(),
+                problem -> InnerRobustEstimator.msac(problem, () -> threshold),
+                inner -> {
+                    // no additional settings are needed
+                },
+                this::attemptRefine);
     }
 
     /**

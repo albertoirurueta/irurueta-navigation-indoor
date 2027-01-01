@@ -23,6 +23,11 @@ import java.io.Serializable;
 public class WifiAccessPoint implements Serializable, RadioSource {
 
     /**
+     * Version of the serialized form of this class.
+     */
+    private static final long serialVersionUID = 5095442956580945138L;
+
+    /**
      * Basic service set identifier of this access point in the form of a six-byte MAC address:
      * xx:xx:xx:xx:xx:xx.
      */
@@ -128,18 +133,7 @@ public class WifiAccessPoint implements Serializable, RadioSource {
      */
     @Override
     public boolean equals(final Object obj) {
-        if (obj == null) {
-            return false;
-        }
-        if (obj == this) {
-            return true;
-        }
-
-        if (!(obj instanceof WifiAccessPoint other)) {
-            return false;
-        }
-
-        return bssid.equals(other.bssid);
+        return obj == this || obj instanceof WifiAccessPoint other && bssid.equals(other.bssid);
     }
 
     /**

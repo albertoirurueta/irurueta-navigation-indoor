@@ -23,6 +23,7 @@ import com.irurueta.statistics.UniformRandomizer;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
+import java.io.ObjectStreamClass;
 import java.util.ArrayList;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -245,5 +246,13 @@ class BeaconLocated3DTest {
         assertEquals(b1.getPositionCovariance(), b2.getPositionCovariance());
         assertEquals(b1.getType(), b2.getType());
         assertEquals(b1.getFrequency(), b2.getFrequency(), 0.0);
+    }
+
+    /**
+     * Checks that the serialized form version of {@link BeaconLocated3D} remains the pinned one.
+     */
+    @Test
+    void serialization_whenLookedUp_hasPinnedSerialVersionUid() {
+        assertEquals(-1991214975736168626L, ObjectStreamClass.lookup(BeaconLocated3D.class).getSerialVersionUID());
     }
 }

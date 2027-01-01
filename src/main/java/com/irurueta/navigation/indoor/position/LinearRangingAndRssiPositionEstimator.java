@@ -24,11 +24,8 @@ import com.irurueta.navigation.indoor.RadioSourceLocated;
 import com.irurueta.navigation.indoor.RangingAndRssiReading;
 import com.irurueta.navigation.lateration.HomogeneousLinearLeastSquaresLaterationSolver;
 import com.irurueta.navigation.lateration.InhomogeneousLinearLeastSquaresLaterationSolver;
-import com.irurueta.navigation.lateration.LaterationException;
-import com.irurueta.navigation.lateration.LaterationSolver;
 import com.irurueta.navigation.lateration.LaterationSolverListener;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -155,17 +152,8 @@ public abstract class LinearRangingAndRssiPositionEstimator<P extends Point<P>> 
     @SuppressWarnings("Duplicates")
     @Override
     public void estimate() throws LockedException, NotReadyException, PositionEstimationException {
-        try {
-            if (useHomogeneousLinearSolver) {
-                homogeneousTrilaterationSolver.solve();
-                estimatedPositionCoordinates = homogeneousTrilaterationSolver.getEstimatedPositionCoordinates();
-            } else {
-                inhomogeneousTrilaterationSolver.solve();
-                estimatedPositionCoordinates = inhomogeneousTrilaterationSolver.getEstimatedPositionCoordinates();
-            }
-        } catch (final LaterationException e) {
-            throw new PositionEstimationException(e);
-        }
+        estimatedPositionCoordinates = PositionEstimatorHelper.solve(useHomogeneousLinearSolver
+                ? homogeneousTrilaterationSolver : inhomogeneousTrilaterationSolver);
     }
 
     /**
@@ -216,7 +204,8 @@ public abstract class LinearRangingAndRssiPositionEstimator<P extends Point<P>> 
      */
     @Override
     protected void internalSetFingerprint(
-            final Fingerprint<? extends RadioSource, ? extends RangingAndRssiReading<? extends RadioSource>> fingerprint) {
+            final Fingerprint<? extends RadioSource,
+                              ? extends RangingAndRssiReading<? extends RadioSource>> fingerprint) {
         super.internalSetFingerprint(fingerprint);
         buildPositionsAndDistances();
     }
@@ -227,28 +216,13 @@ public abstract class LinearRangingAndRssiPositionEstimator<P extends Point<P>> 
      * @param positions positions to be set.
      * @param distances distances to be set.
      */
-    protected abstract void setPositionsAndDistances(final List<P> positions, final List<Double> distances);
+    protected abstract void setPositionsAndDistances(List<P> positions, List<Double> distances);
 
     /**
-     * Initializes lateration solver listener.
+     * Initializes the listener of lateration solvers.
      */
-    @SuppressWarnings("Duplicates")
     private void init() {
-        laterationSolverListener = new LaterationSolverListener<>() {
-            @Override
-            public void onSolveStart(final LaterationSolver<P> solver) {
-                if (listener != null) {
-                    listener.onEstimateStart(LinearRangingAndRssiPositionEstimator.this);
-                }
-            }
-
-            @Override
-            public void onSolveEnd(final LaterationSolver<P> solver) {
-                if (listener != null) {
-                    listener.onEstimateEnd(LinearRangingAndRssiPositionEstimator.this);
-                }
-            }
-        };
+        laterationSolverListener = PositionEstimatorHelper.forwardingSolverListener(() -> listener, this);
     }
 
     /**
@@ -261,17 +235,8 @@ public abstract class LinearRangingAndRssiPositionEstimator<P extends Point<P>> 
             return;
         }
 
-        final var min = getMinRequiredSources();
-        if (sources == null || fingerprint == null || sources.size() < min || fingerprint.getReadings() == null
-                || fingerprint.getReadings().size() < min) {
-            return;
-        }
-
-        final var positions = new ArrayList<P>();
-        final var distances = new ArrayList<Double>();
-        PositionEstimatorHelper.buildPositionsAndDistances(sources, fingerprint, positions, distances);
-
-        setPositionsAndDistances(positions, distances);
+        PositionEstimatorHelper.collectPositionsAndDistances(sources, fingerprint, getMinRequiredSources(),
+                this::setPositionsAndDistances);
     }
 
     /**

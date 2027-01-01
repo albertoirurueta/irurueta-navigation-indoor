@@ -24,6 +24,11 @@ import com.irurueta.geometry.Point2D;
 public class WifiAccessPointLocated2D extends WifiAccessPointLocated<Point2D> {
 
     /**
+     * Version of the serialized form of this class.
+     */
+    private static final long serialVersionUID = 6423480493524683956L;
+
+    /**
      * Constructor.
      *
      * @param bssid     basic service set identifier of this access point in the form of a six-byte MAC address:

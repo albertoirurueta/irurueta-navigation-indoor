@@ -21,15 +21,12 @@ import com.irurueta.geometry.Point;
 import com.irurueta.navigation.LockedException;
 import com.irurueta.navigation.NotReadyException;
 import com.irurueta.navigation.indoor.RadioSource;
-import com.irurueta.navigation.indoor.RadioSourceKNearestFinder;
 import com.irurueta.navigation.indoor.RadioSourceLocated;
-import com.irurueta.navigation.indoor.RadioSourceNoMeanKNearestFinder;
 import com.irurueta.navigation.indoor.RadioSourceWithPower;
 import com.irurueta.navigation.indoor.RssiFingerprint;
 import com.irurueta.navigation.indoor.RssiFingerprintLocated;
 import com.irurueta.navigation.indoor.RssiReading;
 
-import java.util.Collection;
 import java.util.List;
 
 /**
@@ -135,19 +132,7 @@ public abstract class LinearFingerprintPositionEstimator<P extends Point<P>> ext
                 listener.onEstimateStart(this);
             }
 
-            RadioSourceNoMeanKNearestFinder<P, RadioSource> noMeanFinder = null;
-            RadioSourceKNearestFinder<P, RadioSource> finder = null;
-            if (useNoMeanNearestFingerprintFinder) {
-                //noinspection unchecked
-                noMeanFinder = new RadioSourceNoMeanKNearestFinder<>(
-                        (Collection<RssiFingerprintLocated<RadioSource,
-                                RssiReading<RadioSource>, P>>) locatedFingerprints);
-            } else {
-                //noinspection unchecked
-                finder = new RadioSourceKNearestFinder<>(
-                        (Collection<RssiFingerprintLocated<RadioSource,
-                                RssiReading<RadioSource>, P>>) locatedFingerprints);
-            }
+            final var finder = new NearestFingerprintsFinder<P>(locatedFingerprints, useNoMeanNearestFingerprintFinder);
 
             estimatedPositionCoordinates = null;
             nearestFingerprints = null;
@@ -158,15 +143,7 @@ public abstract class LinearFingerprintPositionEstimator<P extends Point<P>> ext
                     : Math.min(maxNearestFingerprints, locatedFingerprints.size());
             for (var k = minNearestFingerprints; k <= max; k++) {
 
-                if (noMeanFinder != null) {
-                    //noinspection unchecked
-                    nearestFingerprints = noMeanFinder.findKNearestTo(
-                            (RssiFingerprint<RadioSource, RssiReading<RadioSource>>) fingerprint, k);
-                } else {
-                    //noinspection unchecked
-                    nearestFingerprints = finder.findKNearestTo(
-                            (RssiFingerprint<RadioSource, RssiReading<RadioSource>>) fingerprint, k);
-                }
+                nearestFingerprints = finder.findKNearestTo(fingerprint, k);
 
                 // Demonstration in 2D:
                 // --------------------
@@ -260,11 +237,13 @@ public abstract class LinearFingerprintPositionEstimator<P extends Point<P>> ext
                 // where the only unknowns are xi,yi.
 
                 // Reordering expression above, we get:
-                // 10*n*(x1 - xa)/(ln(10)*d1a^2)*xi + 10*n*(y1 - ya)/(ln(10)*d1a^2)*yi = Pr(p1) - Pr(pi) + 10*n*(x1 - xa)/(ln(10)*d1a^2)*x1 + 10*n*(y1 - ya)/(ln(10)*d1a^2)*y1
+                // 10*n*(x1 - xa)/(ln(10)*d1a^2)*xi + 10*n*(y1 - ya)/(ln(10)*d1a^2)*yi = Pr(p1) - Pr(pi)
+                //     + 10*n*(x1 - xa)/(ln(10)*d1a^2)*x1 + 10*n*(y1 - ya)/(ln(10)*d1a^2)*y1
 
                 // Which can be expressed in matrix form as:
-                // [10*n*(x1 - xa)/(ln(10)*d1a^2)    10*n*(y1 - ya)/(ln(10)*d1a^2)]  [xi] = [Pr(p1) - Pr(pi) + 10*n*(x1 - xa)/(ln(10)*d1a^2)*x1 + 10*n*(y1 - ya)/(ln(10)*d1a^2)*y1]
-                //                                                                   [yi]
+                // [10*n*(x1 - xa)/(ln(10)*d1a^2)  10*n*(y1 - ya)/(ln(10)*d1a^2)]  [xi] =
+                //                                                                 [yi]
+                //     [Pr(p1) - Pr(pi) + 10*n*(x1 - xa)/(ln(10)*d1a^2)*x1 + 10*n*(y1 - ya)/(ln(10)*d1a^2)*y1]
 
                 // which is the equation obtained for fingerprint 1 and radio source "a".
 
@@ -332,14 +311,16 @@ public abstract class LinearFingerprintPositionEstimator<P extends Point<P>> ext
                 // JPr(p = (x,y,z)) = [diff(Pr(x,y,z))/diff(x)     diff(Pr(x,y,z))/diff(y)     diff(Pr(x,y,z))/diff(z)]
 
                 // And the Hessian matrix is equal to
-                // HPr(p = (x,y,z)) = [diff(Pr(x,y,z))/diff(x^2)    diff(Pr(x,y,z))/diff(x*y)     diff(Pr(x,y,z))/diff(x*z)]
-                //                    [diff(Pr(x,y,z))/diff(x*y)    diff(Pr(x,y,z))/diff(y^2)     diff(Pr(x,y,z))/diff(y*z)]
-                //                    [diff(Pr(x,y,z))/diff(x*z)    diff(Pr(x,y,z))/diff(y*z)     diff(Pr(x,y,z))/diff(z^2)]
+                // HPr(p = (x,y,z)) =
+                //     [diff(Pr(x,y,z))/diff(x^2)  diff(Pr(x,y,z))/diff(x*y)  diff(Pr(x,y,z))/diff(x*z)]
+                //     [diff(Pr(x,y,z))/diff(x*y)  diff(Pr(x,y,z))/diff(y^2)  diff(Pr(x,y,z))/diff(y*z)]
+                //     [diff(Pr(x,y,z))/diff(x*z)  diff(Pr(x,y,z))/diff(y*z)  diff(Pr(x,y,z))/diff(z^2)]
 
                 // Simplifying Taylor expansion to first-order terms to get a linear (but less accurate)
                 // solution, we get:
                 // Pr(pi) = Pr(p1) + JPtr(p1)*(pi - p1)
-                // Pr(pi) = Pr(p1) + diff(Pr(p1))/diff(x)*(xi - x1) + diff(Pr(p1))/diff(y)*(yi - y1) + diff(Pr(p1))/diff(z)*(zi - z1)
+                // Pr(pi) = Pr(p1) + diff(Pr(p1))/diff(x)*(xi - x1) + diff(Pr(p1))/diff(y)*(yi - y1)
+                //     + diff(Pr(p1))/diff(z)*(zi - z1)
 
                 // where the first order derivatives of Pr(p = (x,y,z)) are:
                 // diff(Pr(x,y,z))/diff(x) = -5*n/(ln(10)*((x - xa)^2 + (y - ya)^2 + (z - za)^2)*2*(x - xa)
@@ -367,18 +348,24 @@ public abstract class LinearFingerprintPositionEstimator<P extends Point<P>> ext
                 // diff(Pr(p1))/diff(z) = -10*n*(z1 - za)/(ln(10)*d1a^2)
 
                 // Hence, first order Taylor expansion can be expressed as:
-                // Pr(pi) = Pr(p1) + diff(Pr(p1))/diff(x)*(xi - x1) + diff(Pr(p1))/diff(y)*(yi - y1) + diff(Pr(p1))/diff(z)*(zi - z1)
-                // Pr(pi) = Pr(p1) - 10*n*(x1 - xa)/(ln(10)*d1a^2)*(xi - x1) - 10*n*(y1 - ya)/(ln(10)*d1a^2)*(yi - y1) - 10*n*(z1 - za)/(ln(10)*d1a^2)*(zi - z1)
+                // Pr(pi) = Pr(p1) + diff(Pr(p1))/diff(x)*(xi - x1) + diff(Pr(p1))/diff(y)*(yi - y1)
+                //     + diff(Pr(p1))/diff(z)*(zi - z1)
+                // Pr(pi) = Pr(p1) - 10*n*(x1 - xa)/(ln(10)*d1a^2)*(xi - x1) - 10*n*(y1 - ya)/(ln(10)*d1a^2)*(yi - y1)
+                //     - 10*n*(z1 - za)/(ln(10)*d1a^2)*(zi - z1)
 
                 // where the only unknowns are xi,yi,zi.
 
                 // Reordering expression above, we get:
-                // 10*n*(x1 - xa)/(ln(10)*d1a^2)*xi + 10*n*(y1 - ya)/(ln(10)*d1a^2)*yi + 10*n*(z1 - za)/(ln(10)*d1a^2)*zi = Pr(p1) - Pr(pi) + 10*n*(x1 - xa)/(ln(10)*d1a^2)*x1 + 10*n*(y1 - ya)/(ln(10)*d1a^2)*y1 + 10*n*(z1 - za)/(ln(10)*d1a^2)*z1
+                // 10*n*(x1 - xa)/(ln(10)*d1a^2)*xi + 10*n*(y1 - ya)/(ln(10)*d1a^2)*yi
+                //     + 10*n*(z1 - za)/(ln(10)*d1a^2)*zi = Pr(p1) - Pr(pi) + 10*n*(x1 - xa)/(ln(10)*d1a^2)*x1
+                //     + 10*n*(y1 - ya)/(ln(10)*d1a^2)*y1 + 10*n*(z1 - za)/(ln(10)*d1a^2)*z1
 
                 // Which can be expressed in matrix form as:
-                // [10*n*(x1 - xa)/(ln(10)*d1a^2)    10*n*(y1 - ya)/(ln(10)*d1a^2)   10*n*(z1 - za)/(ln(10)*d1a^2)]  [xi] = [Pr(p1) - Pr(pi) + 10*n*(x1 - xa)/(ln(10)*d1a^2)*x1 + 10*n*(y1 - ya)/(ln(10)*d1a^2)*y1 + 10*n*(z1 - za)/(ln(10)*d1a^2)*z1]
-                //                                                                                                   [yi]
-                //                                                                                                   [zi]
+                // [10*n*(x1 - xa)/(ln(10)*d1a^2)  10*n*(y1 - ya)/(ln(10)*d1a^2)  10*n*(z1 - za)/(ln(10)*d1a^2)]  [xi] =
+                //                                                                                                [yi]
+                //                                                                                                [zi]
+                //     [Pr(p1) - Pr(pi) + 10*n*(x1 - xa)/(ln(10)*d1a^2)*x1 + 10*n*(y1 - ya)/(ln(10)*d1a^2)*y1
+                //         + 10*n*(z1 - za)/(ln(10)*d1a^2)*z1]
 
                 // which is the equation obtained for fingerprint 1 and radio source "a".
 
@@ -457,7 +444,7 @@ public abstract class LinearFingerprintPositionEstimator<P extends Point<P>> ext
                                 // practice).
                                 double diffRssi;
                                 if (removeMeansFromFingerprintReadings) {
-                                    diffRssi = (locatedRssi - locatedMeanRssi) - (rssi - meanRssi);
+                                    diffRssi = locatedRssi - locatedMeanRssi - (rssi - meanRssi);
                                 } else {
                                     diffRssi = locatedRssi - rssi;
                                 }

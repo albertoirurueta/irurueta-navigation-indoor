@@ -15,9 +15,12 @@
  */
 package com.irurueta.navigation.indoor.position;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import org.junit.jupiter.api.Test;
+
+import java.io.ObjectStreamClass;
 
 class PositionEstimationExceptionTest {
 
@@ -34,5 +37,14 @@ class PositionEstimationExceptionTest {
 
         ex = new PositionEstimationException("message", new Exception());
         assertNotNull(ex);
+    }
+
+    /**
+     * Checks that the serialized form version of {@link PositionEstimationException} remains the pinned one.
+     */
+    @Test
+    void serialization_whenLookedUp_hasPinnedSerialVersionUid() {
+        assertEquals(8934242946320530430L,
+                ObjectStreamClass.lookup(PositionEstimationException.class).getSerialVersionUID());
     }
 }

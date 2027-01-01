@@ -268,9 +268,7 @@ public class PROMedSRobustRssiPositionEstimator2D extends RobustRssiPositionEsti
      *                                  is smaller than 3 samples.
      */
     private void internalSetSourceQualityScores(final double[] sourceQualityScores) {
-        if (sourceQualityScores == null || sourceQualityScores.length < getMinRequiredSources()) {
-            throw new IllegalArgumentException();
-        }
+        PositionEstimatorHelper.checkQualityScores(sourceQualityScores, getMinRequiredSources());
 
         this.sourceQualityScores = sourceQualityScores;
 
@@ -288,10 +286,7 @@ public class PROMedSRobustRssiPositionEstimator2D extends RobustRssiPositionEsti
      *                                  smaller than 3 samples.
      */
     private void internalSetFingerprintReadingsQualityScores(final double[] fingerprintReadingsQualityScores) {
-        if (fingerprintReadingsQualityScores == null
-                || fingerprintReadingsQualityScores.length < getMinRequiredSources()) {
-            throw new IllegalArgumentException();
-        }
+        PositionEstimatorHelper.checkQualityScores(fingerprintReadingsQualityScores, getMinRequiredSources());
 
         this.fingerprintReadingsQualityScores = fingerprintReadingsQualityScores;
 

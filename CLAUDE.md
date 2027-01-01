@@ -45,9 +45,13 @@ readings).
   Checkstyle.
 - **Use arrow `switch`** statements or expressions (`case X ->`), not `case X:` labels. Not enforced by Checkstyle.
 
-Checkstyle runs at `mvn verify`, on main sources with `checkstyle.xml` and on test sources with `checkstyle-test.xml`,
-and fails the build on violations of the rules above. The other rules of `checkstyle.xml` only warn. PMD, CPD and
-SpotBugs are only site reports and do not run at `verify`. `-Dquality.skip=true` skips both Checkstyle checks.
+Checkstyle, PMD, CPD and SpotBugs run at `mvn verify` and fail the build on any violation: Checkstyle on main sources
+with `checkstyle.xml` and on test sources with `checkstyle-test.xml`; PMD (`pmd-ruleset.xml`), CPD and SpotBugs on main
+sources only. `-Dquality.skip=true` skips all of them. Accepted findings are listed in `suppressions.xml` (Checkstyle),
+`spotbugs-exclude.xml` (SpotBugs) and `cpd-exclusions.txt` (CPD); PMD ones are suppressed in code with
+`@SuppressWarnings("PMD.<Rule>")` or excluded in `pmd-ruleset.xml`. Give every new entry a reason in a comment. Never add
+blank lines to `cpd-exclusions.txt`: the plugin reads one as a name that every file matches, which accepts every
+duplication within a single file. Excluded blocks are also left out of `target/cpd.xml`.
 
 ## irurueta dependencies
 

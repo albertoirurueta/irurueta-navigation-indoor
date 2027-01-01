@@ -22,8 +22,6 @@ import com.irurueta.navigation.LockedException;
 import com.irurueta.navigation.NotReadyException;
 import com.irurueta.navigation.indoor.RadioSource;
 import com.irurueta.navigation.indoor.RadioSourceLocated;
-import com.irurueta.navigation.indoor.RangingAndRssiReadingLocated;
-import com.irurueta.navigation.indoor.RangingReading;
 import com.irurueta.navigation.indoor.RangingReadingLocated;
 import com.irurueta.navigation.indoor.ReadingLocated;
 import com.irurueta.navigation.indoor.RssiReadingLocated;
@@ -32,7 +30,6 @@ import com.irurueta.numerical.robust.InliersData;
 import com.irurueta.numerical.robust.RobustEstimatorException;
 import com.irurueta.numerical.robust.RobustEstimatorMethod;
 
-import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -1405,25 +1402,8 @@ public abstract class SequentialRobustMixedRadioSourceEstimator<S extends RadioS
                     // position covariance estimated by ranging estimator into top-left corner, and then
                     // adding covariance terms related to path loss exponent and transmitted power
                     final var rssiCov = rssiEstimator.getCovariance();
-                    if (estimatedPositionCovariance != null && rssiCov != null) {
-                        final var dims = getNumberOfDimensions();
-                        var n = dims;
-                        if (transmittedPowerEstimationEnabled) {
-                            n++;
-                        }
-                        if (pathLossEstimationEnabled) {
-                            n++;
-                        }
-
-                        final var dimsMinus1 = dims - 1;
-                        final var nMinus1 = n - 1;
-                        covariance = new Matrix(n, n);
-                        covariance.setSubmatrix(0, 0, dimsMinus1, dimsMinus1,
-                                estimatedPositionCovariance);
-                        covariance.setSubmatrix(dims, dims, nMinus1, nMinus1, rssiCov);
-                    } else {
-                        covariance = null;
-                    }
+                    covariance = EstimationHelper.combineCovariances(estimatedPositionCovariance, rssiCov,
+                            getNumberOfDimensions(), transmittedPowerEstimationEnabled, pathLossEstimationEnabled);
                 }
             } else {
                 covariance = estimatedPositionCovariance;
@@ -1492,31 +1472,13 @@ public abstract class SequentialRobustMixedRadioSourceEstimator<S extends RadioS
     protected void setupRangingEstimator() throws LockedException {
         if (readings != null && !rssiPositionEnabled) {
             // build ranging readings
-            final var rangingReadings = new ArrayList<RangingReadingLocated<S, P>>();
-            for (final var reading : readings) {
-                if (reading instanceof RangingReadingLocated) {
-                    rangingReadings.add((RangingReadingLocated<S, P>) reading);
-                } else if (reading instanceof RangingAndRssiReadingLocated) {
-                    rangingReadings.add(createRangingReading((RangingAndRssiReadingLocated<S, P>) reading));
-                }
-            }
+            final List<RangingReadingLocated<S, P>> rangingReadings = EstimationHelper.rangingReadingsOf(readings);
             rangingEstimator.setReadings(rangingReadings);
 
             if (qualityScores != null && !rangingReadings.isEmpty()) {
                 // build quality scores
-                final var numReadings = readings.size();
-                final var newNumRangingReadings = rangingReadings.size();
-                final var rangingQualityScores = new double[newNumRangingReadings];
-                var pos = 0;
-                for (var i = 0; i < numReadings; i++) {
-                    final var reading = readings.get(i);
-                    if (reading instanceof RangingReadingLocated || reading instanceof RangingAndRssiReadingLocated) {
-                        rangingQualityScores[pos] = qualityScores[i];
-                        pos++;
-                    }
-                }
-
-                rangingEstimator.setQualityScores(rangingQualityScores);
+                rangingEstimator.setQualityScores(EstimationHelper.qualityScoresOf(readings, qualityScores,
+                        RangingReadingLocated.class, rangingReadings.size()));
             }
 
             // enable RSSI position estimation only if not enough ranging readings are
@@ -1534,32 +1496,11 @@ public abstract class SequentialRobustMixedRadioSourceEstimator<S extends RadioS
 
         rangingEstimator.setInitialPosition(initialPosition);
 
-        rangingEstimator.setListener(new RobustRangingRadioSourceEstimatorListener<>() {
-            @Override
-            public void onEstimateStart(final RobustRangingRadioSourceEstimator<S, P> estimator) {
-                // not used
+        rangingEstimator.setListener(ProgressListeners.ofRanging(progress -> {
+            if (listener != null) {
+                listener.onEstimateProgressChange(this, 0.5f * progress);
             }
-
-            @Override
-            public void onEstimateEnd(final RobustRangingRadioSourceEstimator<S, P> estimator) {
-                // not used
-            }
-
-            @Override
-            public void onEstimateNextIteration(
-                    final RobustRangingRadioSourceEstimator<S, P> estimator, final int iteration) {
-                // not used
-            }
-
-            @Override
-            public void onEstimateProgressChange(
-                    final RobustRangingRadioSourceEstimator<S, P> estimator, final float progress) {
-                if (listener != null) {
-                    listener.onEstimateProgressChange(
-                            SequentialRobustMixedRadioSourceEstimator.this, 0.5f * progress);
-                }
-            }
-        });
+        }));
     }
 
     /**
@@ -1572,31 +1513,13 @@ public abstract class SequentialRobustMixedRadioSourceEstimator<S extends RadioS
             rssiEstimator.setPositionEstimationEnabled(rssiPositionEnabled);
 
             // build RSSI readings
-            final var rssiReadings = new ArrayList<RssiReadingLocated<S, P>>();
-            for (final var reading : readings) {
-                if (reading instanceof RssiReadingLocated) {
-                    rssiReadings.add((RssiReadingLocated<S, P>) reading);
-                } else if (reading instanceof RangingAndRssiReadingLocated) {
-                    rssiReadings.add(createRssiReading((RangingAndRssiReadingLocated<S, P>) reading));
-                }
-            }
+            final List<RssiReadingLocated<S, P>> rssiReadings = EstimationHelper.rssiReadingsOf(readings);
             rssiEstimator.setReadings(rssiReadings);
 
             if (qualityScores != null && !rssiReadings.isEmpty()) {
                 // build quality scores
-                final var numReadings = readings.size();
-                final var newNumRssiReadings = rssiReadings.size();
-                final var rssiQualityScores = new double[newNumRssiReadings];
-                var pos = 0;
-                for (var i = 0; i < numReadings; i++) {
-                    final var reading = readings.get(i);
-                    if (reading instanceof RssiReadingLocated || reading instanceof RangingAndRssiReadingLocated) {
-                        rssiQualityScores[pos] = qualityScores[i];
-                        pos++;
-                    }
-                }
-
-                rssiEstimator.setQualityScores(rssiQualityScores);
+                rssiEstimator.setQualityScores(EstimationHelper.qualityScoresOf(readings, qualityScores,
+                        RssiReadingLocated.class, rssiReadings.size()));
             }
         }
 
@@ -1614,32 +1537,11 @@ public abstract class SequentialRobustMixedRadioSourceEstimator<S extends RadioS
         rssiEstimator.setTransmittedPowerEstimationEnabled(transmittedPowerEstimationEnabled);
         rssiEstimator.setPathLossEstimationEnabled(pathLossEstimationEnabled);
 
-        rssiEstimator.setListener(new RobustRssiRadioSourceEstimatorListener<>() {
-            @Override
-            public void onEstimateStart(final RobustRssiRadioSourceEstimator<S, P> estimator) {
-                // not used
+        rssiEstimator.setListener(ProgressListeners.ofRssi(progress -> {
+            if (listener != null) {
+                listener.onEstimateProgressChange(this, 0.5f + 0.5f * progress);
             }
-
-            @Override
-            public void onEstimateEnd(final RobustRssiRadioSourceEstimator<S, P> estimator) {
-                // not used
-            }
-
-            @Override
-            public void onEstimateNextIteration(
-                    final RobustRssiRadioSourceEstimator<S, P> estimator, final int iteration) {
-                // not used
-            }
-
-            @Override
-            public void onEstimateProgressChange(
-                    final RobustRssiRadioSourceEstimator<S, P> estimator, final float progress) {
-                if (listener != null) {
-                    listener.onEstimateProgressChange(
-                            SequentialRobustMixedRadioSourceEstimator.this, 0.5f + 0.5f * progress);
-                }
-            }
-        });
+        }));
     }
 
     /**
@@ -1675,29 +1577,6 @@ public abstract class SequentialRobustMixedRadioSourceEstimator<S extends RadioS
     }
 
     /**
-     * Creates a ranging reading from a ranging and RSSI reading.
-     *
-     * @param reading input reading to convert from.
-     * @return a ranging reading containing only the ranging data of input reading.
-     */
-    private RangingReadingLocated<S, P> createRangingReading(final RangingAndRssiReadingLocated<S, P> reading) {
-        return new RangingReadingLocated<>(reading.getSource(), reading.getDistance(), reading.getPosition(),
-                reading.getDistanceStandardDeviation(), reading.getPositionCovariance(),
-                RangingReading.DEFAULT_NUM_MEASUREMENTS, RangingReading.DEFAULT_NUM_MEASUREMENTS);
-    }
-
-    /**
-     * Creates an RSSI reading from a ranging and RSSI reading.
-     *
-     * @param reading input reading to convert from.
-     * @return an RSSI reading containing only the RSSI data of input reading.
-     */
-    private RssiReadingLocated<S, P> createRssiReading(final RangingAndRssiReadingLocated<S, P> reading) {
-        return new RssiReadingLocated<>(reading.getSource(), reading.getRssi(), reading.getPosition(),
-                reading.getRssiStandardDeviation(), reading.getPositionCovariance());
-    }
-
-    /**
      * Checks number of available ranging readings and number of available RSSI readings. Also determines
      * whether position must be estimated using ranging data or RSSI data.
      *
@@ -1710,18 +1589,8 @@ public abstract class SequentialRobustMixedRadioSourceEstimator<S extends RadioS
             return;
         }
 
-        for (final var reading : readings) {
-            if (reading instanceof RangingReadingLocated) {
-                numRangingReadings++;
-
-            } else if (reading instanceof RssiReadingLocated) {
-                numRssiReadings++;
-
-            } else if (reading instanceof RangingAndRssiReadingLocated) {
-                numRangingReadings++;
-                numRssiReadings++;
-            }
-        }
+        numRangingReadings = EstimationHelper.countReadingsOf(readings, RangingReadingLocated.class);
+        numRssiReadings = EstimationHelper.countReadingsOf(readings, RssiReadingLocated.class);
 
         rssiPositionEnabled = numRangingReadings < getMinRangingReadings();
     }

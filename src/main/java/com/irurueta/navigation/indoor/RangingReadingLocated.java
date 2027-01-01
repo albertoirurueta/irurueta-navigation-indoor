@@ -29,6 +29,11 @@ public class RangingReadingLocated<S extends RadioSource, P extends Point<?>> ex
         implements ReadingLocated<P> {
 
     /**
+     * Version of the serialized form of this class.
+     */
+    private static final long serialVersionUID = 996881906513917101L;
+
+    /**
      * Position where Wi-Fi reading was made.
      */
     private P position;
@@ -107,6 +112,7 @@ public class RangingReadingLocated<S extends RadioSource, P extends Point<?>> ex
      *
      * @return position where reading was made.
      */
+    @Override
     public P getPosition() {
         return position;
     }
@@ -116,6 +122,7 @@ public class RangingReadingLocated<S extends RadioSource, P extends Point<?>> ex
      *
      * @return covariance of position or null.
      */
+    @Override
     public Matrix getPositionCovariance() {
         return positionCovariance;
     }

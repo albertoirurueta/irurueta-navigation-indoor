@@ -30,12 +30,12 @@ public interface WeightedKNearestNeighboursPositionSolverListener<P extends Poin
      *
      * @param solver solver raising the event.
      */
-    void onSolveStart(final WeightedKNearestNeighboursPositionSolver<P> solver);
+    void onSolveStart(WeightedKNearestNeighboursPositionSolver<P> solver);
 
     /**
      * Called when solving ends.
      *
      * @param solver solver raising the event.
      */
-    void onSolveEnd(final WeightedKNearestNeighboursPositionSolver<P> solver);
+    void onSolveEnd(WeightedKNearestNeighboursPositionSolver<P> solver);
 }

@@ -22,6 +22,9 @@ import com.irurueta.navigation.indoor.RadioSource;
  * Listener to be notified of events produced by a sequential robust radio source
  * estimator using mixed readings when estimation starts, ends or when progress
  * changes.
+ *
+ * @param <S> a {@link RadioSource} type.
+ * @param <P> a {@link Point} type.
  */
 public interface SequentialRobustMixedRadioSourceEstimatorListener<S extends RadioSource, P extends Point<P>> {
 
@@ -30,14 +33,14 @@ public interface SequentialRobustMixedRadioSourceEstimatorListener<S extends Rad
      *
      * @param estimator estimator raising the event.
      */
-    void onEstimateStart(final SequentialRobustMixedRadioSourceEstimator<S, P> estimator);
+    void onEstimateStart(SequentialRobustMixedRadioSourceEstimator<S, P> estimator);
 
     /**
      * Called when estimation ends.
      *
      * @param estimator estimator raising the event.
      */
-    void onEstimateEnd(final SequentialRobustMixedRadioSourceEstimator<S, P> estimator);
+    void onEstimateEnd(SequentialRobustMixedRadioSourceEstimator<S, P> estimator);
 
     /**
      * Called when estimation progress significantly changes.
@@ -45,6 +48,6 @@ public interface SequentialRobustMixedRadioSourceEstimatorListener<S extends Rad
      * @param estimator estimator raising the event.
      * @param progress  progress of estimation expressed as a value between 0.0 and 1.0.
      */
-    void onEstimateProgressChange(final SequentialRobustMixedRadioSourceEstimator<S, P> estimator,
-                                  final float progress);
+    void onEstimateProgressChange(SequentialRobustMixedRadioSourceEstimator<S, P> estimator,
+                                  float progress);
 }

@@ -30,6 +30,11 @@ public class BeaconWithPowerAndLocated<P extends Point<?>> extends BeaconWithPow
         implements RadioSourceWithPowerAndLocated<P> {
 
     /**
+     * Version of the serialized form of this class.
+     */
+    private static final long serialVersionUID = 6993697332112817476L;
+
+    /**
      * Position where beacon is located.
      */
     private P position;

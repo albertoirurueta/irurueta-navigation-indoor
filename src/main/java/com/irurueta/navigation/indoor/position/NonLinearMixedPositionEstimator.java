@@ -23,12 +23,9 @@ import com.irurueta.navigation.indoor.Fingerprint;
 import com.irurueta.navigation.indoor.RadioSource;
 import com.irurueta.navigation.indoor.RadioSourceLocated;
 import com.irurueta.navigation.indoor.Reading;
-import com.irurueta.navigation.lateration.LaterationException;
-import com.irurueta.navigation.lateration.LaterationSolver;
 import com.irurueta.navigation.lateration.LaterationSolverListener;
 import com.irurueta.navigation.lateration.NonLinearLeastSquaresLaterationSolver;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -226,14 +223,8 @@ public abstract class NonLinearMixedPositionEstimator<P extends Point<?>> extend
      */
     @Override
     public void estimate() throws LockedException, NotReadyException, PositionEstimationException {
-        try {
-            trilaterationSolver.setInitialPosition(initialPosition);
-
-            trilaterationSolver.solve();
-            estimatedPositionCoordinates = trilaterationSolver.getEstimatedPositionCoordinates();
-        } catch (final LaterationException e) {
-            throw new PositionEstimationException(e);
-        }
+        trilaterationSolver.setInitialPosition(initialPosition);
+        estimatedPositionCoordinates = PositionEstimatorHelper.solve(trilaterationSolver);
     }
 
     /**
@@ -304,28 +295,13 @@ public abstract class NonLinearMixedPositionEstimator<P extends Point<?>> extend
      * @param distanceStandardDeviations standard deviations of distances to be set.
      */
     protected abstract void setPositionsDistancesAndDistanceStandardDeviations(
-            final List<P> positions, final List<Double> distances, final List<Double> distanceStandardDeviations);
+            List<P> positions, List<Double> distances, List<Double> distanceStandardDeviations);
 
     /**
-     * Initializes lateration solver listener.
+     * Initializes the listener of lateration solvers.
      */
-    @SuppressWarnings("Duplicates")
     private void init() {
-        laterationSolverListener = new LaterationSolverListener<>() {
-            @Override
-            public void onSolveStart(final LaterationSolver<P> solver) {
-                if (listener != null) {
-                    listener.onEstimateStart(NonLinearMixedPositionEstimator.this);
-                }
-            }
-
-            @Override
-            public void onSolveEnd(final LaterationSolver<P> solver) {
-                if (listener != null) {
-                    listener.onEstimateEnd(NonLinearMixedPositionEstimator.this);
-                }
-            }
-        };
+        laterationSolverListener = PositionEstimatorHelper.forwardingSolverListener(() -> listener, this);
     }
 
     /**
@@ -338,20 +314,9 @@ public abstract class NonLinearMixedPositionEstimator<P extends Point<?>> extend
             return;
         }
 
-        final var min = getMinRequiredSources();
-        if (sources == null || fingerprint == null || sources.size() < min || fingerprint.getReadings() == null
-                || fingerprint.getReadings().size() < min) {
-            return;
-        }
-
-        final var positions = new ArrayList<P>();
-        final var distances = new ArrayList<Double>();
-        final var distanceStandardDeviations = new ArrayList<Double>();
-        PositionEstimatorHelper.buildPositionsDistancesAndDistanceStandardDeviations(sources, fingerprint,
-                useRadioSourcePositionCovariance, fallbackDistanceStandardDeviation, positions, distances,
-                distanceStandardDeviations);
-
-        setPositionsDistancesAndDistanceStandardDeviations(positions, distances, distanceStandardDeviations);
+        PositionEstimatorHelper.collectPositionsDistancesAndStandardDeviations(sources, fingerprint,
+                getMinRequiredSources(), useRadioSourcePositionCovariance, fallbackDistanceStandardDeviation,
+                this::setPositionsDistancesAndDistanceStandardDeviations);
     }
 
     /**

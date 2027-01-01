@@ -54,7 +54,8 @@ public class LMedSRobustRangingAndRssiPositionEstimator2D extends RobustRangingA
      */
     public LMedSRobustRangingAndRssiPositionEstimator2D(
             final List<? extends RadioSourceLocated<Point2D>> sources,
-            final RangingAndRssiFingerprint<? extends RadioSource, ? extends RangingAndRssiReading<? extends RadioSource>> fingerprint) {
+            final RangingAndRssiFingerprint<? extends RadioSource,
+                                            ? extends RangingAndRssiReading<? extends RadioSource>> fingerprint) {
         super();
         init();
         internalSetSources(sources);

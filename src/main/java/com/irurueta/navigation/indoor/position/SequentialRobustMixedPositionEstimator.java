@@ -1436,12 +1436,8 @@ public abstract class SequentialRobustMixedPositionEstimator<P extends Point<?>>
         if (rssiEstimator != null) {
             rssiEstimator.setInitialPosition(initialPosition);
 
-            try {
-                // estimate coarse position using RSSI data
-                coarsePosition = rssiEstimator.estimate();
-            } catch (final RobustEstimatorException e) {
-                coarsePosition = null;
-            }
+            // estimate coarse position using RSSI data
+            coarsePosition = SequentialPositionEstimatorHelper.estimateOrNull(rssiEstimator);
         }
 
         // use coarse position as initial position for ranging estimation
@@ -1594,7 +1590,8 @@ public abstract class SequentialRobustMixedPositionEstimator<P extends Point<?>>
                     i++;
                 } else if (reading instanceof RangingAndRssiReading) {
                     //noinspection unchecked
-                    rangingReadings.add(createRangingReading((RangingAndRssiReading<RadioSource>) reading));
+                    rangingReadings.add(SequentialPositionEstimatorHelper.createRangingReading(
+                            (RangingAndRssiReading<RadioSource>) reading));
                     newFingerprintReadingsQualityScores[i] = fingerprintReadingsQualityScores[j];
                     i++;
                 }
@@ -1604,50 +1601,16 @@ public abstract class SequentialRobustMixedPositionEstimator<P extends Point<?>>
             final var rangingFingerprint = new RangingFingerprint<>(rangingReadings);
 
             // set data and configuration on both internal estimators
-            rangingEstimator.setSources(sources);
-            rangingEstimator.setFingerprint(rangingFingerprint);
-            rangingEstimator.setRadioSourcePositionCovarianceUsed(useRangingRadioSourcePositionCovariance);
-            rangingEstimator.setEvenlyDistributeReadings(evenlyDistributeRangingReadings);
-            rangingEstimator.setFallbackDistanceStandardDeviation(rangingFallbackDistanceStandardDeviation);
-            rangingEstimator.setProgressDelta(2.0f * progressDelta);
-            rangingEstimator.setConfidence(rangingConfidence);
-            rangingEstimator.setMaxIterations(rangingMaxIterations);
-            rangingEstimator.setCovarianceKept(keepCovariance);
-            rangingEstimator.setInitialPosition(initialPosition);
-            rangingEstimator.setLinearSolverUsed(useRangingLinearSolver);
-            rangingEstimator.setHomogeneousLinearSolverUsed(useRangingHomogeneousLinearSolver);
-            rangingEstimator.setPreliminarySolutionRefined(refineRangingPreliminarySolutions);
-            rangingEstimator.setSourceQualityScores(sourceQualityScores);
-            rangingEstimator.setFingerprintReadingsQualityScores(newFingerprintReadingsQualityScores);
-            rangingEstimator.setListener(new RobustRangingPositionEstimatorListener<>() {
-                @Override
-                public void onEstimateStart(final RobustRangingPositionEstimator<P> estimator) {
-                    // not used
-                }
-
-                @Override
-                public void onEstimateEnd(final RobustRangingPositionEstimator<P> estimator) {
-                    // not used
-                }
-
-                @Override
-                public void onEstimateNextIteration(
-                        final RobustRangingPositionEstimator<P> estimator, final int iteration) {
-                    // not used
-                }
-
-                @Override
-                public void onEstimateProgressChange(
-                        final RobustRangingPositionEstimator<P> estimator, final float progress) {
-                    if (listener != null) {
-                        final var p = rssiEstimatorAvailable ? 0.5f + 0.5f * progress : progress;
-                        listener.onEstimateProgressChange(SequentialRobustMixedPositionEstimator.this, p);
-                    }
-                }
-            });
-
-            rangingEstimator.setPreliminarySubsetSize(
-                    Math.max(rangingPreliminarySubsetSize, rangingEstimator.getMinRequiredSources()));
+            final var settings = new InnerEstimatorSettings<>(useRangingRadioSourcePositionCovariance,
+                    evenlyDistributeRangingReadings, rangingFallbackDistanceStandardDeviation, 2.0f * progressDelta,
+                    rangingConfidence, rangingMaxIterations, null, keepCovariance, initialPosition,
+                    useRangingLinearSolver, useRangingHomogeneousLinearSolver, refineRangingPreliminarySolutions,
+                    sourceQualityScores, newFingerprintReadingsQualityScores,
+                    rangingPreliminarySubsetSize);
+            SequentialPositionEstimatorHelper.configure(rangingEstimator, sources, rangingFingerprint, settings,
+                    SequentialPositionEstimatorHelper.rangingProgressListener(
+                            progress -> notifyProgressChange(
+                                    rssiEstimatorAvailable ? 0.5f + 0.5f * progress : progress)));
         }
     }
 
@@ -1674,7 +1637,8 @@ public abstract class SequentialRobustMixedPositionEstimator<P extends Point<?>>
                     i++;
                 } else if (reading instanceof RangingAndRssiReading) {
                     //noinspection unchecked
-                    rssiReadings.add(createRssiReading((RangingAndRssiReading<RadioSource>) reading));
+                    rssiReadings.add(SequentialPositionEstimatorHelper.createRssiReading(
+                            (RangingAndRssiReading<RadioSource>) reading));
                     newFingerprintReadingsQualityScores[i] = fingerprintReadingsQualityScores[j];
                     i++;
                 }
@@ -1684,51 +1648,15 @@ public abstract class SequentialRobustMixedPositionEstimator<P extends Point<?>>
             final var rssiFingerprint = new RssiFingerprint<>(rssiReadings);
 
             // set data and configuration on both internal estimators
-            rssiEstimator.setSources(sources);
-            rssiEstimator.setFingerprint(rssiFingerprint);
-            rssiEstimator.setRadioSourcePositionCovarianceUsed(useRssiRadioSourcePositionCovariance);
-            rssiEstimator.setEvenlyDistributeReadings(evenlyDistributeRssiReadings);
-            rssiEstimator.setFallbackDistanceStandardDeviation(rssiFallbackDistanceStandardDeviation);
-            rssiEstimator.setProgressDelta(2.0f * progressDelta);
-            rssiEstimator.setConfidence(rssiConfidence);
-            rssiEstimator.setMaxIterations(rssiMaxIterations);
-            rssiEstimator.setResultRefined(refineResult);
-            rssiEstimator.setCovarianceKept(keepCovariance);
-            rssiEstimator.setInitialPosition(initialPosition);
-            rssiEstimator.setLinearSolverUsed(useRssiLinearSolver);
-            rssiEstimator.setHomogeneousLinearSolverUsed(useRssiHomogeneousLinearSolver);
-            rssiEstimator.setPreliminarySolutionRefined(refineRssiPreliminarySolutions);
-            rssiEstimator.setSourceQualityScores(sourceQualityScores);
-            rssiEstimator.setFingerprintReadingsQualityScores(newFingerprintReadingsQualityScores);
-            rssiEstimator.setListener(new RobustRssiPositionEstimatorListener<>() {
-                @Override
-                public void onEstimateStart(final RobustRssiPositionEstimator<P> estimator) {
-                    // not used
-                }
-
-                @Override
-                public void onEstimateEnd(final RobustRssiPositionEstimator<P> estimator) {
-                    // not used
-                }
-
-                @Override
-                public void onEstimateNextIteration(
-                        final RobustRssiPositionEstimator<P> estimator, final int iteration) {
-                    // not used
-                }
-
-                @Override
-                public void onEstimateProgressChange(
-                        final RobustRssiPositionEstimator<P> estimator, final float progress) {
-                    if (listener != null) {
-                        final var p = rangingEstimatorAvailable ? 0.5f * progress : progress;
-                        listener.onEstimateProgressChange(SequentialRobustMixedPositionEstimator.this, p);
-                    }
-                }
-            });
-
-            rssiEstimator.setPreliminarySubsetSize(
-                    Math.max(rssiPreliminarySubsetSize, rssiEstimator.getMinRequiredSources()));
+            final var settings = new InnerEstimatorSettings<>(useRssiRadioSourcePositionCovariance,
+                    evenlyDistributeRssiReadings, rssiFallbackDistanceStandardDeviation, 2.0f * progressDelta,
+                    rssiConfidence, rssiMaxIterations, refineResult, keepCovariance, initialPosition,
+                    useRssiLinearSolver, useRssiHomogeneousLinearSolver, refineRssiPreliminarySolutions,
+                    sourceQualityScores, newFingerprintReadingsQualityScores,
+                    rssiPreliminarySubsetSize);
+            SequentialPositionEstimatorHelper.configure(rssiEstimator, sources, rssiFingerprint, settings,
+                    SequentialPositionEstimatorHelper.rssiProgressListener(
+                            progress -> notifyProgressChange(rangingEstimatorAvailable ? 0.5f * progress : progress)));
         }
     }
 
@@ -1740,13 +1668,7 @@ public abstract class SequentialRobustMixedPositionEstimator<P extends Point<?>>
      *                                  provided sources is less than the required minimum.
      */
     private void internalSetSources(final List<? extends RadioSourceLocated<P>> sources) {
-        if (sources == null) {
-            throw new IllegalArgumentException();
-        }
-
-        if (sources.size() < getMinRequiredSources()) {
-            throw new IllegalArgumentException();
-        }
+        PositionEstimatorHelper.checkSources(sources, getMinRequiredSources());
 
         this.sources = sources;
     }
@@ -1778,10 +1700,7 @@ public abstract class SequentialRobustMixedPositionEstimator<P extends Point<?>>
      *                                  smaller than 3 samples for 2D or 4 samples for 3D.
      */
     private void internalSetSourceQualityScores(final double[] sourceQualityScores) {
-        if (sourceQualityScores == null ||
-                sourceQualityScores.length < getMinRequiredSources()) {
-            throw new IllegalArgumentException();
-        }
+        PositionEstimatorHelper.checkQualityScores(sourceQualityScores, getMinRequiredSources());
 
         this.sourceQualityScores = sourceQualityScores;
     }
@@ -1797,34 +1716,9 @@ public abstract class SequentialRobustMixedPositionEstimator<P extends Point<?>>
      *                                  than 3 samples for 2D or 4 samples for 3D.
      */
     private void internalSetFingerprintReadingsQualityScores(final double[] fingerprintReadingsQualityScores) {
-        if (fingerprintReadingsQualityScores == null
-                || fingerprintReadingsQualityScores.length < getMinRequiredSources()) {
-            throw new IllegalArgumentException();
-        }
+        PositionEstimatorHelper.checkQualityScores(fingerprintReadingsQualityScores, getMinRequiredSources());
 
         this.fingerprintReadingsQualityScores = fingerprintReadingsQualityScores;
-    }
-
-    /**
-     * Creates a ranging reading from a ranging and RSSI reading.
-     *
-     * @param reading input reading to convert from.
-     * @return a ranging reading containing only the ranging data of input reading.
-     */
-    private RangingReading<RadioSource> createRangingReading(
-            final RangingAndRssiReading<? extends RadioSource> reading) {
-        return new RangingReading<>(reading.getSource(), reading.getDistance(), reading.getDistanceStandardDeviation(),
-                reading.getNumAttemptedMeasurements(), reading.getNumSuccessfulMeasurements());
-    }
-
-    /**
-     * Creates an RSSI reading from a ranging and RSSI reading.
-     *
-     * @param reading input reading to convert from.
-     * @return an RSSI reading containing only the RSSI data of input reading.
-     */
-    private RssiReading<RadioSource> createRssiReading(final RangingAndRssiReading<? extends RadioSource> reading) {
-        return new RssiReading<>(reading.getSource(), reading.getRssi(), reading.getRssiStandardDeviation());
     }
 
     /**
@@ -1868,6 +1762,17 @@ public abstract class SequentialRobustMixedPositionEstimator<P extends Point<?>>
         final var min = getMinRequiredSources();
         rangingEstimatorAvailable = numRangingReadings >= min;
         rssiEstimatorAvailable = numRssiReadings >= min;
+    }
+
+    /**
+     * Notifies the listener, if any, of a change in the progress of the estimation.
+     *
+     * @param progress progress of the whole estimation.
+     */
+    private void notifyProgressChange(final float progress) {
+        if (listener != null) {
+            listener.onEstimateProgressChange(this, progress);
+        }
     }
 
     /**

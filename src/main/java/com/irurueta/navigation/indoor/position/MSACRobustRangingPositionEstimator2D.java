@@ -44,7 +44,7 @@ public class MSACRobustRangingPositionEstimator2D extends RobustRangingPositionE
     }
 
     /**
-     * Constructor
+     * Constructor.
      *
      * @param sources     located radio sources used for lateration.
      * @param fingerprint fingerprint containing ranging readings at an unknown location
@@ -82,7 +82,8 @@ public class MSACRobustRangingPositionEstimator2D extends RobustRangingPositionE
      */
     public MSACRobustRangingPositionEstimator2D(
             final List<? extends RadioSourceLocated<Point2D>> sources,
-            final RangingFingerprint<? extends RadioSource, ? extends RangingReading<? extends RadioSource>> fingerprint,
+            final RangingFingerprint<? extends RadioSource,
+                                     ? extends RangingReading<? extends RadioSource>> fingerprint,
             final RobustRangingPositionEstimatorListener<Point2D> listener) {
         super(listener);
         init();

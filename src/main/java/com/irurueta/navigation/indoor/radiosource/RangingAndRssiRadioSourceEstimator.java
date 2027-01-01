@@ -16,13 +16,11 @@
 package com.irurueta.navigation.indoor.radiosource;
 
 import com.irurueta.algebra.AlgebraException;
-import com.irurueta.algebra.Matrix;
 import com.irurueta.geometry.Point;
 import com.irurueta.navigation.LockedException;
 import com.irurueta.navigation.NotReadyException;
 import com.irurueta.navigation.indoor.RadioSource;
 import com.irurueta.navigation.indoor.RangingAndRssiReadingLocated;
-import com.irurueta.navigation.indoor.RangingReading;
 import com.irurueta.navigation.indoor.RangingReadingLocated;
 import com.irurueta.navigation.indoor.RssiReadingLocated;
 import com.irurueta.navigation.indoor.Utils;
@@ -543,6 +541,7 @@ public abstract class RangingAndRssiRadioSourceEstimator<S extends RadioSource, 
      *
      * @return estimated radio source position.
      */
+    @Override
     public P getEstimatedPosition() {
         return rangingInnerEstimator.getEstimatedPosition();
     }
@@ -589,8 +588,8 @@ public abstract class RangingAndRssiRadioSourceEstimator<S extends RadioSource, 
             final var rangingReadings = new ArrayList<RangingReadingLocated<S, P>>();
             final var rssiReadings = new ArrayList<RssiReadingLocated<S, P>>();
             for (final var reading : readings) {
-                rangingReadings.add(createRangingReading(reading));
-                rssiReadings.add(createRssiReading(reading));
+                rangingReadings.add(EstimationHelper.rangingReadingOf(reading));
+                rssiReadings.add(EstimationHelper.rssiReadingOf(reading));
             }
 
             // estimate position using ranging data
@@ -644,25 +643,8 @@ public abstract class RangingAndRssiRadioSourceEstimator<S extends RadioSource, 
 
                 // build covariance matrix
                 final var rssiCov = rssiInnerEstimator.getEstimatedCovariance();
-                if (estimatedPositionCovariance != null && rssiCov != null) {
-                    final var dims = getNumberOfDimensions();
-                    var n = dims;
-                    if (transmittedPowerEstimationEnabled) {
-                        n++;
-                    }
-                    if (pathLossEstimationEnabled) {
-                        n++;
-                    }
-
-                    final var dimsMinus1 = dims - 1;
-                    final var nMinus1 = n - 1;
-                    estimatedCovariance = new Matrix(n, n);
-                    estimatedCovariance.setSubmatrix(0, 0, dimsMinus1, dimsMinus1,
-                            estimatedPositionCovariance);
-                    estimatedCovariance.setSubmatrix(dims, dims, nMinus1, nMinus1, rssiCov);
-                } else {
-                    estimatedCovariance = null;
-                }
+                estimatedCovariance = EstimationHelper.combineCovariances(estimatedPositionCovariance, rssiCov,
+                        getNumberOfDimensions(), transmittedPowerEstimationEnabled, pathLossEstimationEnabled);
 
             } else {
                 estimatedCovariance = estimatedPositionCovariance;
@@ -747,29 +729,6 @@ public abstract class RangingAndRssiRadioSourceEstimator<S extends RadioSource, 
      * Creates inner estimators if needed.
      */
     protected abstract void createInnerEstimatorsIfNeeded();
-
-    /**
-     * Creates a ranging reading from a ranging and RSSI reading.
-     *
-     * @param reading input reading to convert from.
-     * @return a ranging reading containing only the ranging data of input reading.
-     */
-    private RangingReadingLocated<S, P> createRangingReading(final RangingAndRssiReadingLocated<S, P> reading) {
-        return new RangingReadingLocated<>(reading.getSource(), reading.getDistance(), reading.getPosition(),
-                reading.getDistanceStandardDeviation(), reading.getPositionCovariance(),
-                RangingReading.DEFAULT_NUM_MEASUREMENTS, RangingReading.DEFAULT_NUM_MEASUREMENTS);
-    }
-
-    /**
-     * Creates an RSSI reading from a ranging and RSSI reading.
-     *
-     * @param reading input reading to convert from.
-     * @return an RSSI reading containing only the RSSI data of input reading.
-     */
-    private RssiReadingLocated<S, P> createRssiReading(final RangingAndRssiReadingLocated<S, P> reading) {
-        return new RssiReadingLocated<>(reading.getSource(), reading.getRssi(), reading.getPosition(),
-                reading.getRssiStandardDeviation(), reading.getPositionCovariance());
-    }
 
     /**
      * Base builder of {@link RangingAndRssiRadioSourceEstimator} instances. It only stores the provided values;

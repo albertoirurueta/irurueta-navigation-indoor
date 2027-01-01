@@ -17,6 +17,9 @@ package com.irurueta.navigation.indoor.radiosource;
 
 import org.junit.jupiter.api.Test;
 
+import java.io.ObjectStreamClass;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 class RadioSourceEstimationExceptionTest {
@@ -34,5 +37,14 @@ class RadioSourceEstimationExceptionTest {
 
         ex = new RadioSourceEstimationException("message", new Exception());
         assertNotNull(ex);
+    }
+
+    /**
+     * Checks that the serialized form version of {@link RadioSourceEstimationException} remains the pinned one.
+     */
+    @Test
+    void serialization_whenLookedUp_hasPinnedSerialVersionUid() {
+        assertEquals(-9148868935311909952L,
+                ObjectStreamClass.lookup(RadioSourceEstimationException.class).getSerialVersionUID());
     }
 }

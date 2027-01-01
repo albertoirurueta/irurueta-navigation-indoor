@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suppressions PUBLIC
+    "-//Checkstyle//DTD SuppressionFilter Configuration 1.2//EN"
+    "https://checkstyle.org/dtds/suppressions_1_2.dtd">
+<suppressions>
+	<!--
+	Closed form propagation-model formulas and their derivatives: numeric literals are matrix and vector indices,
+	and the constants and coefficients of the formulas, kept as written so they can be checked against the
+	derivations in the comments.
+	-->
+	<suppress checks="MagicNumber" files="[\\/]navigation[\\/]indoor[\\/]Utils\.java"/>
+
+	<!--
+	Numeric literals are covariance and Jacobian indices, and coefficients of the Taylor expansion of the received
+	power.
+	-->
+	<suppress checks="MagicNumber"
+	          files="[\\/](First|Second|Third)OrderNonLinearFingerprintPositionEstimator(2D|3D)\.java"/>
+</suppressions>

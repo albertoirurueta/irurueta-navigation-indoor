@@ -19,6 +19,7 @@ import com.irurueta.statistics.UniformRandomizer;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
+import java.io.ObjectStreamClass;
 import java.util.ArrayList;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -233,5 +234,13 @@ class RssiFingerprintTest {
         // check
         assertNotSame(f1, f2);
         assertEquals(f1.getReadings(), f2.getReadings());
+    }
+
+    /**
+     * Checks that the serialized form version of {@link RssiFingerprint} remains the pinned one.
+     */
+    @Test
+    void serialization_whenLookedUp_hasPinnedSerialVersionUid() {
+        assertEquals(6744748538282828480L, ObjectStreamClass.lookup(RssiFingerprint.class).getSerialVersionUID());
     }
 }
