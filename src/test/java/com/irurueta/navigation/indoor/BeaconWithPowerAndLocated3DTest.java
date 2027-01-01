@@ -191,7 +191,7 @@ class BeaconWithPowerAndLocated3DTest {
     }
 
     @Test
-    void serialize_whenDeserialized_returnsEqualInstance()
+    void serialization_whenSerializedAndDeserialized_returnsEqualInstance()
             throws WrongSizeException, IOException, ClassNotFoundException {
         final var randomizer = new UniformRandomizer();
         final var value1 = randomizer.nextLong();

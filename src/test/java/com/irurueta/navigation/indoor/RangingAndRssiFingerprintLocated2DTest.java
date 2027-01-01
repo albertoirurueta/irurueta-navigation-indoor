@@ -85,7 +85,7 @@ class RangingAndRssiFingerprintLocated2DTest {
     }
 
     @Test
-    void serialize_whenDeserialized_returnsEqualInstance()
+    void serialization_whenSerializedAndDeserialized_returnsEqualInstance()
             throws WrongSizeException, IOException, ClassNotFoundException {
         // constructor with readings and position
         final var readings = new ArrayList<RangingAndRssiReading<RadioSource>>();

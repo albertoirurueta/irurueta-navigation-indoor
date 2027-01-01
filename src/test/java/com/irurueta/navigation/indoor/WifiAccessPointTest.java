@@ -93,7 +93,7 @@ class WifiAccessPointTest {
     }
 
     @Test
-    void serialize_whenDeserialized_returnsEqualInstance() throws IOException, ClassNotFoundException {
+    void serialization_whenSerializedAndDeserialized_returnsEqualInstance() throws IOException, ClassNotFoundException {
         // test constructor with BSSID and SSID
         final var ap1 = new WifiAccessPoint(BSSID, FREQUENCY, SSID);
 

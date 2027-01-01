@@ -158,7 +158,7 @@ class RangingAndRssiReadingTest {
     }
 
     @Test
-    void serialize_whenDeserialized_returnsEqualInstance() throws IOException, ClassNotFoundException {
+    void serialization_whenSerializedAndDeserialized_returnsEqualInstance() throws IOException, ClassNotFoundException {
         final var ap = new WifiAccessPoint("bssid", FREQUENCY);
         final var reading1 = new RangingAndRssiReading<>(ap, 1.5, -50.0, 0.1,
                 5.5, 8, 7);

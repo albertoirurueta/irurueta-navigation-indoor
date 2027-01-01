@@ -120,7 +120,7 @@ class RangingReadingLocated3DTest {
     }
 
     @Test
-    void serialize_whenDeserialized_returnsEqualInstance()
+    void serialization_whenSerializedAndDeserialized_returnsEqualInstance()
             throws WrongSizeException, IOException, ClassNotFoundException {
         final var ap = new WifiAccessPoint("bssid", FREQUENCY);
         final var position = new InhomogeneousPoint3D();

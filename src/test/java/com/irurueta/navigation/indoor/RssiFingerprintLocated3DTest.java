@@ -69,7 +69,7 @@ class RssiFingerprintLocated3DTest {
     }
 
     @Test
-    void serialize_whenDeserialized_returnsEqualInstance() throws IOException, ClassNotFoundException {
+    void serialization_whenSerializedAndDeserialized_returnsEqualInstance() throws IOException, ClassNotFoundException {
         final var readings = new ArrayList<RssiReading<WifiAccessPoint>>();
         final var position = new InhomogeneousPoint3D();
         final var f1 = new RssiFingerprintLocated3D<>(readings, position);

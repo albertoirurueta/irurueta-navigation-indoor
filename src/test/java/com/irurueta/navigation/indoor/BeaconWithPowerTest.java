@@ -166,7 +166,7 @@ class BeaconWithPowerTest {
     }
 
     @Test
-    void serialize_whenDeserialized_returnsEqualInstance() throws IOException, ClassNotFoundException {
+    void serialization_whenSerializedAndDeserialized_returnsEqualInstance() throws IOException, ClassNotFoundException {
         final var randomizer = new UniformRandomizer();
         final var value1 = randomizer.nextLong();
         final var id1 = BeaconIdentifier.fromLong(value1, Long.SIZE / Byte.SIZE);

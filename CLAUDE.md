@@ -28,12 +28,13 @@ readings).
 - **No Hungarian notation:** never prefix fields with `m` (use `listener`, not `mListener`). Checkstyle enforces it
   (`MemberName` in `checkstyle.xml` and `checkstyle-test.xml`).
 - **Name test methods `methodBeingTested_whenCondition_expectedResult`**, each part in `lowerCamelCase`, e.g.
-  `findNearestTo_whenNoError_findsNearestFingerprint`. Use `constructor` as the first part for constructor tests and
-  `constants` for constant checks, and name getter and setter tests after the setter. Tell apart similar tests with a
-  more precise condition, never a numeric suffix. Test methods are package-private. Checkstyle enforces the pattern and
-  the visibility on annotated test methods only (`@Test`, `@ParameterizedTest`, `@RepeatedTest`, `@TestFactory` and
-  `@TestTemplate`), with `TestMethodName` and `TestMethodVisibility` in `checkstyle-test.xml`; `setUp`, helpers and
-  callbacks keep plain `camelCase` names. Main method names are checked by `MethodName` in `checkstyle.xml`.
+  `findNearestTo_whenNoError_findsNearestFingerprint`. Use `constructor` as the first part for constructor tests,
+  `constants` for constant checks and `serialization` for Java serialization round trips, and name getter and setter
+  tests after the setter. Tell apart similar tests with a more precise condition, never a numeric suffix. Test methods
+  are package-private. Checkstyle enforces the pattern and the visibility on annotated test methods only (`@Test`,
+  `@ParameterizedTest`, `@RepeatedTest`, `@TestFactory` and `@TestTemplate`), with `TestMethodName` and
+  `TestMethodVisibility` in `checkstyle-test.xml`; `setUp`, helpers and callbacks keep plain `camelCase` names. Main
+  method names are checked by `MethodName` in `checkstyle.xml`.
 - **Give new optional inputs to the builder, not to new constructors** or `create(...)` overloads, in the classes that
   have a `Builder`. Builder methods only store values. In estimators, `build()` creates the instance with `create(...)`
   or the no-argument constructor and calls the setters, so validation stays in the setters; give them a setter too.

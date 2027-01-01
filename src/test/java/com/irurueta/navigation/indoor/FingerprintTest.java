@@ -66,7 +66,7 @@ class FingerprintTest {
     }
 
     @Test
-    void serialize_whenDeserialized_returnsEqualInstance() throws IOException, ClassNotFoundException {
+    void serialization_whenSerializedAndDeserialized_returnsEqualInstance() throws IOException, ClassNotFoundException {
         final var readings = new ArrayList<Reading<RadioSource>>();
         final var fingerprint1 = new Fingerprint<>(readings);
 

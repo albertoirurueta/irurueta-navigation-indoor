@@ -299,7 +299,7 @@ class BeaconIdentifierTest {
     }
 
     @Test
-    void serialize_whenDeserialized_returnsEqualInstance() throws IOException, ClassNotFoundException {
+    void serialization_whenSerializedAndDeserialized_returnsEqualInstance() throws IOException, ClassNotFoundException {
         final var r = new Random();
 
         final var value = new byte[2];
